@@ -32,6 +32,7 @@ import { jsName, field } from './names.mjs';
 import { ROOT } from '../frontend/ast.mjs';
 import { AsyncSet, sigOf } from './asyncset.mjs';
 import { ConstTable, headerModule } from './consts.mjs';
+import { FieldRange } from './fieldrange.mjs';
 import { Namespaces, addExpanded } from './namespaces.mjs';
 import { headerNotice, AGGREGATE_NOTICE } from './comments.mjs';
 import { sourceText } from './macros.mjs';
@@ -103,6 +104,7 @@ export class Program {
         this.cells = new Set(opts.cells || []);   // union keys kept as union cells (union-pun verdict, D1)
         this.isHeapFile = opts.isHeapFile || null;   // tests: put every TU in the heap world
         this.consts = new ConstTable();   // enum constants by defining file (readability plan P2)
+        this.fieldRange = new FieldRange();   // 64-bit fields always below 2^32 (readability e)
         this.macroFunctions = opts.macroFunctions !== false;   // readability plan P3
         this.macroSites = [];
         this.collectors = [];
@@ -113,6 +115,7 @@ export class Program {
     addFacts(tu) {
         this.async.addTU(tu);
         this.consts.addTU(tu);
+        this.fieldRange.addTU(tu);
         if (!(this.isHeapFile || isHeapFile)(tu.file)) { addExpanded(tu.root, this.macroUses, true); addExpanded(tu.root, this.expanded, false); }
         tu.module = moduleName(tu.file);
         this.modules.push(tu.module);
