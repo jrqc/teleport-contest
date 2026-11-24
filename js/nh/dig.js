@@ -915,7 +915,7 @@ export async function digactualhole(x, y, madeby, ttyp) {   // dig.c:640
             }
             if (mtmp) {
                 /*[don't we need special sokoban handling here?]*/
-                if (!(!($c.andu64(mtmp.data.mflags1, M1.FLY) !== 0) && !(mtmp.data.mlet === S.EYE || mtmp.data.mlet === S.LIGHT) && (!($c.andu64(mtmp.data.mflags1, M1.CLING) !== 0) || !has_ceiling(u.uz)))
+                if (!(!((mtmp.data.mflags1 & M1.FLY) !== 0) && !(mtmp.data.mlet === S.EYE || mtmp.data.mlet === S.LIGHT) && (!((mtmp.data.mflags1 & M1.CLING) !== 0) || !has_ceiling(u.uz)))
                     || mtmp.wormno && count_wsegs(mtmp) > 5
                     || mtmp.data.msize >= MZ.HUGE) {
                     return;

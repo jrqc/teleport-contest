@@ -645,7 +645,7 @@ export async function mon_arrive(mtmp, when) {   // dog.c:420
             xlocale = ylocale = 0;
             break;
     }
-    if ($c.and64(mtmp.migflags, MIGR.LEFTOVERS) !== 0) {
+    if ((mtmp.migflags & MIGR.LEFTOVERS) !== 0) {
         /* Pick up the rest of the MIGR_TO_SPECIES objects */
         if (gm.migrating_objs) {
             await deliver_obj_to_mon(mtmp, 0, DF.ALL);

@@ -614,7 +614,7 @@ export async function mattacku(mtmp) {   // mhitu.c:491
             return 0;
         }
         /* Orcs like to steal and eat horses and the like */
-        if (!rn2($c.andu64(mtmp.data.mflags2, M2.ORC) !== 0 ? 2 : 4) && m_next2u(mtmp)) {
+        if (!rn2((mtmp.data.mflags2 & M2.ORC) !== 0 ? 2 : 4) && m_next2u(mtmp)) {
             /* attack your steed instead; 'bhitpos' and 'notonhead' are
                already set from targeting hero */
             i = await mattackm(mtmp, u.usteed);

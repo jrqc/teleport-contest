@@ -230,7 +230,7 @@ export async function set_uasmon() {   // polyself.c:38
         }
     } while (0);
     do {
-        if ($c.andu64(mdat.mflags1, M1.SEE_INVIS) !== 0) {
+        if ((mdat.mflags1 & M1.SEE_INVIS) !== 0) {
             u.uprops[SEE_INVIS].intrinsic = $c.or64(u.uprops[SEE_INVIS].intrinsic, FROMFORM);
         } else {
             u.uprops[SEE_INVIS].intrinsic = $c.and64(u.uprops[SEE_INVIS].intrinsic, ~FROMFORM);
@@ -259,14 +259,14 @@ export async function set_uasmon() {   // polyself.c:38
         }
     } while (0);
     do {
-        if ($c.andu64(mdat.mflags1, M1.TPORT) !== 0) {
+        if ((mdat.mflags1 & M1.TPORT) !== 0) {
             u.uprops[TELEPORT].intrinsic = $c.or64(u.uprops[TELEPORT].intrinsic, FROMFORM);
         } else {
             u.uprops[TELEPORT].intrinsic = $c.and64(u.uprops[TELEPORT].intrinsic, ~FROMFORM);
         }
     } while (0);
     do {
-        if ($c.andu64(mdat.mflags1, M1.TPORT_CNTRL) !== 0) {
+        if ((mdat.mflags1 & M1.TPORT_CNTRL) !== 0) {
             u.uprops[TELEPORT_CONTROL].intrinsic = $c.or64(u.uprops[TELEPORT_CONTROL].intrinsic, FROMFORM);
         } else {
             u.uprops[TELEPORT_CONTROL].intrinsic = $c.and64(u.uprops[TELEPORT_CONTROL].intrinsic, ~FROMFORM);
@@ -283,14 +283,14 @@ export async function set_uasmon() {   // polyself.c:38
        suppress flying for it so that enlightenment doesn't confusingly
        show latent flight capability always blocked by levitation */
     do {
-        if ($c.andu64(mdat.mflags1, M1.FLY) !== 0 && !(mdat.mlet === S.EYE || mdat.mlet === S.LIGHT)) {
+        if ((mdat.mflags1 & M1.FLY) !== 0 && !(mdat.mlet === S.EYE || mdat.mlet === S.LIGHT)) {
             u.uprops[FLYING].intrinsic = $c.or64(u.uprops[FLYING].intrinsic, FROMFORM);
         } else {
             u.uprops[FLYING].intrinsic = $c.and64(u.uprops[FLYING].intrinsic, ~FROMFORM);
         }
     } while (0);
     do {
-        if ($c.andu64(mdat.mflags1, M1.SWIM) !== 0) {
+        if ((mdat.mflags1 & M1.SWIM) !== 0) {
             u.uprops[SWIMMING].intrinsic = $c.or64(u.uprops[SWIMMING].intrinsic, FROMFORM);
         } else {
             u.uprops[SWIMMING].intrinsic = $c.and64(u.uprops[SWIMMING].intrinsic, ~FROMFORM);
@@ -299,14 +299,14 @@ export async function set_uasmon() {   // polyself.c:38
     /* [don't touch MAGICAL_BREATHING here; both Amphibious and Breathless
        key off of it but include different monster forms...] */
     do {
-        if ($c.andu64(mdat.mflags1, M1.WALLWALK) !== 0) {
+        if ((mdat.mflags1 & M1.WALLWALK) !== 0) {
             u.uprops[PASSES_WALLS].intrinsic = $c.or64(u.uprops[PASSES_WALLS].intrinsic, FROMFORM);
         } else {
             u.uprops[PASSES_WALLS].intrinsic = $c.and64(u.uprops[PASSES_WALLS].intrinsic, ~FROMFORM);
         }
     } while (0);
     do {
-        if ($c.andu64(mdat.mflags1, M1.REGEN) !== 0) {
+        if ((mdat.mflags1 & M1.REGEN) !== 0) {
             u.uprops[REGENERATION].intrinsic = $c.or64(u.uprops[REGENERATION].intrinsic, FROMFORM);
         } else {
             u.uprops[REGENERATION].intrinsic = $c.and64(u.uprops[REGENERATION].intrinsic, ~FROMFORM);
@@ -320,7 +320,7 @@ export async function set_uasmon() {   // polyself.c:38
         }
     } while (0);
     do {
-        if (!($c.andu64(mdat.mflags1, M1.NOEYES) === 0)) {
+        if (!((mdat.mflags1 & M1.NOEYES) === 0)) {
             u.uprops[BLINDED].intrinsic = $c.or64(u.uprops[BLINDED].intrinsic, FROMFORM);
         } else {
             u.uprops[BLINDED].intrinsic = $c.and64(u.uprops[BLINDED].intrinsic, ~FROMFORM);
@@ -1043,7 +1043,7 @@ export async function polymon(mntmp) {   // polyself.c:735
     $c.strcpy(new $c.Ptr(buf, 0), u.umonnum !== mntmp ? $C`` : $C`new `);
     if (dochange) {
         flags.female = !flags.female ? 1 : 0;
-        $c.strcat(new $c.Ptr(buf, 0), $c.andu64($c.relem(mons, mntmp).mflags2, M2.MALE) !== 0 || $c.andu64($c.relem(mons, mntmp).mflags2, M2.FEMALE) !== 0 ? $C`` : flags.female ? $C`female ` : $C`male `);
+        $c.strcat(new $c.Ptr(buf, 0), ($c.relem(mons, mntmp).mflags2 & M2.MALE) !== 0 || ($c.relem(mons, mntmp).mflags2 & M2.FEMALE) !== 0 ? $C`` : flags.female ? $C`female ` : $C`male `);
     }
     $c.strcat(new $c.Ptr(buf, 0), pmname($c.relem(mons, mntmp), flags.female ? FEMALE : MALE));
     await You($C`%s %s!`, u.umonnum !== mntmp ? $C`turn into` : $C`feel like`, await an(new $c.Ptr(buf, 0)));

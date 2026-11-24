@@ -3631,10 +3631,10 @@ function append_honorific(buf) {   // shk.c:3602
     $c.strcat(buf, append_honorific$honored[rn2(4) + u.uevent.udemigod | 0]);
     if (is_vampire(gy.youmonst.data)) {
         $c.strcat(buf, flags.female ? $C` dark lady` : $C` dark lord`);
-    } else if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ELF) !== 0 : gu.urace.mnum === PM.ELF) {
+    } else if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ELF) !== 0 : gu.urace.mnum === PM.ELF) {
         $c.strcat(buf, flags.female ? $C` hiril` : $C` hir`);
     } else {
-        $c.strcat(buf, !($c.andu64(gy.youmonst.data.mflags2, M2.HUMAN) !== 0) ? $C` creature` : flags.female ? $C` lady` : $C` sir`);
+        $c.strcat(buf, !((gy.youmonst.data.mflags2 & M2.HUMAN) !== 0) ? $C` creature` : flags.female ? $C` lady` : $C` sir`);
     }
 }
 /**

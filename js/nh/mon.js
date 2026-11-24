@@ -390,7 +390,7 @@ export async function mon_sanity_check() {   // mon.c:258
         await sanity_check_single_mon(mtmp, FALSE, $C`migr`);
         if ($c.and64(mtmp.mstate, ~(MON.MIGRATING | MON.LIMBO | MON.ENDGAME_MIGR | MON.OFFMAP))
             !== 0
-            || !$c.and64(mtmp.mstate, MON.MIGRATING)) {
+            || !(mtmp.mstate & MON.MIGRATING)) {
             await impossible($C`migrating mon (%s) with mstate set to 0x%08lx`,
                 fmt_ptr(mtmp), mtmp.mstate);
         }
@@ -1171,7 +1171,7 @@ export async function movemon_singlemon(mtmp) {   // mon.c:1214
        off the map too; gd_move() decides whether the temporary
        corridor can be removed and guard discarded (via clearing
        mon->isgd flag so that dmonsfree() will get rid of mon) */
-    if (mtmp.isgd && !mtmp.mx && !$c.and64(mtmp.mstate, MON.MIGRATING)) {
+    if (mtmp.isgd && !mtmp.mx && !(mtmp.mstate & MON.MIGRATING)) {
         /* parked at <0,0>; eventually isgd should get set to false */
         if (svm.moves > mtmp.mlstmv) {
             await gd_move(mtmp);
@@ -1979,7 +1979,7 @@ export async function can_carry(mtmp, otmp) {   // mon.c:1990
                 }
             }
         }
-        if ($c.andu64(mtmp.data.mflags1, M1.NOHANDS) && !glomper) {
+        if (mtmp.data.mflags1 & M1.NOHANDS && !glomper) {
             return 1;
         }
     }
@@ -2808,7 +2808,7 @@ async function m_detach(mtmp, mptr, due_to_death) {   // mon.c:2734
     if (In_endgame(u.uz)) {
         mtmp.mstate = $c.or64(mtmp.mstate, MON.ENDGAME_FREE);
     }
-    if ($c.and64(mtmp.mstate, MON.DETACH) !== 0) {
+    if ((mtmp.mstate & MON.DETACH) !== 0) {
         await impossible($C`m_detach: %s is already detached?`,
             minimal_monnam(mtmp, FALSE));
     } else {
@@ -3605,7 +3605,7 @@ export async function xkilled(mtmp, xkill_flags) {   // mon.c:3477
                 otmp = await mkobj(RANDOM_CLASS, TRUE);
                 /* don't create large objects from small monsters */
                 otyp = otmp.otyp;
-                if (otmp.oclass === FOOD_CLASS && !$c.andu64(mdat.mflags2, M2.COLLECT)
+                if (otmp.oclass === FOOD_CLASS && !(mdat.mflags2 & M2.COLLECT)
                     && !otmp.oartifact) {
                     /* don't drop newly created permafood from kills, unless
                        the monster collects food; it creates too much nutrition
@@ -3781,7 +3781,7 @@ export async function vamp_stone(mtmp) {   // mon.c:3766
         if (mndx >= LOW_PM && mndx !== mtmp.data.pmidx
             && !(svm.mvitals[mndx].mvflags & G_GENOD)) {
             /* construct a format string before transformation */
-            $c.sprintf(new $c.Ptr(buf, 0), $C`The lapidifying %s %s %s`, await x_monnam(mtmp, ARTICLE.NONE, null, SUPPRESS.SADDLE | SUPPRESS.HALLUCINATION | SUPPRESS.INVISIBLE | SUPPRESS.IT, FALSE), $c.andu64(mtmp.data.mflags1, M1.AMORPHOUS) !== 0 ? $C`coalesces on the` : $c.andu64(mtmp.data.mflags1, M1.FLY) !== 0 ? $C`drops to the` : $C`writhes on the`, surface(x, y));
+            $c.sprintf(new $c.Ptr(buf, 0), $C`The lapidifying %s %s %s`, await x_monnam(mtmp, ARTICLE.NONE, null, SUPPRESS.SADDLE | SUPPRESS.HALLUCINATION | SUPPRESS.INVISIBLE | SUPPRESS.IT, FALSE), (mtmp.data.mflags1 & M1.AMORPHOUS) !== 0 ? $C`coalesces on the` : (mtmp.data.mflags1 & M1.FLY) !== 0 ? $C`drops to the` : $C`writhes on the`, surface(x, y));
             mtmp.mcanmove = 1;
             mtmp.mfrozen = 0;
             set_mon_min_mhpmax(mtmp, 10);   /* mtmp->mhpmax=max(m_lev+1,10) */
@@ -5986,7 +5986,7 @@ export async function usmellmon(mdat) {   // mon.c:5796
                     msg_given = TRUE;
                     break;
                 case S.ORC:
-                    if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
+                    if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
                         await You($C`notice an attractive smell.`);
                     } else {
                         await pline($C`A foul stench makes you feel a little nauseated.`);
@@ -6174,7 +6174,7 @@ export async function flash_mon(mtmp) {   // mon.c:6067
     await newsym(mx, my);
 }
 function LEVEL_SPECIFIC_NOCORPSE(mdat) {
-    return (svd.dungeon_topology.d_rogue_level.dlevel || svd.dungeon_topology.d_rogue_level.dnum) && on_level(u.uz, svd.dungeon_topology.d_rogue_level) || !svl.level.flags.deathdrops || svl.level.flags.graveyard && $c.andu64(mdat.mflags2, M2.UNDEAD) !== 0 && rn2(3) ? 1 : 0;
+    return (svd.dungeon_topology.d_rogue_level.dlevel || svd.dungeon_topology.d_rogue_level.dnum) && on_level(u.uz, svd.dungeon_topology.d_rogue_level) || !svl.level.flags.deathdrops || svl.level.flags.graveyard && (mdat.mflags2 & M2.UNDEAD) !== 0 && rn2(3) ? 1 : 0;
 }
 function KEEPTRAITS(mon) {
     return mon.isshk || mon.mtame || (mon.data.geno & G_UNIQ) !== 0 || (mon.data === mons[PM.DEATH] || mon.data === mons[PM.FAMINE] || mon.data === mons[PM.PESTILENCE] || mon.data.mlet === S.TROLL) || mon.m_id === svq.quest_status.leader_m_id || (dmgtype(mon.data, AD.SEDU) || dmgtype(mon.data, AD.SSEX)) ? 1 : 0;

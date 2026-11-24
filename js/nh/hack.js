@@ -1937,7 +1937,7 @@ export function u_locomotion(def) {   // hack.c:1817
  * @returns {number} schar
  */
 function u_simple_floortyp(x, y) {   // hack.c:1833
-    const u_in_air = Levitation() || Flying() || !(!($c.andu64(gy.youmonst.data.mflags1, M1.FLY) !== 0) && !(gy.youmonst.data.mlet === S.EYE || gy.youmonst.data.mlet === S.LIGHT) && (!($c.andu64(gy.youmonst.data.mflags1, M1.CLING) !== 0) || !has_ceiling(u.uz))) ? 1 : 0;
+    const u_in_air = Levitation() || Flying() || !(!((gy.youmonst.data.mflags1 & M1.FLY) !== 0) && !(gy.youmonst.data.mlet === S.EYE || gy.youmonst.data.mlet === S.LIGHT) && (!((gy.youmonst.data.mflags1 & M1.CLING) !== 0) || !has_ceiling(u.uz))) ? 1 : 0;
     if (is_waterwall(x, y)) {
         return WATER;   /* wall of water, fly/lev does not matter */
     }
@@ -3356,7 +3356,7 @@ export async function pooleffects(newspot) {   // hack.c:3233
     }
     /* check for entering water or lava */
     if (!u.ustuck && !Levitation() && !Flying() && is_pool_or_lava(u.ux, u.uy)) {
-        if (u.usteed && !(!($c.andu64(u.usteed.data.mflags1, M1.FLY) !== 0) && !(u.usteed.data.mlet === S.EYE || u.usteed.data.mlet === S.LIGHT) && (!($c.andu64(u.usteed.data.mflags1, M1.CLING) !== 0) || !has_ceiling(u.uz)))) {
+        if (u.usteed && !(!((u.usteed.data.mflags1 & M1.FLY) !== 0) && !(u.usteed.data.mlet === S.EYE || u.usteed.data.mlet === S.LIGHT) && (!((u.usteed.data.mflags1 & M1.CLING) !== 0) || !has_ceiling(u.uz)))) {
             /* floating or clinging steed keeps hero safe (is_flyer() test
                is redundant; it can't be true since Flying yielded false) */
             return FALSE;

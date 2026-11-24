@@ -773,7 +773,7 @@ async function namefloorobj() {   // do_name.c:679
     /* "dot for under/over you" only makes sense when the cursor hasn't
        been moved off the hero's '@' yet, but there's no way to adjust
        the help text once getpos() has started */
-    $c.sprintf(new $c.Ptr(buf, 0), $C`object on map (or '.' for one %s you)`, u.uundetected && $c.andu64(gy.youmonst.data.mflags1, M1.CONCEAL) !== 0 ? $C`over` : $C`under`);
+    $c.sprintf(new $c.Ptr(buf, 0), $C`object on map (or '.' for one %s you)`, u.uundetected && (gy.youmonst.data.mflags1 & M1.CONCEAL) !== 0 ? $C`over` : $C`under`);
     if (await getpos(cc, FALSE, new $c.Ptr(buf, 0)) < 0 || cc.x <= 0) {
         return;
     }

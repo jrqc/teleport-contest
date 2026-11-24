@@ -531,7 +531,7 @@ export function mstrength(ptr) {   // mondata.c:428
         tmp2 = ptr.mattk[i].aatyp;
         n = n + (tmp2 > 0 ? 1 : 0) | 0;
         n = n + (tmp2 === AT.MAGC ? 1 : 0) | 0;
-        n = n + (tmp2 === AT.WEAP && $c.andu64(ptr.mflags2, M2.STRONG) ? 1 : 0) | 0;
+        n = n + (tmp2 === AT.WEAP && ptr.mflags2 & M2.STRONG ? 1 : 0) | 0;
         if (tmp2 === AT.EXPL) {
             const tmp3 = ptr.mattk[i].adtyp;
             /* {freezing,flaming,shocking} spheres are fairly weak but
@@ -1283,7 +1283,7 @@ export function levl_follower(mtmp) {   // mondata.c:1211
     }
     /* stalking types follow, but won't when fleeing unless you hold
        the Amulet */
-    return $c.andu64(mtmp.data.mflags2, M2.STALK)
+    return mtmp.data.mflags2 & M2.STALK
         && (!mtmp.mflee || u.uhave.amulet) ? 1 : 0;
 }
 /**

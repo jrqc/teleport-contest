@@ -21,7 +21,7 @@ export function m_cansee(mtmp, x2, y2) {
     return clear_path(mtmp.mx, mtmp.my, x2, y2);
 }
 export function m_canseeu(m) {
-    return (!((u.uprops[INVIS].intrinsic || u.uprops[INVIS].extrinsic) && !u.uprops[INVIS].blocked) || $c.andu64(m.data.mflags1, M1.SEE_INVIS) !== 0) && !u.uinwater && (gv.viz_array.get(m.my).get(m.mx) & COULD_SEE) !== 0 ? 1 : 0;
+    return (!((u.uprops[INVIS].intrinsic || u.uprops[INVIS].extrinsic) && !u.uprops[INVIS].blocked) || (m.data.mflags1 & M1.SEE_INVIS) !== 0) && !u.uinwater && (gv.viz_array.get(m.my).get(m.mx) & COULD_SEE) !== 0 ? 1 : 0;
 }
 export function circle_ptr(z) {
     return new $c.Ptr(circle_data, circle_start[z]);

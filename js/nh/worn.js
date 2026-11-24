@@ -195,7 +195,7 @@ export async function setnotworn(obj) {   // worn.c:150
             if (obj.oartifact) {
                 await set_artifact_intrinsic(obj, 0, wp.w_mask);
             }
-            if ((p = obj.otyp === MUMMY_WRAPPING && $c.and64(wp.w_mask, W.ARMC) !== 0 ? INVIS : obj.otyp === CORNUTHAUM && $c.and64(wp.w_mask, W.ARMH) !== 0 && !(gu.urole.mnum === PM.WIZARD) ? CLAIRVOYANT : is_art(obj, ART.EYES_OF_THE_OVERWORLD) && $c.and64(wp.w_mask, W.TOOL) !== 0 ? BLINDED : 0) !== 0) {
+            if ((p = obj.otyp === MUMMY_WRAPPING && (wp.w_mask & W.ARMC) !== 0 ? INVIS : obj.otyp === CORNUTHAUM && (wp.w_mask & W.ARMH) !== 0 && !(gu.urole.mnum === PM.WIZARD) ? CLAIRVOYANT : is_art(obj, ART.EYES_OF_THE_OVERWORLD) && (wp.w_mask & W.TOOL) !== 0 ? BLINDED : 0) !== 0) {
                 u.uprops[p].blocked = $c.and64(u.uprops[p].blocked, $c.not64(wp.w_mask));
             }
         }

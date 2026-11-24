@@ -432,7 +432,7 @@ export async function find_roll_to_hit(mtmp, aatyp, weapon, attk_count, role_rol
         }
     }
     if (is_orc(mtmp.data)
-        && (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ELF) !== 0 : gu.urace.mnum === PM.ELF)) {
+        && (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ELF) !== 0 : gu.urace.mnum === PM.ELF)) {
         tmp = tmp + 1 | 0;
     }
     /* encumbrance: with a lot of luggage, your agility diminishes */

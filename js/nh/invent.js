@@ -2988,7 +2988,7 @@ export async function doperminv() {   // invent.c:2814
        scrolling; we don't want that if the interface only accepts
        one scroll command at a time] */
     /* make sure that it's up to date */
-    if ($c.andu64(windowprocs.wincap, WC.PERM_INVENT) === 0) {
+    if ((windowprocs.wincap & WC.PERM_INVENT) === 0) {
         /* [TODO? perhaps omit "by <interface>" if all the window ports
            compiled into this binary lack support for perm_invent...] */
         await pline($C`Persistent inventory display is not supported by '%s'.`,
@@ -5708,7 +5708,7 @@ export function prepare_perminvent(window) {   // invent.c:5549
 export async function sync_perminvent() {   // invent.c:5565
     if ($G.WIN_INVEN === WIN_ERR) {
         if ((gc.core_invent_state
-            || $c.and64(wri_info.tocore.tocore_flags, prohibited))
+            || wri_info.tocore.tocore_flags & prohibited)
             && !(in_perm_invent_toggled
             && gp.perm_invent_toggling_direction === toggling_on)) {
             return;
@@ -5744,16 +5744,16 @@ export async function sync_perminvent() {   // invent.c:5565
             || in_perm_invent_toggled) {
             sync_perminvent$wri = ctrl_nhwindow()($G.WIN_INVEN, request_settings, wri_info);
             if (sync_perminvent$wri !== null) {
-                if ($c.and64(sync_perminvent$wri.tocore.tocore_flags, too_early) !== 0) {
+                if ((sync_perminvent$wri.tocore.tocore_flags & too_early) !== 0) {
                     /* don't be too noisy about this as it's really
                      * a startup timing issue. Just set a marker. */
                     iflags.perm_invent_pending = TRUE;
                     return;
                 }
-                if ($c.and64(sync_perminvent$wri.tocore.tocore_flags, too_small | prohibited)
+                if ((sync_perminvent$wri.tocore.tocore_flags & (too_small | prohibited))
                     !== 0) {
                     /* sizes aren't good enough */
-                    if ($c.and64(sync_perminvent$wri.tocore.tocore_flags, prohibited) !== 0) {
+                    if ((sync_perminvent$wri.tocore.tocore_flags & prohibited) !== 0) {
                         await set_option_mod_status($C`perm_invent`, set_gameview);
                         await set_option_mod_status($C`perminv_mode`, set_gameview);
                     }

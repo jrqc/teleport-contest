@@ -136,7 +136,7 @@ export async function resists_ston(mon) {
     return await Resists_Elem(mon, STONE_RES);
 }
 export function is_lminion(mon) {
-    return $c.andu64(mon.data.mflags2, M2.MINION) !== 0 && mon_aligntyp(mon) === A.LAWFUL ? 1 : 0;
+    return (mon.data.mflags2 & M2.MINION) !== 0 && mon_aligntyp(mon) === A.LAWFUL ? 1 : 0;
 }
 export function ismnum(x) {
     return x >= LOW_PM && x < NUMMONS ? 1 : 0;

@@ -1119,7 +1119,7 @@ export async function mon_would_take_item(mtmp, otmp) {   // monmove.c:999
         && objects[otmp.otyp].oc_material !== MINERAL && pctload < 85) {
         return TRUE;
     }
-    if (($c.andu64(mtmp.data.mflags2, M2.COLLECT) !== 0 || attacktype(mtmp.data, AT.WEAP)) && $c.strchr(new $c.Ptr(practical, 0), otmp.oclass)
+    if (((mtmp.data.mflags2 & M2.COLLECT) !== 0 || attacktype(mtmp.data, AT.WEAP)) && $c.strchr(new $c.Ptr(practical, 0), otmp.oclass)
         && pctload < 75) {
         return TRUE;
     }

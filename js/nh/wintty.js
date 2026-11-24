@@ -352,7 +352,7 @@ export async function tty_init_nhwindows(argcp, argv) {   // wintty.c:511
     await tty_curs($G.BASE_WINDOW, 1, 11);
     /* 'statuslines' defaults to set_in_config, allowed but invisible;
        make it dynamically settable if feasible, otherwise visible */
-    if ($c.andu64(tty_procs.wincap2, WC2.STATUSLINES) !== 0) {
+    if ((tty_procs.wincap2 & WC2.STATUSLINES) !== 0) {
         await set_wc2_option_mod_status(WC2.STATUSLINES,
             set_in_game);
     }
@@ -2981,7 +2981,7 @@ export async function tty_print_glyph(window, x, y, glyphinfo, bkglyphinfo) {   
             }
         }
         /* we don't link with termcap.o if NO_TERMS is defined */
-        if ($c.andu64(tty_procs.wincap2, WC2.EXTRACOLORS)
+        if (tty_procs.wincap2 & WC2.EXTRACOLORS
             && glyphinfo.gm.customcolor !== 0
             && iflags.colorcount >= 256
             && !calling_from_update_inventory) {
@@ -3020,7 +3020,7 @@ export async function tty_print_glyph(window, x, y, glyphinfo, bkglyphinfo) {   
         inverse_on = 1;
     }
     if (!glyphdone
-        && $c.andu64(tty_procs.wincap2, WC2.U_UTF8STR) && SYMHANDLING(H_UTF8)
+        && tty_procs.wincap2 & WC2.U_UTF8STR && SYMHANDLING(H_UTF8)
         && glyphinfo.gm.u && glyphinfo.gm.u.utf8str) {
         /* we have a sequence to do */
         g_pututf8(glyphinfo.gm.u.utf8str);
@@ -3209,7 +3209,7 @@ export async function tty_putmixed(window, attr, str) {   // wintty.c:4243
         return;
     }
     $G.ttyDisplay.mixed = 1;
-    if ($c.andu64(windowprocs.wincap2, WC2.U_UTF8STR) && SYMHANDLING(H_UTF8)) {
+    if (windowprocs.wincap2 & WC2.U_UTF8STR && SYMHANDLING(H_UTF8)) {
         mixed_to_utf8(new $c.Ptr(buf, 0), 256, str, new $c.Ptr(utf8flag, 0));
         if (cw.type === NHW.MESSAGE) {
             $G.ttyDisplay.topl_utf8 = utf8flag[0];

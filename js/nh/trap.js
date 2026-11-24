@@ -1960,7 +1960,7 @@ async function trapeffect_pit(mtmp, trap, trflags) {   // trap.c:1825
                 await You($C`stumble over debris%s.`,
                     !rn2(5) ? $C` between the pits` : $C``);
             } else {
-                $c.strcpy(new $c.Ptr(verbbuf, 0), !plunged ? $C`fall` : (u.uprops[FLYING].intrinsic || u.uprops[FLYING].extrinsic || u.usteed && $c.andu64(u.usteed.data.mflags1, M1.FLY) !== 0) && !u.uprops[FLYING].blocked ? $C`dive` : $C`plunge`);
+                $c.strcpy(new $c.Ptr(verbbuf, 0), !plunged ? $C`fall` : (u.uprops[FLYING].intrinsic || u.uprops[FLYING].extrinsic || u.usteed && (u.usteed.data.mflags1 & M1.FLY) !== 0) && !u.uprops[FLYING].blocked ? $C`dive` : $C`plunge`);
             }
             if (new $c.Ptr(verbbuf, 0).get(0)) {
                 await You($C`%s into %s pit!`, new $c.Ptr(verbbuf, 0), a_your[trap.madeby_u]);

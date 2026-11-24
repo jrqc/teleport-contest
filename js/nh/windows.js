@@ -915,7 +915,7 @@ export function dump_redirect(onoff_flag) {   // windows.c:1366
  */
 export function has_color(color) {   // windows.c:1397
     return iflags.wc_color && windowprocs.name
-        && $c.andu64(windowprocs.wincap, WC.COLOR) && windowprocs.has_color[color] ? 1 : 0;
+        && windowprocs.wincap & WC.COLOR && windowprocs.has_color[color] ? 1 : 0;
 }
 /**
  * @param {number} glyph int

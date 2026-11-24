@@ -2431,7 +2431,7 @@ async function accessory_or_armor_on(obj$in) {   // do_wear.c:2209
                 mask[0] = W.RINGL;
             } else {
                 do {
-                    $c.sprintf(new $c.Ptr(qbuf, 0), $C`Which %s%s, Right or Left?`, $c.andu64(gy.youmonst.data.mflags1, M1.HUMANOID) !== 0 ? $C`ring-` : $C``, await body_part(FINGER));
+                    $c.sprintf(new $c.Ptr(qbuf, 0), $C`Which %s%s, Right or Left?`, (gy.youmonst.data.mflags1 & M1.HUMANOID) !== 0 ? $C`ring-` : $C``, await body_part(FINGER));
                     const answer = await yn_function(new $c.Ptr(qbuf, 0), new $c.Ptr(rightleftchars, 0), 0, TRUE);
                     switch (answer) {
                         case 0:

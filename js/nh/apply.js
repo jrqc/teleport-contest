@@ -361,7 +361,7 @@ async function its_dead(rx, ry, resp) {   // apply.c:198
         mptr = $c.relem(mons, statue.corpsenm);
         if (Blind()) {
             /* ignore statue->dknown; it'll always be set */
-            $c.sprintf(new $c.Ptr(buf, 0), $C`%s %s`, rx === u.ux && ry === u.uy ? $C`This` : $C`That`, $c.andu64(mptr.mflags1, M1.HUMANOID) !== 0 ? $C`person` : $C`creature`);
+            $c.sprintf(new $c.Ptr(buf, 0), $C`%s %s`, rx === u.ux && ry === u.uy ? $C`This` : $C`That`, (mptr.mflags1 & M1.HUMANOID) !== 0 ? $C`person` : $C`creature`);
             what = new $c.Ptr(buf, 0);
         } else {
             what = await obj_pmname(statue);
