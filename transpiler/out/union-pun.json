@@ -1,13 +1,11 @@
 {
- "union <anon@lib/lua-5.4.8/src/lauxlib.h:196>": {
-  "file": "lib/lua-5.4.8/src/lauxlib.h",
-  "line": 196,
+ "union <anon@nhlua/lua/src/lauxlib.h:190>": {
+  "file": "nhlua/lua/src/lauxlib.h",
+  "line": 190,
   "members": [
-   "double n",
-   "double u",
+   "long double u",
    "void * s",
-   "long long i",
-   "long l",
+   "long long l",
    "char[1024] b"
   ],
   "accesses": 3,
@@ -15,22 +13,22 @@
   "verdict": "union-cell",
   "puns": [],
   "escapes": [
-   "&.char[1024] lib/lua-5.4.8/src/lauxlib.c:559 prepbuffsize [f:struct luaL_Buffer.init]",
-   "&.char[1024] lib/lua-5.4.8/src/lauxlib.c:601 luaL_pushresult [f:struct luaL_Buffer.init]",
-   "&.char[1024] lib/lua-5.4.8/src/lauxlib.c:635 luaL_buffinit [f:struct luaL_Buffer.init]"
+   "&.char[1024] nhlua/lua/src/lauxlib.c:586 prepbuffsize [f:struct luaL_Buffer.init]",
+   "&.char[1024] nhlua/lua/src/lauxlib.c:627 luaL_pushresult [f:struct luaL_Buffer.init]",
+   "&.char[1024] nhlua/lua/src/lauxlib.c:676 luaL_buffinit [f:struct luaL_Buffer.init]"
   ],
   "punCount": 0,
   "escapeCount": 3
  },
- "union <anon@lib/lua-5.4.8/src/llex.h:49>": {
-  "file": "lib/lua-5.4.8/src/llex.h",
+ "union <anon@nhlua/lua/src/llex.h:49>": {
+  "file": "nhlua/lua/src/llex.h",
   "line": 49,
   "members": [
    "double r",
    "long long i",
    "struct TString * ts"
   ],
-  "accesses": 10,
+  "accesses": 11,
   "classes": 2,
   "verdict": "object",
   "puns": [],
@@ -38,119 +36,117 @@
   "punCount": 0,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lobject.h:165>": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
+ "union <anon@nhlua/lua/src/lobject.h:165>": {
+  "file": "nhlua/lua/src/lobject.h",
   "line": 165,
   "members": [
    "union StackValue * p",
    "long offset"
   ],
-  "accesses": 606,
+  "accesses": 627,
   "classes": 6,
   "verdict": "union-cell",
   "puns": [
    {
     "class": "f:struct CallInfo.func",
     "read": "union StackValue *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:63 index2value",
+    "readAt": "nhlua/lua/src/lapi.c:61 index2value",
     "written": "long",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:171 relstack [f:struct CallInfo.func]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:269 relstack [f:struct CallInfo.func]"
    },
    {
     "class": "f:struct CallInfo.func",
     "read": "long",
-    "readAt": "lib/lua-5.4.8/src/ldo.c:188 correctstack",
+    "readAt": "nhlua/lua/src/ldo.c:287 correctstack",
     "written": "union StackValue *",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:188 correctstack [f:struct CallInfo.func]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:287 correctstack [f:struct CallInfo.func]"
    },
    {
     "class": "f:struct lua_State.top",
     "read": "union StackValue *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:65 index2value",
+    "readAt": "nhlua/lua/src/lapi.c:63 index2value",
     "written": "long",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:165 relstack [f:struct lua_State.top]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:263 relstack [f:struct lua_State.top]"
    },
    {
     "class": "f:struct lua_State.top",
     "read": "long",
-    "readAt": "lib/lua-5.4.8/src/ldo.c:182 correctstack",
+    "readAt": "nhlua/lua/src/ldo.c:281 correctstack",
     "written": "union StackValue *",
-    "writtenAt": "rw lib/lua-5.4.8/src/lapi.c:135 lua_xmove [f:struct lua_State.top]"
+    "writtenAt": "rw nhlua/lua/src/lapi.c:133 lua_xmove [f:struct lua_State.top]"
    },
    {
     "class": "f:struct CallInfo.top",
     "read": "union StackValue *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:121 lua_checkstack",
+    "readAt": "nhlua/lua/src/lapi.c:119 lua_checkstack",
     "written": "long",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:170 relstack [f:struct CallInfo.top]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:268 relstack [f:struct CallInfo.top]"
    },
    {
     "class": "f:struct CallInfo.top",
     "read": "long",
-    "readAt": "lib/lua-5.4.8/src/ldo.c:187 correctstack",
+    "readAt": "nhlua/lua/src/ldo.c:286 correctstack",
     "written": "union StackValue *",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:122 lua_checkstack [f:struct CallInfo.top]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:120 lua_checkstack [f:struct CallInfo.top]"
    },
    {
     "class": "f:struct lua_State.tbclist",
     "read": "union StackValue *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:200 lua_settop",
+    "readAt": "nhlua/lua/src/lapi.c:197 lua_settop",
     "written": "long",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:166 relstack [f:struct lua_State.tbclist]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:264 relstack [f:struct lua_State.tbclist]"
    },
    {
     "class": "f:struct lua_State.tbclist",
     "read": "long",
-    "readAt": "lib/lua-5.4.8/src/ldo.c:183 correctstack",
+    "readAt": "nhlua/lua/src/ldo.c:282 correctstack",
     "written": "union StackValue *",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:183 correctstack [f:struct lua_State.tbclist]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:282 correctstack [f:struct lua_State.tbclist]"
    }
   ],
   "escapes": [],
   "punCount": 8,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lobject.h:391>": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
-  "line": 391,
+ "union <anon@nhlua/lua/src/lobject.h:411>": {
+  "file": "nhlua/lua/src/lobject.h",
+  "line": 411,
   "members": [
    "unsigned long lnglen",
    "struct TString * hnext"
   ],
-  "accesses": 23,
+  "accesses": 28,
   "classes": 1,
   "verdict": "union-cell",
   "puns": [
    {
     "class": "f:struct TString.u",
     "read": "unsigned long",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:420 lua_tolstring",
+    "readAt": "nhlua/lua/src/lapi.c:431 lua_tolstring",
     "written": "struct TString *",
-    "writtenAt": "w lib/lua-5.4.8/src/lstring.c:72 tablerehash [f:struct TString.u]"
+    "writtenAt": "w nhlua/lua/src/lstring.c:82 tablerehash [f:struct TString.u]"
    },
    {
     "class": "f:struct TString.u",
     "read": "struct TString *",
-    "readAt": "lib/lua-5.4.8/src/lstring.c:70 tablerehash",
+    "readAt": "nhlua/lua/src/lstring.c:80 tablerehash",
     "written": "unsigned long",
-    "writtenAt": "w lib/lua-5.4.8/src/lstring.c:159 luaS_createlngstrobj [f:struct TString.u]"
+    "writtenAt": "w nhlua/lua/src/lstring.c:182 luaS_createlngstrobj [f:struct TString.u]"
    }
   ],
   "escapes": [
-   "&.struct TString * lib/lua-5.4.8/src/lstring.c:169 luaS_remove [f:struct TString.u]"
+   "&.struct TString * nhlua/lua/src/lstring.c:194 luaS_remove [f:struct TString.u]"
   ],
   "punCount": 2,
   "escapeCount": 1
  },
- "union <anon@lib/lua-5.4.8/src/lobject.h:483>": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
-  "line": 483,
+ "union <anon@nhlua/lua/src/lobject.h:516>": {
+  "file": "nhlua/lua/src/lobject.h",
+  "line": 516,
   "members": [
-   "double n",
-   "double u",
+   "long double u",
    "void * s",
-   "long long i",
-   "long l"
+   "long long l"
   ],
   "accesses": 0,
   "classes": 0,
@@ -160,9 +156,9 @@
   "punCount": 0,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lobject.h:629>": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
-  "line": 629,
+ "union <anon@nhlua/lua/src/lobject.h:682>": {
+  "file": "nhlua/lua/src/lobject.h",
+  "line": 682,
   "members": [
    "struct TValue * p",
    "long offset"
@@ -174,27 +170,27 @@
    {
     "class": "f:struct UpVal.v",
     "read": "struct TValue *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:1101 lua_load",
+    "readAt": "nhlua/lua/src/lapi.c:1136 lua_load",
     "written": "long",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:168 relstack [f:struct UpVal.v]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:266 relstack [f:struct UpVal.v]"
    },
    {
     "class": "f:struct UpVal.v",
     "read": "long",
-    "readAt": "lib/lua-5.4.8/src/ldo.c:185 correctstack",
+    "readAt": "nhlua/lua/src/ldo.c:284 correctstack",
     "written": "struct TValue *",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:185 correctstack [f:struct UpVal.v]"
+    "writtenAt": "w nhlua/lua/src/ldo.c:284 correctstack [f:struct UpVal.v]"
    }
   ],
   "escapes": [],
   "punCount": 2,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lobject.h:633>": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
-  "line": 633,
+ "union <anon@nhlua/lua/src/lobject.h:686>": {
+  "file": "nhlua/lua/src/lobject.h",
+  "line": 686,
   "members": [
-   "struct UpVal::(unnamed at ./lobject.h:634:5) open",
+   "struct UpVal::(unnamed at ./lobject.h:687:5) open",
    "struct TValue value"
   ],
   "accesses": 18,
@@ -202,156 +198,140 @@
   "verdict": "union-cell",
   "puns": [],
   "escapes": [
-   "&.struct TValue lib/lua-5.4.8/src/lfunc.c:53 luaF_initupvals [f:struct UpVal.u]",
-   "&.struct UpVal::(unnamed at ./lobject.h:634:5) lib/lua-5.4.8/src/lfunc.c:73 newupval [f:struct UpVal.u]",
-   "&.struct UpVal::(unnamed at ./lobject.h:634:5) lib/lua-5.4.8/src/lfunc.c:95 luaF_findupval [f:struct UpVal.u]",
-   "&.struct TValue lib/lua-5.4.8/src/lfunc.c:197 luaF_closeupval [f:struct UpVal.u]",
-   "&.struct TValue lib/lua-5.4.8/src/lgc.c:306 reallymarkobject [f:struct UpVal.u]"
+   "&.struct TValue nhlua/lua/src/lfunc.c:53 luaF_initupvals [f:struct UpVal.u]",
+   "&.struct UpVal::(unnamed at ./lobject.h:687:5) nhlua/lua/src/lfunc.c:73 newupval [f:struct UpVal.u]",
+   "&.struct UpVal::(unnamed at ./lobject.h:687:5) nhlua/lua/src/lfunc.c:95 luaF_findupval [f:struct UpVal.u]",
+   "&.struct TValue nhlua/lua/src/lfunc.c:200 luaF_closeupval [f:struct UpVal.u]",
+   "&.struct TValue nhlua/lua/src/lgc.c:349 reallymarkobject [f:struct UpVal.u]"
   ],
   "punCount": 0,
   "escapeCount": 7
  },
- "union <anon@lib/lua-5.4.8/src/lparser.h:70>": {
-  "file": "lib/lua-5.4.8/src/lparser.h",
-  "line": 70,
+ "union <anon@nhlua/lua/src/lparser.h:80>": {
+  "file": "nhlua/lua/src/lparser.h",
+  "line": 80,
   "members": [
    "long long ival",
    "double nval",
    "struct TString * strval",
    "int info",
-   "struct expdesc::(unnamed at ./lparser.h:75:5) ind",
-   "struct expdesc::(unnamed at ./lparser.h:79:5) var"
+   "struct expdesc::(unnamed at ./lparser.h:85:5) ind",
+   "struct expdesc::(unnamed at ./lparser.h:91:5) var"
   ],
-  "accesses": 129,
+  "accesses": 146,
   "classes": 1,
   "verdict": "union-cell",
   "puns": [
    {
     "class": "f:struct expdesc.u",
     "read": "long long",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:62 tonumeral",
+    "readAt": "nhlua/lua/src/lcode.c:62 tonumeral",
     "written": "double",
-    "writtenAt": "w lib/lua-5.4.8/src/lcode.c:699 const2exp [f:struct expdesc.u]"
+    "writtenAt": "w nhlua/lua/src/lcode.c:734 const2exp [f:struct expdesc.u]"
    },
    {
     "class": "f:struct expdesc.u",
     "read": "long long",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:62 tonumeral",
+    "readAt": "nhlua/lua/src/lcode.c:62 tonumeral",
     "written": "struct TString *",
-    "writtenAt": "w lib/lua-5.4.8/src/lcode.c:711 const2exp [f:struct expdesc.u]"
+    "writtenAt": "w nhlua/lua/src/lcode.c:746 const2exp [f:struct expdesc.u]"
    },
    {
     "class": "f:struct expdesc.u",
     "read": "long long",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:62 tonumeral",
+    "readAt": "nhlua/lua/src/lcode.c:62 tonumeral",
     "written": "int",
-    "writtenAt": "w lib/lua-5.4.8/src/lcode.c:740 str2K [f:struct expdesc.u]"
+    "writtenAt": "w nhlua/lua/src/lcode.c:776 str2K [f:struct expdesc.u]"
    },
    {
     "class": "f:struct expdesc.u",
     "read": "long long",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:62 tonumeral",
-    "written": "struct expdesc::(unnamed at ./lparser.h:75:5)",
-    "writtenAt": "w lib/lua-5.4.8/src/lcode.c:1290 luaK_indexed [f:struct expdesc.u]"
+    "readAt": "nhlua/lua/src/lcode.c:62 tonumeral",
+    "written": "struct expdesc::(unnamed at ./lparser.h:85:5)",
+    "writtenAt": "w nhlua/lua/src/lcode.c:1346 fillidxk [f:struct expdesc.u]"
    },
    {
     "class": "f:struct expdesc.u",
     "read": "long long",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:62 tonumeral",
-    "written": "struct expdesc::(unnamed at ./lparser.h:79:5)",
-    "writtenAt": "w lib/lua-5.4.8/src/lparser.c:269 init_var [f:struct expdesc.u]"
+    "readAt": "nhlua/lua/src/lcode.c:62 tonumeral",
+    "written": "struct expdesc::(unnamed at ./lparser.h:91:5)",
+    "writtenAt": "w nhlua/lua/src/lparser.c:276 init_var [f:struct expdesc.u]"
    },
    {
     "class": "f:struct expdesc.u",
     "read": "double",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:65 tonumeral",
+    "readAt": "nhlua/lua/src/lcode.c:65 tonumeral",
     "written": "long long",
-    "writtenAt": "w lib/lua-5.4.8/src/lcode.c:696 const2exp [f:struct expdesc.u]"
+    "writtenAt": "w nhlua/lua/src/lcode.c:731 const2exp [f:struct expdesc.u]"
    },
    {
     "class": "f:struct expdesc.u",
     "read": "double",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:65 tonumeral",
+    "readAt": "nhlua/lua/src/lcode.c:65 tonumeral",
     "written": "struct TString *",
-    "writtenAt": "w lib/lua-5.4.8/src/lcode.c:711 const2exp [f:struct expdesc.u]"
+    "writtenAt": "w nhlua/lua/src/lcode.c:746 const2exp [f:struct expdesc.u]"
    },
    {
     "class": "f:struct expdesc.u",
     "read": "double",
-    "readAt": "lib/lua-5.4.8/src/lcode.c:65 tonumeral",
+    "readAt": "nhlua/lua/src/lcode.c:65 tonumeral",
     "written": "int",
-    "writtenAt": "w lib/lua-5.4.8/src/lcode.c:740 str2K [f:struct expdesc.u]"
+    "writtenAt": "w nhlua/lua/src/lcode.c:776 str2K [f:struct expdesc.u]"
    }
   ],
   "escapes": [],
   "punCount": 30,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lstate.h:181>": {
-  "file": "lib/lua-5.4.8/src/lstate.h",
-  "line": 181,
+ "union <anon@nhlua/lua/src/lstate.h:191>": {
+  "file": "nhlua/lua/src/lstate.h",
+  "line": 191,
   "members": [
-   "struct CallInfo::(unnamed at ./lstate.h:182:5) l",
-   "struct CallInfo::(unnamed at ./lstate.h:187:5) c"
+   "struct CallInfo::(unnamed at ./lstate.h:192:5) l",
+   "struct CallInfo::(unnamed at ./lstate.h:197:5) c"
   ],
-  "accesses": 124,
+  "accesses": 127,
   "classes": 1,
   "verdict": "union-cell",
   "puns": [
    {
     "class": "f:struct CallInfo.u",
-    "read": "struct CallInfo::(unnamed at ./lstate.h:187:5)",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:1078 lua_pcallk",
-    "written": "struct CallInfo::(unnamed at ./lstate.h:182:5)",
-    "writtenAt": "w lib/lua-5.4.8/src/ldebug.c:120 settraps [f:struct CallInfo.u]"
+    "read": "struct CallInfo::(unnamed at ./lstate.h:197:5)",
+    "readAt": "nhlua/lua/src/lapi.c:1111 lua_pcallk",
+    "written": "struct CallInfo::(unnamed at ./lstate.h:192:5)",
+    "writtenAt": "w nhlua/lua/src/ldebug.c:119 settraps [f:struct CallInfo.u]"
    },
    {
     "class": "f:struct CallInfo.u",
-    "read": "struct CallInfo::(unnamed at ./lstate.h:182:5)",
-    "readAt": "lib/lua-5.4.8/src/ldebug.c:46 currentpc",
-    "written": "struct CallInfo::(unnamed at ./lstate.h:187:5)",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:1015 lua_callk [f:struct CallInfo.u]"
+    "read": "struct CallInfo::(unnamed at ./lstate.h:192:5)",
+    "readAt": "nhlua/lua/src/ldebug.c:45 currentpc",
+    "written": "struct CallInfo::(unnamed at ./lstate.h:197:5)",
+    "writtenAt": "w nhlua/lua/src/lapi.c:1048 lua_callk [f:struct CallInfo.u]"
    }
   ],
   "escapes": [],
   "punCount": 2,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lstate.h:193>": {
-  "file": "lib/lua-5.4.8/src/lstate.h",
-  "line": 193,
+ "union <anon@nhlua/lua/src/lstate.h:203>": {
+  "file": "nhlua/lua/src/lstate.h",
+  "line": 203,
   "members": [
    "int funcidx",
    "int nyield",
-   "int nres",
-   "struct CallInfo::(unnamed at ./lstate.h:197:5) transferinfo"
+   "int nres"
   ],
-  "accesses": 12,
+  "accesses": 8,
   "classes": 1,
-  "verdict": "union-cell",
-  "puns": [
-   {
-    "class": "f:struct CallInfo.u2",
-    "read": "struct CallInfo::(unnamed at ./lstate.h:197:5)",
-    "readAt": "lib/lua-5.4.8/src/ldebug.c:373 auxgetinfo",
-    "written": "int",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:1071 lua_pcallk [f:struct CallInfo.u2]"
-   },
-   {
-    "class": "f:struct CallInfo.u2",
-    "read": "int",
-    "readAt": "lib/lua-5.4.8/src/ldo.c:687 finishpcallk",
-    "written": "struct CallInfo::(unnamed at ./lstate.h:197:5)",
-    "writtenAt": "w lib/lua-5.4.8/src/ldo.c:349 luaD_hook [f:struct CallInfo.u2]"
-   }
-  ],
+  "verdict": "object",
+  "puns": [],
   "escapes": [],
-  "punCount": 2,
+  "punCount": 0,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lstrlib.c:1409>": {
-  "file": "lib/lua-5.4.8/src/lstrlib.c",
-  "line": 1409,
+ "union <anon@nhlua/lua/src/lstrlib.c:1419>": {
+  "file": "nhlua/lua/src/lstrlib.c",
+  "line": 1419,
   "members": [
    "int dummy",
    "char little"
@@ -364,15 +344,13 @@
   "punCount": 0,
   "escapeCount": 0
  },
- "union <anon@lib/lua-5.4.8/src/lstrlib.c:1490>": {
-  "file": "lib/lua-5.4.8/src/lstrlib.c",
-  "line": 1490,
+ "union <anon@nhlua/lua/src/lstrlib.c:1500>": {
+  "file": "nhlua/lua/src/lstrlib.c",
+  "line": 1500,
   "members": [
-   "double n",
-   "double u",
+   "long double u",
    "void * s",
-   "long long i",
-   "long l"
+   "long long l"
   ],
   "accesses": 0,
   "classes": 0,
@@ -382,30 +360,45 @@
   "punCount": 0,
   "escapeCount": 0
  },
+ "union <anon@nhlua/lua/src/ltable.c:57>": {
+  "file": "nhlua/lua/src/ltable.c",
+  "line": 57,
+  "members": [
+   "union Node * lastfree",
+   "char[8] padding"
+  ],
+  "accesses": 3,
+  "classes": 1,
+  "verdict": "object",
+  "puns": [],
+  "escapes": [],
+  "punCount": 0,
+  "escapeCount": 0
+ },
  "union Closure": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
-  "line": 661,
+  "file": "nhlua/lua/src/lobject.h",
+  "line": 714,
   "members": [
    "struct CClosure c",
    "struct LClosure l"
   ],
-  "accesses": 44,
-  "classes": 2,
+  "accesses": 46,
+  "classes": 1,
   "verdict": "union-cell",
   "puns": [],
   "escapes": [
-   "&.struct CClosure lib/lua-5.4.8/src/lapi.c:79 index2value [f:union GCUnion.cl]",
-   "&.struct CClosure lib/lua-5.4.8/src/lapi.c:263 lua_copy [f:union GCUnion.cl]",
-   "&.struct CClosure lib/lua-5.4.8/src/lapi.c:442 lua_tocfunction [f:union GCUnion.cl]",
-   "&.struct LClosure lib/lua-5.4.8/src/lapi.c:1096 lua_load [f:union GCUnion.cl]",
-   "&.struct LClosure lib/lua-5.4.8/src/lapi.c:1117 lua_dump [f:union GCUnion.cl]"
+   "&.struct CClosure nhlua/lua/src/lapi.c:77 index2value [d:union Closure]",
+   "&.struct CClosure nhlua/lua/src/lapi.c:261 lua_copy [d:union Closure]",
+   "&.struct CClosure nhlua/lua/src/lapi.c:459 lua_tocfunction [d:union Closure]",
+   "&.struct LClosure nhlua/lua/src/lapi.c:1130 lua_load [d:union Closure]",
+   "&.struct LClosure nhlua/lua/src/lapi.c:1156 lua_dump [d:union Closure]"
   ],
   "punCount": 0,
-  "escapeCount": 36
+  "escapeCount": 38
  },
  "union GCUnion": {
-  "file": "lib/lua-5.4.8/src/lstate.h",
-  "line": 353,
+  "file": "nhlua/lua/src/lstate.h",
+  "line": 394,
   "members": [
    "struct GCObject gc",
    "struct TString ts",
@@ -416,88 +409,80 @@
    "struct lua_State th",
    "struct UpVal upv"
   ],
-  "accesses": 251,
-  "classes": 1,
-  "verdict": "union-cell",
+  "accesses": 0,
+  "classes": 0,
+  "verdict": "object",
   "puns": [],
-  "escapes": [
-   "&.union Closure lib/lua-5.4.8/src/lapi.c:79 index2value [d:union GCUnion]",
-   "&.union Closure lib/lua-5.4.8/src/lapi.c:263 lua_copy [d:union GCUnion]",
-   "&.struct GCObject lib/lua-5.4.8/src/lapi.c:263 lua_copy [d:union GCUnion]",
-   "&.struct TString lib/lua-5.4.8/src/lapi.c:420 lua_tolstring [d:union GCUnion]",
-   "&.struct TString lib/lua-5.4.8/src/lapi.c:422 lua_tolstring [d:union GCUnion]"
-  ],
+  "escapes": [],
   "punCount": 0,
-  "escapeCount": 251
+  "escapeCount": 0
  },
  "union Node": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
-  "line": 699,
+  "file": "nhlua/lua/src/lobject.h",
+  "line": 752,
   "members": [
    "struct NodeKey u",
    "struct TValue i_val"
   ],
-  "accesses": 66,
+  "accesses": 70,
   "classes": 2,
   "verdict": "union-cell",
   "puns": [],
   "escapes": [
-   "&.struct TValue lib/lua-5.4.8/src/lgc.c:452 traverseweakvalue [d:union Node]",
-   "&.struct TValue lib/lua-5.4.8/src/lgc.c:457 traverseweakvalue [d:union Node]",
-   "&.struct TValue lib/lua-5.4.8/src/lgc.c:498 traverseephemeron [d:union Node]",
-   "&.struct TValue lib/lua-5.4.8/src/lgc.c:502 traverseephemeron [d:union Node]",
-   "&.struct TValue lib/lua-5.4.8/src/lgc.c:505 traverseephemeron [d:union Node]"
+   "&.struct TValue nhlua/lua/src/lgc.c:493 traverseweakvalue [d:union Node]",
+   "&.struct TValue nhlua/lua/src/lgc.c:498 traverseweakvalue [d:union Node]",
+   "&.struct TValue nhlua/lua/src/lgc.c:551 traverseephemeron [d:union Node]",
+   "&.struct TValue nhlua/lua/src/lgc.c:555 traverseephemeron [d:union Node]",
+   "&.struct TValue nhlua/lua/src/lgc.c:558 traverseephemeron [d:union Node]"
   ],
   "punCount": 0,
-  "escapeCount": 25
+  "escapeCount": 26
  },
  "union StackValue": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
+  "file": "nhlua/lua/src/lobject.h",
   "line": 148,
   "members": [
    "struct TValue val",
    "struct StackValue::(unnamed at ./lobject.h:150:3) tbclist"
   ],
-  "accesses": 320,
+  "accesses": 338,
   "classes": 1,
   "verdict": "union-cell",
   "puns": [],
   "escapes": [
-   "&.struct TValue lib/lua-5.4.8/src/lapi.c:66 index2value [d:union StackValue]",
-   "&.struct TValue lib/lua-5.4.8/src/lapi.c:71 index2value [d:union StackValue]",
-   "&.struct TValue lib/lua-5.4.8/src/lapi.c:78 index2value [d:union StackValue]",
-   "&.struct TValue lib/lua-5.4.8/src/lapi.c:79 index2value [d:union StackValue]",
-   "&.struct TValue lib/lua-5.4.8/src/lapi.c:137 lua_xmove [d:union StackValue]"
+   "&.struct TValue nhlua/lua/src/lapi.c:64 index2value [d:union StackValue]",
+   "&.struct TValue nhlua/lua/src/lapi.c:69 index2value [d:union StackValue]",
+   "&.struct TValue nhlua/lua/src/lapi.c:76 index2value [d:union StackValue]",
+   "&.struct TValue nhlua/lua/src/lapi.c:77 index2value [d:union StackValue]",
+   "&.struct TValue nhlua/lua/src/lapi.c:135 lua_xmove [d:union StackValue]"
   ],
   "punCount": 0,
-  "escapeCount": 316
+  "escapeCount": 334
  },
  "union UValue": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
-  "line": 449,
+  "file": "nhlua/lua/src/lobject.h",
+  "line": 482,
   "members": [
    "struct TValue uv",
-   "double n",
-   "double u",
+   "long double u",
    "void * s",
-   "long long i",
-   "long l"
+   "long long l"
   ],
   "accesses": 4,
   "classes": 1,
   "verdict": "union-cell",
   "puns": [],
   "escapes": [
-   "&.struct TValue lib/lua-5.4.8/src/lapi.c:813 lua_getiuservalue [f:struct Udata.uv]",
-   "&.struct TValue lib/lua-5.4.8/src/lapi.c:983 lua_setiuservalue [f:struct Udata.uv]",
-   "&.struct TValue lib/lua-5.4.8/src/lgc.c:569 traverseudata [f:struct Udata.uv]",
-   "&.struct TValue lib/lua-5.4.8/src/lstring.c:271 luaS_newudata [f:struct Udata.uv]"
+   "&.struct TValue nhlua/lua/src/lapi.c:843 lua_getiuservalue [f:struct Udata.uv]",
+   "&.struct TValue nhlua/lua/src/lapi.c:1014 lua_setiuservalue [f:struct Udata.uv]",
+   "&.struct TValue nhlua/lua/src/lgc.c:635 traverseudata [f:struct Udata.uv]",
+   "&.struct TValue nhlua/lua/src/lstring.c:298 luaS_newudata [f:struct Udata.uv]"
   ],
   "punCount": 0,
   "escapeCount": 4
  },
  "union Value": {
-  "file": "lib/lua-5.4.8/src/lobject.h",
+  "file": "nhlua/lua/src/lobject.h",
   "line": 49,
   "members": [
    "struct GCObject * gc",
@@ -507,85 +492,85 @@
    "double n",
    "unsigned char ub"
   ],
-  "accesses": 427,
-  "classes": 2,
+  "accesses": 457,
+  "classes": 3,
   "verdict": "union-cell",
   "puns": [
    {
     "class": "f:struct TValue.value_",
     "read": "struct GCObject *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:79 index2value",
+    "readAt": "nhlua/lua/src/lapi.c:77 index2value",
     "written": "double",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:507 lua_pushnumber [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:524 lua_pushnumber [f:struct TValue.value_]"
    },
    {
     "class": "f:struct TValue.value_",
     "read": "struct GCObject *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:79 index2value",
+    "readAt": "nhlua/lua/src/lapi.c:77 index2value",
     "written": "long long",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:515 lua_pushinteger [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:532 lua_pushinteger [f:struct TValue.value_]"
    },
    {
     "class": "f:struct TValue.value_",
     "read": "struct GCObject *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:79 index2value",
+    "readAt": "nhlua/lua/src/lapi.c:77 index2value",
     "written": "int ( *)(struct lua_State *)",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:582 lua_pushcclosure [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:612 lua_pushcclosure [f:struct TValue.value_]"
    },
    {
     "class": "f:struct TValue.value_",
     "read": "struct GCObject *",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:79 index2value",
+    "readAt": "nhlua/lua/src/lapi.c:77 index2value",
     "written": "void *",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:618 lua_pushlightuserdata [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:649 lua_pushlightuserdata [f:struct TValue.value_]"
    },
    {
     "class": "f:struct TValue.value_",
     "read": "double",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:312 lua_isnumber",
+    "readAt": "nhlua/lua/src/lapi.c:310 lua_isnumber",
     "written": "long long",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:515 lua_pushinteger [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:532 lua_pushinteger [f:struct TValue.value_]"
    },
    {
     "class": "f:struct TValue.value_",
     "read": "double",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:312 lua_isnumber",
+    "readAt": "nhlua/lua/src/lapi.c:310 lua_isnumber",
     "written": "struct GCObject *",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:530 lua_pushlstring [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:547 lua_pushlstring [f:struct TValue.value_]"
    },
    {
     "class": "f:struct TValue.value_",
     "read": "double",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:312 lua_isnumber",
+    "readAt": "nhlua/lua/src/lapi.c:310 lua_isnumber",
     "written": "int ( *)(struct lua_State *)",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:582 lua_pushcclosure [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:612 lua_pushcclosure [f:struct TValue.value_]"
    },
    {
     "class": "f:struct TValue.value_",
     "read": "double",
-    "readAt": "lib/lua-5.4.8/src/lapi.c:312 lua_isnumber",
+    "readAt": "nhlua/lua/src/lapi.c:310 lua_isnumber",
     "written": "void *",
-    "writtenAt": "w lib/lua-5.4.8/src/lapi.c:618 lua_pushlightuserdata [f:struct TValue.value_]"
+    "writtenAt": "w nhlua/lua/src/lapi.c:649 lua_pushlightuserdata [f:struct TValue.value_]"
    }
   ],
   "escapes": [],
-  "punCount": 40,
+  "punCount": 44,
   "escapeCount": 0
  },
  "union Vardesc": {
-  "file": "lib/lua-5.4.8/src/lparser.h",
-  "line": 96,
+  "file": "nhlua/lua/src/lparser.h",
+  "line": 118,
   "members": [
-   "struct Vardesc::(unnamed at ./lparser.h:97:3) vd",
+   "struct Vardesc::(unnamed at ./lparser.h:119:3) vd",
    "struct TValue k"
   ],
-  "accesses": 22,
+  "accesses": 27,
   "classes": 1,
   "verdict": "union-cell",
   "puns": [],
   "escapes": [
-   "&.struct TValue lib/lua-5.4.8/src/lcode.c:77 const2val [d:union Vardesc]",
-   "&.struct TValue lib/lua-5.4.8/src/lparser.c:1754 localstat [d:union Vardesc]"
+   "&.struct TValue nhlua/lua/src/lcode.c:77 const2val [d:union Vardesc]",
+   "&.struct TValue nhlua/lua/src/lparser.c:1852 localstat [d:union Vardesc]"
   ],
   "punCount": 0,
   "escapeCount": 2
@@ -620,65 +605,65 @@
    "long long a_int64",
    "unsigned long long a_uint64"
   ],
-  "accesses": 760,
+  "accesses": 762,
   "classes": 101,
   "verdict": "union-cell",
   "puns": [
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "long",
     "writtenAt": "w src/botl.c:1937 s_to_anything [d:union any]"
    },
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "int",
     "writtenAt": "w src/botl.c:1940 s_to_anything [d:union any]"
    },
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "unsigned int",
     "writtenAt": "w src/botl.c:1943 s_to_anything [d:union any]"
    },
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "unsigned long",
     "writtenAt": "w src/botl.c:1946 s_to_anything [d:union any]"
    },
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "void *",
     "writtenAt": "w src/botl.c:1968 s_to_anything [d:union any]"
    },
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "struct monst *",
-    "writtenAt": "w src/timeout.c:2542 write_timer [f:struct fe.arg]"
+    "writtenAt": "w src/timeout.c:2540 write_timer [f:struct fe.arg]"
    },
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "char *",
     "writtenAt": "w src/role.c:3001 setup_algnmenu [l:setup_algnmenu::any@2984]"
    },
    {
     "class": "d:union any",
     "read": "struct obj *",
-    "readAt": "src/apply.c:2400 fig_transform",
+    "readAt": "src/apply.c:2403 fig_transform",
     "written": "char",
-    "writtenAt": "w src/pager.c:1731 do_look [l:do_look::any@1708]"
+    "writtenAt": "w src/pager.c:1739 do_look [l:do_look::any@1716]"
    }
   ],
   "escapes": [
@@ -702,30 +687,30 @@
    {
     "class": "f:struct customization_detail.content",
     "read": "struct custom_nhcolor",
-    "readAt": "src/glyphs.c:508 add_custom_nhcolor_entry",
+    "readAt": "src/glyphs.c:691 add_custom_nhcolor_entry",
     "written": "struct custom_urep",
-    "writtenAt": "w src/glyphs.c:517 add_custom_nhcolor_entry [f:struct customization_detail.content]"
+    "writtenAt": "w src/glyphs.c:700 add_custom_nhcolor_entry [f:struct customization_detail.content]"
    },
    {
     "class": "f:struct customization_detail.content",
     "read": "struct custom_nhcolor",
-    "readAt": "src/glyphs.c:508 add_custom_nhcolor_entry",
+    "readAt": "src/glyphs.c:691 add_custom_nhcolor_entry",
     "written": "struct custom_symbol",
-    "writtenAt": "w src/glyphs.c:777 purge_custom_entries [f:struct customization_detail.content]"
+    "writtenAt": "w src/glyphs.c:962 purge_custom_entries [f:struct customization_detail.content]"
    },
    {
     "class": "f:struct customization_detail.content",
     "read": "struct custom_urep",
-    "readAt": "src/glyphs.c:554 apply_customizations",
+    "readAt": "src/glyphs.c:739 apply_customizations",
     "written": "struct custom_nhcolor",
-    "writtenAt": "w src/glyphs.c:509 add_custom_nhcolor_entry [f:struct customization_detail.content]"
+    "writtenAt": "w src/glyphs.c:692 add_custom_nhcolor_entry [f:struct customization_detail.content]"
    },
    {
     "class": "f:struct customization_detail.content",
     "read": "struct custom_urep",
-    "readAt": "src/glyphs.c:554 apply_customizations",
+    "readAt": "src/glyphs.c:739 apply_customizations",
     "written": "struct custom_symbol",
-    "writtenAt": "w src/glyphs.c:777 purge_custom_entries [f:struct customization_detail.content]"
+    "writtenAt": "w src/glyphs.c:962 purge_custom_entries [f:struct customization_detail.content]"
    }
   ],
   "escapes": [],
@@ -765,7 +750,7 @@
     "read": "unsigned char",
     "readAt": "src/dig.c:1264 use_pick_axe2",
     "written": "struct nhcoord",
-    "writtenAt": "w src/sp_lev.c:602 flip_level [f:struct trap.vl]"
+    "writtenAt": "w src/sp_lev.c:619 flip_level [f:struct trap.vl]"
    },
    {
     "class": "f:struct trap.vl",
@@ -791,16 +776,16 @@
    {
     "class": "f:struct trap.vl",
     "read": "short",
-    "readAt": "src/nhlua.c:448 nhl_gettrap",
+    "readAt": "src/nhlua.c:443 nhl_gettrap",
     "written": "unsigned char",
     "writtenAt": "rw src/dig.c:1264 use_pick_axe2 [f:struct trap.vl]"
    },
    {
     "class": "f:struct trap.vl",
     "read": "short",
-    "readAt": "src/nhlua.c:448 nhl_gettrap",
+    "readAt": "src/nhlua.c:443 nhl_gettrap",
     "written": "struct nhcoord",
-    "writtenAt": "w src/sp_lev.c:602 flip_level [f:struct trap.vl]"
+    "writtenAt": "w src/sp_lev.c:619 flip_level [f:struct trap.vl]"
    }
   ],
   "escapes": [],
@@ -815,7 +800,7 @@
    "struct obj * v_ocontainer",
    "struct monst * v_ocarry"
   ],
-  "accesses": 198,
+  "accesses": 202,
   "classes": 1,
   "verdict": "union-cell",
   "puns": [
@@ -829,7 +814,7 @@
    {
     "class": "f:struct obj.v",
     "read": "struct monst *",
-    "readAt": "src/apply.c:1542 splash_lit",
+    "readAt": "src/apply.c:1545 splash_lit",
     "written": "struct obj *",
     "writtenAt": "w src/do.c:178 flooreffects [f:struct obj.v]"
    }

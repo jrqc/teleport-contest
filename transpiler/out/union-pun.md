@@ -6,175 +6,163 @@ Every other union is heap-backed (a union cell). Lua unions are heap-backed anyw
 
 | Union | Defined | Accesses | Classes | Verdict | Pun pairs | Escapes |
 |---|---|---|---|---|---|---|
-| `union <anon@lib/lua-5.4.8/src/lauxlib.h:196>` | lib/lua-5.4.8/src/lauxlib.h:196 | 3 | 1 | heap (Lua) | 0 | 3 |
-| `union <anon@lib/lua-5.4.8/src/llex.h:49>` | lib/lua-5.4.8/src/llex.h:49 | 10 | 2 | heap (Lua) | 0 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lobject.h:165>` | lib/lua-5.4.8/src/lobject.h:165 | 606 | 6 | heap (Lua) | 8 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lobject.h:391>` | lib/lua-5.4.8/src/lobject.h:391 | 23 | 1 | heap (Lua) | 2 | 1 |
-| `union <anon@lib/lua-5.4.8/src/lobject.h:483>` | lib/lua-5.4.8/src/lobject.h:483 | 0 | 0 | heap (Lua) | 0 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lobject.h:629>` | lib/lua-5.4.8/src/lobject.h:629 | 24 | 1 | heap (Lua) | 2 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lobject.h:633>` | lib/lua-5.4.8/src/lobject.h:633 | 18 | 1 | heap (Lua) | 0 | 7 |
-| `union <anon@lib/lua-5.4.8/src/lparser.h:70>` | lib/lua-5.4.8/src/lparser.h:70 | 129 | 1 | heap (Lua) | 30 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lstate.h:181>` | lib/lua-5.4.8/src/lstate.h:181 | 124 | 1 | heap (Lua) | 2 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lstate.h:193>` | lib/lua-5.4.8/src/lstate.h:193 | 12 | 1 | heap (Lua) | 2 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lstrlib.c:1409>` | lib/lua-5.4.8/src/lstrlib.c:1409 | 3 | 1 | heap (Lua) | 0 | 0 |
-| `union <anon@lib/lua-5.4.8/src/lstrlib.c:1490>` | lib/lua-5.4.8/src/lstrlib.c:1490 | 0 | 0 | heap (Lua) | 0 | 0 |
-| `union Closure` | lib/lua-5.4.8/src/lobject.h:661 | 44 | 2 | heap (Lua) | 0 | 36 |
-| `union GCUnion` | lib/lua-5.4.8/src/lstate.h:353 | 251 | 1 | heap (Lua) | 0 | 251 |
-| `union Node` | lib/lua-5.4.8/src/lobject.h:699 | 66 | 2 | heap (Lua) | 0 | 25 |
-| `union StackValue` | lib/lua-5.4.8/src/lobject.h:148 | 320 | 1 | heap (Lua) | 0 | 316 |
-| `union UValue` | lib/lua-5.4.8/src/lobject.h:449 | 4 | 1 | heap (Lua) | 0 | 4 |
-| `union Value` | lib/lua-5.4.8/src/lobject.h:49 | 427 | 2 | heap (Lua) | 40 | 0 |
-| `union Vardesc` | lib/lua-5.4.8/src/lparser.h:96 | 22 | 1 | heap (Lua) | 0 | 2 |
-| `union any` | include/wintype.h:11 | 760 | 101 | union-cell | 496 | 1 |
+| `union <anon@nhlua/lua/src/lauxlib.h:190>` | nhlua/lua/src/lauxlib.h:190 | 3 | 1 | union-cell | 0 | 3 |
+| `union <anon@nhlua/lua/src/llex.h:49>` | nhlua/lua/src/llex.h:49 | 11 | 2 | object | 0 | 0 |
+| `union <anon@nhlua/lua/src/lobject.h:165>` | nhlua/lua/src/lobject.h:165 | 627 | 6 | union-cell | 8 | 0 |
+| `union <anon@nhlua/lua/src/lobject.h:411>` | nhlua/lua/src/lobject.h:411 | 28 | 1 | union-cell | 2 | 1 |
+| `union <anon@nhlua/lua/src/lobject.h:516>` | nhlua/lua/src/lobject.h:516 | 0 | 0 | object | 0 | 0 |
+| `union <anon@nhlua/lua/src/lobject.h:682>` | nhlua/lua/src/lobject.h:682 | 24 | 1 | union-cell | 2 | 0 |
+| `union <anon@nhlua/lua/src/lobject.h:686>` | nhlua/lua/src/lobject.h:686 | 18 | 1 | union-cell | 0 | 7 |
+| `union <anon@nhlua/lua/src/lparser.h:80>` | nhlua/lua/src/lparser.h:80 | 146 | 1 | union-cell | 30 | 0 |
+| `union <anon@nhlua/lua/src/lstate.h:191>` | nhlua/lua/src/lstate.h:191 | 127 | 1 | union-cell | 2 | 0 |
+| `union <anon@nhlua/lua/src/lstate.h:203>` | nhlua/lua/src/lstate.h:203 | 8 | 1 | object | 0 | 0 |
+| `union <anon@nhlua/lua/src/lstrlib.c:1419>` | nhlua/lua/src/lstrlib.c:1419 | 3 | 1 | object | 0 | 0 |
+| `union <anon@nhlua/lua/src/lstrlib.c:1500>` | nhlua/lua/src/lstrlib.c:1500 | 0 | 0 | object | 0 | 0 |
+| `union <anon@nhlua/lua/src/ltable.c:57>` | nhlua/lua/src/ltable.c:57 | 3 | 1 | object | 0 | 0 |
+| `union Closure` | nhlua/lua/src/lobject.h:714 | 46 | 1 | union-cell | 0 | 38 |
+| `union GCUnion` | nhlua/lua/src/lstate.h:394 | 0 | 0 | object | 0 | 0 |
+| `union Node` | nhlua/lua/src/lobject.h:752 | 70 | 2 | union-cell | 0 | 26 |
+| `union StackValue` | nhlua/lua/src/lobject.h:148 | 338 | 1 | union-cell | 0 | 334 |
+| `union UValue` | nhlua/lua/src/lobject.h:482 | 4 | 1 | union-cell | 0 | 4 |
+| `union Value` | nhlua/lua/src/lobject.h:49 | 457 | 3 | union-cell | 44 | 0 |
+| `union Vardesc` | nhlua/lua/src/lparser.h:118 | 27 | 1 | union-cell | 0 | 2 |
+| `union any` | include/wintype.h:11 | 762 | 101 | union-cell | 496 | 1 |
 | `union customization_content` | include/sym.h:153 | 27 | 1 | union-cell | 4 | 0 |
 | `union str_or_len` | include/hack.h:93 | 33 | 4 | object | 0 | 0 |
 | `union vlaunchinfo` | include/trap.h:11 | 37 | 1 | union-cell | 6 | 0 |
-| `union vptrs` | include/obj.h:17 | 198 | 1 | union-cell | 2 | 0 |
+| `union vptrs` | include/obj.h:17 | 202 | 1 | union-cell | 2 | 0 |
 
 ## Evidence (first pun pairs and escapes per union)
 
-### `union <anon@lib/lua-5.4.8/src/lauxlib.h:196>` (Lua)
+### `union <anon@nhlua/lua/src/lauxlib.h:190>`
 
-- address escapes: &.char[1024] lib/lua-5.4.8/src/lauxlib.c:559 prepbuffsize [f:struct luaL_Buffer.init]
-- address escapes: &.char[1024] lib/lua-5.4.8/src/lauxlib.c:601 luaL_pushresult [f:struct luaL_Buffer.init]
-- address escapes: &.char[1024] lib/lua-5.4.8/src/lauxlib.c:635 luaL_buffinit [f:struct luaL_Buffer.init]
+- address escapes: &.char[1024] nhlua/lua/src/lauxlib.c:586 prepbuffsize [f:struct luaL_Buffer.init]
+- address escapes: &.char[1024] nhlua/lua/src/lauxlib.c:627 luaL_pushresult [f:struct luaL_Buffer.init]
+- address escapes: &.char[1024] nhlua/lua/src/lauxlib.c:676 luaL_buffinit [f:struct luaL_Buffer.init]
 
-### `union <anon@lib/lua-5.4.8/src/lobject.h:165>` (Lua)
+### `union <anon@nhlua/lua/src/lobject.h:165>`
 
-- read `union StackValue *` at lib/lua-5.4.8/src/lapi.c:63 index2value, written `long` (w lib/lua-5.4.8/src/ldo.c:171 relstack [f:struct CallInfo.func]); class `f:struct CallInfo.func`
-- read `long` at lib/lua-5.4.8/src/ldo.c:188 correctstack, written `union StackValue *` (w lib/lua-5.4.8/src/ldo.c:188 correctstack [f:struct CallInfo.func]); class `f:struct CallInfo.func`
-- read `union StackValue *` at lib/lua-5.4.8/src/lapi.c:65 index2value, written `long` (w lib/lua-5.4.8/src/ldo.c:165 relstack [f:struct lua_State.top]); class `f:struct lua_State.top`
-- read `long` at lib/lua-5.4.8/src/ldo.c:182 correctstack, written `union StackValue *` (rw lib/lua-5.4.8/src/lapi.c:135 lua_xmove [f:struct lua_State.top]); class `f:struct lua_State.top`
-- read `union StackValue *` at lib/lua-5.4.8/src/lapi.c:121 lua_checkstack, written `long` (w lib/lua-5.4.8/src/ldo.c:170 relstack [f:struct CallInfo.top]); class `f:struct CallInfo.top`
-- read `long` at lib/lua-5.4.8/src/ldo.c:187 correctstack, written `union StackValue *` (w lib/lua-5.4.8/src/lapi.c:122 lua_checkstack [f:struct CallInfo.top]); class `f:struct CallInfo.top`
-- read `union StackValue *` at lib/lua-5.4.8/src/lapi.c:200 lua_settop, written `long` (w lib/lua-5.4.8/src/ldo.c:166 relstack [f:struct lua_State.tbclist]); class `f:struct lua_State.tbclist`
-- read `long` at lib/lua-5.4.8/src/ldo.c:183 correctstack, written `union StackValue *` (w lib/lua-5.4.8/src/ldo.c:183 correctstack [f:struct lua_State.tbclist]); class `f:struct lua_State.tbclist`
+- read `union StackValue *` at nhlua/lua/src/lapi.c:61 index2value, written `long` (w nhlua/lua/src/ldo.c:269 relstack [f:struct CallInfo.func]); class `f:struct CallInfo.func`
+- read `long` at nhlua/lua/src/ldo.c:287 correctstack, written `union StackValue *` (w nhlua/lua/src/ldo.c:287 correctstack [f:struct CallInfo.func]); class `f:struct CallInfo.func`
+- read `union StackValue *` at nhlua/lua/src/lapi.c:63 index2value, written `long` (w nhlua/lua/src/ldo.c:263 relstack [f:struct lua_State.top]); class `f:struct lua_State.top`
+- read `long` at nhlua/lua/src/ldo.c:281 correctstack, written `union StackValue *` (rw nhlua/lua/src/lapi.c:133 lua_xmove [f:struct lua_State.top]); class `f:struct lua_State.top`
+- read `union StackValue *` at nhlua/lua/src/lapi.c:119 lua_checkstack, written `long` (w nhlua/lua/src/ldo.c:268 relstack [f:struct CallInfo.top]); class `f:struct CallInfo.top`
+- read `long` at nhlua/lua/src/ldo.c:286 correctstack, written `union StackValue *` (w nhlua/lua/src/lapi.c:120 lua_checkstack [f:struct CallInfo.top]); class `f:struct CallInfo.top`
+- read `union StackValue *` at nhlua/lua/src/lapi.c:197 lua_settop, written `long` (w nhlua/lua/src/ldo.c:264 relstack [f:struct lua_State.tbclist]); class `f:struct lua_State.tbclist`
+- read `long` at nhlua/lua/src/ldo.c:282 correctstack, written `union StackValue *` (w nhlua/lua/src/ldo.c:282 correctstack [f:struct lua_State.tbclist]); class `f:struct lua_State.tbclist`
 
-### `union <anon@lib/lua-5.4.8/src/lobject.h:391>` (Lua)
+### `union <anon@nhlua/lua/src/lobject.h:411>`
 
-- read `unsigned long` at lib/lua-5.4.8/src/lapi.c:420 lua_tolstring, written `struct TString *` (w lib/lua-5.4.8/src/lstring.c:72 tablerehash [f:struct TString.u]); class `f:struct TString.u`
-- read `struct TString *` at lib/lua-5.4.8/src/lstring.c:70 tablerehash, written `unsigned long` (w lib/lua-5.4.8/src/lstring.c:159 luaS_createlngstrobj [f:struct TString.u]); class `f:struct TString.u`
-- address escapes: &.struct TString * lib/lua-5.4.8/src/lstring.c:169 luaS_remove [f:struct TString.u]
+- read `unsigned long` at nhlua/lua/src/lapi.c:431 lua_tolstring, written `struct TString *` (w nhlua/lua/src/lstring.c:82 tablerehash [f:struct TString.u]); class `f:struct TString.u`
+- read `struct TString *` at nhlua/lua/src/lstring.c:80 tablerehash, written `unsigned long` (w nhlua/lua/src/lstring.c:182 luaS_createlngstrobj [f:struct TString.u]); class `f:struct TString.u`
+- address escapes: &.struct TString * nhlua/lua/src/lstring.c:194 luaS_remove [f:struct TString.u]
 
-### `union <anon@lib/lua-5.4.8/src/lobject.h:629>` (Lua)
+### `union <anon@nhlua/lua/src/lobject.h:682>`
 
-- read `struct TValue *` at lib/lua-5.4.8/src/lapi.c:1101 lua_load, written `long` (w lib/lua-5.4.8/src/ldo.c:168 relstack [f:struct UpVal.v]); class `f:struct UpVal.v`
-- read `long` at lib/lua-5.4.8/src/ldo.c:185 correctstack, written `struct TValue *` (w lib/lua-5.4.8/src/ldo.c:185 correctstack [f:struct UpVal.v]); class `f:struct UpVal.v`
+- read `struct TValue *` at nhlua/lua/src/lapi.c:1136 lua_load, written `long` (w nhlua/lua/src/ldo.c:266 relstack [f:struct UpVal.v]); class `f:struct UpVal.v`
+- read `long` at nhlua/lua/src/ldo.c:284 correctstack, written `struct TValue *` (w nhlua/lua/src/ldo.c:284 correctstack [f:struct UpVal.v]); class `f:struct UpVal.v`
 
-### `union <anon@lib/lua-5.4.8/src/lobject.h:633>` (Lua)
+### `union <anon@nhlua/lua/src/lobject.h:686>`
 
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lfunc.c:53 luaF_initupvals [f:struct UpVal.u]
-- address escapes: &.struct UpVal::(unnamed at ./lobject.h:634:5) lib/lua-5.4.8/src/lfunc.c:73 newupval [f:struct UpVal.u]
-- address escapes: &.struct UpVal::(unnamed at ./lobject.h:634:5) lib/lua-5.4.8/src/lfunc.c:95 luaF_findupval [f:struct UpVal.u]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lfunc.c:197 luaF_closeupval [f:struct UpVal.u]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lgc.c:306 reallymarkobject [f:struct UpVal.u]
+- address escapes: &.struct TValue nhlua/lua/src/lfunc.c:53 luaF_initupvals [f:struct UpVal.u]
+- address escapes: &.struct UpVal::(unnamed at ./lobject.h:687:5) nhlua/lua/src/lfunc.c:73 newupval [f:struct UpVal.u]
+- address escapes: &.struct UpVal::(unnamed at ./lobject.h:687:5) nhlua/lua/src/lfunc.c:95 luaF_findupval [f:struct UpVal.u]
+- address escapes: &.struct TValue nhlua/lua/src/lfunc.c:200 luaF_closeupval [f:struct UpVal.u]
+- address escapes: &.struct TValue nhlua/lua/src/lgc.c:349 reallymarkobject [f:struct UpVal.u]
 
-### `union <anon@lib/lua-5.4.8/src/lparser.h:70>` (Lua)
+### `union <anon@nhlua/lua/src/lparser.h:80>`
 
-- read `long long` at lib/lua-5.4.8/src/lcode.c:62 tonumeral, written `double` (w lib/lua-5.4.8/src/lcode.c:699 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
-- read `long long` at lib/lua-5.4.8/src/lcode.c:62 tonumeral, written `struct TString *` (w lib/lua-5.4.8/src/lcode.c:711 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
-- read `long long` at lib/lua-5.4.8/src/lcode.c:62 tonumeral, written `int` (w lib/lua-5.4.8/src/lcode.c:740 str2K [f:struct expdesc.u]); class `f:struct expdesc.u`
-- read `long long` at lib/lua-5.4.8/src/lcode.c:62 tonumeral, written `struct expdesc::(unnamed at ./lparser.h:75:5)` (w lib/lua-5.4.8/src/lcode.c:1290 luaK_indexed [f:struct expdesc.u]); class `f:struct expdesc.u`
-- read `long long` at lib/lua-5.4.8/src/lcode.c:62 tonumeral, written `struct expdesc::(unnamed at ./lparser.h:79:5)` (w lib/lua-5.4.8/src/lparser.c:269 init_var [f:struct expdesc.u]); class `f:struct expdesc.u`
-- read `double` at lib/lua-5.4.8/src/lcode.c:65 tonumeral, written `long long` (w lib/lua-5.4.8/src/lcode.c:696 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
-- read `double` at lib/lua-5.4.8/src/lcode.c:65 tonumeral, written `struct TString *` (w lib/lua-5.4.8/src/lcode.c:711 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
-- read `double` at lib/lua-5.4.8/src/lcode.c:65 tonumeral, written `int` (w lib/lua-5.4.8/src/lcode.c:740 str2K [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `long long` at nhlua/lua/src/lcode.c:62 tonumeral, written `double` (w nhlua/lua/src/lcode.c:734 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `long long` at nhlua/lua/src/lcode.c:62 tonumeral, written `struct TString *` (w nhlua/lua/src/lcode.c:746 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `long long` at nhlua/lua/src/lcode.c:62 tonumeral, written `int` (w nhlua/lua/src/lcode.c:776 str2K [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `long long` at nhlua/lua/src/lcode.c:62 tonumeral, written `struct expdesc::(unnamed at ./lparser.h:85:5)` (w nhlua/lua/src/lcode.c:1346 fillidxk [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `long long` at nhlua/lua/src/lcode.c:62 tonumeral, written `struct expdesc::(unnamed at ./lparser.h:91:5)` (w nhlua/lua/src/lparser.c:276 init_var [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `double` at nhlua/lua/src/lcode.c:65 tonumeral, written `long long` (w nhlua/lua/src/lcode.c:731 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `double` at nhlua/lua/src/lcode.c:65 tonumeral, written `struct TString *` (w nhlua/lua/src/lcode.c:746 const2exp [f:struct expdesc.u]); class `f:struct expdesc.u`
+- read `double` at nhlua/lua/src/lcode.c:65 tonumeral, written `int` (w nhlua/lua/src/lcode.c:776 str2K [f:struct expdesc.u]); class `f:struct expdesc.u`
 
-### `union <anon@lib/lua-5.4.8/src/lstate.h:181>` (Lua)
+### `union <anon@nhlua/lua/src/lstate.h:191>`
 
-- read `struct CallInfo::(unnamed at ./lstate.h:187:5)` at lib/lua-5.4.8/src/lapi.c:1078 lua_pcallk, written `struct CallInfo::(unnamed at ./lstate.h:182:5)` (w lib/lua-5.4.8/src/ldebug.c:120 settraps [f:struct CallInfo.u]); class `f:struct CallInfo.u`
-- read `struct CallInfo::(unnamed at ./lstate.h:182:5)` at lib/lua-5.4.8/src/ldebug.c:46 currentpc, written `struct CallInfo::(unnamed at ./lstate.h:187:5)` (w lib/lua-5.4.8/src/lapi.c:1015 lua_callk [f:struct CallInfo.u]); class `f:struct CallInfo.u`
+- read `struct CallInfo::(unnamed at ./lstate.h:197:5)` at nhlua/lua/src/lapi.c:1111 lua_pcallk, written `struct CallInfo::(unnamed at ./lstate.h:192:5)` (w nhlua/lua/src/ldebug.c:119 settraps [f:struct CallInfo.u]); class `f:struct CallInfo.u`
+- read `struct CallInfo::(unnamed at ./lstate.h:192:5)` at nhlua/lua/src/ldebug.c:45 currentpc, written `struct CallInfo::(unnamed at ./lstate.h:197:5)` (w nhlua/lua/src/lapi.c:1048 lua_callk [f:struct CallInfo.u]); class `f:struct CallInfo.u`
 
-### `union <anon@lib/lua-5.4.8/src/lstate.h:193>` (Lua)
+### `union Closure`
 
-- read `struct CallInfo::(unnamed at ./lstate.h:197:5)` at lib/lua-5.4.8/src/ldebug.c:373 auxgetinfo, written `int` (w lib/lua-5.4.8/src/lapi.c:1071 lua_pcallk [f:struct CallInfo.u2]); class `f:struct CallInfo.u2`
-- read `int` at lib/lua-5.4.8/src/ldo.c:687 finishpcallk, written `struct CallInfo::(unnamed at ./lstate.h:197:5)` (w lib/lua-5.4.8/src/ldo.c:349 luaD_hook [f:struct CallInfo.u2]); class `f:struct CallInfo.u2`
+- address escapes: &.struct CClosure nhlua/lua/src/lapi.c:77 index2value [d:union Closure]
+- address escapes: &.struct CClosure nhlua/lua/src/lapi.c:261 lua_copy [d:union Closure]
+- address escapes: &.struct CClosure nhlua/lua/src/lapi.c:459 lua_tocfunction [d:union Closure]
+- address escapes: &.struct LClosure nhlua/lua/src/lapi.c:1130 lua_load [d:union Closure]
+- address escapes: &.struct LClosure nhlua/lua/src/lapi.c:1156 lua_dump [d:union Closure]
 
-### `union Closure` (Lua)
+### `union Node`
 
-- address escapes: &.struct CClosure lib/lua-5.4.8/src/lapi.c:79 index2value [f:union GCUnion.cl]
-- address escapes: &.struct CClosure lib/lua-5.4.8/src/lapi.c:263 lua_copy [f:union GCUnion.cl]
-- address escapes: &.struct CClosure lib/lua-5.4.8/src/lapi.c:442 lua_tocfunction [f:union GCUnion.cl]
-- address escapes: &.struct LClosure lib/lua-5.4.8/src/lapi.c:1096 lua_load [f:union GCUnion.cl]
-- address escapes: &.struct LClosure lib/lua-5.4.8/src/lapi.c:1117 lua_dump [f:union GCUnion.cl]
+- address escapes: &.struct TValue nhlua/lua/src/lgc.c:493 traverseweakvalue [d:union Node]
+- address escapes: &.struct TValue nhlua/lua/src/lgc.c:498 traverseweakvalue [d:union Node]
+- address escapes: &.struct TValue nhlua/lua/src/lgc.c:551 traverseephemeron [d:union Node]
+- address escapes: &.struct TValue nhlua/lua/src/lgc.c:555 traverseephemeron [d:union Node]
+- address escapes: &.struct TValue nhlua/lua/src/lgc.c:558 traverseephemeron [d:union Node]
 
-### `union GCUnion` (Lua)
+### `union StackValue`
 
-- address escapes: &.union Closure lib/lua-5.4.8/src/lapi.c:79 index2value [d:union GCUnion]
-- address escapes: &.union Closure lib/lua-5.4.8/src/lapi.c:263 lua_copy [d:union GCUnion]
-- address escapes: &.struct GCObject lib/lua-5.4.8/src/lapi.c:263 lua_copy [d:union GCUnion]
-- address escapes: &.struct TString lib/lua-5.4.8/src/lapi.c:420 lua_tolstring [d:union GCUnion]
-- address escapes: &.struct TString lib/lua-5.4.8/src/lapi.c:422 lua_tolstring [d:union GCUnion]
+- address escapes: &.struct TValue nhlua/lua/src/lapi.c:64 index2value [d:union StackValue]
+- address escapes: &.struct TValue nhlua/lua/src/lapi.c:69 index2value [d:union StackValue]
+- address escapes: &.struct TValue nhlua/lua/src/lapi.c:76 index2value [d:union StackValue]
+- address escapes: &.struct TValue nhlua/lua/src/lapi.c:77 index2value [d:union StackValue]
+- address escapes: &.struct TValue nhlua/lua/src/lapi.c:135 lua_xmove [d:union StackValue]
 
-### `union Node` (Lua)
+### `union UValue`
 
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lgc.c:452 traverseweakvalue [d:union Node]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lgc.c:457 traverseweakvalue [d:union Node]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lgc.c:498 traverseephemeron [d:union Node]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lgc.c:502 traverseephemeron [d:union Node]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lgc.c:505 traverseephemeron [d:union Node]
+- address escapes: &.struct TValue nhlua/lua/src/lapi.c:843 lua_getiuservalue [f:struct Udata.uv]
+- address escapes: &.struct TValue nhlua/lua/src/lapi.c:1014 lua_setiuservalue [f:struct Udata.uv]
+- address escapes: &.struct TValue nhlua/lua/src/lgc.c:635 traverseudata [f:struct Udata.uv]
+- address escapes: &.struct TValue nhlua/lua/src/lstring.c:298 luaS_newudata [f:struct Udata.uv]
 
-### `union StackValue` (Lua)
+### `union Value`
 
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lapi.c:66 index2value [d:union StackValue]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lapi.c:71 index2value [d:union StackValue]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lapi.c:78 index2value [d:union StackValue]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lapi.c:79 index2value [d:union StackValue]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lapi.c:137 lua_xmove [d:union StackValue]
+- read `struct GCObject *` at nhlua/lua/src/lapi.c:77 index2value, written `double` (w nhlua/lua/src/lapi.c:524 lua_pushnumber [f:struct TValue.value_]); class `f:struct TValue.value_`
+- read `struct GCObject *` at nhlua/lua/src/lapi.c:77 index2value, written `long long` (w nhlua/lua/src/lapi.c:532 lua_pushinteger [f:struct TValue.value_]); class `f:struct TValue.value_`
+- read `struct GCObject *` at nhlua/lua/src/lapi.c:77 index2value, written `int ( *)(struct lua_State *)` (w nhlua/lua/src/lapi.c:612 lua_pushcclosure [f:struct TValue.value_]); class `f:struct TValue.value_`
+- read `struct GCObject *` at nhlua/lua/src/lapi.c:77 index2value, written `void *` (w nhlua/lua/src/lapi.c:649 lua_pushlightuserdata [f:struct TValue.value_]); class `f:struct TValue.value_`
+- read `double` at nhlua/lua/src/lapi.c:310 lua_isnumber, written `long long` (w nhlua/lua/src/lapi.c:532 lua_pushinteger [f:struct TValue.value_]); class `f:struct TValue.value_`
+- read `double` at nhlua/lua/src/lapi.c:310 lua_isnumber, written `struct GCObject *` (w nhlua/lua/src/lapi.c:547 lua_pushlstring [f:struct TValue.value_]); class `f:struct TValue.value_`
+- read `double` at nhlua/lua/src/lapi.c:310 lua_isnumber, written `int ( *)(struct lua_State *)` (w nhlua/lua/src/lapi.c:612 lua_pushcclosure [f:struct TValue.value_]); class `f:struct TValue.value_`
+- read `double` at nhlua/lua/src/lapi.c:310 lua_isnumber, written `void *` (w nhlua/lua/src/lapi.c:649 lua_pushlightuserdata [f:struct TValue.value_]); class `f:struct TValue.value_`
 
-### `union UValue` (Lua)
+### `union Vardesc`
 
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lapi.c:813 lua_getiuservalue [f:struct Udata.uv]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lapi.c:983 lua_setiuservalue [f:struct Udata.uv]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lgc.c:569 traverseudata [f:struct Udata.uv]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lstring.c:271 luaS_newudata [f:struct Udata.uv]
-
-### `union Value` (Lua)
-
-- read `struct GCObject *` at lib/lua-5.4.8/src/lapi.c:79 index2value, written `double` (w lib/lua-5.4.8/src/lapi.c:507 lua_pushnumber [f:struct TValue.value_]); class `f:struct TValue.value_`
-- read `struct GCObject *` at lib/lua-5.4.8/src/lapi.c:79 index2value, written `long long` (w lib/lua-5.4.8/src/lapi.c:515 lua_pushinteger [f:struct TValue.value_]); class `f:struct TValue.value_`
-- read `struct GCObject *` at lib/lua-5.4.8/src/lapi.c:79 index2value, written `int ( *)(struct lua_State *)` (w lib/lua-5.4.8/src/lapi.c:582 lua_pushcclosure [f:struct TValue.value_]); class `f:struct TValue.value_`
-- read `struct GCObject *` at lib/lua-5.4.8/src/lapi.c:79 index2value, written `void *` (w lib/lua-5.4.8/src/lapi.c:618 lua_pushlightuserdata [f:struct TValue.value_]); class `f:struct TValue.value_`
-- read `double` at lib/lua-5.4.8/src/lapi.c:312 lua_isnumber, written `long long` (w lib/lua-5.4.8/src/lapi.c:515 lua_pushinteger [f:struct TValue.value_]); class `f:struct TValue.value_`
-- read `double` at lib/lua-5.4.8/src/lapi.c:312 lua_isnumber, written `struct GCObject *` (w lib/lua-5.4.8/src/lapi.c:530 lua_pushlstring [f:struct TValue.value_]); class `f:struct TValue.value_`
-- read `double` at lib/lua-5.4.8/src/lapi.c:312 lua_isnumber, written `int ( *)(struct lua_State *)` (w lib/lua-5.4.8/src/lapi.c:582 lua_pushcclosure [f:struct TValue.value_]); class `f:struct TValue.value_`
-- read `double` at lib/lua-5.4.8/src/lapi.c:312 lua_isnumber, written `void *` (w lib/lua-5.4.8/src/lapi.c:618 lua_pushlightuserdata [f:struct TValue.value_]); class `f:struct TValue.value_`
-
-### `union Vardesc` (Lua)
-
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lcode.c:77 const2val [d:union Vardesc]
-- address escapes: &.struct TValue lib/lua-5.4.8/src/lparser.c:1754 localstat [d:union Vardesc]
+- address escapes: &.struct TValue nhlua/lua/src/lcode.c:77 const2val [d:union Vardesc]
+- address escapes: &.struct TValue nhlua/lua/src/lparser.c:1852 localstat [d:union Vardesc]
 
 ### `union any`
 
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `long` (w src/botl.c:1937 s_to_anything [d:union any]); class `d:union any`
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `int` (w src/botl.c:1940 s_to_anything [d:union any]); class `d:union any`
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `unsigned int` (w src/botl.c:1943 s_to_anything [d:union any]); class `d:union any`
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `unsigned long` (w src/botl.c:1946 s_to_anything [d:union any]); class `d:union any`
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `void *` (w src/botl.c:1968 s_to_anything [d:union any]); class `d:union any`
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `struct monst *` (w src/timeout.c:2542 write_timer [f:struct fe.arg]); class `d:union any`
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `char *` (w src/role.c:3001 setup_algnmenu [l:setup_algnmenu::any@2984]); class `d:union any`
-- read `struct obj *` at src/apply.c:2400 fig_transform, written `char` (w src/pager.c:1731 do_look [l:do_look::any@1708]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `long` (w src/botl.c:1937 s_to_anything [d:union any]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `int` (w src/botl.c:1940 s_to_anything [d:union any]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `unsigned int` (w src/botl.c:1943 s_to_anything [d:union any]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `unsigned long` (w src/botl.c:1946 s_to_anything [d:union any]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `void *` (w src/botl.c:1968 s_to_anything [d:union any]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `struct monst *` (w src/timeout.c:2540 write_timer [f:struct fe.arg]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `char *` (w src/role.c:3001 setup_algnmenu [l:setup_algnmenu::any@2984]); class `d:union any`
+- read `struct obj *` at src/apply.c:2403 fig_transform, written `char` (w src/pager.c:1739 do_look [l:do_look::any@1716]); class `d:union any`
 - address escapes: &.unsigned long src/botl.c:1611 eval_notify_windowport_field [f:struct istat_s.a]
 
 ### `union customization_content`
 
-- read `struct custom_nhcolor` at src/glyphs.c:508 add_custom_nhcolor_entry, written `struct custom_urep` (w src/glyphs.c:517 add_custom_nhcolor_entry [f:struct customization_detail.content]); class `f:struct customization_detail.content`
-- read `struct custom_nhcolor` at src/glyphs.c:508 add_custom_nhcolor_entry, written `struct custom_symbol` (w src/glyphs.c:777 purge_custom_entries [f:struct customization_detail.content]); class `f:struct customization_detail.content`
-- read `struct custom_urep` at src/glyphs.c:554 apply_customizations, written `struct custom_nhcolor` (w src/glyphs.c:509 add_custom_nhcolor_entry [f:struct customization_detail.content]); class `f:struct customization_detail.content`
-- read `struct custom_urep` at src/glyphs.c:554 apply_customizations, written `struct custom_symbol` (w src/glyphs.c:777 purge_custom_entries [f:struct customization_detail.content]); class `f:struct customization_detail.content`
+- read `struct custom_nhcolor` at src/glyphs.c:691 add_custom_nhcolor_entry, written `struct custom_urep` (w src/glyphs.c:700 add_custom_nhcolor_entry [f:struct customization_detail.content]); class `f:struct customization_detail.content`
+- read `struct custom_nhcolor` at src/glyphs.c:691 add_custom_nhcolor_entry, written `struct custom_symbol` (w src/glyphs.c:962 purge_custom_entries [f:struct customization_detail.content]); class `f:struct customization_detail.content`
+- read `struct custom_urep` at src/glyphs.c:739 apply_customizations, written `struct custom_nhcolor` (w src/glyphs.c:692 add_custom_nhcolor_entry [f:struct customization_detail.content]); class `f:struct customization_detail.content`
+- read `struct custom_urep` at src/glyphs.c:739 apply_customizations, written `struct custom_symbol` (w src/glyphs.c:962 purge_custom_entries [f:struct customization_detail.content]); class `f:struct customization_detail.content`
 
 ### `union vlaunchinfo`
 
-- read `unsigned char` at src/dig.c:1264 use_pick_axe2, written `struct nhcoord` (w src/sp_lev.c:602 flip_level [f:struct trap.vl]); class `f:struct trap.vl`
+- read `unsigned char` at src/dig.c:1264 use_pick_axe2, written `struct nhcoord` (w src/sp_lev.c:619 flip_level [f:struct trap.vl]); class `f:struct trap.vl`
 - read `unsigned char` at src/dig.c:1264 use_pick_axe2, written `short` (w src/trap.c:506 maketrap [f:struct trap.vl]); class `f:struct trap.vl`
 - read `struct nhcoord` at src/hack.c:606 moverock_core, written `unsigned char` (rw src/dig.c:1264 use_pick_axe2 [f:struct trap.vl]); class `f:struct trap.vl`
 - read `struct nhcoord` at src/hack.c:606 moverock_core, written `short` (w src/trap.c:506 maketrap [f:struct trap.vl]); class `f:struct trap.vl`
-- read `short` at src/nhlua.c:448 nhl_gettrap, written `unsigned char` (rw src/dig.c:1264 use_pick_axe2 [f:struct trap.vl]); class `f:struct trap.vl`
-- read `short` at src/nhlua.c:448 nhl_gettrap, written `struct nhcoord` (w src/sp_lev.c:602 flip_level [f:struct trap.vl]); class `f:struct trap.vl`
+- read `short` at src/nhlua.c:443 nhl_gettrap, written `unsigned char` (rw src/dig.c:1264 use_pick_axe2 [f:struct trap.vl]); class `f:struct trap.vl`
+- read `short` at src/nhlua.c:443 nhl_gettrap, written `struct nhcoord` (w src/sp_lev.c:619 flip_level [f:struct trap.vl]); class `f:struct trap.vl`
 
 ### `union vptrs`
 
 - read `struct obj *` at src/apply.c:262 its_dead, written `struct monst *` (w src/mkobj.c:661 replace_object [f:struct obj.v]); class `f:struct obj.v`
-- read `struct monst *` at src/apply.c:1542 splash_lit, written `struct obj *` (w src/do.c:178 flooreffects [f:struct obj.v]); class `f:struct obj.v`
+- read `struct monst *` at src/apply.c:1545 splash_lit, written `struct obj *` (w src/do.c:178 flooreffects [f:struct obj.v]); class `f:struct obj.v`
 

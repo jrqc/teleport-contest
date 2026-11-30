@@ -1,111 +1,111 @@
 {
  "generated": "transpiler/analysis/aggregate.mjs",
  "translationUnits": {
-  "total": 172,
-  "nethack": 140,
+  "total": 173,
+  "nethack": 141,
   "lua": 32
  },
  "lines": [
   {
    "label": "src/*.c (game core, linked)",
-   "files": 130,
-   "lines": 250645,
+   "files": 131,
+   "lines": 252561,
    "how": "full"
   },
   {
    "label": "include/*.h",
-   "files": 90,
-   "lines": 31071,
+   "files": 96,
+   "lines": 32311,
    "how": "full"
   },
   {
    "label": "win/tty/*.c (linked)",
    "files": 4,
-   "lines": 8445,
+   "lines": 8532,
    "how": "full"
   },
   {
    "label": "sys/unix + sys/share (linked)",
    "files": 6,
-   "lines": 2416,
+   "lines": 2407,
    "how": "full"
   },
   {
    "label": "Lua 5.4.8 *.c (liblua.a: core + libs)",
-   "files": 32,
-   "lines": 23274,
+   "files": 0,
+   "lines": 0,
    "how": "full"
   },
   {
-   "label": "Lua 5.4.8 *.h",
+   "label": "Lua *.h",
    "files": 27,
-   "lines": 5436,
+   "lines": 5781,
    "how": "full"
   },
   {
    "label": "dat/*.lua (level/dungeon scripts)",
    "files": 131,
-   "lines": 17223,
+   "lines": 17373,
    "how": "data + RNG scan"
   }
  ],
  "functions": {
   "nethack": {
-   "definitions": 5533,
-   "static": 2102,
-   "variadic": 23,
-   "withGoto": 172,
-   "gotos": 536,
-   "labels": 232,
-   "withStaticLocals": 349,
-   "staticLocals": 525,
-   "switches": 677,
+   "definitions": 6689,
+   "static": 2875,
+   "variadic": 29,
+   "withGoto": 181,
+   "gotos": 655,
+   "labels": 333,
+   "withStaticLocals": 368,
+   "staticLocals": 555,
+   "switches": 778,
    "returnsStructByValue": 0,
-   "directCallSites": 60728,
-   "indirectCallSites": 1671
+   "directCallSites": 65711,
+   "indirectCallSites": 1700
   },
   "lua": {
-   "definitions": 1059,
-   "static": 721,
-   "variadic": 5,
-   "withGoto": 8,
-   "gotos": 117,
-   "labels": 99,
-   "withStaticLocals": 15,
-   "staticLocals": 20,
-   "switches": 89,
+   "definitions": 0,
+   "static": 0,
+   "variadic": 0,
+   "withGoto": 0,
+   "gotos": 0,
+   "labels": 0,
+   "withStaticLocals": 0,
+   "staticLocals": 0,
+   "switches": 0,
    "returnsStructByValue": 0,
-   "directCallSites": 4516,
-   "indirectCallSites": 17
+   "directCallSites": 0,
+   "indirectCallSites": 0
   }
  },
  "globals": {
   "definitions": {
-   "nethack": 827,
-   "lua": 32
+   "nethack": 865,
+   "lua": 0
   },
-  "staticLocals": 545
+  "staticLocals": 555
  },
  "records": {
-  "total": 427,
-  "structs": 404,
-  "unions": 23,
+  "total": 432,
+  "structs": 408,
+  "unions": 24,
   "withBitfields": 27,
   "bitfields": 241,
-  "fnptrFields": 146
+  "fnptrFields": 147
  },
  "sites": {
   "union-def": {
-   "nethack": 5,
-   "lua": 19,
+   "nethack": 25,
+   "lua": 0,
    "inMacro": 0,
    "topDetail": [
     [
-     "<anon@1409>",
+     "<anon@1419>",
      1
     ],
     [
-     "<anon@1490>",
+     "<anon@1500>",
      1
     ],
     [
@@ -113,23 +113,19 @@
      1
     ],
     [
-     "<anon@181>",
+     "<anon@190>",
      1
     ],
     [
-     "<anon@193>",
+     "<anon@191>",
      1
     ],
     [
-     "<anon@196>",
+     "<anon@203>",
      1
     ],
     [
-     "<anon@391>",
-     1
-    ],
-    [
-     "<anon@483>",
+     "<anon@411>",
      1
     ],
     [
@@ -137,15 +133,23 @@
      1
     ],
     [
-     "<anon@629>",
+     "<anon@516>",
      1
     ],
     [
-     "<anon@633>",
+     "<anon@57>",
      1
     ],
     [
-     "<anon@70>",
+     "<anon@682>",
+     1
+    ],
+    [
+     "<anon@686>",
+     1
+    ],
+    [
+     "<anon@80>",
      1
     ],
     [
@@ -199,19 +203,19 @@
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lobject.h",
+     "nhlua/lua/src/lobject.h",
      10
     ],
     [
-     "lib/lua-5.4.8/src/lstate.h",
+     "nhlua/lua/src/lstate.h",
      3
     ],
     [
-     "lib/lua-5.4.8/src/lparser.h",
+     "nhlua/lua/src/lparser.h",
      2
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "nhlua/lua/src/lstrlib.c",
      2
     ],
     [
@@ -235,51 +239,59 @@
      1
     ],
     [
-     "lib/lua-5.4.8/src/lauxlib.h",
+     "nhlua/lua/src/lauxlib.h",
      1
     ],
     [
-     "lib/lua-5.4.8/src/llex.h",
+     "nhlua/lua/src/llex.h",
+     1
+    ],
+    [
+     "nhlua/lua/src/ltable.c",
      1
     ]
    ]
   },
   "ptr-arith": {
-   "nethack": 597,
-   "lua": 591,
-   "inMacro": 630,
+   "nethack": 1262,
+   "lua": 0,
+   "inMacro": 699,
    "topDetail": [
     [
      "char + int",
-     307
+     333
     ],
     [
      "union StackValue + int",
-     281
+     298
     ],
     [
      "char - int",
-     262
+     263
     ],
     [
      "char += int",
-     154
+     159
     ],
     [
      "union StackValue - int",
-     79
+     82
     ],
     [
      "struct TValue + int",
      23
     ],
     [
-     "union StackValue -= int",
-     14
+     "union Value - int",
+     20
     ],
     [
      "unsigned int += int",
      14
+    ],
+    [
+     "union StackValue -= int",
+     13
     ],
     [
      "unsigned int - int",
@@ -310,6 +322,10 @@
      4
     ],
     [
+     "Limbox - int",
+     3
+    ],
+    [
      "short + int",
      3
     ],
@@ -319,10 +335,6 @@
     ],
     [
      "union Node + int",
-     2
-    ],
-    [
-     "unsigned int + int",
      2
     ],
     [
@@ -344,32 +356,36 @@
     [
      "struct attack + int",
      1
-    ],
-    [
-     "struct glyph_map_entry + int",
-     1
     ]
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lvm.c",
-     291
+     "nhlua/lua/src/lvm.c",
+     310
     ],
     [
      "src/objnam.c",
      285
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "nhlua/lua/src/lstrlib.c",
      67
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     55
+     "nhlua/lua/src/lapi.c",
+     59
     ],
     [
-     "lib/lua-5.4.8/src/ldo.c",
-     45
+     "nhlua/lua/src/ldo.c",
+     48
+    ],
+    [
+     "nhlua/lua/src/ltable.c",
+     34
+    ],
+    [
+     "nhlua/lua/src/ltm.c",
+     30
     ],
     [
      "src/hacklib.c",
@@ -380,67 +396,59 @@
      24
     ],
     [
+     "nhlua/lua/src/lobject.c",
+     23
+    ],
+    [
      "src/topten.c",
      22
     ],
     [
-     "lib/lua-5.4.8/src/lobject.c",
-     20
-    ],
-    [
      "src/options.c",
      20
-    ],
-    [
-     "lib/lua-5.4.8/src/ltm.c",
-     19
-    ],
-    [
-     "lib/lua-5.4.8/src/ldebug.c",
-     17
     ]
    ]
   },
   "union-access": {
-   "nethack": 969,
-   "lua": 1900,
-   "inMacro": 1576,
+   "nethack": 2718,
+   "lua": 0,
+   "inMacro": 1406,
    "topDetail": [
     [
-     "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lobject.h:165>.p",
-     489
+     "union <anon@nethack-c/recorder/nhlua/lua/src/lobject.h:165>.p",
+     504
     ],
     [
      "union any.a_int",
-     342
+     344
     ],
     [
      "union StackValue.val",
-     316
+     334
     ],
     [
      "union Value.gc",
-     198
+     213
     ],
     [
      "union vptrs.v_nexthere",
-     118
+     122
+    ],
+    [
+     "union Value.i",
+     114
     ],
     [
      "union any.a_char",
      110
     ],
     [
-     "union Value.i",
-     103
+     "union <anon@nethack-c/recorder/nhlua/lua/src/lstate.h:191>.l",
+     83
     ],
     [
-     "union GCUnion.gc",
-     97
-    ],
-    [
-     "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lstate.h:181>.l",
-     81
+     "union <anon@nethack-c/recorder/nhlua/lua/src/lparser.h:80>.info",
+     76
     ],
     [
      "union any.a_obj",
@@ -448,15 +456,7 @@
     ],
     [
      "union Value.n",
-     69
-    ],
-    [
-     "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lparser.h:70>.info",
-     67
-    ],
-    [
-     "union GCUnion.h",
-     45
+     70
     ],
     [
      "union vptrs.v_ocarry",
@@ -468,15 +468,7 @@
     ],
     [
      "union Node.u",
-     39
-    ],
-    [
-     "union GCUnion.ts",
-     38
-    ],
-    [
-     "union GCUnion.cl",
-     37
+     42
     ],
     [
      "union str_or_len.str",
@@ -488,88 +480,104 @@
     ],
     [
      "union Closure.l",
+     30
+    ],
+    [
+     "union <anon@nethack-c/recorder/nhlua/lua/src/lparser.h:80>.ind",
      29
+    ],
+    [
+     "union Node.i_val",
+     26
     ],
     [
      "union any.a_void",
      26
     ],
     [
-     "union Node.i_val",
-     25
+     "union Vardesc.vd",
+     24
     ],
     [
-     "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lparser.h:70>.ind",
-     23
-    ],
-    [
-     "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lobject.h:629>.p",
+     "union <anon@nethack-c/recorder/nhlua/lua/src/lobject.h:411>.lnglen",
      22
+    ],
+    [
+     "union <anon@nethack-c/recorder/nhlua/lua/src/lobject.h:682>.p",
+     22
+    ],
+    [
+     "union any.a_uint",
+     22
+    ],
+    [
+     "union customization_content.urep",
+     18
     ]
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lvm.c",
-     593
+     "nhlua/lua/src/lvm.c",
+     557
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     357
+     "nhlua/lua/src/lapi.c",
+     299
     ],
     [
      "src/botl.c",
      198
     ],
     [
-     "lib/lua-5.4.8/src/ldo.c",
-     177
+     "nhlua/lua/src/ldo.c",
+     180
     ],
     [
-     "lib/lua-5.4.8/src/lgc.c",
-     135
+     "nhlua/lua/src/lcode.c",
+     122
     ],
     [
-     "lib/lua-5.4.8/src/ldebug.c",
-     121
+     "nhlua/lua/src/ldebug.c",
+     110
     ],
     [
-     "lib/lua-5.4.8/src/lcode.c",
-     118
+     "nhlua/lua/src/ltable.c",
+     99
     ],
     [
      "src/options.c",
      98
     ],
     [
-     "lib/lua-5.4.8/src/ltable.c",
-     84
-    ],
-    [
      "src/pickup.c",
-     78
+     81
     ],
     [
-     "lib/lua-5.4.8/src/lparser.c",
+     "nhlua/lua/src/lgc.c",
+     76
+    ],
+    [
+     "nhlua/lua/src/lparser.c",
+     74
+    ],
+    [
+     "nhlua/lua/src/ltm.c",
      73
-    ],
-    [
-     "lib/lua-5.4.8/src/lfunc.c",
-     58
     ]
    ]
   },
   "ptr-compare": {
-   "nethack": 206,
-   "lua": 38,
-   "inMacro": 112,
+   "nethack": 242,
+   "lua": 0,
+   "inMacro": 114,
    "topDetail": [
     [
      "char < char",
-     117
+     116
     ],
     [
      "char > char",
-     33
+     32
     ],
     [
      "char >= char",
@@ -650,7 +658,7 @@
      13
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "nhlua/lua/src/lstrlib.c",
      10
     ],
     [
@@ -662,11 +670,11 @@
      7
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
+     "nhlua/lua/src/lapi.c",
      6
     ],
     [
-     "lib/lua-5.4.8/src/lgc.c",
+     "nhlua/lua/src/lgc.c",
      6
     ],
     [
@@ -682,43 +690,43 @@
      6
     ],
     [
-     "lib/lua-5.4.8/src/ldo.c",
+     "nhlua/lua/src/ldo.c",
      5
     ],
     [
-     "lib/lua-5.4.8/src/lfunc.c",
+     "nhlua/lua/src/lfunc.c",
      4
     ]
    ]
   },
   "addr-of": {
-   "nethack": 5165,
-   "lua": 1221,
-   "inMacro": 2197,
+   "nethack": 6362,
+   "lua": 0,
+   "inMacro": 2124,
    "topDetail": [
     [
      "field record",
-     2169
+     2053
     ],
     [
      "element record",
-     1464
+     1443
     ],
     [
      "var record",
-     1228
+     1284
     ],
     [
      "var scalar",
-     979
+     995
     ],
     [
      "field scalar",
-     309
+     344
     ],
     [
      "element scalar",
-     157
+     164
     ],
     [
      "param record",
@@ -726,7 +734,7 @@
     ],
     [
      "param scalar",
-     25
+     24
     ],
     [
      "var function",
@@ -743,90 +751,110 @@
      256
     ],
     [
-     "lib/lua-5.4.8/src/lvm.c",
-     211
+     "src/sp_lev.c",
+     196
     ],
     [
-     "src/sp_lev.c",
-     194
+     "nhlua/lua/src/lvm.c",
+     188
+    ],
+    [
+     "src/mon.c",
+     182
     ],
     [
      "src/dungeon.c",
      181
     ],
     [
-     "src/mon.c",
-     181
-    ],
-    [
      "src/trap.c",
-     177
+     178
     ],
     [
      "src/options.c",
      151
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     144
-    ],
-    [
      "src/zap.c",
      139
     ],
     [
-     "lib/lua-5.4.8/src/lgc.c",
-     133
+     "nhlua/lua/src/lapi.c",
+     123
     ],
     [
-     "lib/lua-5.4.8/src/lparser.c",
-     117
+     "nhlua/lua/src/lparser.c",
+     122
     ],
     [
      "src/pickup.c",
-     108
+     109
+    ],
+    [
+     "src/mklev.c",
+     107
     ]
    ]
   },
   "ptr-cast": {
-   "nethack": 1029,
-   "lua": 417,
-   "inMacro": 743,
+   "nethack": 1565,
+   "lua": 0,
+   "inMacro": 858,
    "topDetail": [
     [
      "char -> void",
-     196
-    ],
-    [
-     "struct GCObject -> union GCUnion",
-     165
+     193
     ],
     [
      "struct mi -> void",
      100
     ],
     [
+     "struct GCObject -> struct TString",
+     48
+    ],
+    [
+     "struct GCObject -> struct Table",
+     45
+    ],
+    [
      "long -> char",
      43
     ],
     [
-     "union StackValue -> char",
-     35
-    ],
-    [
      "void -> char",
-     35
+     42
     ],
     [
-     "struct TString -> union GCUnion",
-     30
+     "union StackValue -> char",
+     40
     ],
     [
-     "struct Table -> union GCUnion",
-     28
+     "struct GCObject -> union Closure",
+     39
+    ],
+    [
+     "struct TString -> struct GCObject",
+     39
+    ],
+    [
+     "ptr -> char",
+     36
+    ],
+    [
+     "struct Table -> struct GCObject",
+     36
     ],
     [
      "char -> union StackValue",
+     23
+    ],
+    [
+     "struct GCObject -> struct Udata",
+     20
+    ],
+    [
+     "union Value -> char",
      20
     ],
     [
@@ -838,12 +866,16 @@
      19
     ],
     [
-     "void -> int",
-     14
+     "struct Proto -> struct GCObject",
+     16
     ],
     [
-     "struct Proto -> union GCUnion",
-     13
+     "void -> int",
+     16
+    ],
+    [
+     "void -> struct lua_State",
+     14
     ],
     [
      "struct fe -> void",
@@ -868,30 +900,6 @@
     [
      "long -> void",
      10
-    ],
-    [
-     "struct UpVal -> union GCUnion",
-     9
-    ],
-    [
-     "struct lua_State -> union GCUnion",
-     9
-    ],
-    [
-     "long -> ptr",
-     8
-    ],
-    [
-     "struct LClosure -> union GCUnion",
-     8
-    ],
-    [
-     "struct ls_t -> void",
-     8
-    ],
-    [
-     "struct nhcoord -> void",
-     8
     ]
    ],
    "topFiles": [
@@ -900,28 +908,36 @@
      214
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     68
+     "nhlua/lua/src/lapi.c",
+     76
     ],
     [
-     "lib/lua-5.4.8/src/lgc.c",
+     "nhlua/lua/src/lgc.c",
+     73
+    ],
+    [
+     "nhlua/lua/src/ldo.c",
      64
     ],
     [
-     "lib/lua-5.4.8/src/ldo.c",
-     57
+     "nhlua/lua/src/lvm.c",
+     61
     ],
     [
      "src/options.c",
      56
     ],
     [
-     "lib/lua-5.4.8/src/lvm.c",
-     51
+     "nhlua/lua/src/ltable.c",
+     45
     ],
     [
      "src/sp_lev.c",
-     38
+     40
+    ],
+    [
+     "nhlua/lua/src/lparser.c",
+     37
     ],
     [
      "src/dungeon.c",
@@ -934,29 +950,21 @@
     [
      "win/tty/wintty.c",
      30
-    ],
-    [
-     "lib/lua-5.4.8/src/lparser.c",
-     27
-    ],
-    [
-     "src/region.c",
-     27
     ]
    ]
   },
   "ptr-diff": {
-   "nethack": 128,
-   "lua": 90,
-   "inMacro": 118,
+   "nethack": 225,
+   "lua": 0,
+   "inMacro": 144,
    "topDetail": [
     [
      "char - char",
-     143
+     146
     ],
     [
      "union StackValue - union StackValue",
-     35
+     38
     ],
     [
      "struct mkroom - struct mkroom",
@@ -968,7 +976,7 @@
     ],
     [
      "union Node - union Node",
-     5
+     6
     ],
     [
      "unsigned int - unsigned int",
@@ -1005,16 +1013,20 @@
      55
     ],
     [
-     "lib/lua-5.4.8/src/ldo.c",
-     32
+     "nhlua/lua/src/ldo.c",
+     36
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "nhlua/lua/src/lstrlib.c",
      14
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     7
+     "nhlua/lua/src/lapi.c",
+     8
+    ],
+    [
+     "nhlua/lua/src/ltable.c",
+     6
     ],
     [
      "src/mkroom.c",
@@ -1025,15 +1037,11 @@
      6
     ],
     [
-     "lib/lua-5.4.8/src/lobject.c",
+     "nhlua/lua/src/lobject.c",
      5
     ],
     [
-     "lib/lua-5.4.8/src/ltable.c",
-     5
-    ],
-    [
-     "lib/lua-5.4.8/src/ltm.c",
+     "nhlua/lua/src/ltm.c",
      5
     ],
     [
@@ -1041,47 +1049,47 @@
      5
     ],
     [
-     "lib/lua-5.4.8/src/lfunc.c",
+     "nhlua/lua/src/lfunc.c",
      4
     ],
     [
-     "lib/lua-5.4.8/src/loadlib.c",
+     "nhlua/lua/src/loadlib.c",
      4
     ]
    ]
   },
   "ptr-incdec": {
-   "nethack": 541,
-   "lua": 307,
-   "inMacro": 206,
+   "nethack": 864,
+   "lua": 0,
+   "inMacro": 217,
    "topDetail": [
     [
      "char ++",
-     470
+     472
     ],
     [
      "unsigned int ++",
-     123
+     125
     ],
     [
      "union StackValue ++",
-     54
+     62
     ],
     [
      "char --",
-     42
+     41
     ],
     [
      "union StackValue --",
-     22
+     23
+    ],
+    [
+     "ptr ++",
+     20
     ],
     [
      "struct ext_func_tab ++",
      16
-    ],
-    [
-     "ptr ++",
-     15
     ],
     [
      "struct mkroom ++",
@@ -1158,8 +1166,8 @@
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lvm.c",
-     131
+     "nhlua/lua/src/lvm.c",
+     133
     ],
     [
      "src/options.c",
@@ -1170,15 +1178,15 @@
      48
     ],
     [
-     "lib/lua-5.4.8/src/llex.c",
+     "nhlua/lua/src/llex.c",
      41
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     38
+     "nhlua/lua/src/lapi.c",
+     40
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "nhlua/lua/src/lstrlib.c",
      31
     ],
     [
@@ -1208,8 +1216,8 @@
    ]
   },
   "fnptr-param": {
-   "nethack": 57,
-   "lua": 17,
+   "nethack": 76,
+   "lua": 0,
    "inMacro": 0,
    "topDetail": [
     [
@@ -1254,6 +1262,10 @@
     ],
     [
      "f: void *(*)(void *, void *, unsigned long, unsigned long)",
+     2
+    ],
+    [
+     "falloc: void *(*)(void *, void *, unsigned long, unsigned long)",
      2
     ],
     [
@@ -1307,16 +1319,12 @@
     [
      "f: void (*)(void *, const char *, int)",
      1
-    ],
-    [
-     "filter: signed char (*)(short, short)",
-     1
     ]
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     8
+     "nhlua/lua/src/lapi.c",
+     9
     ],
     [
      "src/cmd.c",
@@ -1335,7 +1343,7 @@
      5
     ],
     [
-     "lib/lua-5.4.8/src/ldo.c",
+     "nhlua/lua/src/ldo.c",
      4
     ],
     [
@@ -1365,8 +1373,8 @@
    ]
   },
   "fnptr-var": {
-   "nethack": 27,
-   "lua": 12,
+   "nethack": 41,
+   "lua": 0,
    "inMacro": 0,
    "topDetail": [
     [
@@ -1380,6 +1388,10 @@
     [
      "f: int (*)(struct lua_State *)",
      3
+    ],
+    [
+     "allocf: void *(*)(void *, void *, unsigned long, unsigned long)",
+     2
     ],
     [
      "errfunc: void (*)(const char *, ...)",
@@ -1403,10 +1415,6 @@
     ],
     [
      "adjust_filter: int (*)(struct obj *)",
-     1
-    ],
-    [
-     "allocf: void *(*)(void *, void *, unsigned long, unsigned long)",
      1
     ],
     [
@@ -1454,6 +1462,10 @@
      1
     ],
     [
+     "kf: int (*)(struct lua_State *, int, long)",
+     1
+    ],
+    [
      "loc_f: int (*)(short, short)",
      1
     ],
@@ -1463,10 +1475,6 @@
     ],
     [
      "old: int (*)(struct lua_State *)",
-     1
-    ],
-    [
-     "old_getvalid: signed char (*)(short, short)",
      1
     ]
    ],
@@ -1480,7 +1488,7 @@
      4
     ],
     [
-     "lib/lua-5.4.8/src/loadlib.c",
+     "nhlua/lua/src/loadlib.c",
      3
     ],
     [
@@ -1492,47 +1500,47 @@
      3
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
+     "nhlua/lua/src/lapi.c",
      2
     ],
     [
-     "lib/lua-5.4.8/src/ldblib.c",
+     "nhlua/lua/src/lauxlib.c",
      2
     ],
     [
-     "lib/lua-5.4.8/src/lauxlib.c",
+     "nhlua/lua/src/ldblib.c",
+     2
+    ],
+    [
+     "nhlua/lua/src/ldo.c",
+     2
+    ],
+    [
+     "nhlua/lua/src/liolib.c",
      1
     ],
     [
-     "lib/lua-5.4.8/src/ldo.c",
+     "nhlua/lua/src/lstate.c",
      1
     ],
     [
-     "lib/lua-5.4.8/src/liolib.c",
-     1
-    ],
-    [
-     "lib/lua-5.4.8/src/lstate.c",
-     1
-    ],
-    [
-     "lib/lua-5.4.8/src/ltable.c",
+     "nhlua/lua/src/ltable.c",
      1
     ]
    ]
   },
   "ptr-cast-implicit": {
-   "nethack": 1372,
-   "lua": 294,
-   "inMacro": 1413,
+   "nethack": 1719,
+   "lua": 0,
+   "inMacro": 1451,
    "topDetail": [
     [
      "char -> void",
-     1173
+     1183
     ],
     [
      "void -> char",
-     86
+     95
     ],
     [
      "void -> struct lua_State",
@@ -1540,38 +1548,34 @@
     ],
     [
      "int -> void",
-     20
+     23
+    ],
+    [
+     "void -> struct Table",
+     19
+    ],
+    [
+     "void -> struct CallInfo",
+     18
     ],
     [
      "void -> struct obj",
      16
     ],
     [
-     "void -> struct CallInfo",
-     14
-    ],
-    [
      "ptr -> void",
-     13
+     14
     ],
     [
      "struct _cmd_queue -> void",
      12
     ],
     [
-     "void -> struct Table",
+     "void -> struct GCObject",
      12
     ],
     [
-     "void -> struct GCObject",
-     11
-    ],
-    [
      "void -> short",
-     10
-    ],
-    [
-     "void -> struct __sFILE",
      10
     ],
     [
@@ -1583,8 +1587,16 @@
      9
     ],
     [
-     "void -> struct TValue",
+     "void -> struct __sFILE",
      9
+    ],
+    [
+     "void -> struct TString",
+     8
+    ],
+    [
+     "void -> struct TValue",
+     8
     ],
     [
      "void -> struct UpVal",
@@ -1592,10 +1604,10 @@
     ],
     [
      "void -> struct monst",
-     7
+     8
     ],
     [
-     "void -> union Node",
+     "unsigned int -> void",
      7
     ],
     [
@@ -1603,38 +1615,34 @@
      6
     ],
     [
-     "struct TValue -> void",
-     6
-    ],
-    [
-     "unsigned int -> void",
-     6
-    ],
-    [
      "void -> ptr",
      6
     ],
     [
-     "void -> struct TString",
-     6
-    ],
-    [
-     "unsigned long -> void",
+     "struct AbsLineInfo -> void",
      5
     ],
     [
-     "struct monst -> void",
+     "double -> void",
+     4
+    ],
+    [
+     "long long -> void",
+     4
+    ],
+    [
+     "struct TValue -> void",
      4
     ]
    ],
    "topFiles": [
     [
      "src/objnam.c",
-     168
+     167
     ],
     [
      "src/options.c",
-     133
+     132
     ],
     [
      "src/pager.c",
@@ -1657,95 +1665,99 @@
      44
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
-     35
+     "nhlua/lua/src/lstrlib.c",
+     36
+    ],
+    [
+     "nhlua/lua/src/lobject.c",
+     32
     ],
     [
      "win/tty/termcap.c",
      32
     ],
     [
+     "nhlua/lua/src/lgc.c",
+     30
+    ],
+    [
      "src/cmd.c",
      29
-    ],
-    [
-     "lib/lua-5.4.8/src/lgc.c",
-     27
-    ],
-    [
-     "src/topten.c",
-     27
     ]
    ]
   },
   "offsetof": {
-   "nethack": 0,
-   "lua": 16,
-   "inMacro": 16,
+   "nethack": 21,
+   "lua": 0,
+   "inMacro": 21,
    "topDetail": [
     [
      "unsigned long",
-     16
+     21
     ]
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lgc.c",
-     5
+     "nhlua/lua/src/lgc.c",
+     8
     ],
     [
-     "lib/lua-5.4.8/src/lstate.c",
-     3
+     "nhlua/lua/src/lstring.c",
+     6
     ],
     [
-     "lib/lua-5.4.8/src/lstring.c",
-     3
-    ],
-    [
-     "lib/lua-5.4.8/src/lapi.c",
+     "nhlua/lua/src/lapi.c",
      2
     ],
     [
-     "lib/lua-5.4.8/src/lfunc.c",
+     "nhlua/lua/src/lfunc.c",
      2
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "nhlua/lua/src/lstate.c",
+     2
+    ],
+    [
+     "nhlua/lua/src/lstrlib.c",
      1
     ]
    ]
   },
   "sizeof": {
-   "nethack": 1749,
-   "lua": 363,
-   "inMacro": 1702,
+   "nethack": 2228,
+   "lua": 0,
+   "inMacro": 1787,
    "topDetail": [
     [
      "char[256] @nh_snprintf",
-     114
+     117
     ],
     [
      "const char *const @-",
-     48
+     50
+    ],
+    [
+     "char[128] @nh_snprintf",
+     29
+    ],
+    [
+     "char[20] @nh_snprintf",
+     29
     ],
     [
      "const char *const @rn2",
      29
     ],
     [
-     "char[128] @nh_snprintf",
-     28
-    ],
-    [
-     "char[20] @nh_snprintf",
-     28
+     "unsigned int @-",
+     27
     ],
     [
      "char[256] @-",
      25
     ],
     [
-     "unsigned long @-",
+     "long long @-",
      23
     ],
     [
@@ -1761,16 +1773,28 @@
      20
     ],
     [
-     "int @-",
-     19
+     "unsigned long @-",
+     20
     ],
     [
      "char[256] @fgets",
      18
     ],
     [
-     "long long @-",
+     "int @-",
+     18
+    ],
+    [
+     "long @-",
+     17
+    ],
+    [
+     "const struct luaL_Reg @lua_createtable",
      16
+    ],
+    [
+     "char @-",
+     15
     ],
     [
      "char[1] @-",
@@ -1789,14 +1813,6 @@
      15
     ],
     [
-     "const struct luaL_Reg @lua_createtable",
-     15
-    ],
-    [
-     "char @-",
-     14
-    ],
-    [
      "double @luaL_checkversion_",
      13
     ],
@@ -1811,14 +1827,6 @@
     [
      "struct enum_dump @-",
      10
-    ],
-    [
-     "const char *const[5] @-",
-     9
-    ],
-    [
-     "const int @-",
-     9
     ]
    ],
    "topFiles": [
@@ -1839,7 +1847,11 @@
      64
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "nhlua/lua/src/lstrlib.c",
+     53
+    ],
+    [
+     "nhlua/lua/src/lundump.c",
      51
     ],
     [
@@ -1847,39 +1859,35 @@
      46
     ],
     [
-     "lib/lua-5.4.8/src/lparser.c",
-     41
-    ],
-    [
      "src/objnam.c",
      40
-    ],
-    [
-     "lib/lua-5.4.8/src/lundump.c",
-     38
     ],
     [
      "src/files.c",
      38
     ],
     [
+     "nhlua/lua/src/lobject.c",
+     37
+    ],
+    [
      "src/sfbase.c",
      37
     ],
     [
-     "src/wizcmds.c",
-     32
+     "src/dungeon.c",
+     33
     ]
    ]
   },
   "int-to-ptr": {
-   "nethack": 19,
-   "lua": 1,
-   "inMacro": 16,
+   "nethack": 18,
+   "lua": 0,
+   "inMacro": 14,
    "topDetail": [
     [
      "int -> void (*)(int)",
-     15
+     13
     ],
     [
      "int -> struct bill_x *",
@@ -1896,12 +1904,12 @@
      4
     ],
     [
-     "src/files.c",
-     4
-    ],
-    [
      "src/shk.c",
      3
+    ],
+    [
+     "src/files.c",
+     2
     ],
     [
      "src/save.c",
@@ -1916,7 +1924,7 @@
      2
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
+     "nhlua/lua/src/lapi.c",
      1
     ],
     [
@@ -1930,12 +1938,12 @@
    ]
   },
   "ptr-to-int": {
-   "nethack": 0,
-   "lua": 9,
-   "inMacro": 8,
+   "nethack": 5,
+   "lua": 0,
+   "inMacro": 5,
    "topDetail": [
     [
-     "struct lua_State * -> unsigned long",
+     "int (*)(struct lua_State *) -> unsigned long",
      2
     ],
     [
@@ -1943,23 +1951,7 @@
      1
     ],
     [
-     "const int (*)(struct lua_State *) -> unsigned long",
-     1
-    ],
-    [
-     "int (*)(struct lua_State *) -> unsigned long",
-     1
-    ],
-    [
      "struct GCObject * -> unsigned long",
-     1
-    ],
-    [
-     "struct lua_State *(*)(void *(*)(void *, void *, unsigned long, unsigned long), void *) -> unsigned long",
-     1
-    ],
-    [
-     "unsigned int * -> unsigned long",
      1
     ],
     [
@@ -1969,35 +1961,27 @@
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lstate.c",
+     "nhlua/lua/src/ltable.c",
      3
     ],
     [
-     "lib/lua-5.4.8/src/ltable.c",
-     3
-    ],
-    [
-     "lib/lua-5.4.8/src/lapi.c",
+     "nhlua/lua/src/lapi.c",
      1
     ],
     [
-     "lib/lua-5.4.8/src/lmathlib.c",
-     1
-    ],
-    [
-     "lib/lua-5.4.8/src/lstring.c",
+     "nhlua/lua/src/lstring.c",
      1
     ]
    ]
   },
   "va_start": {
-   "nethack": 23,
-   "lua": 5,
-   "inMacro": 28,
+   "nethack": 29,
+   "lua": 0,
+   "inMacro": 29,
    "topDetail": [
     [
      "",
-     28
+     29
     ]
    ],
    "topFiles": [
@@ -2006,19 +1990,23 @@
      19
     ],
     [
-     "lib/lua-5.4.8/src/lapi.c",
+     "nhlua/lua/src/lapi.c",
      2
     ],
     [
-     "lib/lua-5.4.8/src/lauxlib.c",
+     "nhlua/lua/src/lauxlib.c",
      1
     ],
     [
-     "lib/lua-5.4.8/src/ldebug.c",
+     "nhlua/lua/src/lcode.c",
      1
     ],
     [
-     "lib/lua-5.4.8/src/lobject.c",
+     "nhlua/lua/src/ldebug.c",
+     1
+    ],
+    [
+     "nhlua/lua/src/lobject.c",
      1
     ],
     [
@@ -2040,13 +2028,17 @@
    ]
   },
   "va_arg": {
-   "nethack": 1,
-   "lua": 15,
-   "inMacro": 16,
+   "nethack": 11,
+   "lua": 0,
+   "inMacro": 11,
    "topDetail": [
     [
      "int",
-     10
+     4
+    ],
+    [
+     "unsigned long",
+     2
     ],
     [
      "char *",
@@ -2061,10 +2053,6 @@
      1
     ],
     [
-     "long",
-     1
-    ],
-    [
      "long long",
      1
     ],
@@ -2075,12 +2063,12 @@
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lapi.c",
-     8
+     "nhlua/lua/src/lobject.c",
+     7
     ],
     [
-     "lib/lua-5.4.8/src/lobject.c",
-     7
+     "nhlua/lua/src/lapi.c",
+     3
     ],
     [
      "src/pline.c",
@@ -2089,17 +2077,21 @@
    ]
   },
   "mem": {
-   "nethack": 158,
-   "lua": 37,
-   "inMacro": 189,
+   "nethack": 199,
+   "lua": 0,
+   "inMacro": 193,
    "topDetail": [
     [
      "memcpy(char, char; size=expr:BinaryOperator) partial",
-     14
+     18
     ],
     [
      "memset(char; size=expr:BinaryOperator) partial",
-     8
+     10
+    ],
+    [
+     "memcpy(char, char; size=expr:DeclRefExpr) partial",
+     7
     ],
     [
      "memset(struct dig_info; size=struct dig_info) whole-clear",
@@ -2110,8 +2102,8 @@
      6
     ],
     [
-     "memcpy(char, char; size=expr:DeclRefExpr) partial",
-     5
+     "memcmp(char, char; size=expr:DeclRefExpr) partial",
+     4
     ],
     [
      "memset(char[5]; size=char[5]) whole-clear",
@@ -2120,14 +2112,6 @@
     [
      "memset(struct dest_area; size=struct dest_area) whole-clear",
      4
-    ],
-    [
-     "memcmp(char, char; size=expr:DeclRefExpr) partial",
-     3
-    ],
-    [
-     "memcpy(char, unsigned long; size=unsigned long) partial",
-     3
     ],
     [
      "memcpy(unsigned char, unsigned char; size=expr:DeclRefExpr) partial",
@@ -2155,10 +2139,6 @@
     ],
     [
      "memcpy(char, char[7]; size=lit:6) partial",
-     2
-    ],
-    [
-     "memcpy(char[1], char; size=expr:BinaryOperator) partial",
      2
     ],
     [
@@ -2192,16 +2172,28 @@
     [
      "memset(struct you; size=struct you) whole-clear",
      2
+    ],
+    [
+     "memset(unsigned char[256]; size=expr:BinaryOperator) partial",
+     2
+    ],
+    [
+     "memset(unsigned char[2][21][80]; size=unsigned char[2][21][80]) whole-clear",
+     2
     ]
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lobject.c",
-     11
+     "nhlua/lua/src/lobject.c",
+     13
     ],
     [
      "src/nhlua.c",
      9
+    ],
+    [
+     "nhlua/lua/src/lstrlib.c",
+     8
     ],
     [
      "src/cmd.c",
@@ -2216,12 +2208,16 @@
      8
     ],
     [
-     "lib/lua-5.4.8/src/lstrlib.c",
+     "src/decl.c",
      7
     ],
     [
-     "src/decl.c",
+     "src/sp_lev.c",
      7
+    ],
+    [
+     "nhlua/lua/src/lauxlib.c",
+     6
     ],
     [
      "src/dungeon.c",
@@ -2234,20 +2230,12 @@
     [
      "src/read.c",
      6
-    ],
-    [
-     "src/timeout.c",
-     6
-    ],
-    [
-     "src/botl.c",
-     5
     ]
    ]
   },
   "io": {
-   "nethack": 151,
-   "lua": 7,
+   "nethack": 158,
+   "lua": 0,
    "inMacro": 136,
    "topDetail": [
     [
@@ -2361,11 +2349,11 @@
      11
     ],
     [
-     "lib/lua-5.4.8/src/lbaselib.c",
+     "nhlua/lua/src/lbaselib.c",
      3
     ],
     [
-     "lib/lua-5.4.8/src/liolib.c",
+     "nhlua/lua/src/liolib.c",
      3
     ],
     [
@@ -2385,7 +2373,7 @@
      2
     ],
     [
-     "lib/lua-5.4.8/src/lauxlib.c",
+     "nhlua/lua/src/lauxlib.c",
      1
     ],
     [
@@ -2403,8 +2391,8 @@
    ]
   },
   "setjmp": {
-   "nethack": 2,
-   "lua": 2,
+   "nethack": 4,
+   "lua": 0,
    "inMacro": 2,
    "topDetail": [
     [
@@ -2426,7 +2414,7 @@
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/ldo.c",
+     "nhlua/lua/src/ldo.c",
      2
     ],
     [
@@ -2436,19 +2424,19 @@
    ]
   },
   "indirect-goto": {
-   "nethack": 0,
-   "lua": 78,
-   "inMacro": 78,
+   "nethack": 80,
+   "lua": 0,
+   "inMacro": 80,
    "topDetail": [
     [
      "",
-     78
+     80
     ]
    ],
    "topFiles": [
     [
-     "lib/lua-5.4.8/src/lvm.c",
-     78
+     "nhlua/lua/src/lvm.c",
+     80
     ]
    ]
   }
@@ -2456,22 +2444,7 @@
  "libc": {
   "__builtin_object_size": {
    "kind": "builtin",
-   "nethack": 3038,
-   "lua": 48,
-   "files": [
-    "allmain.c",
-    "alloc.c",
-    "apply.c",
-    "artifact.c",
-    "attrib.c",
-    "bones.c",
-    "botl.c",
-    "cfgfiles.c"
-   ]
-  },
-  "__builtin___sprintf_chk": {
-   "kind": "builtin",
-   "nethack": 1341,
+   "nethack": 3088,
    "lua": 0,
    "files": [
     "allmain.c",
@@ -2479,15 +2452,30 @@
     "apply.c",
     "artifact.c",
     "attrib.c",
+    "ball.c",
     "bones.c",
-    "botl.c",
-    "cfgfiles.c"
+    "botl.c"
+   ]
+  },
+  "__builtin___sprintf_chk": {
+   "kind": "builtin",
+   "nethack": 1359,
+   "lua": 0,
+   "files": [
+    "allmain.c",
+    "alloc.c",
+    "apply.c",
+    "artifact.c",
+    "attrib.c",
+    "ball.c",
+    "bones.c",
+    "botl.c"
    ]
   },
   "__builtin___strcpy_chk": {
    "kind": "builtin",
-   "nethack": 883,
-   "lua": 3,
+   "nethack": 884,
+   "lua": 0,
    "files": [
     "alloc.c",
     "apply.c",
@@ -2501,7 +2489,7 @@
   },
   "__builtin___strcat_chk": {
    "kind": "builtin",
-   "nethack": 555,
+   "nethack": 538,
    "lua": 0,
    "files": [
     "artifact.c",
@@ -2516,8 +2504,8 @@
   },
   "free": {
    "kind": "builtin",
-   "nethack": 491,
-   "lua": 1,
+   "nethack": 488,
+   "lua": 0,
    "files": [
     "apply.c",
     "artifact.c",
@@ -2531,8 +2519,8 @@
   },
   "strlen": {
    "kind": "builtin",
-   "nethack": 421,
-   "lua": 21,
+   "nethack": 438,
+   "lua": 0,
    "files": [
     "alloc.c",
     "apply.c",
@@ -2546,23 +2534,23 @@
   },
   "__builtin_expect": {
    "kind": "builtin",
-   "nethack": 91,
-   "lua": 265,
+   "nethack": 366,
+   "lua": 0,
    "files": [
     "artifact.c",
     "attrib.c",
+    "bones.c",
     "coloratt.c",
     "do_name.c",
     "dog.c",
     "dogmove.c",
-    "dothrow.c",
-    "eat.c"
+    "dothrow.c"
    ]
   },
   "strchr": {
    "kind": "builtin",
-   "nethack": 288,
-   "lua": 25,
+   "nethack": 315,
+   "lua": 0,
    "files": [
     "botl.c",
     "cfgfiles.c",
@@ -2576,8 +2564,8 @@
   },
   "strcmp": {
    "kind": "builtin",
-   "nethack": 223,
-   "lua": 11,
+   "nethack": 234,
+   "lua": 0,
    "files": [
     "artifact.c",
     "attrib.c",
@@ -2591,8 +2579,8 @@
   },
   "strncmp": {
    "kind": "builtin",
-   "nethack": 141,
-   "lua": 1,
+   "nethack": 142,
+   "lua": 0,
    "files": [
     "bones.c",
     "botl.c",
@@ -2604,24 +2592,9 @@
     "dungeon.c"
    ]
   },
-  "abs": {
-   "kind": "builtin",
-   "nethack": 114,
-   "lua": 1,
-   "files": [
-    "apply.c",
-    "artifact.c",
-    "attrib.c",
-    "ball.c",
-    "cmd.c",
-    "do_wear.c",
-    "eat.c",
-    "explode.c"
-   ]
-  },
   "__builtin___memset_chk": {
    "kind": "builtin",
-   "nethack": 113,
+   "nethack": 116,
    "lua": 0,
    "files": [
     "artifact.c",
@@ -2634,25 +2607,40 @@
     "dig.c"
    ]
   },
+  "abs": {
+   "kind": "builtin",
+   "nethack": 115,
+   "lua": 0,
+   "files": [
+    "apply.c",
+    "artifact.c",
+    "attrib.c",
+    "ball.c",
+    "cmd.c",
+    "do_wear.c",
+    "eat.c",
+    "explode.c"
+   ]
+  },
   "__assert_rtn": {
    "kind": "sys",
-   "nethack": 91,
+   "nethack": 93,
    "lua": 0,
    "files": [
     "artifact.c",
     "attrib.c",
+    "bones.c",
     "coloratt.c",
     "do_name.c",
     "dog.c",
     "dogmove.c",
-    "dothrow.c",
-    "eat.c"
+    "dothrow.c"
    ]
   },
   "__builtin___memcpy_chk": {
    "kind": "builtin",
-   "nethack": 45,
-   "lua": 31,
+   "nethack": 77,
+   "lua": 0,
    "files": [
     "cmd.c",
     "coloratt.c",
@@ -2681,17 +2669,17 @@
   },
   "fprintf": {
    "kind": "builtin",
-   "nethack": 54,
-   "lua": 8,
+   "nethack": 58,
+   "lua": 0,
    "files": [
     "dungeon.c",
     "files.c",
     "glyphs.c",
     "lauxlib.c",
     "ldblib.c",
-    "liolib.c",
     "pline.c",
-    "report.c"
+    "report.c",
+    "rnd.c"
    ]
   },
   "__builtin___strncpy_chk": {
@@ -2709,24 +2697,10 @@
     "engrave.c"
    ]
   },
-  "__error": {
-   "kind": "sys",
-   "nethack": 23,
-   "lua": 21,
-   "files": [
-    "cfgfiles.c",
-    "files.c",
-    "lauxlib.c",
-    "liolib.c",
-    "loslib.c",
-    "report.c",
-    "unixunix.c"
-   ]
-  },
   "fclose": {
    "kind": "sys",
-   "nethack": 40,
-   "lua": 3,
+   "nethack": 41,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "files.c",
@@ -2740,7 +2714,7 @@
   },
   "__builtin___strncat_chk": {
    "kind": "builtin",
-   "nethack": 41,
+   "nethack": 39,
    "lua": 0,
    "files": [
     "engrave.c",
@@ -2753,10 +2727,24 @@
     "topten.c"
    ]
   },
+  "__error": {
+   "kind": "sys",
+   "nethack": 38,
+   "lua": 0,
+   "files": [
+    "cfgfiles.c",
+    "files.c",
+    "lauxlib.c",
+    "liolib.c",
+    "loslib.c",
+    "report.c",
+    "unixunix.c"
+   ]
+  },
   "fgets": {
    "kind": "sys",
-   "nethack": 32,
-   "lua": 1,
+   "nethack": 33,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "files.c",
@@ -2770,8 +2758,8 @@
   },
   "exit": {
    "kind": "builtin",
-   "nethack": 32,
-   "lua": 1,
+   "nethack": 33,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "decl.c",
@@ -2780,21 +2768,6 @@
     "report.c",
     "unixmain.c",
     "unixtty.c",
-    "unixunix.c"
-   ]
-  },
-  "signal": {
-   "kind": "sys",
-   "nethack": 33,
-   "lua": 0,
-   "files": [
-    "allmain.c",
-    "end.c",
-    "files.c",
-    "ioctl.c",
-    "report.c",
-    "save.c",
-    "unixmain.c",
     "unixunix.c"
    ]
   },
@@ -2808,8 +2781,8 @@
   },
   "fopen": {
    "kind": "builtin",
-   "nethack": 28,
-   "lua": 4,
+   "nethack": 30,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "files.c",
@@ -2823,47 +2796,62 @@
   },
   "__builtin_va_start": {
    "kind": "builtin",
-   "nethack": 23,
-   "lua": 5,
+   "nethack": 29,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "end.c",
     "hacklib.c",
     "lapi.c",
     "lauxlib.c",
+    "lcode.c",
     "ldebug.c",
-    "lobject.c",
-    "pline.c"
+    "lobject.c"
    ]
   },
   "__builtin_va_end": {
    "kind": "builtin",
-   "nethack": 23,
-   "lua": 5,
+   "nethack": 29,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "end.c",
     "hacklib.c",
     "lapi.c",
     "lauxlib.c",
+    "lcode.c",
     "ldebug.c",
-    "lobject.c",
-    "pline.c"
+    "lobject.c"
    ]
   },
-  "fflush": {
+  "signal": {
    "kind": "sys",
-   "nethack": 17,
-   "lua": 10,
+   "nethack": 29,
+   "lua": 0,
    "files": [
-    "getline.c",
-    "lauxlib.c",
-    "lbaselib.c",
-    "ldblib.c",
-    "liolib.c",
+    "allmain.c",
+    "end.c",
+    "files.c",
+    "ioctl.c",
     "report.c",
-    "sfbase.c",
-    "sfstruct.c"
+    "save.c",
+    "unixmain.c",
+    "unixunix.c"
+   ]
+  },
+  "getenv": {
+   "kind": "sys",
+   "nethack": 27,
+   "lua": 0,
+   "files": [
+    "cfgfiles.c",
+    "date.c",
+    "loadlib.c",
+    "loslib.c",
+    "mkmaze.c",
+    "nhlua.c",
+    "options.c",
+    "rnd.c"
    ]
   },
   "putchar": {
@@ -2878,25 +2866,40 @@
     "wintty.c"
    ]
   },
-  "getenv": {
+  "fflush": {
    "kind": "sys",
-   "nethack": 23,
-   "lua": 3,
+   "nethack": 26,
+   "lua": 0,
    "files": [
-    "cfgfiles.c",
-    "date.c",
+    "getline.c",
+    "lauxlib.c",
+    "lbaselib.c",
+    "ldblib.c",
+    "liolib.c",
+    "report.c",
+    "sfbase.c",
+    "sfstruct.c"
+   ]
+  },
+  "strstr": {
+   "kind": "builtin",
+   "nethack": 21,
+   "lua": 0,
+   "files": [
+    "explode.c",
+    "files.c",
+    "hacklib.c",
+    "invent.c",
+    "lauxlib.c",
     "loadlib.c",
-    "loslib.c",
-    "mkmaze.c",
-    "nhlua.c",
-    "options.c",
-    "rnd.c"
+    "mon.c",
+    "objnam.c"
    ]
   },
   "__builtin___snprintf_chk": {
    "kind": "builtin",
-   "nethack": 6,
-   "lua": 14,
+   "nethack": 21,
+   "lua": 0,
    "files": [
     "lobject.c",
     "lstrlib.c",
@@ -2918,25 +2921,10 @@
     "pline.c"
    ]
   },
-  "strstr": {
-   "kind": "builtin",
-   "nethack": 15,
-   "lua": 2,
-   "files": [
-    "files.c",
-    "hacklib.c",
-    "invent.c",
-    "lauxlib.c",
-    "loadlib.c",
-    "mon.c",
-    "objnam.c",
-    "options.c"
-   ]
-  },
   "isspace": {
    "kind": "builtin",
-   "nethack": 15,
-   "lua": 2,
+   "nethack": 17,
+   "lua": 0,
    "files": [
     "coloratt.c",
     "earlyarg.c",
@@ -2964,7 +2952,7 @@
   },
   "getuid": {
    "kind": "sys",
-   "nethack": 13,
+   "nethack": 12,
    "lua": 0,
    "files": [
     "files.c",
@@ -2987,23 +2975,10 @@
     "rumors.c"
    ]
   },
-  "perror": {
-   "kind": "sys",
-   "nethack": 11,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "pline.c",
-    "unixmain.c",
-    "unixtty.c",
-    "unixunix.c",
-    "wintty.c"
-   ]
-  },
   "close": {
    "kind": "sys",
-   "nethack": 9,
-   "lua": 1,
+   "nethack": 10,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "files.c",
@@ -3024,15 +2999,6 @@
     "unixunix.c"
    ]
   },
-  "unlink": {
-   "kind": "sys",
-   "nethack": 10,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "unixunix.c"
-   ]
-  },
   "fpathconf": {
    "kind": "sys",
    "nethack": 10,
@@ -3041,23 +3007,34 @@
     "unixtty.c"
    ]
   },
-  "strerror": {
-   "kind": "builtin",
-   "nethack": 5,
-   "lua": 3,
+  "perror": {
+   "kind": "sys",
+   "nethack": 9,
+   "lua": 0,
    "files": [
-    "cfgfiles.c",
-    "files.c",
+    "pline.c",
+    "unixmain.c",
+    "unixtty.c",
+    "unixunix.c",
+    "wintty.c"
+   ]
+  },
+  "time": {
+   "kind": "sys",
+   "nethack": 8,
+   "lua": 0,
+   "files": [
+    "allmain.c",
+    "calendar.c",
     "lauxlib.c",
-    "liolib.c",
-    "report.c",
-    "unixmain.c"
+    "loslib.c",
+    "unixunix.c"
    ]
   },
   "fwrite": {
    "kind": "builtin",
-   "nethack": 4,
-   "lua": 4,
+   "nethack": 8,
+   "lua": 0,
    "files": [
     "cfgfiles.c",
     "lbaselib.c",
@@ -3067,23 +3044,10 @@
     "unixmain.c"
    ]
   },
-  "time": {
-   "kind": "sys",
-   "nethack": 3,
-   "lua": 5,
-   "files": [
-    "calendar.c",
-    "lmathlib.c",
-    "loslib.c",
-    "lstate.c",
-    "ltablib.c",
-    "unixunix.c"
-   ]
-  },
   "isupper": {
    "kind": "builtin",
-   "nethack": 7,
-   "lua": 1,
+   "nethack": 8,
+   "lua": 0,
    "files": [
     "attrib.c",
     "hacklib.c",
@@ -3122,8 +3086,8 @@
   },
   "getc": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 7,
+   "nethack": 7,
+   "lua": 0,
    "files": [
     "lauxlib.c",
     "liolib.c"
@@ -3131,8 +3095,8 @@
   },
   "isdigit": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 7,
+   "nethack": 7,
+   "lua": 0,
    "files": [
     "lbaselib.c",
     "liolib.c",
@@ -3158,10 +3122,22 @@
     "termcap.c"
    ]
   },
+  "strerror": {
+   "kind": "builtin",
+   "nethack": 6,
+   "lua": 0,
+   "files": [
+    "cfgfiles.c",
+    "lauxlib.c",
+    "liolib.c",
+    "report.c",
+    "unixmain.c"
+   ]
+  },
   "strspn": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 6,
+   "nethack": 6,
+   "lua": 0,
    "files": [
     "lbaselib.c",
     "liolib.c",
@@ -3171,8 +3147,8 @@
   },
   "floor": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 6,
+   "nethack": 6,
+   "lua": 0,
    "files": [
     "lmathlib.c",
     "lobject.c",
@@ -3181,8 +3157,8 @@
   },
   "memcmp": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 6,
+   "nethack": 6,
+   "lua": 0,
    "files": [
     "loslib.c",
     "lstring.c",
@@ -3190,24 +3166,32 @@
     "lundump.c"
    ]
   },
+  "unlink": {
+   "kind": "sys",
+   "nethack": 6,
+   "lua": 0,
+   "files": [
+    "files.c",
+    "unixunix.c"
+   ]
+  },
+  "tgetnum": {
+   "kind": "sys",
+   "nethack": 6,
+   "lua": 0,
+   "files": [
+    "termcap.c"
+   ]
+  },
   "fread": {
    "kind": "builtin",
-   "nethack": 2,
-   "lua": 3,
+   "nethack": 5,
+   "lua": 0,
    "files": [
     "lauxlib.c",
     "liolib.c",
     "nhlua.c",
     "unixmain.c"
-   ]
-  },
-  "memchr": {
-   "kind": "builtin",
-   "nethack": 1,
-   "lua": 4,
-   "files": [
-    "glyphs.c",
-    "lstrlib.c"
    ]
   },
   "localtime": {
@@ -3239,18 +3223,10 @@
     "wintty.c"
    ]
   },
-  "tgetnum": {
-   "kind": "sys",
-   "nethack": 5,
-   "lua": 0,
-   "files": [
-    "termcap.c"
-   ]
-  },
   "isalnum": {
    "kind": "builtin",
-   "nethack": 1,
-   "lua": 3,
+   "nethack": 4,
+   "lua": 0,
    "files": [
     "lbaselib.c",
     "lstrlib.c",
@@ -3259,30 +3235,28 @@
   },
   "localeconv": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 4,
+   "nethack": 4,
+   "lua": 0,
    "files": [
     "liolib.c",
     "lobject.c",
     "lstrlib.c"
    ]
   },
-  "pow": {
-   "kind": "builtin",
-   "nethack": 0,
-   "lua": 4,
-   "files": [
-    "lmathlib.c",
-    "lobject.c",
-    "lvm.c"
-   ]
-  },
   "tolower": {
    "kind": "builtin",
-   "nethack": 2,
-   "lua": 2,
+   "nethack": 4,
+   "lua": 0,
    "files": [
     "hacklib.c",
+    "lstrlib.c"
+   ]
+  },
+  "memchr": {
+   "kind": "builtin",
+   "nethack": 4,
+   "lua": 0,
+   "files": [
     "lstrlib.c"
    ]
   },
@@ -3302,17 +3276,6 @@
    "lua": 0,
    "files": [
     "files.c",
-    "unixunix.c"
-   ]
-  },
-  "fork": {
-   "kind": "sys",
-   "nethack": 4,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "pline.c",
-    "report.c",
     "unixunix.c"
    ]
   },
@@ -3338,8 +3301,8 @@
   },
   "realloc": {
    "kind": "builtin",
-   "nethack": 2,
-   "lua": 1,
+   "nethack": 3,
+   "lua": 0,
    "files": [
     "alloc.c",
     "lauxlib.c",
@@ -3348,8 +3311,8 @@
   },
   "pclose": {
    "kind": "sys",
-   "nethack": 2,
-   "lua": 1,
+   "nethack": 3,
+   "lua": 0,
    "files": [
     "liolib.c",
     "report.c",
@@ -3358,8 +3321,8 @@
   },
   "popen": {
    "kind": "sys",
-   "nethack": 2,
-   "lua": 1,
+   "nethack": 3,
+   "lua": 0,
    "files": [
     "liolib.c",
     "report.c",
@@ -3368,67 +3331,54 @@
   },
   "__srget": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 3,
+   "nethack": 3,
+   "lua": 0,
    "files": [
     "liolib.c"
    ]
   },
   "log": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 3,
+   "nethack": 3,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "__builtin_huge_val": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 3,
+   "nethack": 3,
+   "lua": 0,
    "files": [
     "lmathlib.c",
     "lstrlib.c"
    ]
   },
+  "pow": {
+   "kind": "builtin",
+   "nethack": 3,
+   "lua": 0,
+   "files": [
+    "lobject.c",
+    "lvm.c"
+   ]
+  },
+  "strtod": {
+   "kind": "builtin",
+   "nethack": 3,
+   "lua": 0,
+   "files": [
+    "lobject.c"
+   ]
+  },
   "mktime": {
    "kind": "sys",
-   "nethack": 2,
-   "lua": 1,
+   "nethack": 3,
+   "lua": 0,
    "files": [
     "calendar.c",
     "date.c",
     "loslib.c"
-   ]
-  },
-  "setgid": {
-   "kind": "sys",
-   "nethack": 3,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "pline.c",
-    "unixunix.c"
-   ]
-  },
-  "getgid": {
-   "kind": "sys",
-   "nethack": 3,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "pline.c",
-    "unixunix.c"
-   ]
-  },
-  "setuid": {
-   "kind": "sys",
-   "nethack": 3,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "pline.c",
-    "unixunix.c"
    ]
   },
   "sleep": {
@@ -3456,6 +3406,16 @@
    "lua": 0,
    "files": [
     "mail.c",
+    "unixunix.c"
+   ]
+  },
+  "fork": {
+   "kind": "sys",
+   "nethack": 3,
+   "lua": 0,
+   "files": [
+    "pline.c",
+    "report.c",
     "unixunix.c"
    ]
   },
@@ -3512,19 +3472,10 @@
     "termcap.c"
    ]
   },
-  "freopen": {
-   "kind": "sys",
-   "nethack": 1,
-   "lua": 1,
-   "files": [
-    "files.c",
-    "lauxlib.c"
-   ]
-  },
   "ferror": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lauxlib.c",
     "liolib.c"
@@ -3532,8 +3483,8 @@
   },
   "toupper": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lbaselib.c",
     "lstrlib.c"
@@ -3541,8 +3492,8 @@
   },
   "ldexp": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lcode.c",
     "lmathlib.c"
@@ -3550,8 +3501,8 @@
   },
   "abort": {
    "kind": "builtin",
-   "nethack": 1,
-   "lua": 1,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "end.c",
     "ldo.c"
@@ -3559,8 +3510,8 @@
   },
   "isxdigit": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "liolib.c",
     "lstrlib.c"
@@ -3568,32 +3519,32 @@
   },
   "flockfile": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "liolib.c"
    ]
   },
   "ungetc": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "liolib.c"
    ]
   },
   "funlockfile": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "liolib.c"
    ]
   },
   "clearerr": {
    "kind": "sys",
-   "nethack": 1,
-   "lua": 1,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "cmd.c",
     "liolib.c"
@@ -3601,8 +3552,8 @@
   },
   "setvbuf": {
    "kind": "sys",
-   "nethack": 1,
-   "lua": 1,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "liolib.c",
     "rnd.c"
@@ -3610,33 +3561,25 @@
   },
   "ceil": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "fmod": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lmathlib.c",
     "lvm.c"
    ]
   },
-  "log10": {
-   "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
-   "files": [
-    "lmathlib.c"
-   ]
-  },
   "frexp": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lmathlib.c",
     "ltable.c"
@@ -3644,24 +3587,16 @@
   },
   "dlerror": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "loadlib.c"
    ]
   },
-  "strtod": {
-   "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
-   "files": [
-    "lobject.c"
-   ]
-  },
   "strpbrk": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lobject.c",
     "lstrlib.c"
@@ -3669,26 +3604,17 @@
   },
   "rename": {
    "kind": "sys",
-   "nethack": 1,
-   "lua": 1,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "files.c",
     "loslib.c"
    ]
   },
-  "clock": {
-   "kind": "sys",
-   "nethack": 0,
-   "lua": 2,
-   "files": [
-    "loslib.c",
-    "ltablib.c"
-   ]
-  },
   "difftime": {
    "kind": "sys",
-   "nethack": 1,
-   "lua": 1,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "allmain.c",
     "loslib.c"
@@ -3696,24 +3622,24 @@
   },
   "isalpha": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lstrlib.c"
    ]
   },
   "iscntrl": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lstrlib.c"
    ]
   },
   "islower": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 2,
+   "nethack": 2,
+   "lua": 0,
    "files": [
     "lstrlib.c"
    ]
@@ -3751,24 +3677,6 @@
     "files.c"
    ]
   },
-  "execv": {
-   "kind": "sys",
-   "nethack": 2,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "pline.c"
-   ]
-  },
-  "wait": {
-   "kind": "sys",
-   "nethack": 2,
-   "lua": 0,
-   "files": [
-    "files.c",
-    "unixunix.c"
-   ]
-  },
   "fcntl": {
    "kind": "sys",
    "nethack": 2,
@@ -3793,6 +3701,33 @@
    "files": [
     "nhlua.c",
     "unixmain.c"
+   ]
+  },
+  "setgid": {
+   "kind": "sys",
+   "nethack": 2,
+   "lua": 0,
+   "files": [
+    "pline.c",
+    "unixunix.c"
+   ]
+  },
+  "getgid": {
+   "kind": "sys",
+   "nethack": 2,
+   "lua": 0,
+   "files": [
+    "pline.c",
+    "unixunix.c"
+   ]
+  },
+  "setuid": {
+   "kind": "sys",
+   "nethack": 2,
+   "lua": 0,
+   "files": [
+    "pline.c",
+    "unixunix.c"
    ]
   },
   "waitpid": {
@@ -3853,6 +3788,15 @@
     "unixmain.c"
    ]
   },
+  "isatty": {
+   "kind": "sys",
+   "nethack": 2,
+   "lua": 0,
+   "files": [
+    "unixunix.c",
+    "wintty.c"
+   ]
+  },
   "tgetflag": {
    "kind": "sys",
    "nethack": 2,
@@ -3871,256 +3815,256 @@
   },
   "feof": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
+   "files": [
+    "lauxlib.c"
+   ]
+  },
+  "freopen": {
+   "kind": "sys",
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lauxlib.c"
    ]
   },
   "_longjmp": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "ldo.c"
    ]
   },
   "_setjmp": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "ldo.c"
    ]
   },
   "tmpfile": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "liolib.c"
    ]
   },
   "fseeko": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "liolib.c"
    ]
   },
   "ftello": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "liolib.c"
    ]
   },
   "fabs": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "sin": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "cos": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "tan": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "asin": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "acos": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "atan2": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "sqrt": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "log2": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
+   "files": [
+    "lmathlib.c"
+   ]
+  },
+  "log10": {
+   "kind": "builtin",
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "exp": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
-   "files": [
-    "lmathlib.c"
-   ]
-  },
-  "cosh": {
-   "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
-   "files": [
-    "lmathlib.c"
-   ]
-  },
-  "sinh": {
-   "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
-   "files": [
-    "lmathlib.c"
-   ]
-  },
-  "tanh": {
-   "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lmathlib.c"
    ]
   },
   "dlclose": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loadlib.c"
    ]
   },
   "dlopen": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loadlib.c"
    ]
   },
   "dlsym": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loadlib.c"
    ]
   },
   "system": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loslib.c"
    ]
   },
   "remove": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loslib.c"
    ]
   },
   "mkstemp": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
+   "files": [
+    "loslib.c"
+   ]
+  },
+  "clock": {
+   "kind": "sys",
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loslib.c"
    ]
   },
   "gmtime_r": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loslib.c"
    ]
   },
   "localtime_r": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loslib.c"
    ]
   },
   "strftime": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loslib.c"
    ]
   },
   "setlocale": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "loslib.c"
    ]
   },
   "isgraph": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lstrlib.c"
    ]
   },
   "ispunct": {
    "kind": "builtin",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lstrlib.c"
    ]
   },
   "strcoll": {
    "kind": "sys",
-   "nethack": 0,
-   "lua": 1,
+   "nethack": 1,
+   "lua": 0,
    "files": [
     "lvm.c"
    ]
@@ -4163,6 +4107,14 @@
    "lua": 0,
    "files": [
     "nhlua.c"
+   ]
+  },
+  "execv": {
+   "kind": "sys",
+   "nethack": 1,
+   "lua": 0,
+   "files": [
+    "pline.c"
    ]
   },
   "CC_MD4_Init": {
@@ -4211,6 +4163,22 @@
    "lua": 0,
    "files": [
     "sfstruct.c"
+   ]
+  },
+  "strcspn": {
+   "kind": "builtin",
+   "nethack": 1,
+   "lua": 0,
+   "files": [
+    "symbols.c"
+   ]
+  },
+  "bsearch": {
+   "kind": "sys",
+   "nethack": 1,
+   "lua": 0,
+   "files": [
+    "symbols.c"
    ]
   },
   "fgetc": {
@@ -4309,7 +4277,7 @@
     "unixunix.c"
    ]
   },
-  "isatty": {
+  "wait": {
    "kind": "sys",
    "nethack": 1,
    "lua": 0,
@@ -4337,7 +4305,7 @@
  "indirectCalls": [
   [
    "nethack  member:win_putstr",
-   373
+   374
   ],
   [
    "nethack  member:win_destroy_nhwindow",
@@ -4356,12 +4324,12 @@
    89
   ],
   [
-   "nethack  member:win_start_menu",
-   85
+   "nethack  var:rn2_on_display_rng",
+   87
   ],
   [
-   "nethack  var:rn2_on_display_rng",
-   75
+   "nethack  member:win_start_menu",
+   85
   ],
   [
    "nethack  member:win_delay_output",
@@ -4369,7 +4337,7 @@
   ],
   [
    "nethack  member:win_raw_print",
-   37
+   36
   ],
   [
    "nethack  member:win_wait_synch",
@@ -4377,7 +4345,7 @@
   ],
   [
    "nethack  member:win_clear_nhwindow",
-   28
+   27
   ],
   [
    "nethack  var:func",
@@ -4412,15 +4380,15 @@
    7
   ],
   [
-   "nethack  member:win_mark_synch",
-   7
-  ],
-  [
    "nethack  member:sound_exit_nhsound",
    6
   ],
   [
    "nethack  member:win_cliparound",
+   6
+  ],
+  [
+   "nethack  member:win_mark_synch",
    6
   ],
   [
@@ -4444,7 +4412,7 @@
    6
   ],
   [
-   "lua  member:frealloc",
+   "nethack  member:frealloc",
    5
   ],
   [
@@ -4656,7 +4624,7 @@
    4
   ]
  ],
- "addrTakenFunctions": 1127,
+ "addrTakenFunctions": 1131,
  "rng": {
   "core": {
    "rnd": 1024,
@@ -4666,15 +4634,15 @@
    "rnz": 20,
    "rne": 17
   },
-  "display": 28,
+  "display": 32,
   "coreFns": 868,
-  "displayFns": 21,
+  "displayFns": 25,
   "otherPrng": {}
  },
  "unions": [
   {
    "name": "Value",
-   "file": "lib/lua-5.4.8/src/lobject.h",
+   "file": "nhlua/lua/src/lobject.h",
    "line": 49,
    "fields": [
     "gc: struct GCObject *",
@@ -4687,7 +4655,7 @@
   },
   {
    "name": "StackValue",
-   "file": "lib/lua-5.4.8/src/lobject.h",
+   "file": "nhlua/lua/src/lobject.h",
    "line": 148,
    "fields": [
     "val: struct TValue",
@@ -4696,7 +4664,7 @@
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lobject.h",
+   "file": "nhlua/lua/src/lobject.h",
    "line": 165,
    "fields": [
     "p: union StackValue *",
@@ -4705,8 +4673,8 @@
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lobject.h",
-   "line": 391,
+   "file": "nhlua/lua/src/lobject.h",
+   "line": 411,
    "fields": [
     "lnglen: unsigned long",
     "hnext: struct TString *"
@@ -4714,33 +4682,29 @@
   },
   {
    "name": "UValue",
-   "file": "lib/lua-5.4.8/src/lobject.h",
-   "line": 449,
+   "file": "nhlua/lua/src/lobject.h",
+   "line": 482,
    "fields": [
     "uv: struct TValue",
-    "n: double",
-    "u: double",
+    "u: long double",
     "s: void *",
-    "i: long long",
-    "l: long"
+    "l: long long"
    ]
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lobject.h",
-   "line": 483,
+   "file": "nhlua/lua/src/lobject.h",
+   "line": 516,
    "fields": [
-    "n: double",
-    "u: double",
+    "u: long double",
     "s: void *",
-    "i: long long",
-    "l: long"
+    "l: long long"
    ]
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lobject.h",
-   "line": 629,
+   "file": "nhlua/lua/src/lobject.h",
+   "line": 682,
    "fields": [
     "p: struct TValue *",
     "offset: long"
@@ -4748,17 +4712,17 @@
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lobject.h",
-   "line": 633,
+   "file": "nhlua/lua/src/lobject.h",
+   "line": 686,
    "fields": [
-    "open: struct (unnamed struct at ./lobject.h:634:5)",
+    "open: struct (unnamed struct at ./lobject.h:687:5)",
     "value: struct TValue"
    ]
   },
   {
    "name": "Closure",
-   "file": "lib/lua-5.4.8/src/lobject.h",
-   "line": 661,
+   "file": "nhlua/lua/src/lobject.h",
+   "line": 714,
    "fields": [
     "c: struct CClosure",
     "l: struct LClosure"
@@ -4766,8 +4730,8 @@
   },
   {
    "name": "Node",
-   "file": "lib/lua-5.4.8/src/lobject.h",
-   "line": 699,
+   "file": "nhlua/lua/src/lobject.h",
+   "line": 752,
    "fields": [
     "u: struct NodeKey",
     "i_val: struct TValue"
@@ -4775,28 +4739,27 @@
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lstate.h",
-   "line": 181,
+   "file": "nhlua/lua/src/lstate.h",
+   "line": 191,
    "fields": [
-    "l: struct (unnamed struct at ./lstate.h:182:5)",
-    "c: struct (unnamed struct at ./lstate.h:187:5)"
+    "l: struct (unnamed struct at ./lstate.h:192:5)",
+    "c: struct (unnamed struct at ./lstate.h:197:5)"
    ]
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lstate.h",
-   "line": 193,
+   "file": "nhlua/lua/src/lstate.h",
+   "line": 203,
    "fields": [
     "funcidx: int",
     "nyield: int",
-    "nres: int",
-    "transferinfo: struct (unnamed struct at ./lstate.h:197:5)"
+    "nres: int"
    ]
   },
   {
    "name": "GCUnion",
-   "file": "lib/lua-5.4.8/src/lstate.h",
-   "line": 353,
+   "file": "nhlua/lua/src/lstate.h",
+   "line": 394,
    "fields": [
     "gc: struct GCObject",
     "ts: struct TString",
@@ -4810,20 +4773,18 @@
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lauxlib.h",
-   "line": 196,
+   "file": "nhlua/lua/src/lauxlib.h",
+   "line": 190,
    "fields": [
-    "n: double",
-    "u: double",
+    "u: long double",
     "s: void *",
-    "i: long long",
-    "l: long",
+    "l: long long",
     "b: char[1024]"
    ]
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/llex.h",
+   "file": "nhlua/lua/src/llex.h",
    "line": 49,
    "fields": [
     "r: double",
@@ -4833,33 +4794,42 @@
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lparser.h",
-   "line": 70,
+   "file": "nhlua/lua/src/lparser.h",
+   "line": 80,
    "fields": [
     "ival: long long",
     "nval: double",
     "strval: struct TString *",
     "info: int",
-    "ind: struct (unnamed struct at ./lparser.h:75:5)",
-    "var: struct (unnamed struct at ./lparser.h:79:5)"
+    "ind: struct (unnamed struct at ./lparser.h:85:5)",
+    "var: struct (unnamed struct at ./lparser.h:91:5)"
    ]
   },
   {
    "name": "Vardesc",
-   "file": "lib/lua-5.4.8/src/lparser.h",
-   "line": 96,
+   "file": "nhlua/lua/src/lparser.h",
+   "line": 118,
    "fields": [
-    "vd: struct (unnamed struct at ./lparser.h:97:3)",
+    "vd: struct (unnamed struct at ./lparser.h:119:3)",
     "k: struct TValue"
    ]
   },
   {
    "name": null,
-   "file": "lib/lua-5.4.8/src/lstrlib.c",
-   "line": 1409,
+   "file": "nhlua/lua/src/lstrlib.c",
+   "line": 1419,
    "fields": [
     "dummy: int",
     "little: char"
+   ]
+  },
+  {
+   "name": null,
+   "file": "nhlua/lua/src/ltable.c",
+   "line": 57,
+   "fields": [
+    "lastfree: union Node *",
+    "padding: char[8]"
    ]
   },
   {
@@ -4955,24 +4925,25 @@
   "struct egd (include/mextra.h:77): 3",
   "struct edog (include/mextra.h:172): 1",
   "struct ebones (include/mextra.h:189): 3",
-  "struct monst (include/monst.h:96): 35",
+  "struct monst (include/monst.h:103): 35",
   "struct u_have (include/you.h:30): 6",
   "struct u_event (include/you.h:39): 15",
   "struct you (include/you.h:365): 9",
   "struct mvitals (include/hack.h:680): 2",
-  "struct throw_and_return_weapon (include/hack.h:864): 1",
+  "struct throw_and_return_weapon (include/hack.h:881): 1",
   "struct arti_info (include/artifact.h:82): 9",
   "struct <anon> (src/eat.c:138): 2"
  ],
  "fnptrFields": [
   "union Value.f",
+  "struct TString.falloc",
   "struct CClosure.f",
   "struct Zio.reader",
   "struct <anon>.k",
+  "struct lua_State.hook",
   "struct global_State.frealloc",
   "struct global_State.panic",
   "struct global_State.warnf",
-  "struct lua_State.hook",
   "struct luaL_Reg.func",
   "struct luaL_Stream.closef",
   "struct <anon>.writer",

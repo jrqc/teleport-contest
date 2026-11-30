@@ -4,6 +4,7 @@
 // expands to. Output: transpiler/out/inventory/macros.json (+ printed summary).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { ROOT } from '../frontend/ast.mjs';
 import { TREE, LUA_REL } from '../tree.mjs';
 
 const T = TREE;

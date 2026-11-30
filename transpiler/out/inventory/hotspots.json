@@ -1,107 +1,95 @@
 {
- "lib/lua-5.4.8/src/lvm.c": {
-  "total": 1149,
+ "nhlua/lua/src/lvm.c": {
+  "total": 1140,
   "classes": {
-   "union GCUnion": 49,
-   "cast struct GCObject -> union GCUnion": 42,
-   "union Value": 168,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 230,
-   "union StackValue": 145,
-   "ptr-arith union StackValue": 244,
-   "cast struct Table -> union GCUnion": 4,
+   "cast struct GCObject -> struct TString": 18,
+   "union Value": 171,
+   "cast ptr -> char": 4,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 168,
+   "union StackValue": 152,
+   "ptr-arith union StackValue": 253,
+   "cast struct GCObject -> struct Table": 20,
+   "cast struct Table -> struct GCObject": 5,
    "ptr-incdec union StackValue": 8,
-   "mem memcpy(char, char[1])": 1,
-   "cast struct TString -> union GCUnion": 1,
-   "cast struct LClosure -> union GCUnion": 2,
-   "cast struct UpVal -> union GCUnion": 2,
+   "cast struct GCObject -> struct Udata": 3,
+   "mem memcpy(char, char)": 1,
+   "cast struct TString -> struct GCObject": 1,
+   "cast struct LClosure -> struct GCObject": 2,
+   "cast struct UpVal -> struct GCObject": 2,
    "ptr-arith unsigned int": 22,
-   "ptr-incdec unsigned int": 123,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lstate": 65,
+   "ptr-incdec unsigned int": 125,
    "ptr-diff union StackValue": 4,
    "union Closure": 1,
-   "indirect-goto ": 78,
+   "cast struct GCObject -> union Closure": 1,
+   "indirect-goto ": 80,
    "ptr-arith struct TValue": 23,
-   "ptr-compare union StackValue": 1,
-   "mem memcpy(union StackValue, union StackValue)": 1
+   "cast union Value -> char": 5,
+   "ptr-arith union Value": 5,
+   "ptr-compare union StackValue": 1
   }
  },
- "lib/lua-5.4.8/src/lapi.c": {
-  "total": 537,
+ "nhlua/lua/src/lapi.c": {
+  "total": 484,
   "classes": {
-   "ptr-arith union StackValue": 53,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 143,
+   "ptr-arith union StackValue": 50,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 138,
    "ptr-compare union StackValue": 6,
-   "union StackValue": 71,
+   "union StackValue": 70,
    "union Closure": 9,
-   "union GCUnion": 58,
-   "cast struct GCObject -> union GCUnion": 41,
-   "union Value": 74,
+   "cast struct GCObject -> union Closure": 9,
+   "union Value": 73,
    "ptr-diff union StackValue": 4,
-   "ptr-incdec union StackValue": 38,
-   "cast struct CClosure -> union GCUnion": 3,
+   "ptr-incdec union StackValue": 40,
+   "cast struct CClosure -> struct GCObject": 3,
+   "cast struct GCObject -> struct TString": 5,
+   "cast ptr -> char": 6,
+   "cast struct GCObject -> struct Udata": 9,
+   "cast struct GCObject -> struct Table": 12,
    "cast struct Udata -> char": 2,
    "offsetof unsigned long": 2,
+   "cast struct GCObject -> struct lua_State": 1,
    "int-to-ptr unsigned long -> void *": 1,
-   "ptr-to-int const int (*)(struct lua_State *) -> unsigned long": 1,
-   "cast struct TString -> union GCUnion": 5,
-   "cast struct lua_State -> union GCUnion": 1,
-   "cast struct Table -> union GCUnion": 6,
+   "ptr-to-int int (*)(struct lua_State *) -> unsigned long": 1,
+   "cast struct TString -> struct GCObject": 6,
+   "cast struct lua_State -> struct GCObject": 1,
+   "cast union Value -> char": 3,
+   "ptr-arith union Value": 3,
+   "cast struct Table -> struct GCObject": 6,
    "union UValue": 2,
-   "cast struct Udata -> union GCUnion": 2,
-   "cast union StackValue -> char": 3,
-   "cast struct UpVal -> union GCUnion": 3,
-   "va_arg int": 8,
-   "cast struct LClosure -> union GCUnion": 1
+   "cast struct Udata -> struct GCObject": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lstate": 7,
+   "cast union StackValue -> char": 5,
+   "cast struct UpVal -> struct GCObject": 3,
+   "cast char -> union StackValue": 1,
+   "va_arg unsigned long": 1,
+   "va_arg int": 2,
+   "cast struct LClosure -> struct GCObject": 1
   }
  },
- "lib/lua-5.4.8/src/ldo.c": {
-  "total": 293,
+ "nhlua/lua/src/ldo.c": {
+  "total": 309,
   "classes": {
-   "union StackValue": 30,
-   "union Value": 12,
-   "union GCUnion": 10,
-   "cast struct TString -> union GCUnion": 3,
-   "ptr-arith union StackValue": 29,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 118,
+   "union StackValue": 33,
+   "union Value": 15,
+   "cast struct TString -> struct GCObject": 3,
+   "ptr-arith union StackValue": 30,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 105,
    "setjmp _longjmp": 1,
-   "ptr-incdec union StackValue": 7,
+   "ptr-incdec union StackValue": 10,
    "setjmp _setjmp": 1,
-   "cast union StackValue -> char": 25,
+   "ptr-diff union StackValue": 19,
+   "cast union StackValue -> char": 28,
    "cast struct TValue -> union StackValue": 1,
-   "cast char -> union StackValue": 16,
-   "ptr-diff union StackValue": 17,
+   "cast char -> union StackValue": 18,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lstate": 20,
    "ptr-compare union StackValue": 5,
    "union Closure": 7,
-   "cast struct GCObject -> union GCUnion": 7,
+   "cast struct GCObject -> union Closure": 7,
    "ptr-incdec unsigned int": 3,
-   "ptr-diff unsigned int": 1
-  }
- },
- "lib/lua-5.4.8/src/lgc.c": {
-  "total": 222,
-  "classes": {
-   "union GCUnion": 61,
-   "cast struct GCObject -> union GCUnion": 36,
-   "union Closure": 6,
-   "union Node": 19,
-   "cast char -> struct GCObject": 1,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 20,
-   "union Value": 24,
-   "cast struct Table -> union GCUnion": 12,
-   "cast struct lua_State -> union GCUnion": 5,
-   "ptr-compare union Node": 4,
-   "ptr-incdec union Node": 4,
-   "union UValue": 1,
-   "cast struct Udata -> union GCUnion": 1,
-   "cast struct TString -> union GCUnion": 3,
-   "cast struct Proto -> union GCUnion": 2,
-   "cast struct UpVal -> union GCUnion": 2,
-   "ptr-compare union StackValue": 2,
-   "ptr-incdec union StackValue": 5,
-   "union StackValue": 4,
-   "ptr-arith union StackValue": 3,
-   "ptr-diff union StackValue": 1,
-   "offsetof unsigned long": 5,
-   "cast union StackValue -> char": 1
+   "ptr-diff unsigned int": 1,
+   "cast struct Table -> struct GCObject": 1,
+   "cast struct LClosure -> struct GCObject": 1
   }
  },
  "src/botl.c": {
@@ -111,6 +99,75 @@
    "mem memset(signed char[27])": 1,
    "union any": 198,
    "mem memset(struct _cond_map[30])": 1
+  }
+ },
+ "nhlua/lua/src/lgc.c": {
+  "total": 177,
+  "classes": {
+   "cast struct GCObject -> struct Table": 9,
+   "union Closure": 8,
+   "cast struct GCObject -> union Closure": 8,
+   "offsetof unsigned long": 8,
+   "cast struct GCObject -> struct Udata": 5,
+   "cast struct GCObject -> struct Proto": 4,
+   "cast struct GCObject -> struct lua_State": 5,
+   "cast struct GCObject -> struct TString": 5,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 22,
+   "union Node": 19,
+   "cast char -> struct GCObject": 1,
+   "cast struct GCObject -> struct UpVal": 3,
+   "union Value": 22,
+   "cast struct Table -> struct GCObject": 14,
+   "cast struct lua_State -> struct GCObject": 5,
+   "ptr-compare union Node": 4,
+   "ptr-incdec union Node": 4,
+   "cast union Value -> char": 3,
+   "ptr-arith union Value": 2,
+   "cast ptr -> char": 1,
+   "union UValue": 1,
+   "cast struct Udata -> struct GCObject": 1,
+   "cast struct TString -> struct GCObject": 3,
+   "cast struct Proto -> struct GCObject": 2,
+   "cast struct UpVal -> struct GCObject": 2,
+   "ptr-compare union StackValue": 2,
+   "ptr-incdec union StackValue": 5,
+   "union StackValue": 4,
+   "ptr-arith union StackValue": 3,
+   "ptr-diff union StackValue": 1,
+   "cast union StackValue -> char": 1
+  }
+ },
+ "nhlua/lua/src/ltable.c": {
+  "total": 171,
+  "classes": {
+   "union Value": 37,
+   "cast struct GCObject -> struct TString": 9,
+   "ptr-to-int void * -> unsigned long": 1,
+   "ptr-to-int int (*)(struct lua_State *) -> unsigned long": 1,
+   "ptr-to-int struct GCObject * -> unsigned long": 1,
+   "union Node": 49,
+   "ptr-arith union Node": 6,
+   "ptr-diff union Node": 6,
+   "cast struct TValue -> union Node": 2,
+   "union StackValue": 7,
+   "cast union Value -> char": 9,
+   "ptr-arith union StackValue": 3,
+   "ptr-arith union Value": 11,
+   "cast union Node -> char": 1,
+   "cast char -> union Value": 1,
+   "mem memcpy(union Value, union Value)": 1,
+   "cast char -> union Node": 1,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/ltable": 3,
+   "ptr-arith Limbox": 3,
+   "cast union Node -> Limbox": 3,
+   "cast union Value -> unsigned int": 4,
+   "cast struct GCObject -> struct Table": 1,
+   "ptr-compare union Node": 1,
+   "ptr-incdec union Node": 1,
+   "cast struct Table -> struct GCObject": 1,
+   "cast struct TString -> struct GCObject": 3,
+   "ptr-incdec union StackValue": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 3
   }
  },
  "include/sfmacros.h": {
@@ -248,60 +305,61 @@
    "io scalar": 42
   }
  },
- "lib/lua-5.4.8/src/ldebug.c": {
-  "total": 165,
+ "nhlua/lua/src/ldebug.c": {
+  "total": 162,
   "classes": {
    "ptr-diff unsigned int": 2,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 51,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lstate": 8,
    "union Closure": 19,
-   "union GCUnion": 14,
-   "cast struct GCObject -> union GCUnion": 13,
-   "union Value": 14,
-   "union StackValue": 23,
-   "ptr-arith union StackValue": 14,
+   "cast struct GCObject -> union Closure": 12,
+   "union Value": 15,
+   "union StackValue": 25,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 43,
+   "cast ptr -> char": 5,
+   "ptr-arith union StackValue": 16,
    "ptr-diff union StackValue": 1,
    "ptr-incdec union StackValue": 8,
-   "cast struct Table -> union GCUnion": 1,
+   "cast struct Table -> struct GCObject": 1,
+   "cast struct GCObject -> struct TString": 1,
    "ptr-compare union StackValue": 1,
    "cast char -> union StackValue": 1,
    "cast union StackValue -> char": 1,
+   "cast struct TString -> struct GCObject": 1,
    "ptr-incdec unsigned int": 1,
    "ptr-arith unsigned int": 1
   }
  },
- "lib/lua-5.4.8/src/lcode.c": {
-  "total": 127,
+ "nhlua/lua/src/lcode.c": {
+  "total": 130,
   "classes": {
-   "union Value": 18,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 94,
+   "union Value": 19,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lparser": 102,
    "union Vardesc": 1,
-   "union GCUnion": 5,
-   "cast struct TString -> union GCUnion": 2,
+   "cast struct TString -> struct GCObject": 2,
    "ptr-arith unsigned int": 3,
-   "cast struct Proto -> union GCUnion": 1,
-   "cast struct GCObject -> union GCUnion": 2,
-   "cast struct Table -> union GCUnion": 1
+   "cast struct Proto -> struct GCObject": 1,
+   "cast struct Table -> struct GCObject": 1,
+   "cast struct GCObject -> struct TString": 1
   }
  },
- "lib/lua-5.4.8/src/ltable.c": {
-  "total": 111,
+ "nhlua/lua/src/ltm.c": {
+  "total": 125,
   "classes": {
-   "union Value": 27,
-   "union GCUnion": 8,
-   "cast struct GCObject -> union GCUnion": 6,
-   "ptr-to-int void * -> unsigned long": 1,
-   "ptr-to-int int (*)(struct lua_State *) -> unsigned long": 1,
-   "ptr-to-int struct GCObject * -> unsigned long": 1,
-   "union Node": 44,
-   "ptr-arith union Node": 6,
-   "ptr-diff union Node": 5,
-   "cast struct TValue -> union Node": 1,
-   "union StackValue": 5,
-   "ptr-arith union StackValue": 2,
-   "ptr-compare union Node": 1,
-   "ptr-incdec union Node": 1,
-   "cast struct Table -> union GCUnion": 1,
-   "cast struct TString -> union GCUnion": 1
+   "cast struct TString -> struct GCObject": 2,
+   "cast struct GCObject -> struct Table": 3,
+   "union Value": 17,
+   "cast struct GCObject -> struct Udata": 2,
+   "cast struct GCObject -> struct TString": 2,
+   "cast ptr -> char": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 27,
+   "union StackValue": 26,
+   "ptr-arith union StackValue": 28,
+   "cast union StackValue -> char": 3,
+   "cast char -> union StackValue": 2,
+   "ptr-incdec union StackValue": 4,
+   "cast struct Table -> struct GCObject": 1,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lstate": 3,
+   "ptr-diff union StackValue": 3
   }
  },
  "src/options.c": {
@@ -312,88 +370,73 @@
    "ptr-incdec struct xtra_cntrls": 1
   }
  },
- "lib/lua-5.4.8/src/lfunc.c": {
-  "total": 90,
+ "nhlua/lua/src/lparser.c": {
+  "total": 99,
   "classes": {
-   "offsetof unsigned long": 2,
-   "union Closure": 2,
-   "union GCUnion": 7,
-   "cast struct GCObject -> union GCUnion": 6,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 33,
-   "cast struct LClosure -> union GCUnion": 1,
-   "cast struct UpVal -> union GCUnion": 2,
-   "union StackValue": 15,
-   "ptr-compare union StackValue": 4,
-   "cast struct TValue -> union StackValue": 3,
-   "ptr-arith union StackValue": 8,
-   "ptr-diff union StackValue": 3,
-   "union Value": 1,
-   "cast union StackValue -> char": 2,
-   "cast char -> union StackValue": 1
-  }
- },
- "lib/lua-5.4.8/src/lparser.c": {
-  "total": 89,
-  "classes": {
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 40,
-   "union GCUnion": 9,
-   "cast struct Proto -> union GCUnion": 7,
-   "cast struct TString -> union GCUnion": 5,
-   "union Vardesc": 20,
-   "union StackValue": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/llex": 6,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lparser": 41,
+   "cast struct Proto -> struct GCObject": 7,
+   "cast struct TString -> struct GCObject": 5,
+   "union Vardesc": 25,
+   "cast struct GCObject -> struct TString": 1,
    "union Value": 2,
-   "cast struct LClosure -> union GCUnion": 2,
-   "cast struct Table -> union GCUnion": 1,
-   "ptr-incdec union StackValue": 1
-  }
- },
- "lib/lua-5.4.8/src/ltm.c": {
-  "total": 89,
-  "classes": {
-   "union GCUnion": 6,
-   "cast struct TString -> union GCUnion": 1,
-   "cast struct GCObject -> union GCUnion": 5,
-   "union Value": 8,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 24,
-   "union StackValue": 17,
-   "ptr-arith union StackValue": 17,
-   "cast union StackValue -> char": 3,
-   "cast char -> union StackValue": 2,
-   "ptr-incdec union StackValue": 3,
-   "ptr-diff union StackValue": 3
+   "cast ptr -> char": 8,
+   "cast struct Table -> struct GCObject": 2,
+   "cast struct LClosure -> struct GCObject": 2
   }
  },
  "src/pickup.c": {
-  "total": 81,
+  "total": 84,
   "classes": {
-   "union vptrs": 22,
+   "union vptrs": 25,
    "union any": 56,
    "ptr-incdec struct sortloot_item": 1,
    "ptr-incdec struct mi": 1,
    "ptr-incdec ptr": 1
   }
  },
- "lib/lua-5.4.8/src/lstate.c": {
-  "total": 77,
+ "nhlua/lua/src/lfunc.c": {
+  "total": 81,
   "classes": {
-   "ptr-to-int struct lua_State * -> unsigned long": 1,
-   "mem memcpy(char, unsigned long)": 3,
-   "ptr-to-int unsigned int * -> unsigned long": 1,
-   "ptr-to-int struct lua_State *(*)(void *(*)(void *, void *, unsigned long, unsigned long), void *) -> unsigned long": 1,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 25,
-   "union StackValue": 5,
+   "offsetof unsigned long": 2,
+   "union Closure": 2,
+   "cast struct GCObject -> union Closure": 2,
+   "cast struct GCObject -> struct UpVal": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 33,
+   "cast struct LClosure -> struct GCObject": 1,
+   "cast struct UpVal -> struct GCObject": 2,
+   "union StackValue": 12,
+   "ptr-compare union StackValue": 4,
+   "cast struct TValue -> union StackValue": 3,
+   "ptr-incdec union StackValue": 3,
+   "ptr-diff union StackValue": 3,
+   "ptr-arith union StackValue": 6,
+   "union Value": 1,
+   "cast union StackValue -> char": 2,
+   "cast char -> union StackValue": 1,
+   "cast struct GCObject -> struct Proto": 1,
+   "cast ptr -> char": 1
+  }
+ },
+ "nhlua/lua/src/lstate.c": {
+  "total": 59,
+  "classes": {
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lstate": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 21,
+   "union StackValue": 4,
    "ptr-arith union StackValue": 8,
-   "ptr-incdec union StackValue": 2,
-   "ptr-diff union StackValue": 2,
+   "ptr-diff union StackValue": 3,
    "union Value": 6,
-   "union GCUnion": 7,
-   "cast struct Table -> union GCUnion": 2,
-   "cast struct lua_State -> union GCUnion": 3,
-   "cast char -> struct LX": 2,
-   "cast struct lua_State -> char": 3,
-   "offsetof unsigned long": 3,
-   "cast struct GCObject -> union GCUnion": 2,
-   "mem memcpy(char, char)": 1
+   "cast struct Table -> struct GCObject": 2,
+   "cast struct lua_State -> struct GCObject": 3,
+   "offsetof unsigned long": 2,
+   "cast struct GCObject -> struct lua_State": 1,
+   "ptr-incdec union StackValue": 1,
+   "mem memcpy(char, char)": 1,
+   "cast struct lua_State -> char": 2,
+   "cast char -> struct LX": 1,
+   "cast struct GCObject -> struct TString": 1,
+   "cast ptr -> char": 1
   }
  },
  "src/cmd.c": {
@@ -406,24 +449,24 @@
    "union vptrs": 1
   }
  },
- "lib/lua-5.4.8/src/lobject.c": {
+ "nhlua/lua/src/lobject.c": {
   "total": 51,
   "classes": {
    "union Value": 19,
    "union StackValue": 3,
-   "union GCUnion": 3,
-   "cast struct TString -> union GCUnion": 2,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 3,
+   "cast struct TString -> struct GCObject": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 3,
    "ptr-incdec union StackValue": 1,
-   "mem memcpy(char, char)": 7,
+   "cast struct GCObject -> struct TString": 1,
+   "ptr-arith union StackValue": 1,
+   "cast ptr -> char": 1,
+   "mem memcpy(char, char)": 9,
    "va_arg char *": 1,
    "va_arg int": 2,
    "va_arg long long": 1,
    "va_arg double": 1,
    "va_arg void *": 1,
-   "va_arg long": 1,
-   "cast struct GCObject -> union GCUnion": 1,
-   "ptr-arith union StackValue": 1,
+   "va_arg unsigned long": 1,
    "mem memcpy(char, char[4])": 2,
    "mem memcpy(char, char[10])": 1,
    "mem memcpy(char, char[3])": 1
@@ -438,15 +481,16 @@
   }
  },
  "src/sp_lev.c": {
-  "total": 44,
+  "total": 46,
   "classes": {
+   "mem memcpy(char, char)": 3,
+   "mem memset(char)": 1,
    "union vlaunchinfo": 6,
    "ptr-incdec struct mkroom": 1,
    "union any": 3,
    "ptr-diff struct mkroom": 2,
    "ptr-incdec struct rm": 2,
    "union str_or_len": 27,
-   "mem memcpy(char, char)": 2,
    "mem memcpy(lev_region, lev_region)": 1
   }
  },
@@ -475,6 +519,22 @@
    "union any": 20
   }
  },
+ "nhlua/lua/src/lstring.c": {
+  "total": 34,
+  "classes": {
+   "cast ptr -> char": 6,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 12,
+   "mem memcmp(char, char)": 2,
+   "cast struct TString -> struct GCObject": 1,
+   "offsetof unsigned long": 6,
+   "cast struct GCObject -> struct TString": 1,
+   "cast struct TString -> char": 1,
+   "mem memcpy(char, char)": 2,
+   "ptr-to-int const char * -> unsigned long": 1,
+   "cast struct GCObject -> struct Udata": 1,
+   "union UValue": 1
+  }
+ },
  "src/pager.c": {
   "total": 33,
   "classes": {
@@ -490,10 +550,10 @@
   }
  },
  "src/nhlua.c": {
-  "total": 28,
+  "total": 30,
   "classes": {
    "union vlaunchinfo": 4,
-   "union any": 10,
+   "union any": 12,
    "mem memcpy(struct you, void *)": 1,
    "mem memcpy(short[481], void *)": 1,
    "mem memcpy(struct mvitals[383], void *)": 1,
@@ -508,9 +568,9 @@
   }
  },
  "src/shk.c": {
-  "total": 27,
+  "total": 28,
   "classes": {
-   "union vptrs": 9,
+   "union vptrs": 10,
    "int-to-ptr int -> struct bill_x *": 3,
    "ptr-incdec struct bill_x": 9,
    "union any": 2,
@@ -526,49 +586,6 @@
    "union vlaunchinfo": 17
   }
  },
- "lib/lua-5.4.8/src/lundump.c": {
-  "total": 26,
-  "classes": {
-   "union StackValue": 2,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 3,
-   "union Value": 5,
-   "union GCUnion": 6,
-   "cast struct TString -> union GCUnion": 3,
-   "ptr-incdec union StackValue": 1,
-   "cast struct Proto -> union GCUnion": 3,
-   "mem memcmp(char, char[12])": 1,
-   "cast struct LClosure -> union GCUnion": 2
-  }
- },
- "lib/lua-5.4.8/src/lstring.c": {
-  "total": 25,
-  "classes": {
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 10,
-   "mem memcmp(char[1], char[1])": 1,
-   "union GCUnion": 3,
-   "cast struct TString -> union GCUnion": 1,
-   "offsetof unsigned long": 3,
-   "cast struct GCObject -> union GCUnion": 2,
-   "mem memcmp(char, char[1])": 1,
-   "mem memcpy(char[1], char)": 2,
-   "ptr-to-int const char * -> unsigned long": 1,
-   "union UValue": 1
-  }
- },
- "lib/lua-5.4.8/src/llex.c": {
-  "total": 24,
-  "classes": {
-   "union GCUnion": 4,
-   "cast struct TString -> union GCUnion": 3,
-   "cast struct GCObject -> union GCUnion": 1,
-   "union Value": 4,
-   "union Node": 1,
-   "cast struct TValue -> union Node": 1,
-   "union StackValue": 1,
-   "ptr-incdec union StackValue": 2,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 7
-  }
- },
  "src/zap.c": {
   "total": 24,
   "classes": {
@@ -576,6 +593,18 @@
    "int-to-ptr int -> struct bill_x *": 1,
    "union any": 3,
    "ptr-compare struct permonst": 4
+  }
+ },
+ "nhlua/lua/src/lundump.c": {
+  "total": 22,
+  "classes": {
+   "cast struct GCObject -> struct TString": 1,
+   "union Value": 5,
+   "cast struct Proto -> struct GCObject": 6,
+   "cast struct TString -> struct GCObject": 6,
+   "cast struct Table -> struct GCObject": 1,
+   "mem memcmp(char, char[12])": 1,
+   "cast struct LClosure -> struct GCObject": 2
   }
  },
  "src/mon.c": {
@@ -607,15 +636,28 @@
    "ptr-compare struct permonst": 6
   }
  },
- "lib/lua-5.4.8/src/lstrlib.c": {
-  "total": 17,
+ "nhlua/lua/src/llex.c": {
+  "total": 18,
+  "classes": {
+   "cast struct TString -> struct GCObject": 3,
+   "cast struct GCObject -> struct TString": 1,
+   "union Value": 4,
+   "union StackValue": 1,
+   "ptr-incdec union StackValue": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 2,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/llex": 5
+  }
+ },
+ "nhlua/lua/src/lstrlib.c": {
+  "total": 18,
   "classes": {
    "mem memcpy(char, char)": 5,
    "mem memcmp(char, char)": 2,
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 3,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lstrlib": 3,
    "offsetof unsigned long": 1,
    "cast float -> char": 2,
-   "cast double -> char": 4
+   "cast double -> char": 4,
+   "mem memset(char)": 1
   }
  },
  "src/glyphs.c": {
@@ -623,6 +665,19 @@
   "classes": {
    "union customization_content": 16,
    "ptr-arith struct glyph_map_entry": 1
+  }
+ },
+ "nhlua/lua/src/ldump.c": {
+  "total": 16,
+  "classes": {
+   "union Value": 7,
+   "cast ptr -> char": 1,
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lobject": 3,
+   "cast struct TString -> struct GCObject": 1,
+   "cast struct GCObject -> struct TString": 1,
+   "union StackValue": 1,
+   "cast struct Table -> struct GCObject": 1,
+   "ptr-incdec union StackValue": 1
   }
  },
  "src/mklev.c": {
@@ -678,6 +733,18 @@
    "ptr-incdec struct sing_plur": 1,
    "ptr-incdec struct alt_spellings": 2,
    "ptr-incdec struct Jitem": 2
+  }
+ },
+ "nhlua/lua/src/lauxlib.c": {
+  "total": 11,
+  "classes": {
+   "union <anon@nethack-c/recorder/nhlua/lua/src/lauxlib": 3,
+   "mem memcpy(char, char)": 3,
+   "io scalar": 1,
+   "ptr-incdec struct luaL_Reg": 1,
+   "mem memcpy(char, char *)": 1,
+   "mem memcpy(char, long)": 1,
+   "mem memset(char)": 1
   }
  },
  "src/o_init.c": {
@@ -760,13 +827,6 @@
    "ptr-diff struct mkroom": 6
   }
  },
- "src/symbols.c": {
-  "total": 10,
-  "classes": {
-   "ptr-incdec struct symparse": 2,
-   "union any": 8
-  }
- },
  "src/engrave.c": {
   "total": 9,
   "classes": {
@@ -784,13 +844,11 @@
    "union any": 4
   }
  },
- "lib/lua-5.4.8/src/lauxlib.c": {
-  "total": 8,
+ "src/symbols.c": {
+  "total": 9,
   "classes": {
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 3,
-   "mem memcpy(char, char)": 3,
-   "io scalar": 1,
-   "ptr-incdec struct luaL_Reg": 1
+   "ptr-incdec struct symparse": 1,
+   "union any": 8
   }
  },
  "src/coloratt.c": {
@@ -798,6 +856,13 @@
   "classes": {
    "union any": 7,
    "mem memcpy(char, char[5])": 1
+  }
+ },
+ "src/earlyarg.c": {
+  "total": 8,
+  "classes": {
+   "ptr-incdec ptr": 6,
+   "ptr-arith ptr": 2
   }
  },
  "src/end.c": {
@@ -833,15 +898,6 @@
    "ptr-incdec struct dungeon": 1
   }
  },
- "src/files.c": {
-  "total": 7,
-  "classes": {
-   "cast int -> char": 1,
-   "int-to-ptr int -> void (*)(int)": 4,
-   "mem memset(long)": 1,
-   "mem memset(char *)": 1
-  }
- },
  "src/weapon.c": {
   "total": 7,
   "classes": {
@@ -855,15 +911,6 @@
   "classes": {
    "ptr-incdec struct worn": 6,
    "ptr-incdec struct sortloot_item": 1
-  }
- },
- "lib/lua-5.4.8/src/ldump.c": {
-  "total": 6,
-  "classes": {
-   "union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5": 1,
-   "union Value": 3,
-   "union GCUnion": 1,
-   "cast struct GCObject -> union GCUnion": 1
   }
  },
  "src/read.c": {
@@ -891,6 +938,15 @@
    "union vptrs": 2,
    "ptr-incdec struct rm": 1,
    "ptr-incdec gbuf_entry": 2
+  }
+ },
+ "src/files.c": {
+  "total": 5,
+  "classes": {
+   "cast int -> char": 1,
+   "int-to-ptr int -> void (*)(int)": 2,
+   "mem memset(long)": 1,
+   "mem memset(char *)": 1
   }
  },
  "src/mondata.c": {
@@ -978,6 +1034,14 @@
    "ptr-compare struct permonst": 4
   }
  },
+ "src/selvar.c": {
+  "total": 4,
+  "classes": {
+   "mem memset(char)": 2,
+   "mem memcpy(char, char)": 1,
+   "ptr-diff struct mkroom": 1
+  }
+ },
  "src/sounds.c": {
   "total": 4,
   "classes": {
@@ -999,24 +1063,16 @@
    "int-to-ptr int -> void (*)(int)": 2
   }
  },
- "lib/lua-5.4.8/src/lbaselib.c": {
+ "nhlua/lua/src/lbaselib.c": {
   "total": 3,
   "classes": {
    "io scalar": 3
   }
  },
- "lib/lua-5.4.8/src/liolib.c": {
+ "nhlua/lua/src/liolib.c": {
   "total": 3,
   "classes": {
    "io scalar": 3
-  }
- },
- "lib/lua-5.4.8/src/ltablib.c": {
-  "total": 3,
-  "classes": {
-   "mem memcpy(unsigned int[4], unsigned long)": 1,
-   "mem memcpy(unsigned int, long)": 1,
-   "ptr-arith unsigned int": 1
   }
  },
  "src/do_wear.c": {
@@ -1029,13 +1085,6 @@
   "total": 3,
   "classes": {
    "union vptrs": 3
-  }
- },
- "src/earlyarg.c": {
-  "total": 3,
-  "classes": {
-   "ptr-incdec ptr": 1,
-   "ptr-arith ptr": 2
   }
  },
  "src/getpos.c": {
@@ -1065,13 +1114,6 @@
    "ptr-incdec struct nhcoord": 1
   }
  },
- "src/selvar.c": {
-  "total": 3,
-  "classes": {
-   "mem memset(char)": 2,
-   "ptr-diff struct mkroom": 1
-  }
- },
  "src/sfbase.c": {
   "total": 3,
   "classes": {
@@ -1092,7 +1134,7 @@
    "ptr-incdec struct trobj": 2
   }
  },
- "lib/lua-5.4.8/src/loslib.c": {
+ "nhlua/lua/src/loslib.c": {
   "total": 2,
   "classes": {
    "mem memcmp(char, char)": 1,
@@ -1162,19 +1204,13 @@
    "int-to-ptr int -> void (*)(int)": 1
   }
  },
- "lib/lua-5.4.8/src/linit.c": {
+ "nhlua/lua/src/linit.c": {
   "total": 1,
   "classes": {
    "ptr-incdec struct luaL_Reg": 1
   }
  },
- "lib/lua-5.4.8/src/lmathlib.c": {
-  "total": 1,
-  "classes": {
-   "ptr-to-int struct lua_State * -> unsigned long": 1
-  }
- },
- "lib/lua-5.4.8/src/lzio.c": {
+ "nhlua/lua/src/lzio.c": {
   "total": 1,
   "classes": {
    "mem memcpy(void, char)": 1

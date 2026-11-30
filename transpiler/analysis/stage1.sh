@@ -1,6 +1,7 @@
 #!/bin/bash
 # stage1.sh: regenerate every Stage 1 inventory output under transpiler/out/.
-# Prerequisite: bash tools/recorder-env/build-reference.sh (the analyzed tree).
+# Prerequisite: the analyzed tree (transpiler/tree.mjs): bash nethack-c/build-recorder.sh
+# (Phase 2 reference), or TELEPORT_C_TREE=<tree> for another.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 node transpiler/frontend/compile-db.mjs

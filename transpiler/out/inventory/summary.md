@@ -4,195 +4,190 @@
 
 | Part | Files | Lines | Analysis |
 |---|---|---|---|
-| src/*.c (game core, linked) | 130 | 250,645 | full |
-| include/*.h | 90 | 31,071 | full |
-| win/tty/*.c (linked) | 4 | 8,445 | full |
-| sys/unix + sys/share (linked) | 6 | 2,416 | full |
-| Lua 5.4.8 *.c (liblua.a: core + libs) | 32 | 23,274 | full |
-| Lua 5.4.8 *.h | 27 | 5,436 | full |
-| dat/*.lua (level/dungeon scripts) | 131 | 17,223 | data + RNG scan |
+| src/*.c (game core, linked) | 131 | 252,561 | full |
+| include/*.h | 96 | 32,311 | full |
+| win/tty/*.c (linked) | 4 | 8,532 | full |
+| sys/unix + sys/share (linked) | 6 | 2,407 | full |
+| Lua 5.4.8 *.c (liblua.a: core + libs) | 0 | 0 | full |
+| Lua *.h | 27 | 5,781 | full |
+| dat/*.lua (level/dungeon scripts) | 131 | 17,373 | data + RNG scan |
 
 ## Functions
 
 | Metric | NetHack | Lua |
 |---|---|---|
-| definitions | 5533 | 1059 |
-| static | 2102 | 721 |
-| variadic | 23 | 5 |
-| withGoto | 172 | 8 |
-| gotos | 536 | 117 |
-| labels | 232 | 99 |
-| withStaticLocals | 349 | 15 |
-| staticLocals | 525 | 20 |
-| switches | 677 | 89 |
+| definitions | 6689 | 0 |
+| static | 2875 | 0 |
+| variadic | 29 | 0 |
+| withGoto | 181 | 0 |
+| gotos | 655 | 0 |
+| labels | 333 | 0 |
+| withStaticLocals | 368 | 0 |
+| staticLocals | 555 | 0 |
+| switches | 778 | 0 |
 | returnsStructByValue | 0 | 0 |
-| directCallSites | 60728 | 4516 |
-| indirectCallSites | 1671 | 17 |
+| directCallSites | 65711 | 0 |
+| indirectCallSites | 1700 | 0 |
 
 ## Globals and records
 
 | Metric | Value |
 |---|---|
-| global variable definitions (NetHack / Lua) | 827 / 32 |
-| static locals | 545 |
-| struct/union definitions (project) | 404 / 23 |
+| global variable definitions (NetHack / Lua) | 865 / 0 |
+| static locals | 555 |
+| struct/union definitions (project) | 408 / 24 |
 | records with bit-fields / bit-fields | 27 / 241 |
-| function-pointer fields | 146 |
-| functions whose address is taken | 1127 |
+| function-pointer fields | 147 |
+| functions whose address is taken | 1131 |
 
 ## Hard-pattern sites (unique file:line)
 
 | Pattern | NetHack | Lua | in macro | Top details |
 |---|---|---|---|---|
-| addr-of | 5165 | 1221 | 2197 | field record (2169); element record (1464); var record (1228); var scalar (979); field scalar (309); element scalar (157) |
-| union-access | 969 | 1900 | 1576 | union <anon@tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lobject.h:165>.p (489); union any.a_int (342); union StackValue.val (316); union Value.gc (198); union vptrs.v_nexthere (118); union any.a_char (110) |
-| sizeof | 1749 | 363 | 1702 | char[256] @nh_snprintf (114); const char *const @- (48); const char *const @rn2 (29); char[128] @nh_snprintf (28); char[20] @nh_snprintf (28); char[256] @- (25) |
-| ptr-cast-implicit | 1372 | 294 | 1413 | char -> void (1173); void -> char (86); void -> struct lua_State (62); int -> void (20); void -> struct obj (16); void -> struct CallInfo (14) |
-| ptr-cast | 1029 | 417 | 743 | char -> void (196); struct GCObject -> union GCUnion (165); struct mi -> void (100); long -> char (43); union StackValue -> char (35); void -> char (35) |
-| ptr-arith | 597 | 591 | 630 | char + int (307); union StackValue + int (281); char - int (262); char += int (154); union StackValue - int (79); struct TValue + int (23) |
-| ptr-incdec | 541 | 307 | 206 | char ++ (470); unsigned int ++ (123); union StackValue ++ (54); char -- (42); union StackValue -- (22); struct ext_func_tab ++ (16) |
-| ptr-compare | 206 | 38 | 112 | char < char (117); char > char (33); char >= char (24); struct permonst >= struct permonst (15); struct permonst <= struct permonst (14); union StackValue < union StackValue (12) |
-| ptr-diff | 128 | 90 | 118 | char - char (143); union StackValue - union StackValue (35); struct mkroom - struct mkroom (19); struct permonst - struct permonst (6); union Node - union Node (5); unsigned int - unsigned int (3) |
-| mem | 158 | 37 | 189 | memcpy(char, char; size=expr:BinaryOperator) partial (14); memset(char; size=expr:BinaryOperator) partial (8); memset(struct dig_info; size=struct dig_info) whole-clear (7); memset(struct fe; size=struct fe) whole-clear (6); memcpy(char, char; size=expr:DeclRefExpr) partial (5); memset(char[5]; size=char[5]) whole-clear (4) |
-| io | 151 | 7 | 136 | bwrite(short; size=short) (4); bwrite(signed char; size=signed char) (4); mread(short; size=short) (4); mread(signed char; size=signed char) (4); fwrite(char; size=lit:1) (3); bwrite(int; size=int) (2) |
-| indirect-goto | 0 | 78 | 78 |  (78) |
-| fnptr-param | 57 | 17 | 0 | fn: int (*)(void) (7); fn: int (*)(int) (5); fhito: int (*)(struct obj *, struct obj *) (4); func: char *(*)(struct obj *) (4); func: void (*)(short, short, void *) (4); fn: int (*)(struct obj *) (3) |
-| fnptr-var | 27 | 12 | 0 | func: void (*)(const char *, ...) (4); cleanup_func: void (*)(union any *, long) (3); f: int (*)(struct lua_State *) (3); errfunc: void (*)(const char *, ...) (2); func: int (*)(void) (2); hook: void (*)(struct lua_State *, struct lua_Debug *) (2) |
-| va_start | 23 | 5 | 28 |  (28) |
-| union-def | 5 | 19 | 0 | <anon@1409> (1); <anon@1490> (1); <anon@165> (1); <anon@181> (1); <anon@193> (1); <anon@196> (1) |
-| int-to-ptr | 19 | 1 | 16 | int -> void (*)(int) (15); int -> struct bill_x * (4); unsigned long -> void * (1) |
-| offsetof | 0 | 16 | 16 | unsigned long (16) |
-| va_arg | 1 | 15 | 16 | int (10); char * (1); const char * (1); double (1); long (1); long long (1) |
-| ptr-to-int | 0 | 9 | 8 | struct lua_State * -> unsigned long (2); const char * -> unsigned long (1); const int (*)(struct lua_State *) -> unsigned long (1); int (*)(struct lua_State *) -> unsigned long (1); struct GCObject * -> unsigned long (1); struct lua_State *(*)(void *(*)(void *, void *, unsigned long, unsigned long), void *) -> unsigned long (1) |
-| setjmp | 2 | 2 | 2 | _longjmp (1); _setjmp (1); longjmp (1); setjmp (1) |
+| addr-of | 6362 | 0 | 2124 | field record (2053); element record (1443); var record (1284); var scalar (995); field scalar (344); element scalar (164) |
+| union-access | 2718 | 0 | 1406 | union <anon@nethack-c/recorder/nhlua/lua/src/lobject.h:165>.p (504); union any.a_int (344); union StackValue.val (334); union Value.gc (213); union vptrs.v_nexthere (122); union Value.i (114) |
+| sizeof | 2228 | 0 | 1787 | char[256] @nh_snprintf (117); const char *const @- (50); char[128] @nh_snprintf (29); char[20] @nh_snprintf (29); const char *const @rn2 (29); unsigned int @- (27) |
+| ptr-cast-implicit | 1719 | 0 | 1451 | char -> void (1183); void -> char (95); void -> struct lua_State (62); int -> void (23); void -> struct Table (19); void -> struct CallInfo (18) |
+| ptr-cast | 1565 | 0 | 858 | char -> void (193); struct mi -> void (100); struct GCObject -> struct TString (48); struct GCObject -> struct Table (45); long -> char (43); void -> char (42) |
+| ptr-arith | 1262 | 0 | 699 | char + int (333); union StackValue + int (298); char - int (263); char += int (159); union StackValue - int (82); struct TValue + int (23) |
+| ptr-incdec | 864 | 0 | 217 | char ++ (472); unsigned int ++ (125); union StackValue ++ (62); char -- (41); union StackValue -- (23); ptr ++ (20) |
+| ptr-compare | 242 | 0 | 114 | char < char (116); char > char (32); char >= char (24); struct permonst >= struct permonst (15); struct permonst <= struct permonst (14); union StackValue < union StackValue (12) |
+| ptr-diff | 225 | 0 | 144 | char - char (146); union StackValue - union StackValue (38); struct mkroom - struct mkroom (19); struct permonst - struct permonst (6); union Node - union Node (6); unsigned int - unsigned int (3) |
+| mem | 199 | 0 | 193 | memcpy(char, char; size=expr:BinaryOperator) partial (18); memset(char; size=expr:BinaryOperator) partial (10); memcpy(char, char; size=expr:DeclRefExpr) partial (7); memset(struct dig_info; size=struct dig_info) whole-clear (7); memset(struct fe; size=struct fe) whole-clear (6); memcmp(char, char; size=expr:DeclRefExpr) partial (4) |
+| io | 158 | 0 | 136 | bwrite(short; size=short) (4); bwrite(signed char; size=signed char) (4); mread(short; size=short) (4); mread(signed char; size=signed char) (4); fwrite(char; size=lit:1) (3); bwrite(int; size=int) (2) |
+| indirect-goto | 80 | 0 | 80 |  (80) |
+| fnptr-param | 76 | 0 | 0 | fn: int (*)(void) (7); fn: int (*)(int) (5); fhito: int (*)(struct obj *, struct obj *) (4); func: char *(*)(struct obj *) (4); func: void (*)(short, short, void *) (4); fn: int (*)(struct obj *) (3) |
+| fnptr-var | 41 | 0 | 0 | func: void (*)(const char *, ...) (4); cleanup_func: void (*)(union any *, long) (3); f: int (*)(struct lua_State *) (3); allocf: void *(*)(void *, void *, unsigned long, unsigned long) (2); errfunc: void (*)(const char *, ...) (2); func: int (*)(void) (2) |
+| va_start | 29 | 0 | 29 |  (29) |
+| union-def | 25 | 0 | 0 | <anon@1419> (1); <anon@1500> (1); <anon@165> (1); <anon@190> (1); <anon@191> (1); <anon@203> (1) |
+| offsetof | 21 | 0 | 21 | unsigned long (21) |
+| int-to-ptr | 18 | 0 | 14 | int -> void (*)(int) (13); int -> struct bill_x * (4); unsigned long -> void * (1) |
+| va_arg | 11 | 0 | 11 | int (4); unsigned long (2); char * (1); const char * (1); double (1); long long (1) |
+| ptr-to-int | 5 | 0 | 5 | int (*)(struct lua_State *) -> unsigned long (2); const char * -> unsigned long (1); struct GCObject * -> unsigned long (1); void * -> unsigned long (1) |
+| setjmp | 4 | 0 | 2 | _longjmp (1); _setjmp (1); longjmp (1); setjmp (1) |
 
 ## libc / system calls
 
 | Function | kind | NetHack sites | Lua sites | files |
 |---|---|---|---|---|
-| __builtin_object_size | builtin | 3038 | 48 | allmain.c alloc.c apply.c artifact.c attrib.c bones.c botl.c cfgfiles.c |
-| __builtin___sprintf_chk | builtin | 1341 | 0 | allmain.c alloc.c apply.c artifact.c attrib.c bones.c botl.c cfgfiles.c |
-| __builtin___strcpy_chk | builtin | 883 | 3 | alloc.c apply.c artifact.c attrib.c bones.c botl.c cfgfiles.c cmd.c |
-| __builtin___strcat_chk | builtin | 555 | 0 | artifact.c bones.c botl.c cfgfiles.c cmd.c dbridge.c detect.c dig.c |
-| free | builtin | 491 | 1 | apply.c artifact.c bones.c botl.c cfgfiles.c cmd.c coloratt.c date.c |
-| strlen | builtin | 421 | 21 | alloc.c apply.c attrib.c bones.c botl.c calendar.c cfgfiles.c cmd.c |
-| __builtin_expect | builtin | 91 | 265 | artifact.c attrib.c coloratt.c do_name.c dog.c dogmove.c dothrow.c eat.c |
-| strchr | builtin | 288 | 25 | botl.c cfgfiles.c cmd.c coloratt.c detect.c do.c do_name.c dogmove.c |
-| strcmp | builtin | 223 | 11 | artifact.c attrib.c bones.c botl.c cfgfiles.c cmd.c do.c do_name.c |
-| strncmp | builtin | 141 | 1 | bones.c botl.c cfgfiles.c cmd.c do_name.c do_wear.c drawing.c dungeon.c |
-| abs | builtin | 114 | 1 | apply.c artifact.c attrib.c ball.c cmd.c do_wear.c eat.c explode.c |
-| __builtin___memset_chk | builtin | 113 | 0 | artifact.c bones.c botl.c cfgfiles.c cmd.c decl.c detect.c dig.c |
-| __assert_rtn | sys | 91 | 0 | artifact.c attrib.c coloratt.c do_name.c dog.c dogmove.c dothrow.c eat.c |
-| __builtin___memcpy_chk | builtin | 45 | 31 | cmd.c coloratt.c hacklib.c isaac64.c lauxlib.c lobject.c loslib.c lstate.c |
+| __builtin_object_size | builtin | 3088 | 0 | allmain.c alloc.c apply.c artifact.c attrib.c ball.c bones.c botl.c |
+| __builtin___sprintf_chk | builtin | 1359 | 0 | allmain.c alloc.c apply.c artifact.c attrib.c ball.c bones.c botl.c |
+| __builtin___strcpy_chk | builtin | 884 | 0 | alloc.c apply.c artifact.c attrib.c bones.c botl.c cfgfiles.c cmd.c |
+| __builtin___strcat_chk | builtin | 538 | 0 | artifact.c bones.c botl.c cfgfiles.c cmd.c dbridge.c detect.c dig.c |
+| free | builtin | 488 | 0 | apply.c artifact.c bones.c botl.c cfgfiles.c cmd.c coloratt.c date.c |
+| strlen | builtin | 438 | 0 | alloc.c apply.c attrib.c bones.c botl.c calendar.c cfgfiles.c cmd.c |
+| __builtin_expect | builtin | 366 | 0 | artifact.c attrib.c bones.c coloratt.c do_name.c dog.c dogmove.c dothrow.c |
+| strchr | builtin | 315 | 0 | botl.c cfgfiles.c cmd.c coloratt.c detect.c do.c do_name.c dogmove.c |
+| strcmp | builtin | 234 | 0 | artifact.c attrib.c bones.c botl.c cfgfiles.c cmd.c do.c do_name.c |
+| strncmp | builtin | 142 | 0 | bones.c botl.c cfgfiles.c cmd.c do_name.c do_wear.c drawing.c dungeon.c |
+| __builtin___memset_chk | builtin | 116 | 0 | artifact.c bones.c botl.c cfgfiles.c cmd.c decl.c detect.c dig.c |
+| abs | builtin | 115 | 0 | apply.c artifact.c attrib.c ball.c cmd.c do_wear.c eat.c explode.c |
+| __assert_rtn | sys | 93 | 0 | artifact.c attrib.c bones.c coloratt.c do_name.c dog.c dogmove.c dothrow.c |
+| __builtin___memcpy_chk | builtin | 77 | 0 | cmd.c coloratt.c hacklib.c isaac64.c lauxlib.c lobject.c loslib.c lstate.c |
 | atoi | sys | 74 | 0 | botl.c calendar.c cfgfiles.c coloratt.c date.c files.c mkmaze.c objnam.c |
-| fprintf | builtin | 54 | 8 | dungeon.c files.c glyphs.c lauxlib.c ldblib.c liolib.c pline.c report.c |
+| fprintf | builtin | 58 | 0 | dungeon.c files.c glyphs.c lauxlib.c ldblib.c pline.c report.c rnd.c |
 | __builtin___strncpy_chk | builtin | 47 | 0 | botl.c cfgfiles.c cmd.c coloratt.c do_name.c do_wear.c dokick.c engrave.c |
-| __error | sys | 23 | 21 | cfgfiles.c files.c lauxlib.c liolib.c loslib.c report.c unixunix.c |
-| fclose | sys | 40 | 3 | cfgfiles.c files.c lauxlib.c liolib.c loadlib.c nhlua.c pager.c rumors.c |
-| __builtin___strncat_chk | builtin | 41 | 0 | engrave.c nhlua.c o_init.c objnam.c options.c pager.c report.c topten.c |
-| fgets | sys | 32 | 1 | cfgfiles.c files.c ldblib.c pager.c rumors.c topten.c version.c windows.c |
-| exit | builtin | 32 | 1 | cfgfiles.c decl.c end.c loslib.c report.c unixmain.c unixtty.c unixunix.c |
-| signal | sys | 33 | 0 | allmain.c end.c files.c ioctl.c report.c save.c unixmain.c unixunix.c |
+| fclose | sys | 41 | 0 | cfgfiles.c files.c lauxlib.c liolib.c loadlib.c nhlua.c pager.c rumors.c |
+| __builtin___strncat_chk | builtin | 39 | 0 | engrave.c nhlua.c o_init.c objnam.c options.c pager.c report.c topten.c |
+| __error | sys | 38 | 0 | cfgfiles.c files.c lauxlib.c liolib.c loslib.c report.c unixunix.c |
+| fgets | sys | 33 | 0 | cfgfiles.c files.c ldblib.c pager.c rumors.c topten.c version.c windows.c |
+| exit | builtin | 33 | 0 | cfgfiles.c decl.c end.c loslib.c report.c unixmain.c unixtty.c unixunix.c |
 | tgetstr | sys | 33 | 0 | termcap.c |
-| fopen | builtin | 28 | 4 | cfgfiles.c files.c lauxlib.c liolib.c loadlib.c nhlua.c pager.c rnd.c |
-| __builtin_va_start | builtin | 23 | 5 | cfgfiles.c end.c hacklib.c lapi.c lauxlib.c ldebug.c lobject.c pline.c |
-| __builtin_va_end | builtin | 23 | 5 | cfgfiles.c end.c hacklib.c lapi.c lauxlib.c ldebug.c lobject.c pline.c |
-| fflush | sys | 17 | 10 | getline.c lauxlib.c lbaselib.c ldblib.c liolib.c report.c sfbase.c sfstruct.c |
+| fopen | builtin | 30 | 0 | cfgfiles.c files.c lauxlib.c liolib.c loadlib.c nhlua.c pager.c rnd.c |
+| __builtin_va_start | builtin | 29 | 0 | cfgfiles.c end.c hacklib.c lapi.c lauxlib.c lcode.c ldebug.c lobject.c |
+| __builtin_va_end | builtin | 29 | 0 | cfgfiles.c end.c hacklib.c lapi.c lauxlib.c lcode.c ldebug.c lobject.c |
+| signal | sys | 29 | 0 | allmain.c end.c files.c ioctl.c report.c save.c unixmain.c unixunix.c |
+| getenv | sys | 27 | 0 | cfgfiles.c date.c loadlib.c loslib.c mkmaze.c nhlua.c options.c rnd.c |
 | putchar | sys | 27 | 0 | termcap.c topl.c unixtty.c unixunix.c wintty.c |
-| getenv | sys | 23 | 3 | cfgfiles.c date.c loadlib.c loslib.c mkmaze.c nhlua.c options.c rnd.c |
-| __builtin___snprintf_chk | builtin | 6 | 14 | lobject.c lstrlib.c rnd.c |
+| fflush | sys | 26 | 0 | getline.c lauxlib.c lbaselib.c ldblib.c liolib.c report.c sfbase.c sfstruct.c |
+| strstr | builtin | 21 | 0 | explode.c files.c hacklib.c invent.c lauxlib.c loadlib.c mon.c objnam.c |
+| __builtin___snprintf_chk | builtin | 21 | 0 | lobject.c lstrlib.c rnd.c |
 | strrchr | builtin | 20 | 0 | cmd.c files.c hacklib.c mkmaze.c o_init.c objnam.c options.c pline.c |
-| strstr | builtin | 15 | 2 | files.c hacklib.c invent.c lauxlib.c loadlib.c mon.c objnam.c options.c |
-| isspace | builtin | 15 | 2 | coloratt.c earlyarg.c end.c liolib.c lstrlib.c options.c unixmain.c |
+| isspace | builtin | 17 | 0 | coloratt.c earlyarg.c end.c liolib.c lstrlib.c options.c unixmain.c |
 | sscanf | builtin | 16 | 0 | coloratt.c end.c files.c minion.c options.c pager.c rumors.c topten.c |
-| getuid | sys | 13 | 0 | files.c mail.c pline.c restore.c save.c topten.c unixmain.c unixunix.c |
+| getuid | sys | 12 | 0 | files.c mail.c pline.c restore.c save.c topten.c unixmain.c unixunix.c |
 | fseek | sys | 12 | 0 | nhlua.c pager.c rumors.c |
-| perror | sys | 11 | 0 | files.c pline.c unixmain.c unixtty.c unixunix.c wintty.c |
-| close | sys | 9 | 1 | cfgfiles.c files.c loslib.c report.c sfstruct.c unixunix.c |
+| close | sys | 10 | 0 | cfgfiles.c files.c loslib.c report.c sfstruct.c unixunix.c |
 | open | sys | 10 | 0 | cfgfiles.c files.c report.c unixunix.c |
-| unlink | sys | 10 | 0 | files.c unixunix.c |
 | fpathconf | sys | 10 | 0 | unixtty.c |
-| strerror | builtin | 5 | 3 | cfgfiles.c files.c lauxlib.c liolib.c report.c unixmain.c |
-| fwrite | builtin | 4 | 4 | cfgfiles.c lbaselib.c liolib.c sfstruct.c termcap.c unixmain.c |
-| time | sys | 3 | 5 | calendar.c lmathlib.c loslib.c lstate.c ltablib.c unixunix.c |
-| isupper | builtin | 7 | 1 | attrib.c hacklib.c lstrlib.c makemon.c mon.c |
+| perror | sys | 9 | 0 | pline.c unixmain.c unixtty.c unixunix.c wintty.c |
+| time | sys | 8 | 0 | allmain.c calendar.c lauxlib.c loslib.c unixunix.c |
+| fwrite | builtin | 8 | 0 | cfgfiles.c lbaselib.c liolib.c sfstruct.c termcap.c unixmain.c |
+| isupper | builtin | 8 | 0 | attrib.c hacklib.c lstrlib.c makemon.c mon.c |
 | atol | sys | 8 | 0 | botl.c options.c |
 | getchar | sys | 8 | 0 | dungeon.c unixunix.c wintty.c |
 | ftell | sys | 8 | 0 | nhlua.c rumors.c |
-| getc | sys | 0 | 7 | lauxlib.c liolib.c |
-| isdigit | builtin | 0 | 7 | lbaselib.c liolib.c lstrlib.c |
+| getc | sys | 7 | 0 | lauxlib.c liolib.c |
+| isdigit | builtin | 7 | 0 | lbaselib.c liolib.c lstrlib.c |
 | __builtin___vsnprintf_chk | builtin | 7 | 0 | cfgfiles.c end.c hacklib.c pline.c |
 | tparm | sys | 7 | 0 | termcap.c |
-| strspn | builtin | 0 | 6 | lbaselib.c liolib.c lobject.c lstrlib.c |
-| floor | builtin | 0 | 6 | lmathlib.c lobject.c lvm.c |
-| memcmp | builtin | 0 | 6 | loslib.c lstring.c lstrlib.c lundump.c |
-| fread | builtin | 2 | 3 | lauxlib.c liolib.c nhlua.c unixmain.c |
-| memchr | builtin | 1 | 4 | glyphs.c lstrlib.c |
+| strerror | builtin | 6 | 0 | cfgfiles.c lauxlib.c liolib.c report.c unixmain.c |
+| strspn | builtin | 6 | 0 | lbaselib.c liolib.c lobject.c lstrlib.c |
+| floor | builtin | 6 | 0 | lmathlib.c lobject.c lvm.c |
+| memcmp | builtin | 6 | 0 | loslib.c lstring.c lstrlib.c lundump.c |
+| unlink | sys | 6 | 0 | files.c unixunix.c |
+| tgetnum | sys | 6 | 0 | termcap.c |
+| fread | builtin | 5 | 0 | lauxlib.c liolib.c nhlua.c unixmain.c |
 | localtime | sys | 5 | 0 | calendar.c |
 | access | sys | 5 | 0 | cfgfiles.c files.c |
 | read | sys | 5 | 0 | hacklib.c report.c sfstruct.c unixunix.c wintty.c |
-| tgetnum | sys | 5 | 0 | termcap.c |
-| isalnum | builtin | 1 | 3 | lbaselib.c lstrlib.c report.c |
-| localeconv | sys | 0 | 4 | liolib.c lobject.c lstrlib.c |
-| pow | builtin | 0 | 4 | lmathlib.c lobject.c lvm.c |
-| tolower | builtin | 2 | 2 | hacklib.c lstrlib.c |
+| isalnum | builtin | 4 | 0 | lbaselib.c lstrlib.c report.c |
+| localeconv | sys | 4 | 0 | liolib.c lobject.c lstrlib.c |
+| tolower | builtin | 4 | 0 | hacklib.c lstrlib.c |
+| memchr | builtin | 4 | 0 | lstrlib.c |
 | malloc | builtin | 4 | 0 | alloc.c hacklib.c unixmain.c |
 | creat | sys | 4 | 0 | files.c unixunix.c |
-| fork | sys | 4 | 0 | files.c pline.c report.c unixunix.c |
 | write | sys | 4 | 0 | hacklib.c report.c sfstruct.c unixunix.c |
 | fileno | sys | 4 | 0 | ioctl.c wintty.c |
-| realloc | builtin | 2 | 1 | alloc.c lauxlib.c unixmain.c |
-| pclose | sys | 2 | 1 | liolib.c report.c unixmain.c |
-| popen | sys | 2 | 1 | liolib.c report.c unixmain.c |
-| __srget | sys | 0 | 3 | liolib.c |
-| log | builtin | 0 | 3 | lmathlib.c |
-| __builtin_huge_val | builtin | 0 | 3 | lmathlib.c lstrlib.c |
-| mktime | sys | 2 | 1 | calendar.c date.c loslib.c |
-| setgid | sys | 3 | 0 | files.c pline.c unixunix.c |
-| getgid | sys | 3 | 0 | files.c pline.c unixunix.c |
-| setuid | sys | 3 | 0 | files.c pline.c unixunix.c |
+| realloc | builtin | 3 | 0 | alloc.c lauxlib.c unixmain.c |
+| pclose | sys | 3 | 0 | liolib.c report.c unixmain.c |
+| popen | sys | 3 | 0 | liolib.c report.c unixmain.c |
+| __srget | sys | 3 | 0 | liolib.c |
+| log | builtin | 3 | 0 | lmathlib.c |
+| __builtin_huge_val | builtin | 3 | 0 | lmathlib.c lstrlib.c |
+| pow | builtin | 3 | 0 | lobject.c lvm.c |
+| strtod | builtin | 3 | 0 | lobject.c |
+| mktime | sys | 3 | 0 | calendar.c date.c loslib.c |
 | sleep | sys | 3 | 0 | files.c report.c shk.c |
 | stat | sys | 3 | 0 | mail.c unixunix.c |
 | execl | sys | 3 | 0 | mail.c unixunix.c |
+| fork | sys | 3 | 0 | pline.c report.c unixunix.c |
 | getpid | sys | 3 | 0 | report.c unixmain.c |
 | puts | sys | 3 | 0 | windows.c wintty.c |
 | fputs | sys | 3 | 0 | windows.c wintty.c |
 | tcsetattr | sys | 3 | 0 | ioctl.c unixtty.c |
 | chdir | sys | 3 | 0 | unixmain.c unixunix.c |
 | tgoto | sys | 3 | 0 | termcap.c |
-| freopen | sys | 1 | 1 | files.c lauxlib.c |
-| ferror | sys | 0 | 2 | lauxlib.c liolib.c |
-| toupper | builtin | 0 | 2 | lbaselib.c lstrlib.c |
-| ldexp | builtin | 0 | 2 | lcode.c lmathlib.c |
-| abort | builtin | 1 | 1 | end.c ldo.c |
-| isxdigit | builtin | 0 | 2 | liolib.c lstrlib.c |
-| flockfile | sys | 0 | 2 | liolib.c |
-| ungetc | sys | 0 | 2 | liolib.c |
-| funlockfile | sys | 0 | 2 | liolib.c |
-| clearerr | sys | 1 | 1 | cmd.c liolib.c |
-| setvbuf | sys | 1 | 1 | liolib.c rnd.c |
-| ceil | builtin | 0 | 2 | lmathlib.c |
-| fmod | builtin | 0 | 2 | lmathlib.c lvm.c |
-| log10 | builtin | 0 | 2 | lmathlib.c |
-| frexp | builtin | 0 | 2 | lmathlib.c ltable.c |
-| dlerror | sys | 0 | 2 | loadlib.c |
-| strtod | builtin | 0 | 2 | lobject.c |
-| strpbrk | builtin | 0 | 2 | lobject.c lstrlib.c |
-| rename | sys | 1 | 1 | files.c loslib.c |
-| clock | sys | 0 | 2 | loslib.c ltablib.c |
-| difftime | sys | 1 | 1 | allmain.c loslib.c |
-| isalpha | builtin | 0 | 2 | lstrlib.c |
-| iscntrl | builtin | 0 | 2 | lstrlib.c |
-| islower | builtin | 0 | 2 | lstrlib.c |
+| ferror | sys | 2 | 0 | lauxlib.c liolib.c |
+| toupper | builtin | 2 | 0 | lbaselib.c lstrlib.c |
+| ldexp | builtin | 2 | 0 | lcode.c lmathlib.c |
+| abort | builtin | 2 | 0 | end.c ldo.c |
+| isxdigit | builtin | 2 | 0 | liolib.c lstrlib.c |
+| flockfile | sys | 2 | 0 | liolib.c |
+| ungetc | sys | 2 | 0 | liolib.c |
+| funlockfile | sys | 2 | 0 | liolib.c |
+| clearerr | sys | 2 | 0 | cmd.c liolib.c |
+| setvbuf | sys | 2 | 0 | liolib.c rnd.c |
+| ceil | builtin | 2 | 0 | lmathlib.c |
+| fmod | builtin | 2 | 0 | lmathlib.c lvm.c |
+| frexp | builtin | 2 | 0 | lmathlib.c ltable.c |
+| dlerror | sys | 2 | 0 | loadlib.c |
+| strpbrk | builtin | 2 | 0 | lobject.c lstrlib.c |
+| rename | sys | 2 | 0 | files.c loslib.c |
+| difftime | sys | 2 | 0 | allmain.c loslib.c |
+| isalpha | builtin | 2 | 0 | lstrlib.c |
+| iscntrl | builtin | 2 | 0 | lstrlib.c |
+| islower | builtin | 2 | 0 | lstrlib.c |
 | rewind | sys | 2 | 0 | files.c topten.c |
 | opendir | sys | 2 | 0 | files.c |
 | readdir | sys | 2 | 0 | files.c |
 | closedir | sys | 2 | 0 | files.c |
-| execv | sys | 2 | 0 | files.c pline.c |
-| wait | sys | 2 | 0 | files.c unixunix.c |
 | fcntl | sys | 2 | 0 | files.c |
 | getcwd | sys | 2 | 0 | files.c unixmain.c |
 | strtoul | builtin | 2 | 0 | nhlua.c unixmain.c |
+| setgid | sys | 2 | 0 | pline.c unixunix.c |
+| getgid | sys | 2 | 0 | pline.c unixunix.c |
+| setuid | sys | 2 | 0 | pline.c unixunix.c |
 | waitpid | sys | 2 | 0 | pline.c report.c |
 | backtrace | sys | 2 | 0 | report.c |
 | backtrace_symbols | sys | 2 | 0 | report.c |
@@ -200,51 +195,55 @@
 | chmod | sys | 2 | 0 | unixmain.c |
 | getlogin | sys | 2 | 0 | unixmain.c |
 | sigaction | sys | 2 | 0 | unixmain.c |
+| isatty | sys | 2 | 0 | unixunix.c wintty.c |
 | tgetflag | sys | 2 | 0 | termcap.c |
 | tputs | sys | 2 | 0 | termcap.c |
-| feof | sys | 0 | 1 | lauxlib.c |
-| _longjmp | builtin | 0 | 1 | ldo.c |
-| _setjmp | builtin | 0 | 1 | ldo.c |
-| tmpfile | sys | 0 | 1 | liolib.c |
-| fseeko | sys | 0 | 1 | liolib.c |
-| ftello | sys | 0 | 1 | liolib.c |
-| fabs | builtin | 0 | 1 | lmathlib.c |
-| sin | builtin | 0 | 1 | lmathlib.c |
-| cos | builtin | 0 | 1 | lmathlib.c |
-| tan | builtin | 0 | 1 | lmathlib.c |
-| asin | builtin | 0 | 1 | lmathlib.c |
-| acos | builtin | 0 | 1 | lmathlib.c |
-| atan2 | builtin | 0 | 1 | lmathlib.c |
-| sqrt | builtin | 0 | 1 | lmathlib.c |
-| log2 | builtin | 0 | 1 | lmathlib.c |
-| exp | builtin | 0 | 1 | lmathlib.c |
-| cosh | builtin | 0 | 1 | lmathlib.c |
-| sinh | builtin | 0 | 1 | lmathlib.c |
-| tanh | builtin | 0 | 1 | lmathlib.c |
-| dlclose | sys | 0 | 1 | loadlib.c |
-| dlopen | sys | 0 | 1 | loadlib.c |
-| dlsym | sys | 0 | 1 | loadlib.c |
-| system | sys | 0 | 1 | loslib.c |
-| remove | sys | 0 | 1 | loslib.c |
-| mkstemp | sys | 0 | 1 | loslib.c |
-| gmtime_r | sys | 0 | 1 | loslib.c |
-| localtime_r | sys | 0 | 1 | loslib.c |
-| strftime | sys | 0 | 1 | loslib.c |
-| setlocale | sys | 0 | 1 | loslib.c |
-| isgraph | builtin | 0 | 1 | lstrlib.c |
-| ispunct | builtin | 0 | 1 | lstrlib.c |
-| strcoll | sys | 0 | 1 | lvm.c |
+| feof | sys | 1 | 0 | lauxlib.c |
+| freopen | sys | 1 | 0 | lauxlib.c |
+| _longjmp | builtin | 1 | 0 | ldo.c |
+| _setjmp | builtin | 1 | 0 | ldo.c |
+| tmpfile | sys | 1 | 0 | liolib.c |
+| fseeko | sys | 1 | 0 | liolib.c |
+| ftello | sys | 1 | 0 | liolib.c |
+| fabs | builtin | 1 | 0 | lmathlib.c |
+| sin | builtin | 1 | 0 | lmathlib.c |
+| cos | builtin | 1 | 0 | lmathlib.c |
+| tan | builtin | 1 | 0 | lmathlib.c |
+| asin | builtin | 1 | 0 | lmathlib.c |
+| acos | builtin | 1 | 0 | lmathlib.c |
+| atan2 | builtin | 1 | 0 | lmathlib.c |
+| sqrt | builtin | 1 | 0 | lmathlib.c |
+| log2 | builtin | 1 | 0 | lmathlib.c |
+| log10 | builtin | 1 | 0 | lmathlib.c |
+| exp | builtin | 1 | 0 | lmathlib.c |
+| dlclose | sys | 1 | 0 | loadlib.c |
+| dlopen | sys | 1 | 0 | loadlib.c |
+| dlsym | sys | 1 | 0 | loadlib.c |
+| system | sys | 1 | 0 | loslib.c |
+| remove | sys | 1 | 0 | loslib.c |
+| mkstemp | sys | 1 | 0 | loslib.c |
+| clock | sys | 1 | 0 | loslib.c |
+| gmtime_r | sys | 1 | 0 | loslib.c |
+| localtime_r | sys | 1 | 0 | loslib.c |
+| strftime | sys | 1 | 0 | loslib.c |
+| setlocale | sys | 1 | 0 | loslib.c |
+| isgraph | builtin | 1 | 0 | lstrlib.c |
+| ispunct | builtin | 1 | 0 | lstrlib.c |
+| strcoll | sys | 1 | 0 | lvm.c |
 | strtol | builtin | 1 | 0 | cfgfiles.c |
 | lseek | sys | 1 | 0 | files.c |
 | qsort | sys | 1 | 0 | hacklib.c |
 | setjmp | builtin | 1 | 0 | nhlua.c |
 | longjmp | builtin | 1 | 0 | nhlua.c |
+| execv | sys | 1 | 0 | pline.c |
 | CC_MD4_Init | sys | 1 | 0 | report.c |
 | CC_MD4_Update | sys | 1 | 0 | report.c |
 | CC_MD4_Final | sys | 1 | 0 | report.c |
 | execve | sys | 1 | 0 | report.c |
 | fputc | sys | 1 | 0 | rnd.c |
 | fdopen | sys | 1 | 0 | sfstruct.c |
+| strcspn | builtin | 1 | 0 | symbols.c |
+| bsearch | sys | 1 | 0 | symbols.c |
 | fgetc | sys | 1 | 0 | topten.c |
 | fscanf | builtin | 1 | 0 | topten.c |
 | ioctl | sys | 1 | 0 | ioctl.c |
@@ -257,7 +256,7 @@
 | vprintf | builtin | 1 | 0 | unixtty.c |
 | umask | sys | 1 | 0 | unixmain.c |
 | fstat | sys | 1 | 0 | unixunix.c |
-| isatty | sys | 1 | 0 | unixunix.c |
+| wait | sys | 1 | 0 | unixunix.c |
 | tgetent | sys | 1 | 0 | termcap.c |
 | setbuf | sys | 1 | 0 | wintty.c |
 
@@ -266,7 +265,7 @@
 | Context | Sites | Functions |
 |---|---|---|
 | core: rnd 1024, rn2 3937, d 374, rnl 72, rnz 20, rne 17 | 5444 | 868 |
-| display: rn2_on_display_rng | 28 | 21 |
+| display: rn2_on_display_rng | 32 | 25 |
 
 Other PRNG entry points: none
 
@@ -274,17 +273,17 @@ Other PRNG entry points: none
 
 | Group  callee | Sites |
 |---|---|
-| nethack  member:win_putstr | 373 |
+| nethack  member:win_putstr | 374 |
 | nethack  member:win_destroy_nhwindow | 153 |
 | nethack  member:win_create_nhwindow | 144 |
 | nethack  member:win_display_nhwindow | 110 |
 | nethack  member:win_end_menu | 89 |
+| nethack  var:rn2_on_display_rng | 87 |
 | nethack  member:win_start_menu | 85 |
-| nethack  var:rn2_on_display_rng | 75 |
 | nethack  member:win_delay_output | 43 |
-| nethack  member:win_raw_print | 37 |
+| nethack  member:win_raw_print | 36 |
 | nethack  member:win_wait_synch | 29 |
-| nethack  member:win_clear_nhwindow | 28 |
+| nethack  member:win_clear_nhwindow | 27 |
 | nethack  var:func | 18 |
 | nethack  member:win_curs | 11 |
 | nethack  member:win_display_file | 11 |
@@ -293,15 +292,15 @@ Other PRNG entry points: none
 | nethack  var:loc_f | 8 |
 | nethack  var:selection_flood_check_func | 8 |
 | nethack  member:optfn | 7 |
-| nethack  member:win_mark_synch | 7 |
 | nethack  member:sound_exit_nhsound | 6 |
 | nethack  member:win_cliparound | 6 |
+| nethack  member:win_mark_synch | 6 |
 | nethack  member:win_putmixed | 6 |
 | nethack  member:win_putmsghistory | 6 |
 | nethack  var:obj_ok | 6 |
 | nethack  var:rn2 | 6 |
 | nethack  var:vis_func | 6 |
-| lua  member:frealloc | 5 |
+| nethack  member:frealloc | 5 |
 | nethack  member:win_preference_update | 5 |
 | nethack  member:win_status_update | 5 |
 | nethack  member:sf_aligntyp | 4 |
@@ -319,24 +318,25 @@ Other PRNG entry points: none
 
 | Union | Where | Fields |
 |---|---|---|
-| Value | lib/lua-5.4.8/src/lobject.h:49 | gc: struct GCObject *; p: void *; f: int (*)(struct lua_State *); i: long long; n: double; ub: unsigned char |
-| StackValue | lib/lua-5.4.8/src/lobject.h:148 | val: struct TValue; tbclist: struct (unnamed struct at ./lobject.h:150:3) |
-| <anon> | lib/lua-5.4.8/src/lobject.h:165 | p: union StackValue *; offset: long |
-| <anon> | lib/lua-5.4.8/src/lobject.h:391 | lnglen: unsigned long; hnext: struct TString * |
-| UValue | lib/lua-5.4.8/src/lobject.h:449 | uv: struct TValue; n: double; u: double; s: void *; i: long long; l: long |
-| <anon> | lib/lua-5.4.8/src/lobject.h:483 | n: double; u: double; s: void *; i: long long; l: long |
-| <anon> | lib/lua-5.4.8/src/lobject.h:629 | p: struct TValue *; offset: long |
-| <anon> | lib/lua-5.4.8/src/lobject.h:633 | open: struct (unnamed struct at ./lobject.h:634:5); value: struct TValue |
-| Closure | lib/lua-5.4.8/src/lobject.h:661 | c: struct CClosure; l: struct LClosure |
-| Node | lib/lua-5.4.8/src/lobject.h:699 | u: struct NodeKey; i_val: struct TValue |
-| <anon> | lib/lua-5.4.8/src/lstate.h:181 | l: struct (unnamed struct at ./lstate.h:182:5); c: struct (unnamed struct at ./lstate.h:187:5) |
-| <anon> | lib/lua-5.4.8/src/lstate.h:193 | funcidx: int; nyield: int; nres: int; transferinfo: struct (unnamed struct at ./lstate.h:197:5) |
-| GCUnion | lib/lua-5.4.8/src/lstate.h:353 | gc: struct GCObject; ts: struct TString; u: struct Udata; cl: union Closure; h: struct Table; p: struct Proto; th: struct lua_State; upv: struct UpVal |
-| <anon> | lib/lua-5.4.8/src/lauxlib.h:196 | n: double; u: double; s: void *; i: long long; l: long; b: char[1024] |
-| <anon> | lib/lua-5.4.8/src/llex.h:49 | r: double; i: long long; ts: struct TString * |
-| <anon> | lib/lua-5.4.8/src/lparser.h:70 | ival: long long; nval: double; strval: struct TString *; info: int; ind: struct (unnamed struct at ./lparser.h:75:5); var: struct (unnamed struct at ./lparser.h:79:5) |
-| Vardesc | lib/lua-5.4.8/src/lparser.h:96 | vd: struct (unnamed struct at ./lparser.h:97:3); k: struct TValue |
-| <anon> | lib/lua-5.4.8/src/lstrlib.c:1409 | dummy: int; little: char |
+| Value | nhlua/lua/src/lobject.h:49 | gc: struct GCObject *; p: void *; f: int (*)(struct lua_State *); i: long long; n: double; ub: unsigned char |
+| StackValue | nhlua/lua/src/lobject.h:148 | val: struct TValue; tbclist: struct (unnamed struct at ./lobject.h:150:3) |
+| <anon> | nhlua/lua/src/lobject.h:165 | p: union StackValue *; offset: long |
+| <anon> | nhlua/lua/src/lobject.h:411 | lnglen: unsigned long; hnext: struct TString * |
+| UValue | nhlua/lua/src/lobject.h:482 | uv: struct TValue; u: long double; s: void *; l: long long |
+| <anon> | nhlua/lua/src/lobject.h:516 | u: long double; s: void *; l: long long |
+| <anon> | nhlua/lua/src/lobject.h:682 | p: struct TValue *; offset: long |
+| <anon> | nhlua/lua/src/lobject.h:686 | open: struct (unnamed struct at ./lobject.h:687:5); value: struct TValue |
+| Closure | nhlua/lua/src/lobject.h:714 | c: struct CClosure; l: struct LClosure |
+| Node | nhlua/lua/src/lobject.h:752 | u: struct NodeKey; i_val: struct TValue |
+| <anon> | nhlua/lua/src/lstate.h:191 | l: struct (unnamed struct at ./lstate.h:192:5); c: struct (unnamed struct at ./lstate.h:197:5) |
+| <anon> | nhlua/lua/src/lstate.h:203 | funcidx: int; nyield: int; nres: int |
+| GCUnion | nhlua/lua/src/lstate.h:394 | gc: struct GCObject; ts: struct TString; u: struct Udata; cl: union Closure; h: struct Table; p: struct Proto; th: struct lua_State; upv: struct UpVal |
+| <anon> | nhlua/lua/src/lauxlib.h:190 | u: long double; s: void *; l: long long; b: char[1024] |
+| <anon> | nhlua/lua/src/llex.h:49 | r: double; i: long long; ts: struct TString * |
+| <anon> | nhlua/lua/src/lparser.h:80 | ival: long long; nval: double; strval: struct TString *; info: int; ind: struct (unnamed struct at ./lparser.h:85:5); var: struct (unnamed struct at ./lparser.h:91:5) |
+| Vardesc | nhlua/lua/src/lparser.h:118 | vd: struct (unnamed struct at ./lparser.h:119:3); k: struct TValue |
+| <anon> | nhlua/lua/src/lstrlib.c:1419 | dummy: int; little: char |
+| <anon> | nhlua/lua/src/ltable.c:57 | lastfree: union Node *; padding: char[8] |
 | any | include/wintype.h:11 | a_void: void *; a_obj: struct obj *; a_monst: struct monst *; a_int: int; a_xint16: int; a_xint8: int; a_char: char; a_schar: signed char; a_uchar: unsigned char; a_uint: unsigned int; a_long: long; a |
 | customization_content | include/sym.h:153 | sym: struct custom_symbol; urep: struct custom_urep; ccolor: struct custom_nhcolor |
 | vlaunchinfo | include/trap.h:11 | v_launch_otyp: short; v_launch2: struct nhcoord; v_conjoined: unsigned char; v_tnote: short |

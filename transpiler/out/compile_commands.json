@@ -1,2441 +1,2564 @@
 [
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/allmain.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/allmain.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/allmain.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/allmain.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/alloc.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/alloc.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/alloc.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/alloc.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/apply.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/apply.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/apply.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/apply.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/artifact.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/artifact.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/artifact.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/artifact.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/attrib.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/attrib.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/attrib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/attrib.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/ball.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/ball.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/ball.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/ball.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/bones.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/bones.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/bones.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/bones.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/botl.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/botl.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/botl.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/botl.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/calendar.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/calendar.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/calendar.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/calendar.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/cfgfiles.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/cfgfiles.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/cfgfiles.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/cfgfiles.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/cmd.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/cmd.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/cmd.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/cmd.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/coloratt.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/coloratt.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/coloratt.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/coloratt.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dbridge.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dbridge.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dbridge.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dbridge.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/decl.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/decl.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/decl.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/decl.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/detect.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/detect.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/detect.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/detect.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dig.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dig.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dig.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dig.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/display.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/display.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/display.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/display.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dlb.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dlb.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dlb.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dlb.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/do.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/do.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/do.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/do.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/do_name.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/do_name.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/do_name.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/do_name.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/do_wear.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/do_wear.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/do_wear.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/do_wear.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dog.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dog.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dog.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dog.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dogmove.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dogmove.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dogmove.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dogmove.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dokick.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dokick.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dokick.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dokick.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dothrow.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dothrow.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dothrow.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dothrow.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/drawing.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/drawing.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/drawing.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/drawing.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/dungeon.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/dungeon.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/dungeon.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/dungeon.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/earlyarg.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/earlyarg.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/earlyarg.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/earlyarg.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/eat.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/eat.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/eat.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/eat.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/end.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/end.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/end.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/end.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/engrave.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/engrave.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/engrave.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/engrave.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/exper.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/exper.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/exper.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/exper.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/explode.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/explode.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/explode.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/explode.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/extralev.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/extralev.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/extralev.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/extralev.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/files.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/files.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/files.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/files.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/fountain.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/fountain.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/fountain.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/fountain.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/getpos.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/getpos.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/getpos.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/getpos.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/glyphs.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/glyphs.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/glyphs.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/glyphs.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/hack.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/hack.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/hack.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/hack.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/iactions.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/iactions.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/iactions.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/iactions.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/insight.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/insight.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/insight.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/insight.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/invent.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/invent.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/invent.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/invent.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/isaac64.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/isaac64.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/isaac64.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/isaac64.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/light.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/light.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/light.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/light.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/lock.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/lock.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/lock.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/lock.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mail.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mail.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mail.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mail.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/makemon.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/makemon.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/makemon.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/makemon.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mcastu.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mcastu.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mcastu.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mcastu.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mdlib.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mdlib.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mdlib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mdlib.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mhitm.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mhitm.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mhitm.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mhitm.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mhitu.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mhitu.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mhitu.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mhitu.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/minion.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/minion.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/minion.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/minion.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mklev.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mklev.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mklev.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mklev.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mkmap.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mkmap.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mkmap.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mkmap.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mkmaze.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mkmaze.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mkmaze.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mkmaze.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mkobj.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mkobj.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mkobj.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mkobj.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mkroom.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mkroom.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mkroom.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mkroom.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mon.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mon.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mon.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mon.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mondata.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mondata.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mondata.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mondata.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/monmove.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/monmove.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/monmove.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/monmove.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/monst.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/monst.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/monst.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/monst.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mplayer.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mplayer.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mplayer.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mplayer.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/mthrowu.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/mthrowu.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/mthrowu.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/mthrowu.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/muse.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/muse.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/muse.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/muse.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/music.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/music.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/music.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/music.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/nhlua.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/nhlua.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/nhlua.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/nhlua.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/nhlsel.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/nhlsel.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/nhlsel.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/nhlsel.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/nhlobj.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/nhlobj.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/nhlobj.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/nhlobj.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/nhmd4.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/nhmd4.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/nhmd4.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/nhmd4.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/objects.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/objects.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/objects.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/objects.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/o_init.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/o_init.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/o_init.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/o_init.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/objnam.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/objnam.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/objnam.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/objnam.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/options.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/options.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/options.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/options.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/pager.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/pager.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/pager.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/pager.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/pickup.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/pickup.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/pickup.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/pickup.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/pline.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/pline.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/pline.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/pline.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/polyself.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/polyself.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/polyself.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/polyself.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/potion.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/potion.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/potion.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/potion.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/pray.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/pray.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/pray.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/pray.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/priest.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/priest.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/priest.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/priest.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/quest.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/quest.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/quest.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/quest.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/questpgr.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/questpgr.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/questpgr.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/questpgr.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/read.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/read.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/read.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/read.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/rect.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/rect.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/rect.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/rect.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/region.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/region.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/region.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/region.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/report.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/report.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/report.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/report.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/restore.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/restore.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/restore.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/restore.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/rip.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/revision.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/rip.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/revision.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/rnd.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/rip.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/rnd.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/rip.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/role.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/rnd.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/role.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/rnd.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/rumors.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/role.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/rumors.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/role.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/save.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/rumors.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/save.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/rumors.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/selvar.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/save.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/selvar.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/save.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/sfbase.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/selvar.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/sfbase.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/selvar.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/sfstruct.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/sfbase.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/sfstruct.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/sfbase.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/shk.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/sfstruct.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/shk.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/sfstruct.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/shknam.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/shk.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/shknam.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/shk.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/sit.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/shknam.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/sit.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/shknam.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/sounds.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/sit.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/sounds.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/sit.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/sp_lev.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/sounds.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/sp_lev.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/sounds.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/spell.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/sp_lev.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/spell.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/sp_lev.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/stairs.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/spell.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/stairs.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/spell.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/symbols.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/stairs.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/symbols.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/stairs.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/sys.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/symbols.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/sys.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/symbols.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/steal.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/sys.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/steal.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/sys.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/steed.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/steal.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/steed.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/steal.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/strutil.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/steed.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/strutil.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/steed.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/teleport.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/strutil.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/teleport.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/strutil.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/timeout.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/teleport.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/timeout.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/teleport.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/topten.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/timeout.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/topten.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/timeout.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/track.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/topten.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/track.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/topten.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/trap.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/track.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/trap.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/track.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/u_init.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/trap.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/u_init.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/trap.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/uhitm.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/u_init.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/uhitm.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/u_init.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/utf8map.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/uhitm.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/utf8map.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/uhitm.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/vault.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/utf8map.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/vault.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/utf8map.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/vision.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/vault.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/vision.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/vault.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/weapon.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/vision.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/weapon.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/vision.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/were.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/weapon.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/were.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/weapon.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/wield.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/were.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/wield.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/were.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/windows.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/wield.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/windows.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/wield.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/wizard.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/windows.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/wizard.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/windows.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/wizcmds.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/wizard.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/wizcmds.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/wizard.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/worm.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/wizcmds.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/worm.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/wizcmds.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/worn.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/worm.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/worn.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/worm.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/write.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/worn.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/write.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/worn.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/zap.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/write.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/zap.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/write.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/sys/share/posixregex.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/zap.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/sys/share/posixregex.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/zap.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/sys/share/ioctl.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/sys/share/posixregex.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/sys/share/ioctl.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/sys/share/posixregex.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/sys/unix/unixmain.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/sys/share/ioctl.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/sys/unix/unixmain.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/sys/share/ioctl.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/sys/share/unixtty.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/sys/unix/unixmain.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/sys/share/unixtty.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/sys/unix/unixmain.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/sys/unix/unixunix.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/sys/share/unixtty.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/sys/unix/unixunix.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/sys/share/unixtty.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/sys/unix/unixres.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/sys/unix/unixunix.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/sys/unix/unixres.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/sys/unix/unixunix.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/win/tty/getline.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/sys/unix/unixres.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/win/tty/getline.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/sys/unix/unixres.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/win/tty/termcap.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/win/tty/getline.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/win/tty/termcap.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/win/tty/getline.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/win/tty/topl.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/win/tty/termcap.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/win/tty/topl.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/win/tty/termcap.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/win/tty/wintty.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/win/tty/topl.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/win/tty/wintty.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/win/tty/topl.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/version.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/win/tty/wintty.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/version.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/win/tty/wintty.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/date.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/version.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/date.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/version.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/src/hacklib.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/date.c",
   "arguments": [
    "clang",
    "-g",
    "-I../include",
+   "-I../nhlua/lua/src",
    "-DNOTPARMDECL",
    "-DNO_TIMED_DELAY",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/src/hacklib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/date.c"
   ],
   "group": "nethack"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lapi.c",
+  "directory": "nethack-c/recorder/src",
+  "file": "nethack-c/recorder/src/hacklib.c",
+  "arguments": [
+   "clang",
+   "-g",
+   "-I../include",
+   "-I../nhlua/lua/src",
+   "-DNOTPARMDECL",
+   "-DNO_TIMED_DELAY",
+   "-c",
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/src/hacklib.c"
+  ],
+  "group": "nethack"
+ },
+ {
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lapi.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lapi.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lapi.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lcode.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lcode.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lcode.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lcode.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lctype.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lctype.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lctype.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lctype.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldebug.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/ldebug.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldebug.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/ldebug.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldo.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/ldo.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldo.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/ldo.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldump.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/ldump.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldump.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/ldump.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lfunc.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lfunc.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lfunc.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lfunc.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lgc.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lgc.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lgc.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lgc.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/llex.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/llex.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/llex.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/llex.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lmem.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lmem.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lmem.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lmem.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lobject.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lobject.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lobject.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lobject.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lopcodes.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lopcodes.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lopcodes.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lopcodes.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lparser.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lparser.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lparser.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lparser.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lstate.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lstate.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lstate.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lstate.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lstring.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lstring.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lstring.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lstring.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ltable.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/ltable.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ltable.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/ltable.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ltm.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/ltm.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ltm.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/ltm.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lundump.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lundump.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lundump.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lundump.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lvm.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lvm.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lvm.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lvm.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lzio.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lzio.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lzio.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lzio.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lauxlib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lauxlib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lauxlib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lauxlib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lbaselib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lbaselib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lbaselib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lbaselib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lcorolib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lcorolib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lcorolib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lcorolib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldblib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/ldblib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ldblib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/ldblib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/liolib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/liolib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/liolib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/liolib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lmathlib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lmathlib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lmathlib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lmathlib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/loadlib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/loadlib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/loadlib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/loadlib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/loslib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/loslib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/loslib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/loslib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lstrlib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lstrlib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lstrlib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lstrlib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ltablib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/ltablib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/ltablib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/ltablib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lutf8lib.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/lutf8lib.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/lutf8lib.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/lutf8lib.c"
   ],
   "group": "lua"
  },
  {
-  "directory": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src",
-  "file": "tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/linit.c",
+  "directory": "nethack-c/recorder/nhlua/lua/src",
+  "file": "nethack-c/recorder/nhlua/lua/src/linit.c",
   "arguments": [
    "clang",
    "-O2",
    "-Wall",
    "-Wextra",
-   "-DLUA_COMPAT_5_3",
    "-DLUA_USE_MACOSX",
    "-c",
-   "/Users/selinbekir/Desktop/teleport-contest/tools/recorder-env/build/nethack-c/recorder/lib/lua-5.4.8/src/linit.c"
+   "/Users/selinbekir/Desktop/teleport-contest/nethack-c/recorder/nhlua/lua/src/linit.c"
   ],
   "group": "lua"
  }
