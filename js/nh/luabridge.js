@@ -23,7 +23,7 @@ import { regexec as H$regexec } from './regexec.js';
 
 $b.setRecords({
     "luaL_Reg": { cls: () => $T.luaL_Reg, size: 16, fields: [["name", 0, "s"], ["func", 8, {"f":["i32","o"]}]] },
-    "lua_Debug": { cls: () => $T.lua_Debug, size: 136, fields: [["event", 0, "i32"], ["name", 8, "s"], ["namewhat", 16, "s"], ["what", 24, "s"], ["source", 32, "s"], ["srclen", 40, "u64"], ["currentline", 48, "i32"], ["linedefined", 52, "i32"], ["lastlinedefined", 56, "i32"], ["nups", 60, "u8"], ["nparams", 61, "u8"], ["isvararg", 62, "i8"], ["istailcall", 63, "i8"], ["ftransfer", 64, "u16"], ["ntransfer", 66, "u16"], ["short_src", 68, {"a":"i8","n":60}], ["i_ci", 128, "o"]] },
+    "lua_Debug": { cls: () => $T.lua_Debug, size: 144, fields: [["event", 0, "i32"], ["name", 8, "s"], ["namewhat", 16, "s"], ["what", 24, "s"], ["source", 32, "s"], ["srclen", 40, "u64"], ["currentline", 48, "i32"], ["linedefined", 52, "i32"], ["lastlinedefined", 56, "i32"], ["nups", 60, "u8"], ["nparams", 61, "u8"], ["isvararg", 62, "i8"], ["extraargs", 63, "u8"], ["istailcall", 64, "i8"], ["ftransfer", 68, "i32"], ["ntransfer", 72, "i32"], ["short_src", 76, {"a":"i8","n":60}], ["i_ci", 136, "o"]] },
     "regex_t": { cls: () => $T.regex_t, size: 32, fields: [["re_magic", 0, "i32"], ["re_nsub", 8, "u64"], ["re_endp", 16, "s"], ["re_g", 24, "o"]] },
 });
 
@@ -63,7 +63,7 @@ export const lua_close = $b.toObj(H$lua_close, ["void","o"]);
 $b.register("lua_close", H$lua_close);
 export const lua_createtable = $b.toObj(H$lua_createtable, ["void","o","i32","i32"]);
 $b.register("lua_createtable", H$lua_createtable);
-export const lua_error = $b.toObj(H$lua_error, ["i32","o"]);
+export const lua_error = $b.toObj(H$lua_error, ["void","o"]);
 $b.register("lua_error", H$lua_error);
 export const lua_gc = $b.toObj(H$lua_gc, ["i32","o","i32"]);
 $b.register("lua_gc", H$lua_gc);
@@ -87,7 +87,7 @@ export const lua_isstring = $b.toObj(H$lua_isstring, ["i32","o","i32"]);
 $b.register("lua_isstring", H$lua_isstring);
 export const lua_len = $b.toObj(H$lua_len, ["void","o","i32"]);
 $b.register("lua_len", H$lua_len);
-export const lua_newstate = $b.toObj(H$lua_newstate, ["o",{"f":["v","v","v","u64","u64"]},"v"]);
+export const lua_newstate = $b.toObj(H$lua_newstate, ["o",{"f":["v","v","v","u64","u64"]},"v","u32"]);
 $b.register("lua_newstate", H$lua_newstate);
 export const lua_newuserdatauv = $b.toObj(H$lua_newuserdatauv, ["v","o","u64","i32"], 1);
 $b.register("lua_newuserdatauv", H$lua_newuserdatauv);

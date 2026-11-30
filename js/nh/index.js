@@ -89,6 +89,7 @@ import { $init as rect$init } from './rect.js';
 import { $init as region$init } from './region.js';
 import { $init as report$init } from './report.js';
 import { $init as restore$init } from './restore.js';
+import { $init as revision$init } from './revision.js';
 import { $init as rip$init } from './rip.js';
 import { $init as rnd$init } from './rnd.js';
 import { $init as role$init } from './role.js';
@@ -289,6 +290,7 @@ export function $initAll() {
     region$init();
     report$init();
     restore$init();
+    revision$init();
     rip$init();
     rnd$init();
     role$init();

@@ -1,4 +1,4 @@
-/* NetHack 5.0	objects.h	$NHDT-Date: 1749097644 2025/06/04 20:27:24 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.30 $ */
+/* $NHDT-Header: NetHack 5.0 objects.h 2026/06/20_22:26:43 NetHack-5.0:1.41 $ */
 /* Copyright (c) Mike Threepoint, 1989.                           */
 /* NetHack may be freely redistributed.  See license for details. */
 /*

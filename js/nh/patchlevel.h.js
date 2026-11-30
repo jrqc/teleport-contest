@@ -1,4 +1,4 @@
-/* NetHack 5.0	patchlevel.h	$NHDT-Date: 1753856387 2025/07/29 22:19:47 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.288 $ */
+/* $NHDT-Header: NetHack 5.0 patchlevel.h 2026/10/27_00:19:44 NetHack-5.0:1.314 $ */
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /*-Copyright (c) Michael Allison, 2012. */
 /* NetHack may be freely redistributed.  See license for details. */
@@ -9,5 +9,7 @@ export const VERSION = Object.freeze({
     MAJOR: 5,
     MINOR: 0
 });
-export const PATCHLEVEL = 0;
+export const PATCHLEVEL = 1;
 export const EDITLEVEL = 0;
+export const SAVEFILE_REVISION_LEVEL = 0x00;
+export const VERSION_COMPATIBILITY = 0x05000000;

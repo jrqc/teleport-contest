@@ -1,4 +1,4 @@
-/* NetHack 5.0	integer.h	$NHDT-Date: 1720397754 2024/07/08 00:15:54 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.13 $ */
+/* $NHDT-Header: NetHack 5.0 integer.h 2026/06/20_22:26:43 NetHack-5.0:1.22 $ */
 /*      Copyright (c) 2016 by Michael Allison          */
 /* NetHack may be freely redistributed.  See license for details. */
 /* integer.h -- provide sized integer types

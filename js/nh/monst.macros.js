@@ -1,4 +1,4 @@
-/* NetHack 5.0	monst.h	$NHDT-Date: 1738640524 2025/02/03 19:42:04 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.67 $ */
+/* $NHDT-Header: NetHack 5.0 monst.h 2026/08/23_22:51:13 NetHack-5.0:1.83 $ */
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /*-Copyright (c) Robert Patrick Rankin, 2016. */
 /* NetHack may be freely redistributed.  See license for details. */
@@ -14,7 +14,7 @@ import { S } from './defsym.h.js';
 import { Resists_Elem, cvt_adtyp_to_mseenres, cvt_prop_to_mseenres, monstseesu, monstunseesu } from './mondata.js';
 import { M2 } from './monflag.h.js';
 import { mons } from './monst.js';
-import { MON, M_AP } from './monst.h.js';
+import { MON_OFF_MAP_BITS, M_AP } from './monst.h.js';
 import { PM } from './monsters.h.js';
 import { BOULDER } from './objects.h.js';
 import { LOW_PM, NUMMONS } from './permonst.h.js';
@@ -60,6 +60,9 @@ export function MON_NOWEP(mon) {
 export function DEADMONSTER(mon) {
     return mon.mhp < 1 ? 1 : 0;
 }
+export function PARKEDMONSTER(mon) {
+    return mon.isgd && mon.mx === 0 ? 1 : 0;
+}
 export function is_vampshifter(mon) {
     return mon.cham === PM.VAMPIRE || mon.cham === PM.VAMPIRE_LEADER || mon.cham === PM.VLAD_THE_IMPALER ? 1 : 0;
 }
@@ -94,7 +97,7 @@ export function mon_perma_blind(mon) {
     return !mon.mcansee && !mon.mblinded ? 1 : 0;
 }
 export function mon_offmap(mon) {
-    return mon.mstate !== MON.FLOOR ? 1 : 0;
+    return $c.and64(mon.mstate, MON_OFF_MAP_BITS) !== 0 ? 1 : 0;
 }
 export function monmax_difficulty(levdif) {
     return $c.div32(levdif + u.ulevel | 0, 2);

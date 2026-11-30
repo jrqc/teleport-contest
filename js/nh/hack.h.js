@@ -1,4 +1,4 @@
-/* NetHack 5.0	hack.h	$NHDT-Date: 1736530208 2025/01/10 09:30:08 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.266 $ */
+/* $NHDT-Header: NetHack 5.0 hack.h 2026/10/27_11:20:36 NetHack-5.0:1.309 $ */
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /*-Copyright (c) Pasi Kallinen, 2017. */
 /* NetHack may be freely redistributed.  See license for details. */
@@ -23,7 +23,8 @@ export const CXN = Object.freeze({
     NO_PFX: 2,
     PFX_THE: 4,
     ARTICLE: 8,
-    NOCORPSE: 16
+    NOCORPSE: 16,
+    ADDGNDR: 32
 });
 export const VAULT_GUARD_TIME = 30;
 export const SELL = Object.freeze({
@@ -298,6 +299,9 @@ export const MSGTYP = Object.freeze({
     STOP: 3
 });
 export const MSGTYP_MASK_REP_SHOW = 6;
+export const no_terrain_effects = 0;
+export const nonflyer_vs_liquid = 268435456;
+export const candrown_vs_liquid = 536870912;
 export const POLY = $c.cenum([
     ['NOFLAGS', 0],
     ['CONTROLLED', 1],
@@ -603,14 +607,16 @@ export const HOMEMADE_TIN = 1;
 export const SPINACH_TIN = (-1);
 export const RANDOM_TIN = (-2);
 export const HEALTHY_TIN = (-3);
-export const TAINT_AGE = (50);
-export const TROLL_REVIVE_CHANCE = 37;
+export const INEDIBLE_AGE = (50);
+export const TAINT_AGE = (100);
 export const ROT_AGE = (250);
+export const TROLL_REVIVE_CHANCE = 37;
 export const WAND = Object.freeze({
     BACKFIRE_CHANCE: 100,
     WREST_CHANCE: 121
 });
 export const MENUTYPELEN = 13;
+export const NHDATELEN = 14;
 export const TELEDS = Object.freeze({
     NO_FLAGS: 0,
     ALLOW_DRAG: 1,

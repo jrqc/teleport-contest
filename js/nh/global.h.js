@@ -1,4 +1,4 @@
-/* NetHack 5.0	global.h	$NHDT-Date: 1704225560 2024/01/02 19:59:20 $  $NHDT-Branch: keni-luabits2 $:$NHDT-Revision: 1.159 $ */
+/* $NHDT-Header: NetHack 5.0 global.h 2026/09/30_14:47:34 NetHack-5.0:1.188 $ */
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /*-Copyright (c) Michael Allison, 2006. */
 /* NetHack may be freely redistributed.  See license for details. */
@@ -104,5 +104,5 @@ export const cmdline_opt = environ_opt + 1;
 export const play_opt = cmdline_opt + 1;
 export const num_opt_phases = play_opt + 1;
 export const opt_prefix_only = -1;
-export const OPTCOUNT = 217;
+export const OPTCOUNT = 218;
 export const SFCTOOL_BIT = (1 << 30);

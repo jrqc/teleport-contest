@@ -1,4 +1,4 @@
-/* NetHack 5.0	defsym.h $NHDT-Date: 1725653007 2024/09/06 20:03:27 $ $NHDT-Branch: NetHack-3.7 $ $NHDT-Revision: 1.25 $ */
+/* $NHDT-Header: NetHack 5.0 defsym.h 2026/06/20_22:26:43 NetHack-5.0:1.29 $ */
 /*      Copyright (c) 2016 by Pasi Kallinen              */
 /* NetHack may be freely redistributed.  See license for details. */
 /*

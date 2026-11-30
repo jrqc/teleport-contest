@@ -1,4 +1,4 @@
-/* NetHack 5.0	hack.h	$NHDT-Date: 1736530208 2025/01/10 09:30:08 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.266 $ */
+/* $NHDT-Header: NetHack 5.0 hack.h 2026/10/27_11:20:36 NetHack-5.0:1.309 $ */
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /*-Copyright (c) Pasi Kallinen, 2017. */
 /* NetHack may be freely redistributed.  See license for details. */
@@ -50,6 +50,9 @@ export function update_file(nhfp) {
 }
 export function release_data(nhfp) {
     return nhfp.mode & FREEING;
+}
+export function freeing_only(nhfp) {
+    return nhfp.mode === FREEING ? 1 : 0;
 }
 export async function pline1(cstr) {
     await pline($C`%s`, cstr);
@@ -138,11 +141,11 @@ export function distu(xx, yy) {
 export function onlineu(xx, yy) {
     return online2(xx, yy, u.ux, u.uy);
 }
-export function rn1(x, y) {
-    return rn2(x) + y | 0;
+export async function rn1(x, y) {
+    return await rn2(x) + y | 0;
 }
-export function AC_VALUE(AC) {
-    return AC >= 0 ? AC : -rnd(-AC | 0) | 0;
+export async function AC_VALUE(AC) {
+    return AC >= 0 ? AC : -await rnd(-AC | 0) | 0;
 }
 export async function qsort(base, nmemb, size, compar) {
     await $c.nh_deterministic_qsort$async(base, $c.u64(nmemb), size, compar);

@@ -1,4 +1,4 @@
-/* NetHack 5.0	monst.h	$NHDT-Date: 1738640524 2025/02/03 19:42:04 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.67 $ */
+/* $NHDT-Header: NetHack 5.0 monst.h 2026/08/23_22:51:13 NetHack-5.0:1.83 $ */
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /*-Copyright (c) Robert Patrick Rankin, 2016. */
 /* NetHack may be freely redistributed.  See license for details. */
@@ -29,17 +29,18 @@ export const M_AP = $c.cenum([
     ['F_DKNOWN', 0x8]
 ]);
 export const MON = Object.freeze({
-    FLOOR: 0x00,
-    OFFMAP: 0x01,
-    DETACH: 0x02,
-    MIGRATING: 0x04,
-    LIMBO: 0x08,
-    BUBBLEMOVE: 0x10,
-    ENDGAME_FREE: 0x20,
-    ENDGAME_MIGR: 0x40,
-    OBLITERATE: 0x80,
-    STILL_ARRIVING: 0x100
+    OFFMAP: 0x00000001,
+    DETACH: 0x00000002,
+    MIGRATING: 0x00000004,
+    LIMBO: 0x00000008,
+    BUBBLEMOVE: 0x00000010,
+    ENDGAME_FREE: 0x00000020,
+    ENDGAME_MIGR: 0x00000040,
+    OBLITERATE: 0x00000080,
+    STILL_ARRIVING: 0x00000100,
+    PARKED: 0x00000200
 });
+export const TERRAIN_FALLOUT_MASK = 0x70000000;
 export const M_SEEN = $c.cenum([
     ['NOTHING', 0],
     ['MAGR', 1],
@@ -69,3 +70,4 @@ export const STRAT = Object.freeze({
 export const STRAT_WAITMASK = 805306368;
 export const MSLOW = 1;
 export const MFAST = 2;
+export const MON_OFF_MAP_BITS = 639;

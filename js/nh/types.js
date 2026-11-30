@@ -690,7 +690,7 @@ export class _create_particular_data {
 // struct _doengrave_ctx
 export class _doengrave_ctx {
     static $size = 1224;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["dengr", 0, 'i8'], ["doblind", 1, 'i8'], ["doknown", 2, 'i8'], ["eow", 3, 'i8'], ["jello", 4, 'i8'], ["ptext", 5, 'i8'], ["teleengr", 6, 'i8'], ["zapwand", 7, 'i8'], ["disprefresh", 8, 'i8'], ["frosted", 9, 'i8'], ["adding", 10, 'i8'], ["ret", 12, 'i32'], ["type", 16, 'i32'], ["oetype", 20, 'i32'], ["otmp", 24, 'ptr'], ["oep", 32, 'ptr'], ["buf", 40, { arr: 'i8', n: 256, es: 1 }], ["ebuf", 296, { arr: 'i8', n: 256, es: 1 }], ["fbuf", 552, { arr: 'i8', n: 256, es: 1 }], ["qbuf", 808, { arr: 'i8', n: 128, es: 1 }], ["post_engr_text", 936, { arr: 'i8', n: 256, es: 1 }], ["writer", 1192, 'ptr'], ["everb", 1200, 'ptr'], ["eloc", 1208, 'ptr'], ["len", 1216, 'u64']]; }   // C layout, for save files (serial.js)
+    static $fields() { return [["dengr", 0, 'i8'], ["doblind", 1, 'i8'], ["doknown", 2, 'i8'], ["eow", 3, 'i8'], ["jello", 4, 'i8'], ["ptext", 5, 'i8'], ["teleengr", 6, 'i8'], ["zapwand", 7, 'i8'], ["disprefresh", 8, 'i8'], ["frosted", 9, 'i8'], ["adding", 10, 'i8'], ["hero_told_it_vanished", 11, 'i8'], ["ret", 12, 'i32'], ["type", 16, 'i32'], ["oetype", 20, 'i32'], ["otmp", 24, 'ptr'], ["oep", 32, 'ptr'], ["buf", 40, { arr: 'i8', n: 256, es: 1 }], ["ebuf", 296, { arr: 'i8', n: 256, es: 1 }], ["fbuf", 552, { arr: 'i8', n: 256, es: 1 }], ["qbuf", 808, { arr: 'i8', n: 128, es: 1 }], ["post_engr_text", 936, { arr: 'i8', n: 256, es: 1 }], ["writer", 1192, 'ptr'], ["everb", 1200, 'ptr'], ["eloc", 1208, 'ptr'], ["len", 1216, 'u64']]; }   // C layout, for save files (serial.js)
     constructor() {
         const $m = new ArrayBuffer(1224);   // the scalar-array fields' bytes (C layout)
         this.dengr = 0;
@@ -704,6 +704,7 @@ export class _doengrave_ctx {
         this.disprefresh = 0;
         this.frosted = 0;
         this.adding = 0;
+        this.hero_told_it_vanished = 0;
         this.ret = 0;
         this.type = 0;
         this.oetype = 0;
@@ -731,6 +732,7 @@ export class _doengrave_ctx {
         this.disprefresh = s.disprefresh;
         this.frosted = s.frosted;
         this.adding = s.adding;
+        this.hero_told_it_vanished = s.hero_told_it_vanished;
         this.ret = s.ret;
         this.type = s.type;
         this.oetype = s.oetype;
@@ -753,7 +755,7 @@ export class _doengrave_ctx {
 // struct _hitmon_data
 export class _hitmon_data {
     static $size = 320;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["dmg", 0, 'i32'], ["thrown", 4, 'i32'], ["twohits", 8, 'i32'], ["dieroll", 12, 'i32'], ["mdat", 16, 'ptr'], ["use_weapon_skill", 24, 'i8'], ["train_weapon_skill", 25, 'i8'], ["barehand_silver_rings", 28, 'i32'], ["silvermsg", 32, 'i8'], ["silverobj", 33, 'i8'], ["lightobj", 34, 'i8'], ["material", 36, 'i32'], ["jousting", 40, 'i32'], ["hittxt", 44, 'i8'], ["get_dmg_bonus", 45, 'i8'], ["unarmed", 46, 'i8'], ["hand_to_hand", 47, 'i8'], ["ispoisoned", 48, 'i8'], ["unpoisonmsg", 49, 'i8'], ["needpoismsg", 50, 'i8'], ["poiskilled", 51, 'i8'], ["already_killed", 52, 'i8'], ["offmap", 53, 'i8'], ["destroyed", 54, 'i8'], ["dryit", 55, 'i8'], ["doreturn", 56, 'i8'], ["retval", 57, 'i8'], ["saved_oname", 58, { arr: 'i8', n: 256, es: 1 }]]; }   // C layout, for save files (serial.js)
+    static $fields() { return [["dmg", 0, 'i32'], ["thrown", 4, 'i32'], ["twohits", 8, 'i32'], ["dieroll", 12, 'i32'], ["mdat", 16, 'ptr'], ["use_weapon_skill", 24, 'i8'], ["train_weapon_skill", 25, 'i8'], ["barehand_silver_rings", 28, 'i32'], ["silvermsg", 32, 'i8'], ["silverobj", 33, 'i8'], ["lightobj", 34, 'i8'], ["material", 36, 'i32'], ["jousting", 40, 'i32'], ["hittxt", 44, 'i8'], ["get_dmg_bonus", 45, 'i8'], ["unarmed", 46, 'i8'], ["hand_to_hand", 47, 'i8'], ["ispoisoned", 48, 'i8'], ["unpoisonmsg", 49, 'i8'], ["needpoismsg", 50, 'i8'], ["poiskilled", 51, 'i8'], ["already_killed", 52, 'i8'], ["offmap", 53, 'i8'], ["destroyed", 54, 'i8'], ["dryit", 55, 'i8'], ["doreturn", 56, 'i8'], ["retval", 57, 'i8'], ["obj_gone", 58, 'i8'], ["saved_oname", 59, { arr: 'i8', n: 256, es: 1 }]]; }   // C layout, for save files (serial.js)
     constructor() {
         this.dmg = 0;
         this.thrown = 0;
@@ -782,6 +784,7 @@ export class _hitmon_data {
         this.dryit = 0;
         this.doreturn = 0;
         this.retval = 0;
+        this.obj_gone = 0;
         this.saved_oname = new Int8Array(256);
     }
     $copyFrom(s) {
@@ -812,6 +815,7 @@ export class _hitmon_data {
         this.dryit = s.dryit;
         this.doreturn = s.doreturn;
         this.retval = s.retval;
+        this.obj_gone = s.obj_gone;
         this.saved_oname.set(s.saved_oname);
         return this;
     }
@@ -1306,7 +1310,7 @@ export class anon_attrib_791 {
 }
 
 // struct (anonymous)
-export class anon_cmd_2086 {
+export class anon_cmd_2114 {
     static $size = 24;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["nhkf", 0, 'i32'], ["desc", 8, 'ptr'], ["numpad", 16, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1320,11 +1324,11 @@ export class anon_cmd_2086 {
         this.numpad = s.numpad;
         return this;
     }
-    $clone() { return new anon_cmd_2086().$copyFrom(this); }
+    $clone() { return new anon_cmd_2114().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_cmd_3157 {
+export class anon_cmd_3194 {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["nhkf", 0, 'i32'], ["key", 4, 'u8'], ["name", 8, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1338,7 +1342,7 @@ export class anon_cmd_3157 {
         this.name = s.name;
         return this;
     }
-    $clone() { return new anon_cmd_3157().$copyFrom(this); }
+    $clone() { return new anon_cmd_3194().$copyFrom(this); }
 }
 
 // struct (anonymous)
@@ -1378,7 +1382,7 @@ export class anon_eat_138 {
 }
 
 // struct (anonymous)
-export class anon_end_350 {
+export class anon_end_353 {
     static $size = 24;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["why", 0, 'i32'], ["unmulti", 4, 'i32'], ["exclude", 8, 'ptr'], ["include", 16, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1394,11 +1398,11 @@ export class anon_end_350 {
         this.include = s.include;
         return this;
     }
-    $clone() { return new anon_end_350().$copyFrom(this); }
+    $clone() { return new anon_end_353().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_engrave_66 {
+export class anon_engrave_67 {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["wipefrom", 0, 'i8'], ["wipeto", 8, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1410,7 +1414,7 @@ export class anon_engrave_66 {
         this.wipeto = s.wipeto;
         return this;
     }
-    $clone() { return new anon_engrave_66().$copyFrom(this); }
+    $clone() { return new anon_engrave_67().$copyFrom(this); }
 }
 
 // struct (anonymous)
@@ -1430,7 +1434,7 @@ export class anon_getpos_773 {
 }
 
 // struct (anonymous)
-export class anon_hack_880 {
+export class anon_hack_897 {
     static $size = 8;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["x1", 0, 'i16'], ["y1", 2, 'i16'], ["x2", 4, 'i16'], ["y2", 6, 'i16']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1446,11 +1450,11 @@ export class anon_hack_880 {
         this.y2 = s.y2;
         return this;
     }
-    $clone() { return new anon_hack_880().$copyFrom(this); }
+    $clone() { return new anon_hack_897().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_hack_883 {
+export class anon_hack_900 {
     static $size = 8;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["x1", 0, 'i16'], ["y1", 2, 'i16'], ["x2", 4, 'i16'], ["y2", 6, 'i16']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1466,11 +1470,11 @@ export class anon_hack_883 {
         this.y2 = s.y2;
         return this;
     }
-    $clone() { return new anon_hack_883().$copyFrom(this); }
+    $clone() { return new anon_hack_900().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_mkroom_807 {
+export class anon_mkroom_817 {
     static $size = 8;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["pm", 0, 'u32'], ["prob", 4, 'u32']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1482,11 +1486,11 @@ export class anon_mkroom_807 {
         this.prob = s.prob;
         return this;
     }
-    $clone() { return new anon_mkroom_807().$copyFrom(this); }
+    $clone() { return new anon_mkroom_817().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_nhlua_2057 {
+export class anon_nhlua_2051 {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["name", 0, 'ptr'], ["value", 8, 'i64']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1498,11 +1502,11 @@ export class anon_nhlua_2057 {
         this.value = s.value;
         return this;
     }
-    $clone() { return new anon_nhlua_2057().$copyFrom(this); }
+    $clone() { return new anon_nhlua_2051().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_nhlua_2120 {
+export class anon_nhlua_2118 {
     static $size = 24;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["name", 0, 'ptr'], ["ptr", 8, 'ptr'], ["type", 16, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1516,11 +1520,11 @@ export class anon_nhlua_2120 {
         this.type = s.type;
         return this;
     }
-    $clone() { return new anon_nhlua_2120().$copyFrom(this); }
+    $clone() { return new anon_nhlua_2118().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_nhlua_342 {
+export class anon_nhlua_337 {
     static $size = 2;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["ch", 0, 'i8'], ["typ", 1, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1532,11 +1536,11 @@ export class anon_nhlua_342 {
         this.typ = s.typ;
         return this;
     }
-    $clone() { return new anon_nhlua_342().$copyFrom(this); }
+    $clone() { return new anon_nhlua_337().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_options_7676 {
+export class anon_options_7718 {
     static $size = 24;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["name", 0, 'ptr'], ["msgtyp", 8, 'i8'], ["descr", 16, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1550,11 +1554,11 @@ export class anon_options_7676 {
         this.descr = s.descr;
         return this;
     }
-    $clone() { return new anon_options_7676().$copyFrom(this); }
+    $clone() { return new anon_options_7718().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_pager_2830 {
+export class anon_pager_2841 {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["f", 0, 'ptr'], ["text", 8, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1566,11 +1570,11 @@ export class anon_pager_2830 {
         this.text = s.text;
         return this;
     }
-    $clone() { return new anon_pager_2830().$copyFrom(this); }
+    $clone() { return new anon_pager_2841().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_restore_47 {
+export class anon_restore_48 {
     static $size = 8;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["gid", 0, 'u32'], ["nid", 4, 'u32']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1582,11 +1586,11 @@ export class anon_restore_47 {
         this.nid = s.nid;
         return this;
     }
-    $clone() { return new anon_restore_47().$copyFrom(this); }
+    $clone() { return new anon_restore_48().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_shk_4284 {
+export class anon_shk_4362 {
     static $size = 8;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["trinsic", 0, 'i32'], ["cost", 4, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1598,7 +1602,7 @@ export class anon_shk_4284 {
         this.cost = s.cost;
         return this;
     }
-    $clone() { return new anon_shk_4284().$copyFrom(this); }
+    $clone() { return new anon_shk_4362().$copyFrom(this); }
 }
 
 // struct (anonymous)
@@ -1620,7 +1624,7 @@ export class anon_sp_lev_186 {
 }
 
 // struct (anonymous)
-export class anon_sp_lev_3957 {
+export class anon_sp_lev_3986 {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["name", 0, 'ptr'], ["type", 8, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1632,11 +1636,11 @@ export class anon_sp_lev_3957 {
         this.type = s.type;
         return this;
     }
-    $clone() { return new anon_sp_lev_3957().$copyFrom(this); }
+    $clone() { return new anon_sp_lev_3986().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_sp_lev_4320 {
+export class anon_sp_lev_4349 {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["name", 0, 'ptr'], ["type", 8, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1648,11 +1652,11 @@ export class anon_sp_lev_4320 {
         this.type = s.type;
         return this;
     }
-    $clone() { return new anon_sp_lev_4320().$copyFrom(this); }
+    $clone() { return new anon_sp_lev_4349().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_termcap_1284 {
+export class anon_termcap_1319 {
     static $size = 12;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["ti_color", 0, 'i32'], ["nh_color", 4, 'i32'], ["nh_bright_color", 8, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1666,11 +1670,11 @@ export class anon_termcap_1284 {
         this.nh_bright_color = s.nh_bright_color;
         return this;
     }
-    $clone() { return new anon_termcap_1284().$copyFrom(this); }
+    $clone() { return new anon_termcap_1319().$copyFrom(this); }
 }
 
 // struct (anonymous)
-export class anon_zap_5974 {
+export class anon_zap_6020 {
     static $size = 24;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["oid", 0, 'u32'], ["otmp", 8, 'ptr'], ["deferred", 16, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1684,7 +1688,7 @@ export class anon_zap_5974 {
         this.deferred = s.deferred;
         return this;
     }
-    $clone() { return new anon_zap_5974().$copyFrom(this); }
+    $clone() { return new anon_zap_6020().$copyFrom(this); }
 }
 
 // union any
@@ -1880,6 +1884,22 @@ export class book_info {
     $clone() { return new book_info().$copyFrom(this); }
 }
 
+// struct bounded_string
+export class bounded_string {
+    static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["str", 0, 'ptr'], ["len", 8, 'u64']]; }   // C layout, for save files (serial.js)
+    constructor() {
+        this.str = null;
+        this.len = 0;
+    }
+    $copyFrom(s) {
+        this.str = s.str;
+        this.len = s.len;
+        return this;
+    }
+    $clone() { return new bounded_string().$copyFrom(this); }
+}
+
 // struct branch
 export class branch {
     static $size = 32;   // sizeof: lets the runtime turn byte counts into element counts
@@ -1935,10 +1955,10 @@ export class bubble {
 // struct bucket
 export class bucket {
     static $size = 520;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["next", 0, 'ptr'], ["map", 8, { arr: { rec: $T.anon_restore_47 }, n: 64, es: 8 }]]; }   // C layout, for save files (serial.js)
+    static $fields() { return [["next", 0, 'ptr'], ["map", 8, { arr: { rec: $T.anon_restore_48 }, n: 64, es: 8 }]]; }   // C layout, for save files (serial.js)
     constructor() {
         this.next = null;
-        this.map = $c.recArray($T.anon_restore_47, 64);
+        this.map = $c.recArray($T.anon_restore_48, 64);
     }
     $copyFrom(s) {
         this.next = s.next;
@@ -3732,22 +3752,6 @@ export class glyph_map_entry {
     $clone() { return new glyph_map_entry().$copyFrom(this); }
 }
 
-// struct glyphid_cache_t
-export class glyphid_cache_t {
-    static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["glyphnum", 0, 'i32'], ["id", 8, 'ptr']]; }   // C layout, for save files (serial.js)
-    constructor() {
-        this.glyphnum = 0;
-        this.id = null;
-    }
-    $copyFrom(s) {
-        this.glyphnum = s.glyphnum;
-        this.id = s.id;
-        return this;
-    }
-    $clone() { return new glyphid_cache_t().$copyFrom(this); }
-}
-
 // struct glyphinfo
 export class glyphinfo {
     static $size = 48;   // sizeof: lets the runtime turn byte counts into element counts
@@ -3766,6 +3770,22 @@ export class glyphinfo {
         return this;
     }
     $clone() { return new glyphinfo().$copyFrom(this); }
+}
+
+// struct glyphname_hash_index_entry_t
+export class glyphname_hash_index_entry_t {
+    static $size = 8;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["hash", 0, 'u32'], ["glyphnum", 4, 'i32']]; }   // C layout, for save files (serial.js)
+    constructor() {
+        this.hash = 0;
+        this.glyphnum = 0;
+    }
+    $copyFrom(s) {
+        this.hash = s.hash;
+        this.glyphnum = s.glyphnum;
+        return this;
+    }
+    $clone() { return new glyphname_hash_index_entry_t().$copyFrom(this); }
 }
 
 // struct h2o_ctx
@@ -3855,7 +3875,7 @@ export class innate {
 // struct instance_flags
 export class instance_flags {
     static $size = 424;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["defer_plname", 0, 'i8'], ["fuzzerpending", 1, 'i8'], ["herecmd_menu", 2, 'i8'], ["idlecheckpoint", 3, 'i8'], ["invis_goldsym", 4, 'i8'], ["in_lua", 5, 'i8'], ["lua_testing", 6, 'i8'], ["term_gone", 7, 'i8'], ["nofollowers", 8, 'i8'], ["partly_eaten_hack", 9, 'i8'], ["query_menu", 10, 'i8'], ["remember_getpos", 11, 'i8'], ["sad_feeling", 12, 'i8'], ["showdamage", 13, 'i8'], ["pending_customizations", 14, 'i8'], ["debug_fuzzer", 15, 'i8'], ["at_midnight", 16, 'i32'], ["at_night", 20, 'i32'], ["failing_untrap", 24, 'i32'], ["getdir_click", 28, 'i32'], ["getloc_filter", 32, 'i32'], ["in_lava_effects", 36, 'i32'], ["last_msg", 40, 'i32'], ["menuobjsyms", 44, 'i32'], ["override_ID", 48, 'i32'], ["parse_config_file_src", 52, 'i32'], ["purge_monsters", 56, 'i32'], ["raw_printed", 60, 'i32'], ["suppress_price", 64, 'i32'], ["terrainmode", 68, 'u32'], ["bgcolors", 72, 'i8'], ["getloc_moveskip", 73, 'i8'], ["getloc_travelmode", 74, 'i8'], ["getloc_usemenu", 75, 'i8'], ["travelcc", 76, { rec: $T.nhcoord }], ["trav_debug", 80, 'i8'], ["window_inited", 81, 'i8'], ["vision_inited", 82, 'i8'], ["sanity_check", 83, 'i8'], ["sanity_no_check", 84, 'i8'], ["debug_overwrite_stairs", 85, 'i8'], ["debug_mongen", 86, 'i8'], ["debug_hunger", 87, 'i8'], ["debug_prevent_pline", 88, 'i8'], ["mon_polycontrol", 89, 'i8'], ["mon_telecontrol", 90, 'i8'], ["in_dumplog", 91, 'i8'], ["in_parse", 92, 'i8'], ["initoptions_noterminate", 93, 'i8'], ["msg_history", 96, 'u32'], ["getpos_coords", 100, 'i32'], ["menuinvertmode", 104, 'i32'], ["terrain_typ", 108, 'i32'], ["menu_headings", 112, { rec: $T.color_and_attr }], ["colorcount", 120, 'u32'], ["use_truecolor", 124, 'i8'], ["altmeta", 125, 'i8'], ["autodescribe", 126, 'i8'], ["cbreak", 127, 'i8'], ["deferred_X", 128, 'i8'], ["defer_decor", 129, 'i8'], ["echo", 130, 'i8'], ["force_invmenu", 131, 'i8'], ["hilite_pile", 132, 'i8'], ["menu_head_objsym", 133, 'i8'], ["menu_overlay", 134, 'i8'], ["menu_requested", 135, 'i8'], ["menu_tab_sep", 136, 'i8'], ["news", 137, 'i8'], ["num_pad", 138, 'i8'], ["perm_invent", 139, 'i8'], ["perm_invent_pending", 140, 'i8'], ["pricequotes", 141, 'i8'], ["renameallowed", 142, 'i8'], ["renameinprogress", 143, 'i8'], ["sounds", 144, 'i8'], ["status_updates", 145, 'i8'], ["toptenwin", 146, 'i8'], ["tux_penalty", 147, 'i8'], ["use_background_glyph", 148, 'i8'], ["use_menu_color", 149, 'i8'], ["use_menu_glyphs", 150, 'i8'], ["hilite_delta", 152, 'i64'], ["unhilite_deadline", 160, 'i64'], ["voices", 168, 'i8'], ["zerocomp", 169, 'i8'], ["rlecomp", 170, 'i8'], ["ice_rating", 171, 'i8'], ["prev_decor", 172, 'i8'], ["num_pad_mode", 173, 'u8'], ["perminv_mode", 174, 'u8'], ["bouldersym", 175, 'u8'], ["prevmsg_window", 176, 'i8'], ["extmenu", 177, 'i8'], ["cmdassist", 178, 'i8'], ["fireassist", 179, 'i8'], ["wizweight", 180, 'i8'], ["wizmgender", 181, 'i8'], ["customcolors", 182, 'i8'], ["customsymbols", 183, 'i8'], ["wc_color", 184, 'i8'], ["wc_hilite_pet", 185, 'i8'], ["wc_ascii_map", 186, 'i8'], ["wc_tiled_map", 187, 'i8'], ["wc_preload_tiles", 188, 'i8'], ["wc_tile_width", 192, 'i32'], ["wc_tile_height", 196, 'i32'], ["wc_tile_file", 200, 'ptr'], ["wc_inverse", 208, 'i8'], ["wc_align_status", 212, 'i32'], ["wc_align_message", 216, 'i32'], ["wc_vary_msgcount", 220, 'i32'], ["wcolors", 224, { arr: { rec: $T.windowcolors_struct }, n: 4, es: 16 }], ["wc_font_map", 288, 'ptr'], ["wc_font_message", 296, 'ptr'], ["wc_font_status", 304, 'ptr'], ["wc_font_menu", 312, 'ptr'], ["wc_font_text", 320, 'ptr'], ["wc_fontsiz_map", 328, 'i32'], ["wc_fontsiz_message", 332, 'i32'], ["wc_fontsiz_status", 336, 'i32'], ["wc_fontsiz_menu", 340, 'i32'], ["wc_fontsiz_text", 344, 'i32'], ["wc_scroll_amount", 348, 'i32'], ["wc_scroll_margin", 352, 'i32'], ["wc_map_mode", 356, 'i32'], ["wc_player_selection", 360, 'i32'], ["wc_splash_screen", 364, 'i8'], ["wc_popup_dialog", 365, 'i8'], ["wc_eight_bit_input", 366, 'i8'], ["wc2_fullscreen", 367, 'i8'], ["wc2_softkeyboard", 368, 'i8'], ["wc2_wraptext", 369, 'i8'], ["wc2_selectsaved", 370, 'i8'], ["wc2_darkgray", 371, 'i8'], ["wc2_hitpointbar", 372, 'i8'], ["wc2_guicolor", 373, 'i8'], ["wc_mouse_support", 376, 'i32'], ["wc2_term_cols", 380, 'i32'], ["wc2_term_rows", 384, 'i32'], ["wc2_statuslines", 388, 'i32'], ["wc2_windowborders", 392, 'i32'], ["wc2_petattr", 396, 'i32'], ["save_uswallow", 400, { bits: 1, unit: 4, bo: 0, signed: false }], ["save_uinwater", 400, { bits: 1, unit: 4, bo: 1, signed: false }], ["save_uburied", 400, { bits: 1, unit: 4, bo: 2, signed: false }], ["debug", 401, { rec: $T.debug_flags }], ["windowtype_locked", 403, 'i8'], ["windowtype_deferred", 404, 'i8'], ["returning_missile", 408, 'ptr'], ["wiz_error_flag", 416, 'i8'], ["explore_error_flag", 417, 'i8'], ["obsolete", 418, 'i8']]; }   // C layout, for save files (serial.js)
+    static $fields() { return [["defer_plname", 0, 'i8'], ["fuzzerpending", 1, 'i8'], ["herecmd_menu", 2, 'i8'], ["idlecheckpoint", 3, 'i8'], ["invis_goldsym", 4, 'i8'], ["in_lua", 5, 'i8'], ["lua_testing", 6, 'i8'], ["term_gone", 7, 'i8'], ["nofollowers", 8, 'i8'], ["partly_eaten_hack", 9, 'i8'], ["query_menu", 10, 'i8'], ["remember_getpos", 11, 'i8'], ["sad_feeling", 12, 'i8'], ["showdamage", 13, 'i8'], ["pending_customizations", 14, 'i8'], ["debug_fuzzer", 15, 'i8'], ["at_midnight", 16, 'i32'], ["at_night", 20, 'i32'], ["failing_untrap", 24, 'i32'], ["getdir_click", 28, 'i32'], ["getloc_filter", 32, 'i32'], ["in_lava_effects", 36, 'i32'], ["last_msg", 40, 'i32'], ["menuobjsyms", 44, 'i32'], ["override_ID", 48, 'i32'], ["parse_config_file_src", 52, 'i32'], ["purge_monsters", 56, 'i32'], ["raw_printed", 60, 'i32'], ["suppress_price", 64, 'i32'], ["terrainmode", 68, 'u32'], ["bgcolors", 72, 'i8'], ["getloc_moveskip", 73, 'i8'], ["getloc_travelmode", 74, 'i8'], ["getloc_usemenu", 75, 'i8'], ["travelcc", 76, { rec: $T.nhcoord }], ["trav_debug", 80, 'i8'], ["window_inited", 81, 'i8'], ["vision_inited", 82, 'i8'], ["sanity_check", 83, 'i8'], ["sanity_no_check", 84, 'i8'], ["debug_overwrite_stairs", 85, 'i8'], ["debug_mongen", 86, 'i8'], ["debug_hunger", 87, 'i8'], ["debug_prevent_pline", 88, 'i8'], ["mon_polycontrol", 89, 'i8'], ["mon_telecontrol", 90, 'i8'], ["in_dumplog", 91, 'i8'], ["in_parse", 92, 'i8'], ["initoptions_noterminate", 93, 'i8'], ["msg_history", 96, 'u32'], ["getpos_coords", 100, 'i32'], ["menuinvertmode", 104, 'i32'], ["terrain_typ", 108, 'i32'], ["menu_headings", 112, { rec: $T.color_and_attr }], ["colorcount", 120, 'u32'], ["use_truecolor", 124, 'i8'], ["altmeta", 125, 'i8'], ["autodescribe", 126, 'i8'], ["cbreak", 127, 'i8'], ["deferred_X", 128, 'i8'], ["defer_decor", 129, 'i8'], ["echo", 130, 'i8'], ["force_invmenu", 131, 'i8'], ["hilite_pile", 132, 'i8'], ["menu_head_objsym", 133, 'i8'], ["menu_overlay", 134, 'i8'], ["undo", 135, 'i8'], ["menu_requested", 136, 'i8'], ["menu_tab_sep", 137, 'i8'], ["news", 138, 'i8'], ["num_pad", 139, 'i8'], ["perm_invent", 140, 'i8'], ["perm_invent_pending", 141, 'i8'], ["pricequotes", 142, 'i8'], ["renameallowed", 143, 'i8'], ["renameinprogress", 144, 'i8'], ["sounds", 145, 'i8'], ["status_updates", 146, 'i8'], ["toptenwin", 147, 'i8'], ["tux_penalty", 148, 'i8'], ["use_background_glyph", 149, 'i8'], ["use_menu_color", 150, 'i8'], ["use_menu_glyphs", 151, 'i8'], ["hilite_delta", 152, 'i64'], ["unhilite_deadline", 160, 'i64'], ["voices", 168, 'i8'], ["zerocomp", 169, 'i8'], ["rlecomp", 170, 'i8'], ["ice_rating", 171, 'i8'], ["prev_decor", 172, 'i8'], ["num_pad_mode", 173, 'u8'], ["perminv_mode", 174, 'u8'], ["bouldersym", 175, 'u8'], ["prevmsg_window", 176, 'i8'], ["extmenu", 177, 'i8'], ["cmdassist", 178, 'i8'], ["fireassist", 179, 'i8'], ["wizweight", 180, 'i8'], ["wizmgender", 181, 'i8'], ["customcolors", 182, 'i8'], ["customsymbols", 183, 'i8'], ["wc_color", 184, 'i8'], ["wc_hilite_pet", 185, 'i8'], ["wc_ascii_map", 186, 'i8'], ["wc_tiled_map", 187, 'i8'], ["wc_preload_tiles", 188, 'i8'], ["wc_tile_width", 192, 'i32'], ["wc_tile_height", 196, 'i32'], ["wc_tile_file", 200, 'ptr'], ["wc_inverse", 208, 'i8'], ["wc_align_status", 212, 'i32'], ["wc_align_message", 216, 'i32'], ["wc_vary_msgcount", 220, 'i32'], ["wcolors", 224, { arr: { rec: $T.windowcolors_struct }, n: 4, es: 16 }], ["wc_font_map", 288, 'ptr'], ["wc_font_message", 296, 'ptr'], ["wc_font_status", 304, 'ptr'], ["wc_font_menu", 312, 'ptr'], ["wc_font_text", 320, 'ptr'], ["wc_fontsiz_map", 328, 'i32'], ["wc_fontsiz_message", 332, 'i32'], ["wc_fontsiz_status", 336, 'i32'], ["wc_fontsiz_menu", 340, 'i32'], ["wc_fontsiz_text", 344, 'i32'], ["wc_scroll_amount", 348, 'i32'], ["wc_scroll_margin", 352, 'i32'], ["wc_map_mode", 356, 'i32'], ["wc_player_selection", 360, 'i32'], ["wc_splash_screen", 364, 'i8'], ["wc_popup_dialog", 365, 'i8'], ["wc_eight_bit_input", 366, 'i8'], ["wc2_fullscreen", 367, 'i8'], ["wc2_softkeyboard", 368, 'i8'], ["wc2_wraptext", 369, 'i8'], ["wc2_selectsaved", 370, 'i8'], ["wc2_darkgray", 371, 'i8'], ["wc2_hitpointbar", 372, 'i8'], ["wc2_guicolor", 373, 'i8'], ["wc_mouse_support", 376, 'i32'], ["wc2_term_cols", 380, 'i32'], ["wc2_term_rows", 384, 'i32'], ["wc2_statuslines", 388, 'i32'], ["wc2_windowborders", 392, 'i32'], ["wc2_petattr", 396, 'i32'], ["save_uswallow", 400, { bits: 1, unit: 4, bo: 0, signed: false }], ["save_uinwater", 400, { bits: 1, unit: 4, bo: 1, signed: false }], ["save_uburied", 400, { bits: 1, unit: 4, bo: 2, signed: false }], ["debug", 401, { rec: $T.debug_flags }], ["windowtype_locked", 403, 'i8'], ["windowtype_deferred", 404, 'i8'], ["returning_missile", 408, 'ptr'], ["wiz_error_flag", 416, 'i8'], ["explore_error_flag", 417, 'i8'], ["obsolete", 418, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.defer_plname = 0;
         this.fuzzerpending = 0;
@@ -3923,6 +3943,7 @@ export class instance_flags {
         this.hilite_pile = 0;
         this.menu_head_objsym = 0;
         this.menu_overlay = 0;
+        this.undo = 0;
         this.menu_requested = 0;
         this.menu_tab_sep = 0;
         this.news = 0;
@@ -4078,6 +4099,7 @@ export class instance_flags {
         this.hilite_pile = s.hilite_pile;
         this.menu_head_objsym = s.menu_head_objsym;
         this.menu_overlay = s.menu_overlay;
+        this.undo = s.undo;
         this.menu_requested = s.menu_requested;
         this.menu_tab_sep = s.menu_tab_sep;
         this.news = s.news;
@@ -4174,8 +4196,8 @@ export class instance_flags {
 
 // struct instance_globals_a
 export class instance_globals_a {
-    static $size = 280;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["afternmv", 0, 'ptr'], ["already_found_flag", 8, 'i32'], ["at_ladder", 12, 'i8'], ["apelist", 16, 'ptr'], ["amulets", 24, { arr: { rec: $T.valuable_data }, n: 13, es: 16 }], ["animal_list", 232, 'ptr'], ["animal_list_count", 240, 'i32'], ["A_first_hint", 244, 'i32'], ["A_second_hint", 248, 'i32'], ["abort_looting", 252, 'i8'], ["auto_credit", 253, 'i8'], ["active_soundlib", 256, 'u32'], ["acid_ctx", 260, { rec: $T.h2o_ctx }], ["havestate", 272, 'i8']]; }   // C layout, for save files (serial.js)
+    static $size = 288;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["afternmv", 0, 'ptr'], ["already_found_flag", 8, 'i32'], ["at_ladder", 12, 'i8'], ["apelist", 16, 'ptr'], ["amulets", 24, { arr: { rec: $T.valuable_data }, n: 13, es: 16 }], ["animal_list", 232, 'ptr'], ["animal_list_count", 240, 'i32'], ["A_first_hint", 244, 'i32'], ["A_second_hint", 248, 'i32'], ["abort_looting", 252, 'i8'], ["auto_credit", 253, 'i8'], ["active_soundlib", 256, 'u32'], ["acid_ctx", 260, { rec: $T.h2o_ctx }], ["articulo_mortis", 272, 'i64'], ["havestate", 280, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.afternmv = null;
         this.already_found_flag = 0;
@@ -4190,6 +4212,7 @@ export class instance_globals_a {
         this.auto_credit = 0;
         this.active_soundlib = 0;
         this.acid_ctx = new $T.h2o_ctx();
+        this.articulo_mortis = 0;
         this.havestate = 0;
     }
     $copyFrom(s) {
@@ -4208,6 +4231,7 @@ export class instance_globals_a {
         this.auto_credit = s.auto_credit;
         this.active_soundlib = s.active_soundlib;
         this.acid_ctx.$copyFrom(s.acid_ctx);
+        this.articulo_mortis = s.articulo_mortis;
         this.havestate = s.havestate;
         return this;
     }
@@ -4336,7 +4360,7 @@ export class instance_globals_c {
 // struct instance_globals_d
 export class instance_globals_d {
     static $size = 168;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["doorindex", 0, 'i32'], ["done_money", 8, 'i64'], ["domove_attempting", 16, 'i64'], ["domove_succeeded", 24, 'i64'], ["defer_see_monsters", 32, 'i8'], ["did_dig_msg", 33, 'i8'], ["dfr_pre_msg", 40, 'ptr'], ["dfr_post_msg", 48, 'ptr'], ["did_nothing_flag", 56, 'i32'], ["dogname", 60, { arr: 'i8', n: 63, es: 1 }], ["done_seq", 128, 'i64'], ["disintegested", 136, 'i8'], ["distantname", 140, 'i32'], ["decor_fumble_override", 144, 'i8'], ["decor_levitate_override", 145, 'i8'], ["deferred_showpaths", 146, 'i8'], ["deferred_showpaths_dir", 152, 'ptr'], ["havestate", 160, 'i8']]; }   // C layout, for save files (serial.js)
+    static $fields() { return [["doorindex", 0, 'i32'], ["done_money", 8, 'i64'], ["domove_attempting", 16, 'i64'], ["domove_succeeded", 24, 'i64'], ["defer_see_monsters", 32, 'i8'], ["did_dig_msg", 33, 'i8'], ["dfr_pre_msg", 40, 'ptr'], ["dfr_post_msg", 48, 'ptr'], ["did_nothing_flag", 56, 'i32'], ["dogname", 60, { arr: 'i8', n: 63, es: 1 }], ["done_seq", 128, 'i64'], ["disintegested", 136, 'i8'], ["distantname", 140, 'i32'], ["decor_fumble_override", 144, 'i8'], ["decor_levitate_override", 145, 'i8'], ["deferred_showpaths", 146, 'i8'], ["deferred_showpaths_dir", 152, 'ptr'], ["disable_glyphname_hash_indices_prefill", 160, 'i8'], ["havestate", 161, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.doorindex = 0;
         this.done_money = 0;
@@ -4355,6 +4379,7 @@ export class instance_globals_d {
         this.decor_levitate_override = 0;
         this.deferred_showpaths = 0;
         this.deferred_showpaths_dir = null;
+        this.disable_glyphname_hash_indices_prefill = 0;
         this.havestate = 0;
     }
     $copyFrom(s) {
@@ -4375,6 +4400,7 @@ export class instance_globals_d {
         this.decor_levitate_override = s.decor_levitate_override;
         this.deferred_showpaths = s.deferred_showpaths;
         this.deferred_showpaths_dir = s.deferred_showpaths_dir;
+        this.disable_glyphname_hash_indices_prefill = s.disable_glyphname_hash_indices_prefill;
         this.havestate = s.havestate;
         return this;
     }
@@ -4859,10 +4885,10 @@ export class instance_globals_o {
 
 // struct instance_globals_p
 export class instance_globals_p {
-    static $size = 536;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["polearm_range_min", 0, 'i32'], ["polearm_range_max", 4, 'i32'], ["plnamelen", 8, 'i32'], ["pl_race", 12, 'i8'], ["plinemsg_types", 16, 'ptr'], ["petname_used", 24, 'i32'], ["preferred_pet", 28, 'i8'], ["primary_syms", 29, { arr: 'u8', n: 196, es: 1 }], ["perm_invent_toggling_direction", 228, 'i32'], ["picked_filter", 232, 'i8'], ["pickup_encumbrance", 236, 'i32'], ["pline_flags", 240, 'u32'], ["prevmsg", 244, { arr: 'i8', n: 256, es: 1 }], ["potion_nothing", 500, 'i32'], ["potion_unkn", 504, 'i32'], ["p_aligntyp", 508, 'i8'], ["p_trouble", 512, 'i32'], ["p_type", 516, 'i32'], ["propellor", 520, 'ptr'], ["poly_zapped", 528, 'i32'], ["havestate", 532, 'i8']]; }   // C layout, for save files (serial.js)
+    static $size = 600;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["polearm_range_min", 0, 'i32'], ["polearm_range_max", 4, 'i32'], ["plnamelen", 8, 'i32'], ["pl_race", 12, 'i8'], ["plinemsg_types", 16, 'ptr'], ["petname_used", 24, 'i32'], ["preferred_pet", 28, 'i8'], ["primary_syms", 29, { arr: 'u8', n: 196, es: 1 }], ["perm_invent_toggling_direction", 228, 'i32'], ["picked_filter", 232, 'i8'], ["pickup_encumbrance", 236, 'i32'], ["pline_flags", 240, 'u32'], ["prevmsg", 244, { arr: 'i8', n: 256, es: 1 }], ["pending_terrain_effects", 500, 'u32'], ["potion_nothing", 504, 'i32'], ["potion_unkn", 508, 'i32'], ["p_aligntyp", 512, 'i8'], ["p_trouble", 516, 'i32'], ["p_type", 520, 'i32'], ["propellor", 528, 'ptr'], ["poly_zapped", 536, 'i32'], ["puzzling_criteria", 540, 'i32'], ["puzzling_ilets", 544, { arr: 'i8', n: 53, es: 1 }], ["havestate", 597, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
-        const $m = new ArrayBuffer(536);   // the scalar-array fields' bytes (C layout)
+        const $m = new ArrayBuffer(600);   // the scalar-array fields' bytes (C layout)
         this.polearm_range_min = 0;
         this.polearm_range_max = 0;
         this.plnamelen = 0;
@@ -4876,6 +4902,7 @@ export class instance_globals_p {
         this.pickup_encumbrance = 0;
         this.pline_flags = 0;
         this.prevmsg = new Int8Array($m, 244, 256);
+        this.pending_terrain_effects = 0;
         this.potion_nothing = 0;
         this.potion_unkn = 0;
         this.p_aligntyp = 0;
@@ -4883,6 +4910,8 @@ export class instance_globals_p {
         this.p_type = 0;
         this.propellor = null;
         this.poly_zapped = 0;
+        this.puzzling_criteria = 0;
+        this.puzzling_ilets = new Int8Array($m, 544, 53);
         this.havestate = 0;
     }
     $copyFrom(s) {
@@ -4899,6 +4928,7 @@ export class instance_globals_p {
         this.pickup_encumbrance = s.pickup_encumbrance;
         this.pline_flags = s.pline_flags;
         this.prevmsg.set(s.prevmsg);
+        this.pending_terrain_effects = s.pending_terrain_effects;
         this.potion_nothing = s.potion_nothing;
         this.potion_unkn = s.potion_unkn;
         this.p_aligntyp = s.p_aligntyp;
@@ -4906,6 +4936,8 @@ export class instance_globals_p {
         this.p_type = s.p_type;
         this.propellor = s.propellor;
         this.poly_zapped = s.poly_zapped;
+        this.puzzling_criteria = s.puzzling_criteria;
+        this.puzzling_ilets.set(s.puzzling_ilets);
         this.havestate = s.havestate;
         return this;
     }
@@ -5440,10 +5472,11 @@ export class instance_globals_t {
 // struct instance_globals_u
 export class instance_globals_u {
     static $size = 440;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["update_all", 0, 'i8'], ["unweapon", 1, 'i8'], ["urole", 8, { rec: $T.Role }], ["urace", 320, { rec: $T.Race }], ["uz_save", 432, { rec: $T.d_level }], ["havestate", 436, 'i8']]; }   // C layout, for save files (serial.js)
+    static $fields() { return [["update_all", 0, 'i8'], ["unweapon", 1, 'i8'], ["uplift_needed_rev0_to_rev1", 4, 'i32'], ["urole", 8, { rec: $T.Role }], ["urace", 320, { rec: $T.Race }], ["uz_save", 432, { rec: $T.d_level }], ["havestate", 436, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.update_all = 0;
         this.unweapon = 0;
+        this.uplift_needed_rev0_to_rev1 = 0;
         this.urole = new $T.Role();
         this.urace = new $T.Race();
         this.uz_save = new $T.d_level();
@@ -5452,6 +5485,7 @@ export class instance_globals_u {
     $copyFrom(s) {
         this.update_all = s.update_all;
         this.unweapon = s.unweapon;
+        this.uplift_needed_rev0_to_rev1 = s.uplift_needed_rev0_to_rev1;
         this.urole.$copyFrom(s.urole);
         this.urace.$copyFrom(s.urace);
         this.uz_save.$copyFrom(s.uz_save);
@@ -5506,10 +5540,10 @@ export class instance_globals_v {
 
 // struct instance_globals_w
 export class instance_globals_w {
-    static $size = 192;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["warn_obj_cnt", 0, 'i32'], ["wailmsg", 8, 'i64'], ["wasinwater", 16, 'u8'], ["warnsyms", 17, { arr: 'u8', n: 6, es: 1 }], ["wizkit", 23, { arr: 'i8', n: 128, es: 1 }], ["wc", 152, 'i32'], ["wportal", 160, 'ptr'], ["wsettings", 168, { rec: $T.win_settings }], ["were_changes", 176, 'i64'], ["havestate", 184, 'i8']]; }   // C layout, for save files (serial.js)
+    static $size = 200;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["warn_obj_cnt", 0, 'i32'], ["wailmsg", 8, 'i64'], ["wasinwater", 16, 'u8'], ["warnsyms", 17, { arr: 'u8', n: 6, es: 1 }], ["wizkit", 23, { arr: 'i8', n: 128, es: 1 }], ["wc", 152, 'i32'], ["wportal", 160, 'ptr'], ["wsettings", 168, { rec: $T.win_settings }], ["were_changes", 176, 'i64'], ["whitelist_shk", 184, 'i64'], ["havestate", 192, 'i8']]; }   // C layout, for save files (serial.js)
     constructor() {
-        const $m = new ArrayBuffer(192);   // the scalar-array fields' bytes (C layout)
+        const $m = new ArrayBuffer(200);   // the scalar-array fields' bytes (C layout)
         this.warn_obj_cnt = 0;
         this.wailmsg = 0;
         this.wasinwater = 0;
@@ -5519,6 +5553,7 @@ export class instance_globals_w {
         this.wportal = null;
         this.wsettings = new $T.win_settings();
         this.were_changes = 0;
+        this.whitelist_shk = 0;
         this.havestate = 0;
     }
     $copyFrom(s) {
@@ -5531,6 +5566,7 @@ export class instance_globals_w {
         this.wportal = s.wportal;
         this.wsettings.$copyFrom(s.wsettings);
         this.were_changes = s.were_changes;
+        this.whitelist_shk = s.whitelist_shk;
         this.havestate = s.havestate;
         return this;
     }
@@ -5811,10 +5847,10 @@ export class lev_init {
 // struct lev_region
 export class lev_region {
     static $size = 32;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["inarea", 0, { rec: $T.anon_hack_880 }], ["delarea", 8, { rec: $T.anon_hack_883 }], ["in_islev", 16, 'i8'], ["del_islev", 17, 'i8'], ["rtype", 18, 'i16'], ["padding", 20, 'i16'], ["rname", 24, { rec: $T.str_or_len }]]; }   // C layout, for save files (serial.js)
+    static $fields() { return [["inarea", 0, { rec: $T.anon_hack_897 }], ["delarea", 8, { rec: $T.anon_hack_900 }], ["in_islev", 16, 'i8'], ["del_islev", 17, 'i8'], ["rtype", 18, 'i16'], ["padding", 20, 'i16'], ["rname", 24, { rec: $T.str_or_len }]]; }   // C layout, for save files (serial.js)
     constructor() {
-        this.inarea = new $T.anon_hack_880();
-        this.delarea = new $T.anon_hack_883();
+        this.inarea = new $T.anon_hack_897();
+        this.delarea = new $T.anon_hack_900();
         this.in_islev = 0;
         this.del_islev = 0;
         this.rtype = 0;
@@ -5924,6 +5960,26 @@ export class levelflags {
     $clone() { return new levelflags().$copyFrom(this); }
 }
 
+// struct levelstatus
+export class levelstatus {
+    static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["making", 0, 'i32'], ["loading", 4, 'i32'], ["shkready", 8, 'i32'], ["ready", 12, 'i32']]; }   // C layout, for save files (serial.js)
+    constructor() {
+        this.making = 0;
+        this.loading = 0;
+        this.shkready = 0;
+        this.ready = 0;
+    }
+    $copyFrom(s) {
+        this.making = s.making;
+        this.loading = s.loading;
+        this.shkready = s.shkready;
+        this.ready = s.ready;
+        return this;
+    }
+    $clone() { return new levelstatus().$copyFrom(this); }
+}
+
 // struct lifelists
 export class lifelists {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
@@ -6030,8 +6086,8 @@ export class luaL_Reg {
 
 // struct lua_Debug
 export class lua_Debug {
-    static $size = 136;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["event", 0, 'i32'], ["name", 8, 'ptr'], ["namewhat", 16, 'ptr'], ["what", 24, 'ptr'], ["source", 32, 'ptr'], ["srclen", 40, 'u64'], ["currentline", 48, 'i32'], ["linedefined", 52, 'i32'], ["lastlinedefined", 56, 'i32'], ["nups", 60, 'u8'], ["nparams", 61, 'u8'], ["isvararg", 62, 'i8'], ["istailcall", 63, 'i8'], ["ftransfer", 64, 'u16'], ["ntransfer", 66, 'u16'], ["short_src", 68, { arr: 'i8', n: 60, es: 1 }], ["i_ci", 128, 'ptr']]; }   // C layout, for save files (serial.js)
+    static $size = 144;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["event", 0, 'i32'], ["name", 8, 'ptr'], ["namewhat", 16, 'ptr'], ["what", 24, 'ptr'], ["source", 32, 'ptr'], ["srclen", 40, 'u64'], ["currentline", 48, 'i32'], ["linedefined", 52, 'i32'], ["lastlinedefined", 56, 'i32'], ["nups", 60, 'u8'], ["nparams", 61, 'u8'], ["isvararg", 62, 'i8'], ["extraargs", 63, 'u8'], ["istailcall", 64, 'i8'], ["ftransfer", 68, 'i32'], ["ntransfer", 72, 'i32'], ["short_src", 76, { arr: 'i8', n: 60, es: 1 }], ["i_ci", 136, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.event = 0;
         this.name = null;
@@ -6045,6 +6101,7 @@ export class lua_Debug {
         this.nups = 0;
         this.nparams = 0;
         this.isvararg = 0;
+        this.extraargs = 0;
         this.istailcall = 0;
         this.ftransfer = 0;
         this.ntransfer = 0;
@@ -6064,6 +6121,7 @@ export class lua_Debug {
         this.nups = s.nups;
         this.nparams = s.nparams;
         this.isvararg = s.isvararg;
+        this.extraargs = s.extraargs;
         this.istailcall = s.istailcall;
         this.ftransfer = s.ftransfer;
         this.ntransfer = s.ntransfer;
@@ -6862,8 +6920,8 @@ export class nhl_sandbox_info {
 
 // struct nhl_user_data
 export class nhl_user_data {
-    static $size = 240;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["L", 0, 'ptr'], ["flags", 8, 'u32'], ["memlimit", 12, 'u32'], ["steps", 16, 'u32'], ["osteps", 20, 'u32'], ["perpcall", 24, 'u32'], ["statctr", 28, 'u32'], ["sid", 32, 'i32'], ["name", 40, 'ptr'], ["jb", 48, { arr: 'i32', n: 48, es: 4 }]]; }   // C layout, for save files (serial.js)
+    static $size = 248;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["L", 0, 'ptr'], ["flags", 8, 'u32'], ["memlimit", 12, 'u32'], ["steps", 16, 'u32'], ["osteps", 20, 'u32'], ["perpcall", 24, 'u32'], ["statctr", 28, 'u32'], ["sid", 32, 'i32'], ["name", 40, 'ptr'], ["jb", 48, { arr: 'i32', n: 48, es: 4 }], ["pcall_depth", 240, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.L = null;
         this.flags = 0;
@@ -6875,6 +6933,7 @@ export class nhl_user_data {
         this.sid = 0;
         this.name = null;
         this.jb = new Int32Array(48);
+        this.pcall_depth = 0;
     }
     $copyFrom(s) {
         this.L = s.L;
@@ -6887,6 +6946,7 @@ export class nhl_user_data {
         this.sid = s.sid;
         this.name = s.name;
         this.jb.set(s.jb);
+        this.pcall_depth = s.pcall_depth;
         return this;
     }
     $clone() { return new nhl_user_data().$copyFrom(this); }
@@ -8156,8 +8216,8 @@ export class sigaction {
 
 // struct sinfo
 export class sinfo {
-    static $size = 120;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["gameover", 0, 'i32'], ["stopprint", 4, 'i32'], ["done_hup", 8, 'i32'], ["preserve_locks", 12, 'i32'], ["something_worth_saving", 16, 'i32'], ["panicking", 20, 'i32'], ["exiting", 24, 'i32'], ["saving", 28, 'i32'], ["restoring", 32, 'i32'], ["freeingdata", 36, 'i32'], ["in_getlev", 40, 'i32'], ["in_moveloop", 44, 'i32'], ["in_impossible", 48, 'i32'], ["in_docrt", 52, 'i32'], ["in_self_recover", 56, 'i32'], ["in_checkpoint", 60, 'i32'], ["in_parseoptions", 64, 'i32'], ["in_role_selection", 68, 'i32'], ["in_getlin", 72, 'i32'], ["in_sanity_check", 76, 'i32'], ["config_error_ready", 80, 'i32'], ["beyond_savefile_load", 84, 'i32'], ["savefile_completed", 88, 'i32'], ["reading_bonesfile", 92, 'i32'], ["in_paniclog", 96, 'i32'], ["wizkit_wishing", 100, 'i32'], ["input_state", 104, 'i32'], ["early_options", 108, 'i32'], ["resize_pending", 112, 'i32'], ["getting_char", 116, 'i32']]; }   // C layout, for save files (serial.js)
+    static $size = 124;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["gameover", 0, 'i32'], ["stopprint", 4, 'i32'], ["done_hup", 8, 'i32'], ["preserve_locks", 12, 'i32'], ["something_worth_saving", 16, 'i32'], ["panicking", 20, 'i32'], ["exiting", 24, 'i32'], ["saving", 28, 'i32'], ["restoring", 32, 'i32'], ["freeingdata", 36, 'i32'], ["in_getlev", 40, 'i32'], ["in_moveloop", 44, 'i32'], ["in_impossible", 48, 'i32'], ["in_docrt", 52, 'i32'], ["in_self_recover", 56, 'i32'], ["in_checkpoint", 60, 'i32'], ["in_parseoptions", 64, 'i32'], ["in_role_selection", 68, 'i32'], ["in_getlin", 72, 'i32'], ["in_sanity_check", 76, 'i32'], ["in_idlecheckpoint", 80, 'i32'], ["config_error_ready", 84, 'i32'], ["beyond_savefile_load", 88, 'i32'], ["savefile_completed", 92, 'i32'], ["reading_bonesfile", 96, 'i32'], ["in_paniclog", 100, 'i32'], ["wizkit_wishing", 104, 'i32'], ["input_state", 108, 'i32'], ["early_options", 112, 'i32'], ["resize_pending", 116, 'i32'], ["getting_char", 120, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.gameover = 0;
         this.stopprint = 0;
@@ -8179,6 +8239,7 @@ export class sinfo {
         this.in_role_selection = 0;
         this.in_getlin = 0;
         this.in_sanity_check = 0;
+        this.in_idlecheckpoint = 0;
         this.config_error_ready = 0;
         this.beyond_savefile_load = 0;
         this.savefile_completed = 0;
@@ -8211,6 +8272,7 @@ export class sinfo {
         this.in_role_selection = s.in_role_selection;
         this.in_getlin = s.in_getlin;
         this.in_sanity_check = s.in_sanity_check;
+        this.in_idlecheckpoint = s.in_idlecheckpoint;
         this.config_error_ready = s.config_error_ready;
         this.beyond_savefile_load = s.beyond_savefile_load;
         this.savefile_completed = s.savefile_completed;
@@ -8699,10 +8761,10 @@ export class symsetentry {
 
 // struct sysopt_s
 export class sysopt_s {
-    static $size = 184;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["support", 0, 'ptr'], ["recover", 8, 'ptr'], ["wizards", 16, 'ptr'], ["fmtd_wizard_list", 24, 'ptr'], ["explorers", 32, 'ptr'], ["shellers", 40, 'ptr'], ["genericusers", 48, 'ptr'], ["debugfiles", 56, 'ptr'], ["msghandler", 64, 'ptr'], ["env_dbgfl", 72, 'i32'], ["maxplayers", 76, 'i32'], ["seduce", 80, 'i32'], ["check_save_uid", 84, 'i32'], ["check_plname", 88, 'i32'], ["bones_pools", 92, 'i32'], ["livelog", 96, 'i64'], ["persmax", 104, 'i32'], ["pers_is_uid", 108, 'i32'], ["entrymax", 112, 'i32'], ["pointsmin", 116, 'i32'], ["tt_oname_maxrank", 120, 'i32'], ["gdbpath", 128, 'ptr'], ["greppath", 136, 'ptr'], ["crashreporturl", 144, 'ptr'], ["panictrace_gdb", 152, 'i32'], ["panictrace_libc", 156, 'i32'], ["saveformat", 160, { arr: 'i32', n: 2, es: 4 }], ["bonesformat", 168, { arr: 'i32', n: 2, es: 4 }], ["accessibility", 176, 'i32'], ["hideusage", 180, 'i32']]; }   // C layout, for save files (serial.js)
+    static $size = 192;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["support", 0, 'ptr'], ["recover", 8, 'ptr'], ["wizards", 16, 'ptr'], ["fmtd_wizard_list", 24, 'ptr'], ["explorers", 32, 'ptr'], ["shellers", 40, 'ptr'], ["genericusers", 48, 'ptr'], ["debugfiles", 56, 'ptr'], ["msghandler", 64, 'ptr'], ["env_dbgfl", 72, 'i32'], ["maxplayers", 76, 'i32'], ["maxrerollrate", 80, 'i32'], ["seduce", 84, 'i32'], ["check_save_uid", 88, 'i32'], ["check_plname", 92, 'i32'], ["bones_pools", 96, 'i32'], ["livelog", 104, 'i64'], ["persmax", 112, 'i32'], ["pers_is_uid", 116, 'i32'], ["entrymax", 120, 'i32'], ["pointsmin", 124, 'i32'], ["tt_oname_maxrank", 128, 'i32'], ["gdbpath", 136, 'ptr'], ["greppath", 144, 'ptr'], ["crashreporturl", 152, 'ptr'], ["panictrace_gdb", 160, 'i32'], ["panictrace_libc", 164, 'i32'], ["saveformat", 168, { arr: 'i32', n: 2, es: 4 }], ["bonesformat", 176, { arr: 'i32', n: 2, es: 4 }], ["accessibility", 184, 'i32'], ["hideusage", 188, 'i32']]; }   // C layout, for save files (serial.js)
     constructor() {
-        const $m = new ArrayBuffer(184);   // the scalar-array fields' bytes (C layout)
+        const $m = new ArrayBuffer(192);   // the scalar-array fields' bytes (C layout)
         this.support = null;
         this.recover = null;
         this.wizards = null;
@@ -8714,6 +8776,7 @@ export class sysopt_s {
         this.msghandler = null;
         this.env_dbgfl = 0;
         this.maxplayers = 0;
+        this.maxrerollrate = 0;
         this.seduce = 0;
         this.check_save_uid = 0;
         this.check_plname = 0;
@@ -8729,8 +8792,8 @@ export class sysopt_s {
         this.crashreporturl = null;
         this.panictrace_gdb = 0;
         this.panictrace_libc = 0;
-        this.saveformat = new Int32Array($m, 160, 2);
-        this.bonesformat = new Int32Array($m, 168, 2);
+        this.saveformat = new Int32Array($m, 168, 2);
+        this.bonesformat = new Int32Array($m, 176, 2);
         this.accessibility = 0;
         this.hideusage = 0;
     }
@@ -8746,6 +8809,7 @@ export class sysopt_s {
         this.msghandler = s.msghandler;
         this.env_dbgfl = s.env_dbgfl;
         this.maxplayers = s.maxplayers;
+        this.maxrerollrate = s.maxrerollrate;
         this.seduce = s.seduce;
         this.check_save_uid = s.check_save_uid;
         this.check_plname = s.check_plname;
@@ -8972,10 +9036,11 @@ export class tm {
 
 // struct tmp_glyph
 export class tmp_glyph {
-    static $size = 664;   // sizeof: lets the runtime turn byte counts into element counts
-    static $fields() { return [["saved", 0, { arr: { rec: $T.nhcoord }, n: 160, es: 4 }], ["sidx", 640, 'i32'], ["style", 644, 'i32'], ["glyph", 648, 'i32'], ["prev", 656, 'ptr']]; }   // C layout, for save files (serial.js)
+    static $size = 824;   // sizeof: lets the runtime turn byte counts into element counts
+    static $fields() { return [["saved", 0, { arr: { rec: $T.nhcoord }, n: 160, es: 4 }], ["shown_on_map", 640, { arr: 'i8', n: 160, es: 1 }], ["sidx", 800, 'i32'], ["style", 804, 'i32'], ["glyph", 808, 'i32'], ["prev", 816, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
         this.saved = $c.recArray($T.nhcoord, 160);
+        this.shown_on_map = new Int8Array(160);
         this.sidx = 0;
         this.style = 0;
         this.glyph = 0;
@@ -8985,6 +9050,7 @@ export class tmp_glyph {
         for (let i0 = 0; i0 < 160; i0++) {
             this.saved[i0].$copyFrom(s.saved[i0]);
         }
+        this.shown_on_map.set(s.shown_on_map);
         this.sidx = s.sidx;
         this.style = s.style;
         this.glyph = s.glyph;
