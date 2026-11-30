@@ -20,6 +20,14 @@ The contest's original README follows unchanged.
 
 # The Teleport Coding Challenge
 
+> **Phase One is complete.** Thank you to everyone who took part; see the
+> [final standings](https://mazesofmenace.ai/).
+>
+> **Phase Two finalists:** merge the
+> [`phase2` branch](https://github.com/davidbau/teleport-contest/tree/phase2)
+> (`git fetch upstream && git merge upstream/phase2`) and follow
+> [`phase2/README.md`](https://github.com/davidbau/teleport-contest/blob/phase2/phase2/README.md).
+
 *A guide to porting the Mazes of Menace from C to JavaScript, for
 adventurers traveling with a small swarm of LLM coding assistants.
 [Fork it now.](https://github.com/davidbau/teleport-contest/fork)*
@@ -54,7 +62,8 @@ in the distance.* Let's begin.
    [Fork it now.](https://github.com/davidbau/teleport-contest/fork)
 2. **Read the C.** The full NetHack 5.0 source lives upstream at
    [NetHack/NetHack](https://github.com/NetHack/NetHack) (tag
-   `NetHack-5.0.0_Release`, also pulled in here as a submodule at
+   `NetHack-5.0.0_Release` for Phase I; Phase II's reference, upstream
+   plus curated fixes, is pulled in here as a submodule at
    `nethack-c/upstream/`). Read it. Implement the equivalent in
    `js/`. Faithfully — including its bugs, its quirks, and its
    forty-six years of accumulated tradition.
