@@ -1,14 +1,198 @@
-# CLAUDE.md — Teleport Contest: NetHack 5.0 → JavaScript via a hybrid transpiler
+# CLAUDE.md — Teleport Contest Phase 2: NetHack (C f08b2abe) → JavaScript via a hybrid transpiler
 
 This file is the standing brief for Claude Code in this repository. Read it fully before doing
-anything. It covers (1) the contest and its rules, (2) the approach we chose, (3) the staged
-workflow, and (4) the automated test loop.
+anything. **Part A is Phase 2 (current).** **Part B is the Phase 1 brief, kept as history.** Its
+method (B §2), loop rules (B §4) and working conventions (B §6) still apply wherever Part A does
+not override them. Its contest facts, dates, scoring, API, sessions and judge table are history.
 
-Owner: Gürbüz Demiroğlu. Goal: **build a working port by transpiling, not to win**. Leaderboard
-placement is a side effect. Correctness, generality and a clean, repeatable method matter more
-than points.
+Owner: Gürbüz Demiroğlu. Goal: **a working port by transpiling, not to win**. Correctness,
+generality and a clean, repeatable method matter more than points.
 
 ---
+
+# Part A: Phase 2 (current)
+
+## A.1 Status and dates
+
+- **Phase 1 is over.** We finished 100/100 sessions and qualified for Phase 2.
+- **Baseline:** Phase 1 commit `8e69e35b2b9c4d262c62e4c7070f360c8aeefddc` (`phase2/FINALISTS.md`
+  on `upstream/phase2`). Every scored revision must have it in its history.
+- **Dates:**
+  - Phase 2 opened 2026-11-29 02:00 UTC and ends **2027-01-01 00:00 UTC**. The last revision
+    pushed before then is final, and `REFLECTION.md` has the same deadline.
+  - The judge checks new revisions every 8 hours. A revision that cannot load is not ranked.
+- **Branch:** work on `phase2`, which was made from `main` with `upstream/phase2` merged in.
+  Merge into `main` only after the owner approves.
+- **Already in the diff:** `main` carries 3 commits after the baseline (182a6df, c7a1a5a,
+  29399c9: readability (e) and its regenerated `js/nh`). Their `js/` changes count in the
+  Phase 2 diff.
+- **Expired rule:** the Phase 1 leaderboard check at the start of every session (B §7)
+  stopped at the Phase 1 freeze.
+
+## A.2 Standing rules (unchanged from Phase 1)
+
+- Commit as `jrqc <gurbuz.demiroglu1@gmail.com>`.
+- Never rewrite history or force-push.
+- **Never hand-edit generated `js/`.** Change the transpiler, or add a C patch, and regenerate.
+- No special-casing of tests, seeds, roles or steps. Fix at the root cause.
+- Work on branch `phase2`. Merge into `main` only after the owner approves; ask before any push
+  to `main`.
+
+## A.3 Scoring (`phase2/README.md`)
+
+**Total = correctness (0–100) × (Delta Efficiency + Diff Readability) / 100.**
+
+Correctness has four parts of 25 points each:
+
+| Part | What is measured |
+|---|---|
+| Base | Positional screen parity (cursor and visibility, animation frames in order before each settled screen) in private ordinary sessions on the new C. |
+| Extension | The same, with the Quendor module enabled. |
+| Livesnap | 12.5 points: semantic comparison of `exportLivesnap()` at marked moments. 12.5 points: import of supplied saves, then matching screens along short continuations. A reload of our own save earns nothing itself, but a failed import stops the session. |
+| Undo | 10 points: screen parity on different-decision branches (including redo after a different action). 5 points: undo/redo probes. 10 points: performance. Capture must take at most 2× the reference time, restore at most max(10 ms, 2× reference), and memory limits apply. |
+
+Screen comparison rules:
+- Screens are compared positionally, and each excess screen costs one matched screen.
+- PRNG calls are logged only as diagnostics and earn no points. An exact RNG match is still the
+  prerequisite for screen parity.
+
+**Delta Efficiency (0–50)** counts added bytes in the diff against the baseline:
+- **What is measured:** only the paths in `package.json` `"phase2": {"sources": [...]}`, plus
+  `phase2-adapter.mjs`. Not measured: `package.json` itself, `phase2/`, `REFLECTION.md` and
+  `phase2-participant.json`. Our sources are `["js"]`.
+- **How lines are normalized:** comments are stripped, each line is trimmed and runs of
+  whitespace are collapsed.
+- **How the diff is costed:** a line-level diff is taken. Every added or changed line costs
+  its full normalized length + 1, and deletions are free.
+- **Score:** up to 262,144 bytes earns 50. Above that, the score is
+  50 × (262144 / B)^(1/4).
+- **Local check:** `node phase2/score-diff.mjs 8e69e35b2b9c4d262c62e4c7070f360c8aeefddc [REV]`.
+  It compares committed revisions only.
+
+**Diff Readability (0–50)** judges how clearly a reader can follow our Livesnap, Undo and
+Extension changes. It is measured weekly, and until then a revision is provisionally scored
+25.
+
+Consequences for us:
+1. The transpiler's regenerated output must stay low-churn against the baseline. A regenerated
+   line that differs in any byte pays its full length. Prefer stable emission over cosmetic
+   change.
+2. New runtime code (adapter, Livesnap, undo, extension host) should be small and easy to read.
+   Comments are free, so explain in comments.
+
+## A.4 Judge environment
+
+- **Runtime:** Linux, Node **25.6.0**, a 768 MiB V8 heap, a 1 GiB process-tree RSS limit, a
+  64 MiB diagnostic output limit, and **60 s per scored session** (whole session).
+- **Disabled:** filesystem writes, network, child processes and worker threads.
+- **Reads:** only `phase2.sources`, `phase2-adapter.mjs`, `package.json` and `phase2/` (Node
+  `--permission`).
+  - `node phase2/run-example.mjs` reproduces this sandbox locally.
+  - The transpiled engine (`js/`) boots inside it (checked 2026-11-30).
+- **Checkpoints:** `exportLivesnap`, `importLivesnap` and `close` each have a 10 s limit, and an
+  exported record is capped at 32 MiB.
+- **Process reuse:** the adapter is imported once per worker. Sessions then run one after
+  another in the same process and module graph, so no module-level state may survive
+  `close()`.
+- **Local machine:** Node is v26.5.0 (the judge runs 25.6.0).
+
+## A.5 Adapter contract (`phase2-adapter.mjs` at the repo root)
+
+The full contract is in `phase2/README.md`, `phase2/UNDO.md`, `phase2/extensions/API.md` and
+`phase2/state/FIELDS.md` (with `livesnap.schema.json`, `nethack-5.0.0.json`, `authority.json`
+and `derivations.json`). In short:
+
+- **Entry points:** `createSession(config, context?)` and `importLivesnap(record, config?,
+  context?)`. Each returns `{ session, observation }`.
+- **Session methods:**
+  - `session.step(key)` returns the observation after that key.
+  - `session.exportLivesnap()` works only at `phase === 'command'`.
+  - `session.close()` ends the session.
+- **`config` fields:**
+  - `seed` and `datetime` (`"YYYYMMDDhhmmss"`).
+  - `tzOffset`: the minutes to add to the local `datetime` to get UTC.
+  - `nethackrc`.
+  - `jsModules?`: an array of `[{id, entry, files}]`.
+  - `unix_username?`: the account that sysconf `WIZARDS` etc. check. It is never the player
+    name.
+  - `configfile_path?`: defaults to `/home/rodney/.nethackrc`.
+  - `historyLimit?`: 1..250, default 100.
+- **`context`:** `{ storage }`, which is localStorage-shaped. It is shared across sequential
+  launches in one case, and an import starts with empty storage.
+- **`observation`:** `{ phase: 'command'|'prompt'|'terminal', turn, screen, rng,
+  animationFrames }`.
+  - `screen` is `{ cells: 24×80 of {ch, color, attr}, cursor: {row, col, visible} }`.
+  - `color` is `'default'`, 0..255 or `'#rrggbb'`.
+  - `attr` bits are 1 inverse, 2 bold and 4 underline.
+  - DECgraphics is decoded to Unicode.
+  - `rng` holds the core stream only, in the canonical format.
+  - Import, undo and redo return `rng: []` and `animationFrames: []`.
+- **Extension modules:**
+  - Load them from `files` via `data:` URLs.
+  - Never hard-code Quendor.
+  - `importLivesnap` must refuse a record whose modules or settings do not match `config`.
+- **Undo (`phase2/UNDO.md`):**
+  - History points are `phase:'command'` boundaries.
+  - `^Z` undoes (`^Y` with `number_pad:-1`). `#undo [N]` and `#redo [N]` are also available.
+  - The `undo` option is saved as `settings.historyEnabled`.
+  - Undo conduct is kept in `conduct.reserved1`.
+- **Current state:** `phase2-adapter.mjs` is a **stub** (Stage 0) that returns blank
+  observations. `run-example.mjs` fails at the first export checkpoint (boundary 6).
+
+## A.6 Reference C, recorder, ground truth
+
+- **Base behavior:** davidbau/NetHack **`f08b2abe387955a52602b0e2e9495f402bd9b703`**, the
+  submodule `nethack-c/upstream`. It is 1,197 upstream commits after 5.0.0 plus 45 curated
+  fixes (`phase2/BUGFIXES.md`), and the patches in `nethack-c/patches/` apply on top:
+  - 001–006: as in Phase 1.
+  - 007: visible deviations.
+  - 008: portable argument order.
+  - 009: port name "Teleport".
+  - 010: `fmt_ptr` placeholder.
+- **Build:** `bash nethack-c/build-recorder.sh`.
+  - The patched tree is `nethack-c/recorder/`. The binary and data are in
+    `nethack-c/recorder/install/games/lib/nethackdir/`.
+  - Lua now lives in the tree at `nhlua/lua` (Phase 1 used `lib/lua-5.4.8`).
+  - It also installs a sysconf.
+- **Record:** `node scripts/record-session.mjs`. Upstream says a session re-recorded this way
+  matches the judge's Base recording.
+  - Phase 1's `tools/recorder-env/` (patch 006 pin, realnow DST quirk, homemap) is Phase 1
+    history. Check before reusing any of it.
+- **Visible build details (README):**
+  - `#undo` and `#redo` are in the extended-command table, and the `undo` option exists.
+  - `perm_invent` and `perminv_mode` are in the tty options menu.
+  - `statuslines:3` clears shrinking conditions.
+  - The `shop_keeper()` debug messages are compiled out.
+  - The banner reads "Version 5.0.1-0 Teleport Work-in-progress, built May  2 2026 12:00:00."
+- **Ground truth:** this C build.
+  - Phase 1 `sessions/`, `frozen/score.sh`, Phase 1 RNG ledgers and 5.0.0-pinned tests are no
+    longer ground truth and are expected to diverge.
+  - The only reference trace in the kit is `phase2/example/session.json` (unscored); every
+    scored session is private.
+- **Transpiler input:** the transpiler must read the patched tree that the Phase 2 recorder
+  builds (`nethack-c/recorder/`, same flags and hints). It must not read Phase 1's
+  `tools/recorder-env/build/` tree.
+- **Sources of truth:**
+  - For rules, API and scoring, `phase2/` documents win over this file.
+  - For game behavior, the C source and its recordings win over any document.
+  - Point out any difference you find.
+
+## A.7 Phase 2 stages (each triggered by the owner)
+
+| Stage | Content | Status |
+|---|---|---|
+| 0. Setup | Merge `upstream/phase2` (Phase 2 `nethack-c/` and `scripts/record-session.mjs`, our README); `package.json` `phase2.sources`; stub adapter; `run-example.mjs` under its sandbox; build the recorder; this file | done 2026-11-30 |
+| 1. Regenerate and measure | Transpile the new C checkpoint with the Phase 2 recorder tree, then measure and report back. Do not optimize. | |
+
+Later stages are defined by the owner. Do not start a later stage without the owner's
+go-ahead.
+
+---
+
+# Part B: Phase 1 brief (history, frozen 2026-11-29)
+
+Kept as written at the end of Phase 1. Section numbers below refer to Part B. Where Part A
+differs, Part A wins.
 
 ## 1. The contest
 
