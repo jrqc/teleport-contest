@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { parseJsonc } from './jsonc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TREE = path.join(ROOT, 'tools/recorder-env/build/nethack-c/recorder');
+import { TREE } from '../tree.mjs';
 const TOP_KEYS = ['groups', 'types', 'functions', 'pointers', 'edges'];
 const GROUP_REPRS = ['heap', 'extern'];
 const TYPE_REPRS = ['object', 'heap', 'union-cell'];

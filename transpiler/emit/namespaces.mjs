@@ -15,7 +15,7 @@ import { ROOT } from '../frontend/ast.mjs';
 import { defines, sourceText, identAt } from './macros.mjs';
 import { macroConstText } from './consts.mjs';
 
-const REC = 'tools/recorder-env/build/nethack-c/recorder';
+import { TREE_REL as REC, LUA_REL } from '../tree.mjs';
 // JS globals a namespace must not shadow
 const JS_GLOBALS = new Set(['Object', 'Array', 'Math', 'Number', 'String', 'Map', 'Set', 'Date', 'JSON', 'Error', 'Symbol',
     'Promise', 'Reflect', 'Proxy', 'BigInt', 'Infinity', 'NaN', 'Boolean', 'Function', 'RegExp', 'Intl', 'Atomics', 'WeakMap', 'WeakSet']);
@@ -33,7 +33,7 @@ const seg = (n) => { const i = n.indexOf('_'); return i > 0 && i < n.length - 1 
 /** The headers whose #define runs can form families (repo-relative). */
 function headerFiles(extra) {
     const out = new Set(extra);
-    for (const dir of ['include', 'lib/lua-5.4.8/src']) {
+    for (const dir of ['include', LUA_REL]) {
         let fs = [];
         try { fs = readdirSync(path.join(ROOT, REC, dir)); } catch { fs = []; }
         for (const f of fs) if (f.endsWith('.h')) out.add(`${REC}/${dir}/${f}`);

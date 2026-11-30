@@ -4,10 +4,10 @@
 // expands to. Output: transpiler/out/inventory/macros.json (+ printed summary).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT } from '../frontend/ast.mjs';
+import { TREE, LUA_REL } from '../tree.mjs';
 
-const T = path.join(ROOT, 'tools/recorder-env/build/nethack-c/recorder');
-const dirs = ['include', 'src', 'win/tty', 'sys/unix', 'sys/share', 'lib/lua-5.4.8/src'];
+const T = TREE;
+const dirs = ['include', 'src', 'win/tty', 'sys/unix', 'sys/share', LUA_REL];
 const out = [];
 for (const d of dirs) {
     for (const f of readdirSync(path.join(T, d)).filter((x) => /\.[ch]$/.test(x))) {

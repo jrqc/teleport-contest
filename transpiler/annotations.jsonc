@@ -9,7 +9,9 @@
     // defines: lvm.c's computed-goto dispatch (ljumptab.h, on by default under
     // __GNUC__) and its switch fallback run the same opcode bodies in the same
     // order (lvm.c vmdispatch/vmcase); the switch is the one JS can express
-    "lua": { "files": "lib/lua-5.4.8/src/", "repr": "heap",
+    // files: the Phase 2 tree carries Lua 5.5 in nhlua/lua (transpiler/tree.mjs LUA_REL);
+    // Phase 1's tree fetched Lua 5.4.8 into lib/lua-5.4.8
+    "lua": { "files": "nhlua/lua/src/", "repr": "heap",
              "defines": ["-DLUA_USE_JUMPTABLE=0"],
              "why": "value-stack pointer arithmetic, GC unions and casts, offsetof, computed goto" },
     // postmortem F2: the recorder's regcomp/regexec are Darwin Libc's (TRE); the

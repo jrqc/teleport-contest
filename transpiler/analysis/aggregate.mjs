@@ -11,6 +11,7 @@ import { ROOT } from '../frontend/ast.mjs';
 
 const INV = path.join(ROOT, 'transpiler/out/inventory');
 import { TREE_PREFIX, short } from './aggregate-lib.mjs';
+import { LUA_REL } from '../tree.mjs';
 
 const tus = readdirSync(path.join(INV, 'tu')).filter((f) => f.endsWith('.json'))
     .sort().map((f) => JSON.parse(readFileSync(path.join(INV, 'tu', f), 'utf8')));
@@ -75,7 +76,7 @@ addRow('include/*.h', listDir('include', /\.h$/), 'full');
 addRow('win/tty/*.c (linked)', tuFiles.filter((f) => f.startsWith('win/tty/')), 'full');
 addRow('sys/unix + sys/share (linked)', tuFiles.filter((f) => f.startsWith('sys/')), 'full');
 addRow('Lua 5.4.8 *.c (liblua.a: core + libs)', tuFiles.filter((f) => f.startsWith('lib/lua')), 'full');
-addRow('Lua 5.4.8 *.h', listDir('lib/lua-5.4.8/src', /\.h$/), 'full');
+addRow('Lua *.h', listDir(LUA_REL, /\.h$/), 'full');
 addRow('dat/*.lua (level/dungeon scripts)', listDir('dat', /\.lua$/), 'data + RNG scan');
 const headersUsed = new Set();
 for (const f of FN) if (f.file.endsWith('.h')) headersUsed.add(f.file);

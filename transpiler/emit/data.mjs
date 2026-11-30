@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync, rmSync }
 import path from 'node:path';
 import { ROOT } from '../frontend/ast.mjs';
 
-const SRC = path.join(ROOT, 'tools/recorder-env/build/nethack-c/recorder/install/games/lib/nethackdir');
+import { HACKDIR_SRC as SRC } from '../tree.mjs';
 const args = process.argv.slice(2);
 let out = path.join(ROOT, 'transpiler/build/data');
 const oi = args.indexOf('--out');
