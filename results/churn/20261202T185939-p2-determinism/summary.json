@@ -1,0 +1,12 @@
+{
+ "ts": "20261202T185939",
+ "label": "p2-determinism",
+ "commit": "c86bf19",
+ "variants": {},
+ "determinism": {
+  "identical": true,
+  "differ": [],
+  "extra": []
+ },
+ "codeLines": 257627
+}
