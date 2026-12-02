@@ -19,3 +19,6 @@ export const LUA_REL = ['nhlua/lua/src', 'lib/lua-5.4.8/src']
     .find((d) => existsSync(path.join(TREE, d, 'lua.h'))) || 'nhlua/lua/src';
 /** The installed game directory the recorder runs from (its data files). */
 export const HACKDIR_SRC = path.join(TREE, 'install/games/lib/nethackdir');
+// The Phase 2 code-delta baseline (phase2/FINALISTS.md): the Phase 1 commit every scored
+// revision is measured against. js/data modules are anchored to its literals (emit/anchor.mjs).
+export const BASELINE = '8e69e35b2b9c4d262c62e4c7070f360c8aeefddc';
