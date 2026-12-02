@@ -169,13 +169,18 @@ export function qsortValues(arr, cmp) {
 // byte copy. Byte arithmetic on an arbitrary base cannot be transpiled into the object
 // world, so it is written here (annotation functions["nh_deterministic_qsort"]): the
 // comparator sees element pointers exactly as transpiled code makes them, and elements
-// move by value (records by $copyFrom, so pointers to array positions keep their meaning).
+// move by value: scalars, pointers and array rows in a Ptr's array, records of a record
+// array by $copyFrom (so pointers to array positions keep their meaning).
+// A record held in a Ptr's array is a pointer value, never a struct: a struct array
+// decays to its first record, with __arr (method/design.md 3.3). Sorting such an array
+// (search_loadsyms's struct symparse *[], notice_mons's struct monst *[]) moves the
+// pointers; copying the records would rewrite the structs they point to.
 function elements(base, n) {
     if (base instanceof Ptr) {
         return {
             at: (i) => base.add(i),
-            get: (i) => { const v = base.get(i); return v !== null && typeof v === 'object' ? cloneVal(v) : v; },
-            put: (i, v) => { const t = base.get(i); if (ArrayBuffer.isView(t)) t.set(v); else if (t && t.$copyFrom) t.$copyFrom(v); else base.set(i, v); },
+            get: (i) => { const v = base.get(i); return ArrayBuffer.isView(v) ? v.slice() : v; },
+            put: (i, v) => { const t = base.get(i); if (ArrayBuffer.isView(t)) t.set(v); else base.set(i, v); },
         };
     }
     if (base && base.__arr) {   // an element of a record array
@@ -185,11 +190,6 @@ function elements(base, n) {
     }
     if (n === 1 || n === 0) return null;
     throw new CTrap('qsort of a base that is neither a scalar/pointer array nor a record array');
-}
-function cloneVal(v) {
-    if (ArrayBuffer.isView(v)) return v.slice();
-    if (v.$clone) return v.$clone();
-    return v;   // a pointer
 }
 function idxOps(order, cmpIdx) {
     let tmp;
@@ -229,4 +229,24 @@ export async function nh_deterministic_qsort$async(base, nmemb, size, compar) {
         copy: (d, s) => set(d, get(s)),
     });
     permute(el, order);
+}
+
+// ---------- bsearch: Darwin libc (stdlib/FreeBSD/bsearch.c) ----------
+// Probes base + (lim >> 1); on key > probe moves past it (lim--); halves lim.
+// Elements are reached as qsort's are (a Ptr's slots, a record array's records).
+// Which match is returned when keys repeat depends on this probe order. NetHack's
+// one table (symbols.c search_loadsyms) repeats "S_invisible" (monster class and
+// remembered-invisible glyph, sorted 86 and 87): this probe order and glibc's
+// both return 86, the monster class.
+export function bsearch(key, base, nmemb, size, compar) {
+    let lim = Number(nmemb), lo = 0;
+    const el = lim > 1 ? elements(base, lim) : null;
+    for (; lim !== 0; lim >>= 1) {
+        const i = lo + (lim >> 1);
+        const p = el ? el.at(i) : base;
+        const cmp = compar(key, p);
+        if (cmp === 0) return p;
+        if (cmp > 0) { lo = i + 1; lim--; }
+    }
+    return null;
 }
