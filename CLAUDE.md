@@ -139,8 +139,9 @@ and `derivations.json`). In short:
 - **Current state (M0, 2026-12-02):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
   which plays Base games key by key (`js/phase2/game.js`, `screen.js`; phases from the C patch
   `transpiler/c-patches/001-p2-boundary.patch`). Refused with an error for now: `exportLivesnap`,
-  `importLivesnap`, `jsModules`. Not there yet: undo/redo, and the `mods` option (the game
-  reports it as an unknown option).
+  `importLivesnap`, `jsModules`. Not there yet: undo/redo. The `mods` option works
+  (`transpiler/c-patches/002-p2-mods-option.patch`, `js/phase2/mods.js`; no module is installed
+  yet, so any listed id is an option error).
   `run-example.mjs` plays game 1 and stops at the first export checkpoint (boundary 6).
   Check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
 
