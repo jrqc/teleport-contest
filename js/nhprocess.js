@@ -44,6 +44,11 @@ function parseNethackrcName(rc) {
 }
 
 // ---------- screen encoding: record-session.mjs encodeScreenAnsiRle(payloadToLines(p)) ----------
+// Source: the kit's scripts/record-session.mjs, which encodes every reference recording:
+// compressAnsiLine() (a run of 5 or more spaces becomes ESC[nC, a cursor move) and
+// encodeScreenAnsiRle() (trailing spaces stripped, trailing empty rows dropped), both ported
+// there from run_session.py. Not the C: the tty capture (nethack-c patch 006) writes every
+// cell. The observations (js/phase2/game.js) use this encoding for that reason (decision D34).
 function compressAnsiLine(line) {
     let out = '', i = 0;
     while (i < line.length) {
