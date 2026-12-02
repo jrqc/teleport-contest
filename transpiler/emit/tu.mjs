@@ -2412,7 +2412,6 @@ export class TUEmitter {
     // ---------- operators ----------
     binary(n, ctx) {
         const op = n.opcode;
-        const zeroCmp = this._zeroCmp === n;   // (e): this & is compared with zero
         const [a, b] = kids(n);
         if (op === '=') return this.assign(n, a, b, ctx);
         if (op === ',') return E(`${par(this.ex(a, 'd'), PREC.comma)}, ${par(this.ex(b, ctx === 'd' ? 'd' : 'v'), PREC.assign)}`, PREC.comma);
@@ -2425,13 +2424,7 @@ export class TUEmitter {
         const ta = this.T(a), tb = this.T(b);
         // pointer arithmetic and comparison
         if (isPtr(ta) || isPtr(tb)) return this.ptrBinary(n, op, a, b, ta, tb, ctx);
-        // (e): `(f & M) != 0` compares a plain & with zero (flagAnd)
-        if ((op === '==' || op === '!=') && t.k === 'int') {
-            if (this.fold(b) === 0n) this._zeroCmp = this.skipParens(this.stripConv(a));
-            else if (this.fold(a) === 0n) this._zeroCmp = this.skipParens(this.stripConv(b));
-        }
         const A = this.rv(a), B = this.rv(b);
-        this._zeroCmp = null;
         if (['<', '>', '<=', '>=', '==', '!='].includes(op)) {
             const jop = op === '==' ? '===' : op === '!=' ? '!==' : op;
             if (isFloat(ta) && (op === '==' || op === '!=')) return this.boolVal(E(`${par(A, PREC.eq)} ${op === '==' ? '===' : '!=='} ${par(B, PREC.eq + 1)}`, PREC.eq), ctx);
@@ -2458,45 +2451,7 @@ export class TUEmitter {
                 }
             }
         }
-        if ((op === '&' || op === '|') && t.k === 'int' && t.size === 8) {
-            const plain = this.flagAnd(op, a, b, ctx === 'c' || zeroCmp);
-            if (plain) return E(`${par(A, op === '&' ? PREC.band : PREC.bor)} ${op} ${par(B, (op === '&' ? PREC.band : PREC.bor) + 1)}`, op === '&' ? PREC.band : PREC.bor);
-        }
         return this.intOp(op, A, B, t, this.T(a), this.T(b));
-    }
-    /** Implicit integral conversions of n (int -> long around a & tested against 0L). */
-    stripConv(n) {
-        n = this.skipParens(n);
-        while (n && n.kind === 'ImplicitCastExpr' && n.castKind === 'IntegralCast') n = this.skipParens(kids(n)[0]);
-        return n;
-    }
-    /**
-     * Readability (e): whether 64-bit a & b (a | b) can be the plain JS operator. Each operand
-     * is a constant in [0, 2^32) or a read of a field that always holds such a value
-     * (fieldrange.mjs), so both are Numbers and ToInt32 keeps their bits. For & the value is
-     * exact when one operand stays below 2^31; with both possibly at bit 31 the result may be
-     * negative, so only its truth counts: a condition, or a comparison with zero. | needs both
-     * below 2^31.
-     */
-    flagAnd(op, a, b, truthOnly) {
-        if (this.heap) return false;
-        const bits = (x) => {
-            const v = this.fold(x);
-            if (v !== null) return v >= 0n && v < (1n << 31n) ? 31 : v >= 0n && v < (1n << 32n) ? 32 : 0;
-            x = this.skipParens(x);
-            if (x.kind !== 'ImplicitCastExpr' || x.castKind !== 'LValueToRValue') return 0;
-            const m = this.skipParens(kids(x)[0]);
-            if (m.kind !== 'MemberExpr') return 0;
-            let bt = this.T(kids(m)[0]);
-            if (m.isArrow) bt = bt.k === 'ptr' ? this.S.resolve(bt.to) : null;
-            if (!bt || bt.k !== 'rec') return 0;
-            return this.prog.fieldRange.bits(`${bt.key}.${m.name}`);
-        };
-        const ba = bits(a), bb = bits(b);
-        if (!ba || !bb) return false;
-        if (op === '|') return ba === 31 && bb === 31;
-        if (ba === 31 || bb === 31) return true;
-        return truthOnly;
     }
     intOp(op, A, B, t, ta) {
         if (t.size === 8) {
