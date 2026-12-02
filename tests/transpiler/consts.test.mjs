@@ -6,7 +6,8 @@
 // of a TU that names constants of that header (transpiler/out/const-tus.json, written by
 // transpiler/emit/run.mjs): the TU's source is included and followed by
 //     long long nh_cv[] = { (long long)(PM_ANGEL), ... };
-// compiled with -S -emit-llvm, and the folded values are read back from the IR.
+// compiled with -S -emit-llvm, and the folded values are read back from the IR. clang reads
+// the sources as the transpiler does: with the Phase 2 patch series (frontend/overlay.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -15,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { jsName } from '../../transpiler/emit/names.mjs';
+import { overlayArgs } from '../../transpiler/frontend/overlay.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const NH = path.join(ROOT, 'js/nh');
@@ -48,7 +50,7 @@ test('every named constant in js/nh equals clang\'s value', async () => {
         const src = path.join(tmp, path.basename(tu));
         writeFileSync(src, `#include "${path.resolve(ROOT, e.file)}"\nlong long nh_cv[] = {\n${list.map((x) => `    (long long)(${x.c}),`).join('\n')}\n};\n`);
         const args = e.arguments.slice(1).filter((a) => a !== '-c' && a !== '-g' && !a.endsWith(path.basename(e.file)));
-        const r = spawnSync(e.arguments[0], [...args, '-w', '-ferror-limit=0', '-S', '-emit-llvm', '-o', '-', src], { cwd: path.resolve(ROOT, e.directory), maxBuffer: 1 << 28 });
+        const r = spawnSync(e.arguments[0], [...args, ...overlayArgs(), '-w', '-ferror-limit=0', '-S', '-emit-llvm', '-o', '-', src], { cwd: path.resolve(ROOT, e.directory), maxBuffer: 1 << 28 });
         if (r.status !== 0) {
             const und = new Set([...String(r.stderr).matchAll(/use of undeclared identifier '(\w+)'/g)].map((x) => x[1]));
             assert.ok(und.size, `${tu}: clang failed:\n${String(r.stderr).slice(0, 2000)}`);

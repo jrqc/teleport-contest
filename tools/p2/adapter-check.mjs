@@ -1,6 +1,9 @@
 // tools/p2/adapter-check.mjs: kit recordings through phase2-adapter.mjs, key by key.
 //
-//   node tools/p2/adapter-check.mjs [--json] [--sandbox] SESSION.session.json|DIR ...
+//   node tools/p2/adapter-check.mjs [--json] [--sandbox] [--rc-add LINE] SESSION.session.json|DIR ...
+//
+// --rc-add appends LINE to every segment's options file, for a line that must change nothing
+// in an ordinary game (OPTIONS=mods:none: no module is installed, so none is enabled).
 //
 // --sandbox runs the check as the judge runs adapters (CLAUDE.md A.4): Node --permission,
 // reads limited to package.json phase2.sources, phase2-adapter.mjs, package.json and phase2/
@@ -24,7 +27,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const RNG_CALL = /^(?:rn2|rnd|rn1|rnl|rne|rnz|d)\(-?\d+(?:,-?\d+)?\)=-?\d+$/;
 const args = process.argv.slice(2);
 const json = args.includes('--json');
-const files = args.filter((a) => !a.startsWith('--')).flatMap((a) => (statSync(a).isDirectory()
+const rcAdd = args.includes('--rc-add') ? args[args.indexOf('--rc-add') + 1] : null;
+const files = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--rc-add').flatMap((a) => (statSync(a).isDirectory()
     ? readdirSync(a).filter((f) => f.endsWith('.session.json')).sort().map((f) => path.join(a, f)) : [a]))
     .map((f) => path.resolve(f));
 
@@ -33,7 +37,7 @@ if (args.includes('--sandbox')) {
     const reads = [...pkg.phase2.sources, 'phase2-adapter.mjs', 'package.json', 'phase2', 'tools/p2/adapter-check.mjs']
         .map((p) => path.join(ROOT, p)).concat(files);
     const r = spawnSync(process.execPath, ['--permission', ...reads.map((p) => `--allow-fs-read=${p}`),
-        fileURLToPath(import.meta.url), ...(json ? ['--json'] : []), ...files], { stdio: 'inherit' });
+        fileURLToPath(import.meta.url), ...(json ? ['--json'] : []), ...(rcAdd ? ['--rc-add', rcAdd] : []), ...files], { stdio: 'inherit' });
     process.exit(r.status ?? 1);
 }
 const { createSession } = await import('../../phase2-adapter.mjs');
@@ -60,7 +64,8 @@ for (const file of files) {
     const r = { name: path.basename(file), screens: 0, screenOk: 0, rng: 0, rngOk: 0, frames: 0, framesOk: 0, first: null, errors: [] };
     const t0 = Date.now();
     for (const [si, seg] of rec.segments.entries()) {
-        const config = { seed: seg.seed, datetime: seg.datetime, nethackrc: seg.nethackrc };
+        const rc = seg.nethackrc ?? '';
+        const config = { seed: seg.seed, datetime: seg.datetime, nethackrc: rcAdd ? `${rc}${rc && !rc.endsWith('\n') ? '\n' : ''}${rcAdd}\n` : rc };
         for (const k of ['tzOffset', 'configfile_path', 'unix_username']) if (seg[k] !== undefined) config[k] = seg[k];
         const keys = [...(seg.moves ?? '')];
         let opened;

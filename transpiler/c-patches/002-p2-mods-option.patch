@@ -1,0 +1,108 @@
+Phase 2: the mods option, which chooses the extension modules a game enables.
+
+phase2/extensions/API.md "The mods option": OPTIONS=mods:<ids> (spaces or '+'
+between them), mods:none (the empty list), mods: or !mods (each module's
+default).  A name that is no installed module's id is a configuration error
+reported with the others ("mods: no extension named 'foo'") and skipped.
+Config file only (set_in_config): the options menus never list it, and
+#saveoptions writes it when the rc set it.  The ordinary game, the
+recorder's C, has no such option, so the option help list (option_help)
+leaves it out too; that edit keeps the file's line count, since later code
+carries __LINE__ values.  The host knows the installed modules (include/p2.h
+p2_mods_*, js/phase2/mods.js).
+
+--- a/include/optlist.h
++++ b/include/optlist.h
+@@ -501,6 +501,9 @@
+     NHOPTO("message types", Advanced, o_message_types, BUFSZ,
+                 opt_in, set_in_game,
+                 No, Yes, No, NoAlias, "edit message types")
++    NHOPTC(mods, Advanced, BUFSZ, opt_in, set_in_config,
++                Yes, Yes, Yes, No, NoAlias,
++                "extension modules to enable")
+     NHOPTB(mon_movement, Advanced, 0, opt_in, set_in_game,
+            Off, Yes, No, No, NoAlias, &a11y.mon_movement, Term_False,
+            "message when hero sees monster movement")
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -11,4 +11,11 @@
+    player: the game stands at a command boundary (phase2/README.md). */
+ extern void p2_boundary(void);
+ 
++/* The mods option (phase2/extensions/API.md): start the list over, empty
++   or (TRUE) back to each module's default; add one listed name (an error
++   message when it names no installed module); the option's value. */
++extern void p2_mods_clear(boolean);
++extern const char *p2_mods_add(const char *);
++extern const char *p2_mods_value(void);
++
+ #endif /* P2_H */
+--- a/src/options.c
++++ b/src/options.c
+@@ -9535,7 +9535,7 @@
+     /* Compound options */
+     putstr(datawin, 0, "Compound options:");
+     for (i = 0; allopt[i].name; i++) {
+-        if (allopt[i].opttyp != CompOpt
++        if (allopt[i].opttyp != CompOpt || i == opt_mods /* not in the C */
+             || (allopt[i].setwhere == set_wizonly && !wizard))
+             continue;
+         if (allopt[i].setwhere == set_wiznofuz
+@@ -10259,8 +10259,57 @@
+         allopt[optidx].disregarded = TRUE;
+ }
+ 
++/* Phase 2: the extension modules the game enables (phase2/extensions/API.md,
++   "The mods option").  The value lists module ids separated by spaces or
++   '+'; "none" alone is the empty list; no value, or !mods, gives each
++   module's default.  A name that is no installed module's id is reported
++   with the other option errors and skipped.  Config file only: the options
++   menus never list it, and #saveoptions writes it when the rc set it. */
++staticfn int
++optfn_mods(
++    int optidx UNUSED,
++    int req,
++    boolean negated,
++    char *opts,
++    char *op)
++{
++    if (req == do_set) {
++        const char *err;
++        char *nxt;
+ 
++        if (negated || (op = string_for_opt(opts, TRUE)) == empty_optstr) {
++            p2_mods_clear(TRUE);
++            return optn_ok;
++        }
++        p2_mods_clear(FALSE);
++        for (nxt = op; *nxt; nxt++)
++            if (*nxt == '+')
++                *nxt = ' ';
++        op = trimspaces(op);
++        if (!strcmpi(op, "none"))
++            return optn_ok;
++        while (*op) {
++            if ((nxt = strchr(op, ' ')) != 0)
++                *nxt++ = '\0';
++            else
++                nxt = eos(op);
++            if ((err = p2_mods_add(op)) != 0)
++                config_error_add("%s", err);
++            while (*nxt == ' ')
++                nxt++;
++            op = nxt;
++        }
++        return optn_ok;
++    }
++    if (req == get_val || req == get_cnf_val) {
++        Strcpy(op, p2_mods_value());
++        return optn_ok;
++    }
++    return optn_ok;
++}
+ 
++
++
+ #undef OPTIONS_HEADING
+ #undef CONFIG_SLOT
+ 
