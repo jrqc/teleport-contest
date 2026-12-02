@@ -211,6 +211,9 @@ const move_funcs = $c.arrayOf(10, () => $c.nulls(3));
 const misc_keys = $c.recArray($T.anon_cmd_2114, 3);
 let extcmdlist_length = 0;
 const spkeys_binds = $c.recArray($T.anon_cmd_3194, 29);
+/* Phase 2: set by parse(); the first read after it that waits for the
+   player (not the do-again or readchar queue) is a command boundary */
+let p2_cmd_start = 0;
 /* the #prevmsg command */
 /**
  * @returns {Promise<number>} int
@@ -4514,7 +4517,7 @@ export async function get_count(allowchars, inkey, maxcount, count, gc_flags) { 
 /**
  * @returns {Promise<number>} int
  */
-async function parse() {   // cmd.c:5162
+async function parse() {   // cmd.c:5166
     let foo = 0, bind = null;
     iflags.in_parse = TRUE;
     gc.command_count = 0;
@@ -4523,6 +4526,7 @@ async function parse() {   // cmd.c:5162
     /* affects readchar() behavior for ESC iff 'altmeta' option is On;
        is always reset to otherInp by readchar() */
     program_state.input_state = commandInp;
+    p2_cmd_start = TRUE;
     if (!gc.Cmd.num_pad || (foo = await readchar()) === gc.Cmd.spkeys[NHKF.COUNT]) {
         /* if 'num_pad' is On then readchar() has just reset input_state;
            set it back to commandInp, so that get_count() supports 'altmeta';
@@ -4570,7 +4574,7 @@ async function parse() {   // cmd.c:5162
  * @param {number} sig_unused int
  * @returns {Promise<void>}
  */
-export async function hangup(sig_unused) {   // cmd.c:5225
+export async function hangup(sig_unused) {   // cmd.c:5230
     /* called as signal() handler, so sent
      * at least one arg */
     if (program_state.exiting) {
@@ -4595,7 +4599,7 @@ export async function hangup(sig_unused) {   // cmd.c:5225
 /**
  * @returns {Promise<void>}
  */
-export async function end_of_input() {   // cmd.c:5249
+export async function end_of_input() {   // cmd.c:5254
     /* keep files for recovery */
     /* don't save */
     if (In_tutorial(u.uz)) {
@@ -4623,8 +4627,10 @@ export async function end_of_input() {   // cmd.c:5249
  * @param {*} mod int *
  * @returns {Promise<number>} char
  */
-async function readchar_core(x, y, mod) {   // cmd.c:5279
-    let sym = 0, cnt = 0, $t1, $t2, $t3;
+async function readchar_core(x, y, mod) {   // cmd.c:5284
+    let sym = 0, p2_at_cmd = 0, cnt = 0, $t1, $t2, $t3;
+    p2_at_cmd = p2_cmd_start;
+    p2_cmd_start = FALSE;
     readchar_done$: {
         if (iflags.debug_fuzzer) {
             sym = await randomkey();
@@ -4635,6 +4641,9 @@ async function readchar_core(x, y, mod) {   // cmd.c:5279
         } else if (gi.in_doagain) {
             sym = await pgetchar();
         } else {
+            if (p2_at_cmd) {
+                $c.p2_boundary();
+            }
             sym = await nh_poskey()(x, y, mod);
         }
         if (sym === -1) {
@@ -4681,7 +4690,7 @@ async function readchar_core(x, y, mod) {   // cmd.c:5279
 /**
  * @returns {Promise<number>} char
  */
-export async function readchar() {   // cmd.c:5342
+export async function readchar() {   // cmd.c:5352
     let x = Int16Array.of(0), y = Int16Array.of(0), mod = Int32Array.of(0);
     x[0] = u.ux;
     y[0] = u.uy;
@@ -4696,7 +4705,7 @@ export async function readchar() {   // cmd.c:5342
  * @param {*} mod int *
  * @returns {Promise<number>} char
  */
-export async function readchar_poskey(x, y, mod) {   // cmd.c:5354
+export async function readchar_poskey(x, y, mod) {   // cmd.c:5364
     program_state.input_state = getposInp;
     const ch = await readchar_core(x, y, mod);
     return ch;
@@ -4705,7 +4714,7 @@ export async function readchar_poskey(x, y, mod) {   // cmd.c:5354
 /**
  * @returns {Promise<number>} int
  */
-async function dotravel() {   // cmd.c:5365
+async function dotravel() {   // cmd.c:5375
     let cc = new $T.nhcoord(), $t1, $t2;
     /*
      * Traveling used to be a no-op if user toggled 'travel' option
@@ -4750,7 +4759,7 @@ async function dotravel() {   // cmd.c:5365
 /**
  * @returns {Promise<number>} int
  */
-async function dotravel_target() {   // cmd.c:5414
+async function dotravel_target() {   // cmd.c:5424
     let $t1;
     if (!isok(iflags.travelcc.x, iflags.travelcc.y)) {
         /* assume <0,0>, the value assigned when travel reaches destination */
@@ -4781,7 +4790,7 @@ async function dotravel_target() {   // cmd.c:5414
 /**
  * @returns {Promise<number>} int
  */
-async function doclicklook() {   // cmd.c:5447
+async function doclicklook() {   // cmd.c:5457
     if (!isok(gc.clicklook_cc.x, gc.clicklook_cc.y)) {
         return ECMD.OK;
     }
@@ -4794,7 +4803,7 @@ async function doclicklook() {   // cmd.c:5447
  * @param {$c.Ptr | null} resp const char *
  * @returns {number} boolean
  */
-function yn_menuable_resp(resp) {   // cmd.c:5460
+function yn_menuable_resp(resp) {   // cmd.c:5470
     return iflags.query_menu && iflags.window_inited
         && ($c.peq(resp, new $c.Ptr(ynchars, 0)) || $c.peq(resp, new $c.Ptr(ynqchars, 0)) || $c.peq(resp, new $c.Ptr(ynaqchars, 0))
         || $c.peq(resp, new $c.Ptr(rightleftchars, 0)) || $c.peq(resp, new $c.Ptr(hidespinchars, 0))) ? 1 : 0;
@@ -4806,7 +4815,7 @@ function yn_menuable_resp(resp) {   // cmd.c:5460
  * @param {number} def char
  * @returns {Promise<void>}
  */
-async function yn_func_menu_opt(win, key, text, def) {   // cmd.c:5468
+async function yn_func_menu_opt(win, key, text, def) {   // cmd.c:5478
     let any = new $T.any();
     any.$copyFrom(cg.zeroany);
     any.a_char = key;
@@ -4825,7 +4834,7 @@ async function yn_func_menu_opt(win, key, text, def) {   // cmd.c:5468
  * @param {$c.Ptr | null} res char *
  * @returns {Promise<number>} boolean
  */
-async function yn_function_menu(query, resp, def, res) {   // cmd.c:5485
+async function yn_function_menu(query, resp, def, res) {   // cmd.c:5495
     let sel = [null], keybuf = new Int8Array(128);
     if (yn_menuable_resp(resp)) {
         const win = await create_nhwindow()(NHW.MENU);
@@ -4877,7 +4886,7 @@ async function yn_function_menu(query, resp, def, res) {   // cmd.c:5485
  * @param {number} addcmdq boolean
  * @returns {Promise<number>} char
  */
-export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5537
+export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5547
     let res = Int8Array.of(0), qbuf = new Int8Array(128), cq = new $T._cmd_queue(), cmdq = null, dumplog_buf = new Int8Array(144), dbg_buf = new Int8Array(256);
     res[0] = 27;
     const idx = gs.saved_pline_index;
@@ -4953,7 +4962,7 @@ export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5537
         if (!gi.in_doagain || wizard()) {
             /*TEMP*/
             const fuzzing = iflags.debug_fuzzer;
-            nh_snprintf($C`yn_function`, 5636, new $c.Ptr(dbg_buf, 0), 256, $C`%s [%s] (%s)`, query, resp ? resp : $C``, def ? visctrl(def) : $C``);
+            nh_snprintf($C`yn_function`, 5646, new $c.Ptr(dbg_buf, 0), 256, $C`%s [%s] (%s)`, query, resp ? resp : $C``, def ? visctrl(def) : $C``);
             paniclog($C`yn debug`, new $c.Ptr(dbg_buf, 0));
             /*TEMP*/
             /* don't let this known problem kill the fuzzer */
@@ -4978,7 +4987,7 @@ export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5537
  * @param {number} accept_q boolean
  * @returns {Promise<number>} char
  */
-export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5654
+export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5664
     let pbuf = new Int8Array(256), qbuf = new Int8Array(128), ans = new Int8Array(256);
     let c = 110;   /* default result */
     /* when paranoid, player must respond with "yes" rather than just 'y'
@@ -5007,7 +5016,7 @@ export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5
                 /* chop off some at the end */
                 $c.strcpy(new $c.Ptr(pbuf, 0).add(QBUFSZ - 1).add(-k).add(-4), $C`...?`);   /* -4: "...?" */
             }
-            nh_snprintf($C`paranoid_ynq`, 5690, new $c.Ptr(qbuf, 0), 128, $C`%s%s %s`, promptprefix, new $c.Ptr(pbuf, 0), responsetype);
+            nh_snprintf($C`paranoid_ynq`, 5700, new $c.Ptr(qbuf, 0), 128, $C`%s%s %s`, promptprefix, new $c.Ptr(pbuf, 0), responsetype);
             new $c.Ptr(ans, 0).set(0, 0);
             await getlin(new $c.Ptr(qbuf, 0), new $c.Ptr(ans, 0));
             mungspaces(new $c.Ptr(ans, 0));
@@ -5042,14 +5051,14 @@ export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5
  * @param {$c.Ptr | null} prompt const char *
  * @returns {Promise<number>} boolean
  */
-export async function paranoid_query(be_paranoid, prompt) {   // cmd.c:5721
+export async function paranoid_query(be_paranoid, prompt) {   // cmd.c:5731
     return await paranoid_ynq(be_paranoid, prompt, FALSE) === 121 ? 1 : 0;
 }
 /* ^Z command, #suspend */
 /**
  * @returns {Promise<number>} int
  */
-async function dosuspend_core() {   // cmd.c:5728
+async function dosuspend_core() {   // cmd.c:5738
     let $t1, $t2;
     /* Does current window system support suspend? */
     if (windowprocs.win_can_suspend()) {
@@ -5068,7 +5077,7 @@ async function dosuspend_core() {   // cmd.c:5728
 /**
  * @returns {Promise<number>} int
  */
-async function dosh_core() {   // cmd.c:5748
+async function dosh_core() {   // cmd.c:5758
     let $t1, $t2;
     const now = getnow();
     $t1 = timet_delta(now, urealtime.start_timing), urealtime.realtime = $c.add64(urealtime.realtime, $t1);
@@ -5081,7 +5090,7 @@ async function dosh_core() {   // cmd.c:5748
 /**
  * @returns {number} int
  */
-function dummyfunction() {   // cmd.c:5765
+function dummyfunction() {   // cmd.c:5775
     return ECMD.CANCEL;
 }
 
@@ -5582,6 +5591,7 @@ export function $init() {
         { nhkf: NHKF.GETPOS_MOVESKIP, key: 42, name: $C`getpos.moveskip` },
         { nhkf: NHKF.GETPOS_MENU, key: 33, name: $C`getpos.menu` }
     ]);
+    p2_cmd_start = FALSE;
     doc_extcmd_flagstr$Abuf.fill(0);
     doextlist$headings.fill(null);
     $c.init(doextlist$headings, [
