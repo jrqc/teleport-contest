@@ -16,6 +16,7 @@
 import { bootProcess, encodeScreen } from '../nhprocess.js';
 import { svm } from '../nh/decl.js';
 import { host, resetHost } from './bridge.js';
+import { resetMods } from './mods.js';
 import { decodeScreen } from './screen.js';
 
 let live = null;
@@ -34,6 +35,7 @@ export class Game {
         this.giveKey = null;         // resolves the engine's pending readKey
         this.wake = null;            // resolves observe() when the engine waits or ends
         host.boundary = () => { this.atCommand = true; };
+        resetMods();   // no modules installed yet (the extension host comes later)
         this.run = bootProcess({
             seed: config.seed, datetime: config.datetime, tzOffset: config.tzOffset, nethackrc: config.nethackrc,
             configfile_path: config.configfile_path, unix_username: config.unix_username, storage,
