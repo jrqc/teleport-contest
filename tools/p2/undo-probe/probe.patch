@@ -1,0 +1,95 @@
+--- a/src/save.c
++++ b/src/save.c
+@@ -1243,3 +1243,53 @@
+ }
+ 
+ /*save.c*/
++
++/* ---- Stage 1.4 undo timing probe (experiment only, never shipped) ----
++   probe_capture: NetHack's checkpoint write (save_currentstate: the
++   current level and the game state, WRITING only, nothing freed) into one
++   level file (ledger 127, unused); game state first, so that the matching
++   restore can read the level with the game state already in place.
++   probe_free: what a restore must release first, by the save code's own
++   freeing paths (as freedynamicdata does for the game state). */
++void probe_capture(void);
++void probe_free(void);
++
++void
++probe_capture(void)
++{
++    NHFILE *nhfp = create_levelfile(127, (char *) 0);
++
++    program_state.saving++;
++    program_state.in_checkpoint++;
++    nhfp->mode = WRITING;
++    gl.looseball = BALL_IN_MON ? uball : 0;
++    gl.loosechain = CHAIN_IN_MON ? uchain : 0;
++    savegamestate(nhfp);
++    savelev(nhfp, ledger_no(&u.uz));
++    close_nhfile(nhfp);
++    program_state.in_checkpoint--;
++    program_state.saving--;
++}
++
++void
++probe_free(void)
++{
++    NHFILE *tnhfp = get_freeing_nhfile();
++
++    program_state.saving++;
++    savelev(tnhfp, ledger_no(&u.uz));
++    save_killers(tnhfp);
++    save_timers(tnhfp, RANGE_GLOBAL);
++    save_light_sources(tnhfp, RANGE_GLOBAL);
++    saveobjchn(tnhfp, &gi.invent);
++    saveobjchn(tnhfp, &gm.migrating_objs);
++    savemonchn(tnhfp, gm.migrating_mons);
++    gm.migrating_mons = (struct monst *) 0;
++    save_oracles(tnhfp);
++    savefruitchn(tnhfp);
++    savenames(tnhfp);
++    free_dungeons();
++    save_gamelog(tnhfp);
++    close_nhfile(tnhfp);
++    program_state.saving--;
++}
+--- a/src/restore.c
++++ b/src/restore.c
+@@ -985,7 +985,36 @@
+     return 1;
+ }
+ #endif /* !SFCTOOL */
++
++/* ---- Stage 1.4 undo timing probe (experiment only, never shipped) ----
++   probe_restore: the matching read of probe_capture's file, by the restore
++   code's own functions in dorecover's order for the current level (game
++   state, then the level as REST_CURRENT_LEVEL), then the display rebuilt
++   as dorecover does; no welcome, no other levels. */
++void probe_restore(void);
++
++void
++probe_restore(void)
++{
++    NHFILE *nhfp = open_levelfile(127, (char *) 0);
+ 
++    program_state.restoring = REST_GSTATE;
++    (void) restgamestate(nhfp);
++    init_oclass_probs();
++    program_state.restoring = REST_CURRENT_LEVEL;
++    getlev(nhfp, 0, ledger_no(&u.uz));
++    close_nhfile(nhfp);
++    restlevelstate();
++    reset_glyphmap(gm_levelchange);
++    max_rank_sz();
++    reglyph_darkroom();
++    vision_reset();
++    gv.vision_full_recalc = 1;
++    program_state.restoring = 0;
++    u.usteed_mid = u.ustuck_mid = 0;
++    docrt();
++}
++
+ staticfn void
+ rest_stairs(NHFILE *nhfp)
+ {

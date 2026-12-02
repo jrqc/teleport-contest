@@ -26,7 +26,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const opt = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : d; };
 const label = opt('label', 'run'), jobs = Number(opt('jobs', 2));
 const want = opt('variants', 'base,monster,field,yn').split(',');
-const REC = path.join(ROOT, 'tools/recorder-env/build/nethack-c/recorder');
+// the tree the transpiler reads (transpiler/tree.mjs): an overlay entry must name its
+// real path, or clang reads the unedited file (Phase 2: nethack-c/recorder, not Phase 1's tree)
+const { TREE: REC } = await import(path.join(ROOT, 'transpiler/tree.mjs'));
 const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
 const OUT = path.join(ROOT, 'results', 'churn', `${ts}-${label}`);
 mkdirSync(OUT, { recursive: true });
