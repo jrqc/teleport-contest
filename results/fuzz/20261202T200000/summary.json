@@ -1,0 +1,7402 @@
+{
+ "ts": "20261202T200000",
+ "commit": "65adcc8",
+ "cases": 486,
+ "levelsReached": {
+  "Gehennom:1 valley": 39,
+  "Gehennom:2 asmodeus": 1,
+  "Gehennom:3 asmodeus": 3,
+  "Gehennom:4": 1,
+  "Gehennom:4 juiblex": 1,
+  "Gehennom:4 asmodeus": 1,
+  "Gehennom:5": 1,
+  "Gehennom:5 juiblex": 2,
+  "Gehennom:6 juiblex": 2,
+  "Gehennom:6 baalz": 2,
+  "Gehennom:7": 1,
+  "Gehennom:7 juiblex": 1,
+  "Gehennom:8 baalz": 1,
+  "Gehennom:9 baalz": 2,
+  "Gehennom:10": 1,
+  "Gehennom:10 orcus": 2,
+  "Gehennom:11 wizard1": 1,
+  "Gehennom:12 wizard2": 1,
+  "Gehennom:13 wizard1": 1,
+  "Gehennom:14 orcus": 1,
+  "Gehennom:15 orcus": 1,
+  "Gehennom:15 wizard1": 2,
+  "Gehennom:16 wizard2": 1,
+  "Gehennom:17": 2,
+  "Gehennom:17 wizard3": 1,
+  "Gehennom:18 fakewiz1": 1,
+  "Gehennom:19 fakewiz2": 3,
+  "Gehennom:20 fakewiz1": 2,
+  "Gehennom:20 sanctum": 5,
+  "Sokoban:1 soko1": 3,
+  "Sokoban:2 soko2": 5,
+  "Sokoban:3 soko3": 4,
+  "Sokoban:4 soko4": 3,
+  "The Dungeons of Doom:1": 485,
+  "The Dungeons of Doom:2": 9,
+  "The Dungeons of Doom:3": 6,
+  "The Dungeons of Doom:4": 15,
+  "The Dungeons of Doom:5 oracle": 3,
+  "The Dungeons of Doom:5": 7,
+  "The Dungeons of Doom:6": 7,
+  "The Dungeons of Doom:6 oracle": 1,
+  "The Dungeons of Doom:7": 6,
+  "The Dungeons of Doom:7 oracle": 2,
+  "The Dungeons of Doom:8": 15,
+  "The Dungeons of Doom:8 oracle": 5,
+  "The Dungeons of Doom:9": 9,
+  "The Dungeons of Doom:9 oracle": 1,
+  "The Dungeons of Doom:10": 3,
+  "The Dungeons of Doom:10 bigrm": 5,
+  "The Dungeons of Doom:11 bigrm": 2,
+  "The Dungeons of Doom:11": 3,
+  "The Dungeons of Doom:12": 1,
+  "The Dungeons of Doom:12 bigrm": 2,
+  "The Dungeons of Doom:13": 3,
+  "The Dungeons of Doom:14": 5,
+  "The Dungeons of Doom:15": 3,
+  "The Dungeons of Doom:15 rogue": 1,
+  "The Dungeons of Doom:16": 1,
+  "The Dungeons of Doom:16 rogue": 2,
+  "The Dungeons of Doom:17 rogue": 1,
+  "The Dungeons of Doom:18": 1,
+  "The Dungeons of Doom:19": 3,
+  "The Dungeons of Doom:20": 3,
+  "The Dungeons of Doom:21": 3,
+  "The Dungeons of Doom:22": 1,
+  "The Dungeons of Doom:23 medusa": 1,
+  "The Dungeons of Doom:23": 1,
+  "The Dungeons of Doom:24": 2,
+  "The Dungeons of Doom:25": 2,
+  "The Dungeons of Doom:25 medusa": 3,
+  "The Dungeons of Doom:25 castle": 2,
+  "The Dungeons of Doom:26 castle": 4,
+  "The Dungeons of Doom:26 medusa": 1,
+  "The Dungeons of Doom:26": 2,
+  "The Dungeons of Doom:28 castle": 1,
+  "The Dungeons of Doom:29 castle": 2,
+  "The Elemental Planes:1 astral": 2,
+  "The Elemental Planes:2 water": 1,
+  "The Elemental Planes:3 fire": 1,
+  "The Elemental Planes:4 air": 1,
+  "The Elemental Planes:5 earth": 1,
+  "The Gnomish Mines:3 minetn": 2,
+  "The Gnomish Mines:8 minend": 1,
+  "The Gnomish Mines:9 minend": 1,
+  "The Quest:1 Pri-strt": 1,
+  "The Quest:1 Sam-strt": 1,
+  "The Quest:1 Mon-strt": 1,
+  "The Quest:1 Val-strt": 1,
+  "The Quest:3 Ran-loca": 1,
+  "The Quest:3 Sam-loca": 1,
+  "The Quest:3 Pri-loca": 1,
+  "The Quest:3 Mon-loca": 1,
+  "The Quest:3 Rog-loca": 1,
+  "The Quest:5 Rog-goal": 1,
+  "The Quest:6 Val-goal": 2,
+  "The Tutorial:1 tut-1": 7,
+  "Vlad's Tower:1 tower1": 2,
+  "Vlad's Tower:2 tower2": 3,
+  "Vlad's Tower:3 tower3": 4
+ },
+ "passed": 486,
+ "failed": 0,
+ "recordErrors": 0,
+ "groups": {},
+ "results": [
+  {
+   "name": "bones-1202",
+   "kind": "bones",
+   "seed": 1202,
+   "recMs": 41747,
+   "recordShort": 73,
+   "passed": true,
+   "screens": 115,
+   "screensTotal": 115,
+   "rng": 5185,
+   "rngTotal": 5185,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:6"
+   ]
+  },
+  {
+   "name": "bones-1203",
+   "kind": "bones",
+   "seed": 1203,
+   "recMs": 2196,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 168,
+   "screensTotal": 168,
+   "rng": 17998,
+   "rngTotal": 17998,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8",
+    "The Dungeons of Doom:8 oracle"
+   ]
+  },
+  {
+   "name": "bones-1204",
+   "kind": "bones",
+   "seed": 1204,
+   "recMs": 782,
+   "passed": true,
+   "screens": 196,
+   "screensTotal": 196,
+   "rng": 21151,
+   "rngTotal": 21151,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "bones-1205",
+   "kind": "bones",
+   "seed": 1205,
+   "recMs": 42047,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 170,
+   "screensTotal": 170,
+   "rng": 9608,
+   "rngTotal": 9608,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1206",
+   "kind": "bones",
+   "seed": 1206,
+   "recMs": 40889,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 139,
+   "screensTotal": 139,
+   "rng": 12274,
+   "rngTotal": 12274,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1207",
+   "kind": "bones",
+   "seed": 1207,
+   "recMs": 41684,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 115,
+   "screensTotal": 115,
+   "rng": 15333,
+   "rngTotal": 15333,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1208",
+   "kind": "bones",
+   "seed": 1208,
+   "recMs": 41825,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 255,
+   "screensTotal": 255,
+   "rng": 15226,
+   "rngTotal": 15226,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:7"
+   ]
+  },
+  {
+   "name": "bones-1209",
+   "kind": "bones",
+   "seed": 1209,
+   "recMs": 1189,
+   "recordShort": 8,
+   "passed": true,
+   "screens": 248,
+   "screensTotal": 248,
+   "rng": 9374,
+   "rngTotal": 9374,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:5 oracle"
+   ]
+  },
+  {
+   "name": "bones-1210",
+   "kind": "bones",
+   "seed": 1210,
+   "recMs": 41144,
+   "recordShort": 9,
+   "passed": true,
+   "screens": 170,
+   "screensTotal": 170,
+   "rng": 10354,
+   "rngTotal": 10354,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:3"
+   ]
+  },
+  {
+   "name": "bones-1211",
+   "kind": "bones",
+   "seed": 1211,
+   "recMs": 41745,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 208,
+   "screensTotal": 208,
+   "rng": 10759,
+   "rngTotal": 10759,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:7 oracle",
+    "The Dungeons of Doom:7"
+   ]
+  },
+  {
+   "name": "bones-1212",
+   "kind": "bones",
+   "seed": 1212,
+   "recMs": 41204,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 211,
+   "screensTotal": 211,
+   "rng": 17793,
+   "rngTotal": 17793,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:3"
+   ]
+  },
+  {
+   "name": "bones-1213",
+   "kind": "bones",
+   "seed": 1213,
+   "recMs": 42004,
+   "recordShort": 9,
+   "passed": true,
+   "screens": 209,
+   "screensTotal": 209,
+   "rng": 9743,
+   "rngTotal": 9743,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1214",
+   "kind": "bones",
+   "seed": 1214,
+   "recMs": 1101,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 117,
+   "screensTotal": 117,
+   "rng": 7970,
+   "rngTotal": 7970,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1215",
+   "kind": "bones",
+   "seed": 1215,
+   "recMs": 673,
+   "passed": true,
+   "screens": 330,
+   "screensTotal": 330,
+   "rng": 11884,
+   "rngTotal": 11884,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1216",
+   "kind": "bones",
+   "seed": 1216,
+   "recMs": 22014,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 254,
+   "screensTotal": 254,
+   "rng": 8715,
+   "rngTotal": 8715,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:7"
+   ]
+  },
+  {
+   "name": "bones-1217",
+   "kind": "bones",
+   "seed": 1217,
+   "recMs": 40891,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 158,
+   "screensTotal": 158,
+   "rng": 7013,
+   "rngTotal": 7013,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "bones-1218",
+   "kind": "bones",
+   "seed": 1218,
+   "recMs": 22140,
+   "recordShort": 9,
+   "passed": true,
+   "screens": 287,
+   "screensTotal": 287,
+   "rng": 9462,
+   "rngTotal": 9462,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1219",
+   "kind": "bones",
+   "seed": 1219,
+   "recMs": 21832,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 145,
+   "screensTotal": 145,
+   "rng": 7350,
+   "rngTotal": 7350,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1220",
+   "kind": "bones",
+   "seed": 1220,
+   "recMs": 22012,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 246,
+   "screensTotal": 246,
+   "rng": 10713,
+   "rngTotal": 10713,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:3"
+   ]
+  },
+  {
+   "name": "bones-1221",
+   "kind": "bones",
+   "seed": 1221,
+   "recMs": 22356,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 238,
+   "screensTotal": 238,
+   "rng": 12384,
+   "rngTotal": 12384,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:5"
+   ]
+  },
+  {
+   "name": "bones-1222",
+   "kind": "bones",
+   "seed": 1222,
+   "recMs": 41118,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 168,
+   "screensTotal": 168,
+   "rng": 10348,
+   "rngTotal": 10348,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:3"
+   ]
+  },
+  {
+   "name": "bones-1223",
+   "kind": "bones",
+   "seed": 1223,
+   "recMs": 41722,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 130,
+   "screensTotal": 130,
+   "rng": 9770,
+   "rngTotal": 9770,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9"
+   ]
+  },
+  {
+   "name": "bones-1224",
+   "kind": "bones",
+   "seed": 1224,
+   "recMs": 731,
+   "passed": true,
+   "screens": 264,
+   "screensTotal": 264,
+   "rng": 11135,
+   "rngTotal": 11135,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:5"
+   ]
+  },
+  {
+   "name": "bones-1225",
+   "kind": "bones",
+   "seed": 1225,
+   "recMs": 41279,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 158,
+   "screensTotal": 158,
+   "rng": 12179,
+   "rngTotal": 12179,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1226",
+   "kind": "bones",
+   "seed": 1226,
+   "recMs": 40838,
+   "recordShort": 84,
+   "passed": true,
+   "screens": 178,
+   "screensTotal": 178,
+   "rng": 10351,
+   "rngTotal": 10351,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1227",
+   "kind": "bones",
+   "seed": 1227,
+   "recMs": 1285,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 159,
+   "screensTotal": 159,
+   "rng": 8165,
+   "rngTotal": 8165,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:7"
+   ]
+  },
+  {
+   "name": "bones-1228",
+   "kind": "bones",
+   "seed": 1228,
+   "recMs": 21958,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 293,
+   "screensTotal": 293,
+   "rng": 10015,
+   "rngTotal": 10015,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:6"
+   ]
+  },
+  {
+   "name": "bones-1229",
+   "kind": "bones",
+   "seed": 1229,
+   "recMs": 41035,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 273,
+   "screensTotal": 273,
+   "rng": 12627,
+   "rngTotal": 12627,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1230",
+   "kind": "bones",
+   "seed": 1230,
+   "recMs": 549,
+   "passed": true,
+   "screens": 162,
+   "screensTotal": 162,
+   "rng": 11078,
+   "rngTotal": 11078,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:6"
+   ]
+  },
+  {
+   "name": "bones-1231",
+   "kind": "bones",
+   "seed": 1231,
+   "recMs": 22232,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 239,
+   "screensTotal": 239,
+   "rng": 13836,
+   "rngTotal": 13836,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9"
+   ]
+  },
+  {
+   "name": "bones-1232",
+   "kind": "bones",
+   "seed": 1232,
+   "recMs": 41447,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 220,
+   "screensTotal": 220,
+   "rng": 8347,
+   "rngTotal": 8347,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1233",
+   "kind": "bones",
+   "seed": 1233,
+   "recMs": 40901,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 290,
+   "screensTotal": 290,
+   "rng": 12429,
+   "rngTotal": 12429,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:10",
+    "The Dungeons of Doom:10 bigrm"
+   ]
+  },
+  {
+   "name": "bones-1234",
+   "kind": "bones",
+   "seed": 1234,
+   "recMs": 41166,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 187,
+   "screensTotal": 187,
+   "rng": 10835,
+   "rngTotal": 10835,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:3"
+   ]
+  },
+  {
+   "name": "bones-1235",
+   "kind": "bones",
+   "seed": 1235,
+   "recMs": 41162,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 228,
+   "screensTotal": 228,
+   "rng": 14674,
+   "rngTotal": 14674,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1236",
+   "kind": "bones",
+   "seed": 1236,
+   "recMs": 1308,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 156,
+   "screensTotal": 156,
+   "rng": 7810,
+   "rngTotal": 7810,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:7 oracle"
+   ]
+  },
+  {
+   "name": "bones-1237",
+   "kind": "bones",
+   "seed": 1237,
+   "recMs": 716,
+   "passed": true,
+   "screens": 285,
+   "screensTotal": 285,
+   "rng": 10757,
+   "rngTotal": 10757,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:5"
+   ]
+  },
+  {
+   "name": "bones-1238",
+   "kind": "bones",
+   "seed": 1238,
+   "recMs": 22308,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 245,
+   "screensTotal": 245,
+   "rng": 11975,
+   "rngTotal": 11975,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:5 oracle"
+   ]
+  },
+  {
+   "name": "bones-1239",
+   "kind": "bones",
+   "seed": 1239,
+   "recMs": 22217,
+   "recordShort": 8,
+   "passed": true,
+   "screens": 270,
+   "screensTotal": 270,
+   "rng": 11339,
+   "rngTotal": 11339,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1240",
+   "kind": "bones",
+   "seed": 1240,
+   "recMs": 40976,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 179,
+   "screensTotal": 179,
+   "rng": 11788,
+   "rngTotal": 11788,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1241",
+   "kind": "bones",
+   "seed": 1241,
+   "recMs": 40996,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 199,
+   "screensTotal": 199,
+   "rng": 8463,
+   "rngTotal": 8463,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "bones-1242",
+   "kind": "bones",
+   "seed": 1242,
+   "recMs": 41050,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 314,
+   "screensTotal": 314,
+   "rng": 10486,
+   "rngTotal": 10486,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:10 bigrm"
+   ]
+  },
+  {
+   "name": "bones-1243",
+   "kind": "bones",
+   "seed": 1243,
+   "recMs": 41593,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 181,
+   "screensTotal": 181,
+   "rng": 13418,
+   "rngTotal": 13418,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8",
+    "The Dungeons of Doom:8 oracle"
+   ]
+  },
+  {
+   "name": "bones-1244",
+   "kind": "bones",
+   "seed": 1244,
+   "recMs": 41151,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 195,
+   "screensTotal": 195,
+   "rng": 11677,
+   "rngTotal": 11677,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:11 bigrm",
+    "The Dungeons of Doom:11"
+   ]
+  },
+  {
+   "name": "bones-1245",
+   "kind": "bones",
+   "seed": 1245,
+   "recMs": 41602,
+   "recordShort": 9,
+   "passed": true,
+   "screens": 271,
+   "screensTotal": 271,
+   "rng": 9859,
+   "rngTotal": 9859,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1246",
+   "kind": "bones",
+   "seed": 1246,
+   "recMs": 1068,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 148,
+   "screensTotal": 148,
+   "rng": 8056,
+   "rngTotal": 8056,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:5"
+   ]
+  },
+  {
+   "name": "bones-1247",
+   "kind": "bones",
+   "seed": 1247,
+   "recMs": 41176,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 271,
+   "screensTotal": 271,
+   "rng": 9602,
+   "rngTotal": 9602,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "bones-1248",
+   "kind": "bones",
+   "seed": 1248,
+   "recMs": 646,
+   "passed": true,
+   "screens": 305,
+   "screensTotal": 305,
+   "rng": 10927,
+   "rngTotal": 10927,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9"
+   ]
+  },
+  {
+   "name": "bones-1249",
+   "kind": "bones",
+   "seed": 1249,
+   "recMs": 789,
+   "passed": true,
+   "screens": 193,
+   "screensTotal": 193,
+   "rng": 11060,
+   "rngTotal": 11060,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:10"
+   ]
+  },
+  {
+   "name": "bones-1250",
+   "kind": "bones",
+   "seed": 1250,
+   "recMs": 1592,
+   "recordShort": 8,
+   "passed": true,
+   "screens": 166,
+   "screensTotal": 166,
+   "rng": 11583,
+   "rngTotal": 11583,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9"
+   ]
+  },
+  {
+   "name": "bones-1251",
+   "kind": "bones",
+   "seed": 1251,
+   "recMs": 41027,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 296,
+   "screensTotal": 296,
+   "rng": 10372,
+   "rngTotal": 10372,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "bones-1252",
+   "kind": "bones",
+   "seed": 1252,
+   "recMs": 1004,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 274,
+   "screensTotal": 274,
+   "rng": 10437,
+   "rngTotal": 10437,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9"
+   ]
+  },
+  {
+   "name": "bones-1253",
+   "kind": "bones",
+   "seed": 1253,
+   "recMs": 819,
+   "passed": true,
+   "screens": 237,
+   "screensTotal": 237,
+   "rng": 18125,
+   "rngTotal": 18125,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:11"
+   ]
+  },
+  {
+   "name": "bones-1254",
+   "kind": "bones",
+   "seed": 1254,
+   "recMs": 41292,
+   "recordShort": 11,
+   "passed": true,
+   "screens": 173,
+   "screensTotal": 173,
+   "rng": 12200,
+   "rngTotal": 12200,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "bones-1255",
+   "kind": "bones",
+   "seed": 1255,
+   "recMs": 1320,
+   "recordShort": 9,
+   "passed": true,
+   "screens": 197,
+   "screensTotal": 197,
+   "rng": 10314,
+   "rngTotal": 10314,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "deep-1202",
+   "kind": "deep",
+   "seed": 1202,
+   "recMs": 1105,
+   "passed": true,
+   "screens": 201,
+   "screensTotal": 201,
+   "rng": 25588,
+   "rngTotal": 25588,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:20 fakewiz1"
+   ]
+  },
+  {
+   "name": "deep-1203",
+   "kind": "deep",
+   "seed": 1203,
+   "recMs": 3209,
+   "recordShort": 171,
+   "passed": true,
+   "screens": 144,
+   "screensTotal": 144,
+   "rng": 18340,
+   "rngTotal": 18340,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1204",
+   "kind": "deep",
+   "seed": 1204,
+   "recMs": 1321,
+   "recordShort": 129,
+   "passed": true,
+   "screens": 127,
+   "screensTotal": 127,
+   "rng": 12658,
+   "rngTotal": 12658,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:20"
+   ]
+  },
+  {
+   "name": "deep-1205",
+   "kind": "deep",
+   "seed": 1205,
+   "recMs": 864,
+   "passed": true,
+   "screens": 179,
+   "screensTotal": 179,
+   "rng": 22423,
+   "rngTotal": 22423,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:10 bigrm",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1206",
+   "kind": "deep",
+   "seed": 1206,
+   "recMs": 21544,
+   "recordShort": 234,
+   "passed": true,
+   "screens": 90,
+   "screensTotal": 90,
+   "rng": 6053,
+   "rngTotal": 6053,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "deep-1207",
+   "kind": "deep",
+   "seed": 1207,
+   "recMs": 868,
+   "passed": true,
+   "screens": 244,
+   "screensTotal": 244,
+   "rng": 21941,
+   "rngTotal": 21941,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:17"
+   ]
+  },
+  {
+   "name": "deep-1208",
+   "kind": "deep",
+   "seed": 1208,
+   "recMs": 823,
+   "recordShort": 358,
+   "passed": true,
+   "screens": 106,
+   "screensTotal": 106,
+   "rng": 16174,
+   "rngTotal": 16174,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1209",
+   "kind": "deep",
+   "seed": 1209,
+   "recMs": 21385,
+   "recordShort": 103,
+   "passed": true,
+   "screens": 41,
+   "screensTotal": 41,
+   "rng": 2346,
+   "rngTotal": 2346,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1210",
+   "kind": "deep",
+   "seed": 1210,
+   "recMs": 1196,
+   "passed": true,
+   "screens": 479,
+   "screensTotal": 479,
+   "rng": 25082,
+   "rngTotal": 25082,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:10",
+    "The Dungeons of Doom:4",
+    "The Dungeons of Doom:17 rogue",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "deep-1211",
+   "kind": "deep",
+   "seed": 1211,
+   "recMs": 659,
+   "passed": true,
+   "screens": 197,
+   "screensTotal": 197,
+   "rng": 16509,
+   "rngTotal": 16509,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1212",
+   "kind": "deep",
+   "seed": 1212,
+   "recMs": 814,
+   "passed": true,
+   "screens": 271,
+   "screensTotal": 271,
+   "rng": 20780,
+   "rngTotal": 20780,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:19"
+   ]
+  },
+  {
+   "name": "deep-1213",
+   "kind": "deep",
+   "seed": 1213,
+   "recMs": 1029,
+   "passed": true,
+   "screens": 461,
+   "screensTotal": 461,
+   "rng": 37857,
+   "rngTotal": 37857,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:26 castle",
+    "The Dungeons of Doom:19",
+    "The Dungeons of Doom:23 medusa"
+   ]
+  },
+  {
+   "name": "deep-1214",
+   "kind": "deep",
+   "seed": 1214,
+   "recMs": 41939,
+   "recordShort": 419,
+   "passed": true,
+   "screens": 95,
+   "screensTotal": 95,
+   "rng": 7987,
+   "rngTotal": 7987,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:26 medusa"
+   ]
+  },
+  {
+   "name": "deep-1215",
+   "kind": "deep",
+   "seed": 1215,
+   "recMs": 584,
+   "passed": true,
+   "screens": 136,
+   "screensTotal": 136,
+   "rng": 20123,
+   "rngTotal": 20123,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:13",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1216",
+   "kind": "deep",
+   "seed": 1216,
+   "recMs": 1697,
+   "recordShort": 220,
+   "passed": true,
+   "screens": 284,
+   "screensTotal": 284,
+   "rng": 23754,
+   "rngTotal": 23754,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:9",
+    "The Dungeons of Doom:6"
+   ]
+  },
+  {
+   "name": "deep-1217",
+   "kind": "deep",
+   "seed": 1217,
+   "recMs": 629,
+   "passed": true,
+   "screens": 323,
+   "screensTotal": 323,
+   "rng": 30647,
+   "rngTotal": 30647,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:6",
+    "Gehennom:1 valley",
+    "Gehennom:20 sanctum",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "deep-1218",
+   "kind": "deep",
+   "seed": 1218,
+   "recMs": 1556,
+   "recordShort": 254,
+   "passed": true,
+   "screens": 218,
+   "screensTotal": 218,
+   "rng": 23282,
+   "rngTotal": 23282,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:6 oracle"
+   ]
+  },
+  {
+   "name": "deep-1219",
+   "kind": "deep",
+   "seed": 1219,
+   "recMs": 1833,
+   "recordShort": 57,
+   "passed": true,
+   "screens": 378,
+   "screensTotal": 378,
+   "rng": 35520,
+   "rngTotal": 35520,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:14",
+    "The Dungeons of Doom:20",
+    "Gehennom:12 wizard2"
+   ]
+  },
+  {
+   "name": "deep-1220",
+   "kind": "deep",
+   "seed": 1220,
+   "recMs": 1922,
+   "recordShort": 137,
+   "passed": true,
+   "screens": 308,
+   "screensTotal": 308,
+   "rng": 43663,
+   "rngTotal": 43663,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:20 sanctum",
+    "The Dungeons of Doom:5",
+    "The Dungeons of Doom:26 castle"
+   ]
+  },
+  {
+   "name": "deep-1221",
+   "kind": "deep",
+   "seed": 1221,
+   "recMs": 936,
+   "passed": true,
+   "screens": 330,
+   "screensTotal": 330,
+   "rng": 26485,
+   "rngTotal": 26485,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:7",
+    "Gehennom:13 wizard1",
+    "Gehennom:6 juiblex"
+   ]
+  },
+  {
+   "name": "deep-1222",
+   "kind": "deep",
+   "seed": 1222,
+   "recMs": 695,
+   "passed": true,
+   "screens": 189,
+   "screensTotal": 189,
+   "rng": 20183,
+   "rngTotal": 20183,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:25",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1223",
+   "kind": "deep",
+   "seed": 1223,
+   "recMs": 1020,
+   "passed": true,
+   "screens": 492,
+   "screensTotal": 492,
+   "rng": 34515,
+   "rngTotal": 34515,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:10",
+    "Gehennom:17",
+    "The Dungeons of Doom:5 oracle",
+    "The Dungeons of Doom:11"
+   ]
+  },
+  {
+   "name": "deep-1224",
+   "kind": "deep",
+   "seed": 1224,
+   "recMs": 718,
+   "passed": true,
+   "screens": 139,
+   "screensTotal": 139,
+   "rng": 21752,
+   "rngTotal": 21752,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:20 sanctum"
+   ]
+  },
+  {
+   "name": "deep-1225",
+   "kind": "deep",
+   "seed": 1225,
+   "recMs": 21346,
+   "recordShort": 172,
+   "passed": true,
+   "screens": 133,
+   "screensTotal": 133,
+   "rng": 4875,
+   "rngTotal": 4875,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:6"
+   ]
+  },
+  {
+   "name": "deep-1226",
+   "kind": "deep",
+   "seed": 1226,
+   "recMs": 607,
+   "passed": true,
+   "screens": 149,
+   "screensTotal": 149,
+   "rng": 19646,
+   "rngTotal": 19646,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:21"
+   ]
+  },
+  {
+   "name": "deep-1227",
+   "kind": "deep",
+   "seed": 1227,
+   "recMs": 1005,
+   "passed": true,
+   "screens": 419,
+   "screensTotal": 419,
+   "rng": 27169,
+   "rngTotal": 27169,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:7",
+    "The Dungeons of Doom:22"
+   ]
+  },
+  {
+   "name": "deep-1228",
+   "kind": "deep",
+   "seed": 1228,
+   "recMs": 904,
+   "passed": true,
+   "screens": 397,
+   "screensTotal": 397,
+   "rng": 34055,
+   "rngTotal": 34055,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:16",
+    "The Dungeons of Doom:25 medusa",
+    "The Dungeons of Doom:6",
+    "The Dungeons of Doom:15",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1229",
+   "kind": "deep",
+   "seed": 1229,
+   "recMs": 851,
+   "recordShort": 194,
+   "passed": true,
+   "screens": 90,
+   "screensTotal": 90,
+   "rng": 18962,
+   "rngTotal": 18962,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1230",
+   "kind": "deep",
+   "seed": 1230,
+   "recMs": 850,
+   "passed": true,
+   "screens": 378,
+   "screensTotal": 378,
+   "rng": 35813,
+   "rngTotal": 35813,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:4",
+    "The Dungeons of Doom:25 castle"
+   ]
+  },
+  {
+   "name": "deep-1231",
+   "kind": "deep",
+   "seed": 1231,
+   "recMs": 914,
+   "passed": true,
+   "screens": 259,
+   "screensTotal": 259,
+   "rng": 27510,
+   "rngTotal": 27510,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:25 castle"
+   ]
+  },
+  {
+   "name": "deep-1232",
+   "kind": "deep",
+   "seed": 1232,
+   "recMs": 737,
+   "passed": true,
+   "screens": 381,
+   "screensTotal": 381,
+   "rng": 37426,
+   "rngTotal": 37426,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:4",
+    "Gehennom:1 valley",
+    "Gehennom:20 sanctum",
+    "The Dungeons of Doom:13"
+   ]
+  },
+  {
+   "name": "deep-1233",
+   "kind": "deep",
+   "seed": 1233,
+   "recMs": 41158,
+   "recordShort": 323,
+   "passed": true,
+   "screens": 129,
+   "screensTotal": 129,
+   "rng": 5454,
+   "rngTotal": 5454,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:23"
+   ]
+  },
+  {
+   "name": "deep-1234",
+   "kind": "deep",
+   "seed": 1234,
+   "recMs": 802,
+   "passed": true,
+   "screens": 392,
+   "screensTotal": 392,
+   "rng": 25740,
+   "rngTotal": 25740,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:21",
+    "The Dungeons of Doom:10 bigrm"
+   ]
+  },
+  {
+   "name": "deep-1235",
+   "kind": "deep",
+   "seed": 1235,
+   "recMs": 1503,
+   "recordShort": 279,
+   "passed": true,
+   "screens": 163,
+   "screensTotal": 163,
+   "rng": 15427,
+   "rngTotal": 15427,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1236",
+   "kind": "deep",
+   "seed": 1236,
+   "recMs": 899,
+   "passed": true,
+   "screens": 326,
+   "screensTotal": 326,
+   "rng": 28685,
+   "rngTotal": 28685,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:9",
+    "The Dungeons of Doom:20"
+   ]
+  },
+  {
+   "name": "deep-1237",
+   "kind": "deep",
+   "seed": 1237,
+   "recMs": 738,
+   "passed": true,
+   "screens": 412,
+   "screensTotal": 412,
+   "rng": 19758,
+   "rngTotal": 19758,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9",
+    "The Dungeons of Doom:11 bigrm",
+    "The Dungeons of Doom:13",
+    "The Dungeons of Doom:14"
+   ]
+  },
+  {
+   "name": "deep-1238",
+   "kind": "deep",
+   "seed": 1238,
+   "recMs": 751,
+   "recordShort": 231,
+   "passed": true,
+   "screens": 43,
+   "screensTotal": 43,
+   "rng": 2694,
+   "rngTotal": 2694,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1239",
+   "kind": "deep",
+   "seed": 1239,
+   "recMs": 763,
+   "passed": true,
+   "screens": 263,
+   "screensTotal": 263,
+   "rng": 26860,
+   "rngTotal": 26860,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:14",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1240",
+   "kind": "deep",
+   "seed": 1240,
+   "recMs": 40809,
+   "recordShort": 202,
+   "passed": true,
+   "screens": 40,
+   "screensTotal": 40,
+   "rng": 2623,
+   "rngTotal": 2623,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1241",
+   "kind": "deep",
+   "seed": 1241,
+   "recMs": 1406,
+   "recordShort": 55,
+   "passed": true,
+   "screens": 364,
+   "screensTotal": 364,
+   "rng": 15215,
+   "rngTotal": 15215,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:19",
+    "The Dungeons of Doom:14",
+    "The Dungeons of Doom:12"
+   ]
+  },
+  {
+   "name": "deep-1242",
+   "kind": "deep",
+   "seed": 1242,
+   "recMs": 40953,
+   "recordShort": 398,
+   "passed": true,
+   "screens": 38,
+   "screensTotal": 38,
+   "rng": 3024,
+   "rngTotal": 3024,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1243",
+   "kind": "deep",
+   "seed": 1243,
+   "recMs": 518,
+   "passed": true,
+   "screens": 216,
+   "screensTotal": 216,
+   "rng": 28311,
+   "rngTotal": 28311,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:26",
+    "Gehennom:1 valley",
+    "Gehennom:19 fakewiz2"
+   ]
+  },
+  {
+   "name": "deep-1244",
+   "kind": "deep",
+   "seed": 1244,
+   "recMs": 1044,
+   "passed": true,
+   "screens": 530,
+   "screensTotal": 530,
+   "rng": 29283,
+   "rngTotal": 29283,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:5",
+    "Gehennom:20 fakewiz1",
+    "Gehennom:3 asmodeus",
+    "The Dungeons of Doom:5"
+   ]
+  },
+  {
+   "name": "deep-1245",
+   "kind": "deep",
+   "seed": 1245,
+   "recMs": 41032,
+   "recordShort": 407,
+   "passed": true,
+   "screens": 19,
+   "screensTotal": 19,
+   "rng": 2170,
+   "rngTotal": 2170,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1246",
+   "kind": "deep",
+   "seed": 1246,
+   "recMs": 898,
+   "passed": true,
+   "screens": 526,
+   "screensTotal": 526,
+   "rng": 34240,
+   "rngTotal": 34240,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9",
+    "The Dungeons of Doom:15",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:25",
+    "Gehennom:9 baalz"
+   ]
+  },
+  {
+   "name": "deep-1247",
+   "kind": "deep",
+   "seed": 1247,
+   "recMs": 767,
+   "passed": true,
+   "screens": 300,
+   "screensTotal": 300,
+   "rng": 27329,
+   "rngTotal": 27329,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:26",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:24",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "deep-1248",
+   "kind": "deep",
+   "seed": 1248,
+   "recMs": 635,
+   "recordShort": 182,
+   "passed": true,
+   "screens": 40,
+   "screensTotal": 40,
+   "rng": 3083,
+   "rngTotal": 3083,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1249",
+   "kind": "deep",
+   "seed": 1249,
+   "recMs": 948,
+   "passed": true,
+   "screens": 329,
+   "screensTotal": 329,
+   "rng": 27438,
+   "rngTotal": 27438,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8",
+    "The Dungeons of Doom:24",
+    "The Dungeons of Doom:15",
+    "Gehennom:1 valley"
+   ]
+  },
+  {
+   "name": "deep-1250",
+   "kind": "deep",
+   "seed": 1250,
+   "recMs": 1608,
+   "recordShort": 85,
+   "passed": true,
+   "screens": 220,
+   "screensTotal": 220,
+   "rng": 16451,
+   "rngTotal": 16451,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:18",
+    "The Dungeons of Doom:14",
+    "The Dungeons of Doom:21"
+   ]
+  },
+  {
+   "name": "deep-1251",
+   "kind": "deep",
+   "seed": 1251,
+   "recMs": 729,
+   "recordShort": 228,
+   "passed": true,
+   "screens": 42,
+   "screensTotal": 42,
+   "rng": 6024,
+   "rngTotal": 6024,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1252",
+   "kind": "deep",
+   "seed": 1252,
+   "recMs": 22123,
+   "recordShort": 165,
+   "passed": true,
+   "screens": 201,
+   "screensTotal": 201,
+   "rng": 24274,
+   "rngTotal": 24274,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:3 asmodeus"
+   ]
+  },
+  {
+   "name": "deep-1253",
+   "kind": "deep",
+   "seed": 1253,
+   "recMs": 775,
+   "passed": true,
+   "screens": 187,
+   "screensTotal": 187,
+   "rng": 21090,
+   "rngTotal": 21090,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "Gehennom:15 orcus"
+   ]
+  },
+  {
+   "name": "deep-1254",
+   "kind": "deep",
+   "seed": 1254,
+   "recMs": 1463,
+   "recordShort": 116,
+   "passed": true,
+   "screens": 240,
+   "screensTotal": 240,
+   "rng": 16843,
+   "rngTotal": 16843,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:7",
+    "The Dungeons of Doom:26 castle"
+   ]
+  },
+  {
+   "name": "deep-1255",
+   "kind": "deep",
+   "seed": 1255,
+   "recMs": 803,
+   "passed": true,
+   "screens": 311,
+   "screensTotal": 311,
+   "rng": 29516,
+   "rngTotal": 29516,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:3",
+    "Gehennom:1 valley",
+    "The Dungeons of Doom:5",
+    "The Dungeons of Doom:4"
+   ]
+  },
+  {
+   "name": "long-1202",
+   "kind": "long",
+   "seed": 1202,
+   "recMs": 25563,
+   "recordShort": 508,
+   "passed": true,
+   "screens": 1592,
+   "screensTotal": 1592,
+   "rng": 6937,
+   "rngTotal": 6937,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1203",
+   "kind": "long",
+   "seed": 1203,
+   "recMs": 3339,
+   "recordShort": 967,
+   "passed": true,
+   "screens": 1149,
+   "screensTotal": 1149,
+   "rng": 6790,
+   "rngTotal": 6790,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1204",
+   "kind": "long",
+   "seed": 1204,
+   "recMs": 1952,
+   "recordShort": 1648,
+   "passed": true,
+   "screens": 454,
+   "screensTotal": 454,
+   "rng": 3103,
+   "rngTotal": 3103,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1205",
+   "kind": "long",
+   "seed": 1205,
+   "recMs": 24038,
+   "recordShort": 737,
+   "passed": true,
+   "screens": 1298,
+   "screensTotal": 1298,
+   "rng": 5585,
+   "rngTotal": 5585,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1206",
+   "kind": "long",
+   "seed": 1206,
+   "recMs": 23776,
+   "recordShort": 657,
+   "passed": true,
+   "screens": 1392,
+   "screensTotal": 1392,
+   "rng": 12650,
+   "rngTotal": 12650,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1207",
+   "kind": "long",
+   "seed": 1207,
+   "recMs": 41408,
+   "recordShort": 1727,
+   "passed": true,
+   "screens": 317,
+   "screensTotal": 317,
+   "rng": 4038,
+   "rngTotal": 4038,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1208",
+   "kind": "long",
+   "seed": 1208,
+   "recMs": 1333,
+   "recordShort": 804,
+   "passed": true,
+   "screens": 1435,
+   "screensTotal": 1435,
+   "rng": 10598,
+   "rngTotal": 10598,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "long-1209",
+   "kind": "long",
+   "seed": 1209,
+   "recMs": 2124,
+   "recordShort": 241,
+   "passed": true,
+   "screens": 1914,
+   "screensTotal": 1914,
+   "rng": 11635,
+   "rngTotal": 11635,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1210",
+   "kind": "long",
+   "seed": 1210,
+   "recMs": 1466,
+   "passed": true,
+   "screens": 2091,
+   "screensTotal": 2091,
+   "rng": 8829,
+   "rngTotal": 8829,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1211",
+   "kind": "long",
+   "seed": 1211,
+   "recMs": 2109,
+   "recordShort": 555,
+   "passed": true,
+   "screens": 1484,
+   "screensTotal": 1484,
+   "rng": 7701,
+   "rngTotal": 7701,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1212",
+   "kind": "long",
+   "seed": 1212,
+   "recMs": 1539,
+   "recordShort": 572,
+   "passed": true,
+   "screens": 1471,
+   "screensTotal": 1471,
+   "rng": 6573,
+   "rngTotal": 6573,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1213",
+   "kind": "long",
+   "seed": 1213,
+   "recMs": 1206,
+   "recordShort": 1583,
+   "passed": true,
+   "screens": 478,
+   "screensTotal": 478,
+   "rng": 4888,
+   "rngTotal": 4888,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1214",
+   "kind": "long",
+   "seed": 1214,
+   "recMs": 1568,
+   "recordShort": 846,
+   "passed": true,
+   "screens": 1170,
+   "screensTotal": 1170,
+   "rng": 5291,
+   "rngTotal": 5291,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1215",
+   "kind": "long",
+   "seed": 1215,
+   "recMs": 1098,
+   "passed": true,
+   "screens": 2112,
+   "screensTotal": 2112,
+   "rng": 9702,
+   "rngTotal": 9702,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1216",
+   "kind": "long",
+   "seed": 1216,
+   "recMs": 40981,
+   "recordShort": 1973,
+   "passed": true,
+   "screens": 170,
+   "screensTotal": 170,
+   "rng": 3219,
+   "rngTotal": 3219,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1217",
+   "kind": "long",
+   "seed": 1217,
+   "recMs": 1799,
+   "recordShort": 878,
+   "passed": true,
+   "screens": 1169,
+   "screensTotal": 1169,
+   "rng": 5283,
+   "rngTotal": 5283,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1218",
+   "kind": "long",
+   "seed": 1218,
+   "recMs": 1912,
+   "recordShort": 232,
+   "passed": true,
+   "screens": 1851,
+   "screensTotal": 1851,
+   "rng": 11141,
+   "rngTotal": 11141,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1219",
+   "kind": "long",
+   "seed": 1219,
+   "recMs": 1495,
+   "passed": true,
+   "screens": 2118,
+   "screensTotal": 2118,
+   "rng": 9682,
+   "rngTotal": 9682,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1220",
+   "kind": "long",
+   "seed": 1220,
+   "recMs": 2128,
+   "recordShort": 609,
+   "passed": true,
+   "screens": 1456,
+   "screensTotal": 1456,
+   "rng": 6077,
+   "rngTotal": 6077,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1221",
+   "kind": "long",
+   "seed": 1221,
+   "recMs": 1120,
+   "passed": true,
+   "screens": 2096,
+   "screensTotal": 2096,
+   "rng": 11708,
+   "rngTotal": 11708,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1222",
+   "kind": "long",
+   "seed": 1222,
+   "recMs": 1520,
+   "passed": true,
+   "screens": 2031,
+   "screensTotal": 2031,
+   "rng": 8268,
+   "rngTotal": 8268,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1223",
+   "kind": "long",
+   "seed": 1223,
+   "recMs": 22196,
+   "recordShort": 1454,
+   "passed": true,
+   "screens": 659,
+   "screensTotal": 659,
+   "rng": 4665,
+   "rngTotal": 4665,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1224",
+   "kind": "long",
+   "seed": 1224,
+   "recMs": 21893,
+   "recordShort": 1283,
+   "passed": true,
+   "screens": 821,
+   "screensTotal": 821,
+   "rng": 5109,
+   "rngTotal": 5109,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1225",
+   "kind": "long",
+   "seed": 1225,
+   "recMs": 1447,
+   "recordShort": 546,
+   "passed": true,
+   "screens": 1536,
+   "screensTotal": 1536,
+   "rng": 9691,
+   "rngTotal": 9691,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1226",
+   "kind": "long",
+   "seed": 1226,
+   "recMs": 20971,
+   "recordShort": 2011,
+   "passed": true,
+   "screens": 39,
+   "screensTotal": 39,
+   "rng": 2962,
+   "rngTotal": 2962,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1227",
+   "kind": "long",
+   "seed": 1227,
+   "recMs": 24093,
+   "recordShort": 803,
+   "passed": true,
+   "screens": 1333,
+   "screensTotal": 1333,
+   "rng": 8515,
+   "rngTotal": 8515,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1228",
+   "kind": "long",
+   "seed": 1228,
+   "recMs": 22996,
+   "recordShort": 636,
+   "passed": true,
+   "screens": 1469,
+   "screensTotal": 1469,
+   "rng": 7090,
+   "rngTotal": 7090,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1229",
+   "kind": "long",
+   "seed": 1229,
+   "recMs": 1525,
+   "recordShort": 1499,
+   "passed": true,
+   "screens": 669,
+   "screensTotal": 669,
+   "rng": 6335,
+   "rngTotal": 6335,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1230",
+   "kind": "long",
+   "seed": 1230,
+   "recMs": 1161,
+   "passed": true,
+   "screens": 2102,
+   "screensTotal": 2102,
+   "rng": 10583,
+   "rngTotal": 10583,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1231",
+   "kind": "long",
+   "seed": 1231,
+   "recMs": 41896,
+   "recordShort": 1367,
+   "passed": true,
+   "screens": 737,
+   "screensTotal": 737,
+   "rng": 4755,
+   "rngTotal": 4755,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1232",
+   "kind": "long",
+   "seed": 1232,
+   "recMs": 774,
+   "passed": true,
+   "screens": 2073,
+   "screensTotal": 2073,
+   "rng": 7959,
+   "rngTotal": 7959,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1233",
+   "kind": "long",
+   "seed": 1233,
+   "recMs": 1446,
+   "recordShort": 583,
+   "passed": true,
+   "screens": 1507,
+   "screensTotal": 1507,
+   "rng": 6900,
+   "rngTotal": 6900,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1234",
+   "kind": "long",
+   "seed": 1234,
+   "recMs": 1398,
+   "recordShort": 131,
+   "passed": true,
+   "screens": 1929,
+   "screensTotal": 1929,
+   "rng": 9003,
+   "rngTotal": 9003,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1235",
+   "kind": "long",
+   "seed": 1235,
+   "recMs": 1590,
+   "recordShort": 1068,
+   "passed": true,
+   "screens": 1016,
+   "screensTotal": 1016,
+   "rng": 6523,
+   "rngTotal": 6523,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1236",
+   "kind": "long",
+   "seed": 1236,
+   "recMs": 1505,
+   "passed": true,
+   "screens": 2006,
+   "screensTotal": 2006,
+   "rng": 9376,
+   "rngTotal": 9376,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1237",
+   "kind": "long",
+   "seed": 1237,
+   "recMs": 1517,
+   "passed": true,
+   "screens": 2089,
+   "screensTotal": 2089,
+   "rng": 8672,
+   "rngTotal": 8672,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1238",
+   "kind": "long",
+   "seed": 1238,
+   "recMs": 1413,
+   "passed": true,
+   "screens": 2094,
+   "screensTotal": 2094,
+   "rng": 4655,
+   "rngTotal": 4655,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1239",
+   "kind": "long",
+   "seed": 1239,
+   "recMs": 1301,
+   "recordShort": 1589,
+   "passed": true,
+   "screens": 527,
+   "screensTotal": 527,
+   "rng": 5818,
+   "rngTotal": 5818,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1240",
+   "kind": "long",
+   "seed": 1240,
+   "recMs": 1082,
+   "passed": true,
+   "screens": 2117,
+   "screensTotal": 2117,
+   "rng": 6964,
+   "rngTotal": 6964,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1241",
+   "kind": "long",
+   "seed": 1241,
+   "recMs": 1507,
+   "recordShort": 366,
+   "passed": true,
+   "screens": 1658,
+   "screensTotal": 1658,
+   "rng": 7718,
+   "rngTotal": 7718,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1242",
+   "kind": "long",
+   "seed": 1242,
+   "recMs": 1640,
+   "recordShort": 310,
+   "passed": true,
+   "screens": 1767,
+   "screensTotal": 1767,
+   "rng": 10438,
+   "rngTotal": 10438,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1243",
+   "kind": "long",
+   "seed": 1243,
+   "recMs": 22105,
+   "recordShort": 1651,
+   "passed": true,
+   "screens": 488,
+   "screensTotal": 488,
+   "rng": 3860,
+   "rngTotal": 3860,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1244",
+   "kind": "long",
+   "seed": 1244,
+   "recMs": 1220,
+   "passed": true,
+   "screens": 2070,
+   "screensTotal": 2070,
+   "rng": 9693,
+   "rngTotal": 9693,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1245",
+   "kind": "long",
+   "seed": 1245,
+   "recMs": 595,
+   "passed": true,
+   "screens": 2016,
+   "screensTotal": 2016,
+   "rng": 8998,
+   "rngTotal": 8998,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1246",
+   "kind": "long",
+   "seed": 1246,
+   "recMs": 23786,
+   "recordShort": 154,
+   "passed": true,
+   "screens": 1947,
+   "screensTotal": 1947,
+   "rng": 7328,
+   "rngTotal": 7328,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1247",
+   "kind": "long",
+   "seed": 1247,
+   "recMs": 3663,
+   "recordShort": 78,
+   "passed": true,
+   "screens": 2088,
+   "screensTotal": 2088,
+   "rng": 12239,
+   "rngTotal": 12239,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1248",
+   "kind": "long",
+   "seed": 1248,
+   "recMs": 1059,
+   "passed": true,
+   "screens": 2049,
+   "screensTotal": 2049,
+   "rng": 8488,
+   "rngTotal": 8488,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1249",
+   "kind": "long",
+   "seed": 1249,
+   "recMs": 3398,
+   "recordShort": 190,
+   "passed": true,
+   "screens": 1899,
+   "screensTotal": 1899,
+   "rng": 4169,
+   "rngTotal": 4169,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1250",
+   "kind": "long",
+   "seed": 1250,
+   "recMs": 1749,
+   "passed": true,
+   "screens": 2041,
+   "screensTotal": 2041,
+   "rng": 7014,
+   "rngTotal": 7014,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1251",
+   "kind": "long",
+   "seed": 1251,
+   "recMs": 1487,
+   "recordShort": 1220,
+   "passed": true,
+   "screens": 917,
+   "screensTotal": 917,
+   "rng": 4520,
+   "rngTotal": 4520,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1252",
+   "kind": "long",
+   "seed": 1252,
+   "recMs": 1320,
+   "recordShort": 864,
+   "passed": true,
+   "screens": 1272,
+   "screensTotal": 1272,
+   "rng": 7188,
+   "rngTotal": 7188,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1253",
+   "kind": "long",
+   "seed": 1253,
+   "recMs": 2662,
+   "recordShort": 647,
+   "passed": true,
+   "screens": 1429,
+   "screensTotal": 1429,
+   "rng": 7676,
+   "rngTotal": 7676,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1254",
+   "kind": "long",
+   "seed": 1254,
+   "recMs": 1300,
+   "passed": true,
+   "screens": 2076,
+   "screensTotal": 2076,
+   "rng": 7334,
+   "rngTotal": 7334,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "long-1255",
+   "kind": "long",
+   "seed": 1255,
+   "recMs": 1514,
+   "passed": true,
+   "screens": 2047,
+   "screensTotal": 2047,
+   "rng": 9356,
+   "rngTotal": 9356,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1202",
+   "kind": "longopts",
+   "seed": 1202,
+   "recMs": 1529,
+   "passed": true,
+   "screens": 1881,
+   "screensTotal": 1881,
+   "rng": 9997,
+   "rngTotal": 9997,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1203",
+   "kind": "longopts",
+   "seed": 1203,
+   "recMs": 2077,
+   "passed": true,
+   "screens": 1693,
+   "screensTotal": 1693,
+   "rng": 6865,
+   "rngTotal": 6865,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1204",
+   "kind": "longopts",
+   "seed": 1204,
+   "recMs": 2781,
+   "recordShort": 1337,
+   "passed": true,
+   "screens": 950,
+   "screensTotal": 950,
+   "rng": 6173,
+   "rngTotal": 6173,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1205",
+   "kind": "longopts",
+   "seed": 1205,
+   "recMs": 22021,
+   "recordShort": 2266,
+   "passed": true,
+   "screens": 535,
+   "screensTotal": 535,
+   "rng": 3390,
+   "rngTotal": 3390,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1206",
+   "kind": "longopts",
+   "seed": 1206,
+   "recMs": 1786,
+   "recordShort": 2168,
+   "passed": true,
+   "screens": 791,
+   "screensTotal": 791,
+   "rng": 5133,
+   "rngTotal": 5133,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1207",
+   "kind": "longopts",
+   "seed": 1207,
+   "recMs": 21751,
+   "recordShort": 2301,
+   "passed": true,
+   "screens": 335,
+   "screensTotal": 335,
+   "rng": 5796,
+   "rngTotal": 5796,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1208",
+   "kind": "longopts",
+   "seed": 1208,
+   "recMs": 1392,
+   "passed": true,
+   "screens": 1887,
+   "screensTotal": 1887,
+   "rng": 11431,
+   "rngTotal": 11431,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "longopts-1209",
+   "kind": "longopts",
+   "seed": 1209,
+   "recMs": 1933,
+   "recordShort": 2016,
+   "passed": true,
+   "screens": 766,
+   "screensTotal": 766,
+   "rng": 8146,
+   "rngTotal": 8146,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1210",
+   "kind": "longopts",
+   "seed": 1210,
+   "recMs": 2124,
+   "recordShort": 1678,
+   "passed": true,
+   "screens": 1047,
+   "screensTotal": 1047,
+   "rng": 5695,
+   "rngTotal": 5695,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1211",
+   "kind": "longopts",
+   "seed": 1211,
+   "recMs": 1055,
+   "passed": true,
+   "screens": 2345,
+   "screensTotal": 2345,
+   "rng": 6617,
+   "rngTotal": 6617,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1212",
+   "kind": "longopts",
+   "seed": 1212,
+   "recMs": 3131,
+   "recordShort": 408,
+   "passed": true,
+   "screens": 2094,
+   "screensTotal": 2094,
+   "rng": 8603,
+   "rngTotal": 8603,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1213",
+   "kind": "longopts",
+   "seed": 1213,
+   "recMs": 1298,
+   "passed": true,
+   "screens": 2641,
+   "screensTotal": 2641,
+   "rng": 10963,
+   "rngTotal": 10963,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1214",
+   "kind": "longopts",
+   "seed": 1214,
+   "recMs": 23385,
+   "recordShort": 847,
+   "passed": true,
+   "screens": 1078,
+   "screensTotal": 1078,
+   "rng": 8269,
+   "rngTotal": 8269,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1215",
+   "kind": "longopts",
+   "seed": 1215,
+   "recMs": 1568,
+   "passed": true,
+   "screens": 1762,
+   "screensTotal": 1762,
+   "rng": 3663,
+   "rngTotal": 3663,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1216",
+   "kind": "longopts",
+   "seed": 1216,
+   "recMs": 952,
+   "passed": true,
+   "screens": 2649,
+   "screensTotal": 2649,
+   "rng": 8086,
+   "rngTotal": 8086,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1217",
+   "kind": "longopts",
+   "seed": 1217,
+   "recMs": 2158,
+   "recordShort": 1177,
+   "passed": true,
+   "screens": 1715,
+   "screensTotal": 1715,
+   "rng": 5844,
+   "rngTotal": 5844,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1218",
+   "kind": "longopts",
+   "seed": 1218,
+   "recMs": 1697,
+   "passed": true,
+   "screens": 2848,
+   "screensTotal": 2848,
+   "rng": 4363,
+   "rngTotal": 4363,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1219",
+   "kind": "longopts",
+   "seed": 1219,
+   "recMs": 2885,
+   "recordShort": 1046,
+   "passed": true,
+   "screens": 1682,
+   "screensTotal": 1682,
+   "rng": 14065,
+   "rngTotal": 14065,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1220",
+   "kind": "longopts",
+   "seed": 1220,
+   "recMs": 24250,
+   "recordShort": 1003,
+   "passed": true,
+   "screens": 1789,
+   "screensTotal": 1789,
+   "rng": 9840,
+   "rngTotal": 9840,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1221",
+   "kind": "longopts",
+   "seed": 1221,
+   "recMs": 2287,
+   "passed": true,
+   "screens": 2968,
+   "screensTotal": 2968,
+   "rng": 12489,
+   "rngTotal": 12489,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1222",
+   "kind": "longopts",
+   "seed": 1222,
+   "recMs": 2157,
+   "recordShort": 1157,
+   "passed": true,
+   "screens": 1110,
+   "screensTotal": 1110,
+   "rng": 3758,
+   "rngTotal": 3758,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1223",
+   "kind": "longopts",
+   "seed": 1223,
+   "recMs": 724,
+   "passed": true,
+   "screens": 1855,
+   "screensTotal": 1855,
+   "rng": 7657,
+   "rngTotal": 7657,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1224",
+   "kind": "longopts",
+   "seed": 1224,
+   "recMs": 727,
+   "passed": true,
+   "screens": 1905,
+   "screensTotal": 1905,
+   "rng": 12054,
+   "rngTotal": 12054,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1225",
+   "kind": "longopts",
+   "seed": 1225,
+   "recMs": 1069,
+   "recordShort": 1334,
+   "passed": true,
+   "screens": 1038,
+   "screensTotal": 1038,
+   "rng": 3317,
+   "rngTotal": 3317,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1226",
+   "kind": "longopts",
+   "seed": 1226,
+   "recMs": 689,
+   "passed": true,
+   "screens": 1863,
+   "screensTotal": 1863,
+   "rng": 5618,
+   "rngTotal": 5618,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1227",
+   "kind": "longopts",
+   "seed": 1227,
+   "recMs": 2437,
+   "recordShort": 939,
+   "passed": true,
+   "screens": 1420,
+   "screensTotal": 1420,
+   "rng": 9693,
+   "rngTotal": 9693,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1228",
+   "kind": "longopts",
+   "seed": 1228,
+   "recMs": 807,
+   "passed": true,
+   "screens": 2567,
+   "screensTotal": 2567,
+   "rng": 4856,
+   "rngTotal": 4856,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "longopts-1229",
+   "kind": "longopts",
+   "seed": 1229,
+   "recMs": 1733,
+   "recordShort": 318,
+   "passed": true,
+   "screens": 1450,
+   "screensTotal": 1450,
+   "rng": 6880,
+   "rngTotal": 6880,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1230",
+   "kind": "longopts",
+   "seed": 1230,
+   "recMs": 1319,
+   "passed": true,
+   "screens": 1523,
+   "screensTotal": 1523,
+   "rng": 4186,
+   "rngTotal": 4186,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "longopts-1231",
+   "kind": "longopts",
+   "seed": 1231,
+   "recMs": 21566,
+   "recordShort": 2678,
+   "passed": true,
+   "screens": 294,
+   "screensTotal": 294,
+   "rng": 4261,
+   "rngTotal": 4261,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1232",
+   "kind": "longopts",
+   "seed": 1232,
+   "recMs": 1425,
+   "passed": true,
+   "screens": 2824,
+   "screensTotal": 2824,
+   "rng": 10031,
+   "rngTotal": 10031,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "longopts-1233",
+   "kind": "longopts",
+   "seed": 1233,
+   "recMs": 1545,
+   "passed": true,
+   "screens": 2548,
+   "screensTotal": 2548,
+   "rng": 15582,
+   "rngTotal": 15582,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1234",
+   "kind": "longopts",
+   "seed": 1234,
+   "recMs": 1400,
+   "passed": true,
+   "screens": 1954,
+   "screensTotal": 1954,
+   "rng": 5674,
+   "rngTotal": 5674,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1235",
+   "kind": "longopts",
+   "seed": 1235,
+   "recMs": 1821,
+   "passed": true,
+   "screens": 2544,
+   "screensTotal": 2544,
+   "rng": 10909,
+   "rngTotal": 10909,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1236",
+   "kind": "longopts",
+   "seed": 1236,
+   "recMs": 42203,
+   "recordShort": 2377,
+   "passed": true,
+   "screens": 433,
+   "screensTotal": 433,
+   "rng": 3170,
+   "rngTotal": 3170,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "longopts-1237",
+   "kind": "longopts",
+   "seed": 1237,
+   "recMs": 2854,
+   "recordShort": 774,
+   "passed": true,
+   "screens": 2086,
+   "screensTotal": 2086,
+   "rng": 5076,
+   "rngTotal": 5076,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1238",
+   "kind": "longopts",
+   "seed": 1238,
+   "recMs": 1680,
+   "passed": true,
+   "screens": 2074,
+   "screensTotal": 2074,
+   "rng": 9489,
+   "rngTotal": 9489,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1239",
+   "kind": "longopts",
+   "seed": 1239,
+   "recMs": 978,
+   "passed": true,
+   "screens": 1610,
+   "screensTotal": 1610,
+   "rng": 7032,
+   "rngTotal": 7032,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1240",
+   "kind": "longopts",
+   "seed": 1240,
+   "recMs": 1004,
+   "passed": true,
+   "screens": 1943,
+   "screensTotal": 1943,
+   "rng": 11196,
+   "rngTotal": 11196,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1241",
+   "kind": "longopts",
+   "seed": 1241,
+   "recMs": 1322,
+   "recordShort": 195,
+   "passed": true,
+   "screens": 1509,
+   "screensTotal": 1509,
+   "rng": 5884,
+   "rngTotal": 5884,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1242",
+   "kind": "longopts",
+   "seed": 1242,
+   "recMs": 21622,
+   "recordShort": 1200,
+   "passed": true,
+   "screens": 429,
+   "screensTotal": 429,
+   "rng": 4623,
+   "rngTotal": 4623,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1243",
+   "kind": "longopts",
+   "seed": 1243,
+   "recMs": 1467,
+   "recordShort": 1869,
+   "passed": true,
+   "screens": 674,
+   "screensTotal": 674,
+   "rng": 5073,
+   "rngTotal": 5073,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1244",
+   "kind": "longopts",
+   "seed": 1244,
+   "recMs": 21366,
+   "recordShort": 1616,
+   "passed": true,
+   "screens": 291,
+   "screensTotal": 291,
+   "rng": 3280,
+   "rngTotal": 3280,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1245",
+   "kind": "longopts",
+   "seed": 1245,
+   "recMs": 1329,
+   "passed": true,
+   "screens": 2718,
+   "screensTotal": 2718,
+   "rng": 12353,
+   "rngTotal": 12353,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1246",
+   "kind": "longopts",
+   "seed": 1246,
+   "recMs": 779,
+   "recordShort": 2279,
+   "passed": true,
+   "screens": 44,
+   "screensTotal": 44,
+   "rng": 2789,
+   "rngTotal": 2789,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1247",
+   "kind": "longopts",
+   "seed": 1247,
+   "recMs": 23882,
+   "recordShort": 605,
+   "passed": true,
+   "screens": 1346,
+   "screensTotal": 1346,
+   "rng": 7192,
+   "rngTotal": 7192,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1248",
+   "kind": "longopts",
+   "seed": 1248,
+   "recMs": 1307,
+   "recordShort": 2544,
+   "passed": true,
+   "screens": 285,
+   "screensTotal": 285,
+   "rng": 3015,
+   "rngTotal": 3015,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1249",
+   "kind": "longopts",
+   "seed": 1249,
+   "recMs": 2598,
+   "recordShort": 702,
+   "passed": true,
+   "screens": 1143,
+   "screensTotal": 1143,
+   "rng": 7743,
+   "rngTotal": 7743,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1250",
+   "kind": "longopts",
+   "seed": 1250,
+   "recMs": 21453,
+   "recordShort": 2045,
+   "passed": true,
+   "screens": 106,
+   "screensTotal": 106,
+   "rng": 2907,
+   "rngTotal": 2907,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1251",
+   "kind": "longopts",
+   "seed": 1251,
+   "recMs": 22672,
+   "recordShort": 1218,
+   "passed": true,
+   "screens": 756,
+   "screensTotal": 756,
+   "rng": 6625,
+   "rngTotal": 6625,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1252",
+   "kind": "longopts",
+   "seed": 1252,
+   "recMs": 1970,
+   "recordShort": 912,
+   "passed": true,
+   "screens": 1391,
+   "screensTotal": 1391,
+   "rng": 5887,
+   "rngTotal": 5887,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1253",
+   "kind": "longopts",
+   "seed": 1253,
+   "recMs": 1736,
+   "passed": true,
+   "screens": 2185,
+   "screensTotal": 2185,
+   "rng": 3919,
+   "rngTotal": 3919,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1254",
+   "kind": "longopts",
+   "seed": 1254,
+   "recMs": 2793,
+   "recordShort": 380,
+   "passed": true,
+   "screens": 2057,
+   "screensTotal": 2057,
+   "rng": 4745,
+   "rngTotal": 4745,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "longopts-1255",
+   "kind": "longopts",
+   "seed": 1255,
+   "recMs": 1876,
+   "recordShort": 2126,
+   "passed": true,
+   "screens": 752,
+   "screensTotal": 752,
+   "rng": 4142,
+   "rngTotal": 4142,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1202",
+   "kind": "meta",
+   "seed": 1202,
+   "recMs": 690,
+   "passed": true,
+   "screens": 360,
+   "screensTotal": 360,
+   "rng": 3234,
+   "rngTotal": 3234,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1203",
+   "kind": "meta",
+   "seed": 1203,
+   "recMs": 1261,
+   "passed": true,
+   "screens": 676,
+   "screensTotal": 676,
+   "rng": 4897,
+   "rngTotal": 4897,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1204",
+   "kind": "meta",
+   "seed": 1204,
+   "recMs": 1399,
+   "passed": true,
+   "screens": 615,
+   "screensTotal": 615,
+   "rng": 4047,
+   "rngTotal": 4047,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1205",
+   "kind": "meta",
+   "seed": 1205,
+   "recMs": 812,
+   "passed": true,
+   "screens": 710,
+   "screensTotal": 710,
+   "rng": 4749,
+   "rngTotal": 4749,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1206",
+   "kind": "meta",
+   "seed": 1206,
+   "recMs": 762,
+   "passed": true,
+   "screens": 446,
+   "screensTotal": 446,
+   "rng": 4725,
+   "rngTotal": 4725,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1207",
+   "kind": "meta",
+   "seed": 1207,
+   "recMs": 699,
+   "passed": true,
+   "screens": 494,
+   "screensTotal": 494,
+   "rng": 3580,
+   "rngTotal": 3580,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1208",
+   "kind": "meta",
+   "seed": 1208,
+   "recMs": 827,
+   "passed": true,
+   "screens": 586,
+   "screensTotal": 586,
+   "rng": 4593,
+   "rngTotal": 4593,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1209",
+   "kind": "meta",
+   "seed": 1209,
+   "recMs": 1031,
+   "passed": true,
+   "screens": 651,
+   "screensTotal": 651,
+   "rng": 5003,
+   "rngTotal": 5003,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1210",
+   "kind": "meta",
+   "seed": 1210,
+   "recMs": 876,
+   "passed": true,
+   "screens": 625,
+   "screensTotal": 625,
+   "rng": 6213,
+   "rngTotal": 6213,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1211",
+   "kind": "meta",
+   "seed": 1211,
+   "recMs": 643,
+   "passed": true,
+   "screens": 601,
+   "screensTotal": 601,
+   "rng": 4627,
+   "rngTotal": 4627,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1212",
+   "kind": "meta",
+   "seed": 1212,
+   "recMs": 707,
+   "passed": true,
+   "screens": 737,
+   "screensTotal": 737,
+   "rng": 5071,
+   "rngTotal": 5071,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1213",
+   "kind": "meta",
+   "seed": 1213,
+   "recMs": 618,
+   "passed": true,
+   "screens": 672,
+   "screensTotal": 672,
+   "rng": 6092,
+   "rngTotal": 6092,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1214",
+   "kind": "meta",
+   "seed": 1214,
+   "recMs": 676,
+   "passed": true,
+   "screens": 620,
+   "screensTotal": 620,
+   "rng": 2763,
+   "rngTotal": 2763,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1215",
+   "kind": "meta",
+   "seed": 1215,
+   "recMs": 611,
+   "passed": true,
+   "screens": 322,
+   "screensTotal": 322,
+   "rng": 2752,
+   "rngTotal": 2752,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1216",
+   "kind": "meta",
+   "seed": 1216,
+   "recMs": 367,
+   "passed": true,
+   "screens": 351,
+   "screensTotal": 351,
+   "rng": 3700,
+   "rngTotal": 3700,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1217",
+   "kind": "meta",
+   "seed": 1217,
+   "recMs": 631,
+   "passed": true,
+   "screens": 442,
+   "screensTotal": 442,
+   "rng": 3920,
+   "rngTotal": 3920,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1218",
+   "kind": "meta",
+   "seed": 1218,
+   "recMs": 685,
+   "passed": true,
+   "screens": 534,
+   "screensTotal": 534,
+   "rng": 4233,
+   "rngTotal": 4233,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1219",
+   "kind": "meta",
+   "seed": 1219,
+   "recMs": 733,
+   "passed": true,
+   "screens": 510,
+   "screensTotal": 510,
+   "rng": 2662,
+   "rngTotal": 2662,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1220",
+   "kind": "meta",
+   "seed": 1220,
+   "recMs": 605,
+   "passed": true,
+   "screens": 373,
+   "screensTotal": 373,
+   "rng": 3058,
+   "rngTotal": 3058,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1221",
+   "kind": "meta",
+   "seed": 1221,
+   "recMs": 745,
+   "passed": true,
+   "screens": 506,
+   "screensTotal": 506,
+   "rng": 5029,
+   "rngTotal": 5029,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1222",
+   "kind": "meta",
+   "seed": 1222,
+   "recMs": 625,
+   "passed": true,
+   "screens": 415,
+   "screensTotal": 415,
+   "rng": 3181,
+   "rngTotal": 3181,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1223",
+   "kind": "meta",
+   "seed": 1223,
+   "recMs": 570,
+   "passed": true,
+   "screens": 773,
+   "screensTotal": 773,
+   "rng": 3207,
+   "rngTotal": 3207,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1224",
+   "kind": "meta",
+   "seed": 1224,
+   "recMs": 545,
+   "passed": true,
+   "screens": 365,
+   "screensTotal": 365,
+   "rng": 3230,
+   "rngTotal": 3230,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1225",
+   "kind": "meta",
+   "seed": 1225,
+   "recMs": 485,
+   "passed": true,
+   "screens": 741,
+   "screensTotal": 741,
+   "rng": 5404,
+   "rngTotal": 5404,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1226",
+   "kind": "meta",
+   "seed": 1226,
+   "recMs": 410,
+   "passed": true,
+   "screens": 774,
+   "screensTotal": 774,
+   "rng": 3786,
+   "rngTotal": 3786,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1227",
+   "kind": "meta",
+   "seed": 1227,
+   "recMs": 834,
+   "passed": true,
+   "screens": 556,
+   "screensTotal": 556,
+   "rng": 4011,
+   "rngTotal": 4011,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1228",
+   "kind": "meta",
+   "seed": 1228,
+   "recMs": 419,
+   "passed": true,
+   "screens": 338,
+   "screensTotal": 338,
+   "rng": 5943,
+   "rngTotal": 5943,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1229",
+   "kind": "meta",
+   "seed": 1229,
+   "recMs": 813,
+   "passed": true,
+   "screens": 623,
+   "screensTotal": 623,
+   "rng": 8771,
+   "rngTotal": 8771,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1230",
+   "kind": "meta",
+   "seed": 1230,
+   "recMs": 867,
+   "passed": true,
+   "screens": 568,
+   "screensTotal": 568,
+   "rng": 5775,
+   "rngTotal": 5775,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1231",
+   "kind": "meta",
+   "seed": 1231,
+   "recMs": 580,
+   "passed": true,
+   "screens": 581,
+   "screensTotal": 581,
+   "rng": 4848,
+   "rngTotal": 4848,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1232",
+   "kind": "meta",
+   "seed": 1232,
+   "recMs": 663,
+   "passed": true,
+   "screens": 390,
+   "screensTotal": 390,
+   "rng": 3296,
+   "rngTotal": 3296,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1233",
+   "kind": "meta",
+   "seed": 1233,
+   "recMs": 687,
+   "passed": true,
+   "screens": 653,
+   "screensTotal": 653,
+   "rng": 4769,
+   "rngTotal": 4769,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1234",
+   "kind": "meta",
+   "seed": 1234,
+   "recMs": 833,
+   "passed": true,
+   "screens": 557,
+   "screensTotal": 557,
+   "rng": 6690,
+   "rngTotal": 6690,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1235",
+   "kind": "meta",
+   "seed": 1235,
+   "recMs": 761,
+   "passed": true,
+   "screens": 520,
+   "screensTotal": 520,
+   "rng": 4832,
+   "rngTotal": 4832,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1236",
+   "kind": "meta",
+   "seed": 1236,
+   "recMs": 713,
+   "passed": true,
+   "screens": 462,
+   "screensTotal": 462,
+   "rng": 2650,
+   "rngTotal": 2650,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1237",
+   "kind": "meta",
+   "seed": 1237,
+   "recMs": 818,
+   "passed": true,
+   "screens": 419,
+   "screensTotal": 419,
+   "rng": 6093,
+   "rngTotal": 6093,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1238",
+   "kind": "meta",
+   "seed": 1238,
+   "recMs": 845,
+   "passed": true,
+   "screens": 643,
+   "screensTotal": 643,
+   "rng": 5181,
+   "rngTotal": 5181,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1239",
+   "kind": "meta",
+   "seed": 1239,
+   "recMs": 482,
+   "passed": true,
+   "screens": 386,
+   "screensTotal": 386,
+   "rng": 3687,
+   "rngTotal": 3687,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1240",
+   "kind": "meta",
+   "seed": 1240,
+   "recMs": 590,
+   "passed": true,
+   "screens": 544,
+   "screensTotal": 544,
+   "rng": 4582,
+   "rngTotal": 4582,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1241",
+   "kind": "meta",
+   "seed": 1241,
+   "recMs": 556,
+   "passed": true,
+   "screens": 766,
+   "screensTotal": 766,
+   "rng": 4435,
+   "rngTotal": 4435,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1242",
+   "kind": "meta",
+   "seed": 1242,
+   "recMs": 458,
+   "passed": true,
+   "screens": 528,
+   "screensTotal": 528,
+   "rng": 4428,
+   "rngTotal": 4428,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1243",
+   "kind": "meta",
+   "seed": 1243,
+   "recMs": 554,
+   "passed": true,
+   "screens": 415,
+   "screensTotal": 415,
+   "rng": 5592,
+   "rngTotal": 5592,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1244",
+   "kind": "meta",
+   "seed": 1244,
+   "recMs": 716,
+   "passed": true,
+   "screens": 322,
+   "screensTotal": 322,
+   "rng": 4055,
+   "rngTotal": 4055,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1245",
+   "kind": "meta",
+   "seed": 1245,
+   "recMs": 380,
+   "passed": true,
+   "screens": 498,
+   "screensTotal": 498,
+   "rng": 4458,
+   "rngTotal": 4458,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1246",
+   "kind": "meta",
+   "seed": 1246,
+   "recMs": 821,
+   "passed": true,
+   "screens": 512,
+   "screensTotal": 512,
+   "rng": 4642,
+   "rngTotal": 4642,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1247",
+   "kind": "meta",
+   "seed": 1247,
+   "recMs": 838,
+   "passed": true,
+   "screens": 541,
+   "screensTotal": 541,
+   "rng": 4869,
+   "rngTotal": 4869,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1248",
+   "kind": "meta",
+   "seed": 1248,
+   "recMs": 658,
+   "passed": true,
+   "screens": 527,
+   "screensTotal": 527,
+   "rng": 6013,
+   "rngTotal": 6013,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1249",
+   "kind": "meta",
+   "seed": 1249,
+   "recMs": 925,
+   "passed": true,
+   "screens": 484,
+   "screensTotal": 484,
+   "rng": 3508,
+   "rngTotal": 3508,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1250",
+   "kind": "meta",
+   "seed": 1250,
+   "recMs": 1019,
+   "passed": true,
+   "screens": 635,
+   "screensTotal": 635,
+   "rng": 4988,
+   "rngTotal": 4988,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1251",
+   "kind": "meta",
+   "seed": 1251,
+   "recMs": 631,
+   "passed": true,
+   "screens": 560,
+   "screensTotal": 560,
+   "rng": 3575,
+   "rngTotal": 3575,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1252",
+   "kind": "meta",
+   "seed": 1252,
+   "recMs": 469,
+   "passed": true,
+   "screens": 590,
+   "screensTotal": 590,
+   "rng": 5187,
+   "rngTotal": 5187,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1253",
+   "kind": "meta",
+   "seed": 1253,
+   "recMs": 920,
+   "passed": true,
+   "screens": 469,
+   "screensTotal": 469,
+   "rng": 4929,
+   "rngTotal": 4929,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1254",
+   "kind": "meta",
+   "seed": 1254,
+   "recMs": 646,
+   "passed": true,
+   "screens": 369,
+   "screensTotal": 369,
+   "rng": 3929,
+   "rngTotal": 3929,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "meta-1255",
+   "kind": "meta",
+   "seed": 1255,
+   "recMs": 1024,
+   "passed": true,
+   "screens": 798,
+   "screensTotal": 798,
+   "rng": 7160,
+   "rngTotal": 7160,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1202",
+   "kind": "opts",
+   "seed": 1202,
+   "recMs": 551,
+   "passed": true,
+   "screens": 80,
+   "screensTotal": 80,
+   "rng": 2985,
+   "rngTotal": 2985,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "opts-1203",
+   "kind": "opts",
+   "seed": 1203,
+   "recMs": 673,
+   "passed": true,
+   "screens": 231,
+   "screensTotal": 231,
+   "rng": 3596,
+   "rngTotal": 3596,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1204",
+   "kind": "opts",
+   "seed": 1204,
+   "recMs": 735,
+   "passed": true,
+   "screens": 232,
+   "screensTotal": 232,
+   "rng": 3278,
+   "rngTotal": 3278,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1205",
+   "kind": "opts",
+   "seed": 1205,
+   "recMs": 647,
+   "passed": true,
+   "screens": 83,
+   "screensTotal": 83,
+   "rng": 2735,
+   "rngTotal": 2735,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1206",
+   "kind": "opts",
+   "seed": 1206,
+   "recMs": 357,
+   "passed": true,
+   "screens": 86,
+   "screensTotal": 86,
+   "rng": 3327,
+   "rngTotal": 3327,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1207",
+   "kind": "opts",
+   "seed": 1207,
+   "recMs": 540,
+   "passed": true,
+   "screens": 123,
+   "screensTotal": 123,
+   "rng": 2884,
+   "rngTotal": 2884,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1208",
+   "kind": "opts",
+   "seed": 1208,
+   "recMs": 557,
+   "passed": true,
+   "screens": 220,
+   "screensTotal": 220,
+   "rng": 2901,
+   "rngTotal": 2901,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "opts-1209",
+   "kind": "opts",
+   "seed": 1209,
+   "recMs": 469,
+   "passed": true,
+   "screens": 138,
+   "screensTotal": 138,
+   "rng": 2436,
+   "rngTotal": 2436,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1210",
+   "kind": "opts",
+   "seed": 1210,
+   "recMs": 404,
+   "passed": true,
+   "screens": 69,
+   "screensTotal": 69,
+   "rng": 2632,
+   "rngTotal": 2632,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1211",
+   "kind": "opts",
+   "seed": 1211,
+   "recMs": 499,
+   "passed": true,
+   "screens": 160,
+   "screensTotal": 160,
+   "rng": 3323,
+   "rngTotal": 3323,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1212",
+   "kind": "opts",
+   "seed": 1212,
+   "recMs": 525,
+   "passed": true,
+   "screens": 245,
+   "screensTotal": 245,
+   "rng": 2838,
+   "rngTotal": 2838,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1213",
+   "kind": "opts",
+   "seed": 1213,
+   "recMs": 480,
+   "passed": true,
+   "screens": 135,
+   "screensTotal": 135,
+   "rng": 2987,
+   "rngTotal": 2987,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1214",
+   "kind": "opts",
+   "seed": 1214,
+   "recMs": 415,
+   "passed": true,
+   "screens": 173,
+   "screensTotal": 173,
+   "rng": 2969,
+   "rngTotal": 2969,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1215",
+   "kind": "opts",
+   "seed": 1215,
+   "recMs": 358,
+   "passed": true,
+   "screens": 89,
+   "screensTotal": 89,
+   "rng": 2031,
+   "rngTotal": 2031,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1216",
+   "kind": "opts",
+   "seed": 1216,
+   "recMs": 547,
+   "passed": true,
+   "screens": 173,
+   "screensTotal": 173,
+   "rng": 2713,
+   "rngTotal": 2713,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1217",
+   "kind": "opts",
+   "seed": 1217,
+   "recMs": 342,
+   "passed": true,
+   "screens": 163,
+   "screensTotal": 163,
+   "rng": 2467,
+   "rngTotal": 2467,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1218",
+   "kind": "opts",
+   "seed": 1218,
+   "recMs": 674,
+   "passed": true,
+   "screens": 222,
+   "screensTotal": 222,
+   "rng": 7035,
+   "rngTotal": 7035,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1219",
+   "kind": "opts",
+   "seed": 1219,
+   "recMs": 606,
+   "passed": true,
+   "screens": 213,
+   "screensTotal": 213,
+   "rng": 7701,
+   "rngTotal": 7701,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1220",
+   "kind": "opts",
+   "seed": 1220,
+   "recMs": 582,
+   "passed": true,
+   "screens": 138,
+   "screensTotal": 138,
+   "rng": 2928,
+   "rngTotal": 2928,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1221",
+   "kind": "opts",
+   "seed": 1221,
+   "recMs": 416,
+   "passed": true,
+   "screens": 159,
+   "screensTotal": 159,
+   "rng": 2729,
+   "rngTotal": 2729,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1222",
+   "kind": "opts",
+   "seed": 1222,
+   "recMs": 465,
+   "passed": true,
+   "screens": 153,
+   "screensTotal": 153,
+   "rng": 2936,
+   "rngTotal": 2936,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1223",
+   "kind": "opts",
+   "seed": 1223,
+   "recMs": 405,
+   "passed": true,
+   "screens": 74,
+   "screensTotal": 74,
+   "rng": 0,
+   "rngTotal": 0,
+   "levels": []
+  },
+  {
+   "name": "opts-1224",
+   "kind": "opts",
+   "seed": 1224,
+   "recMs": 358,
+   "passed": true,
+   "screens": 109,
+   "screensTotal": 109,
+   "rng": 2514,
+   "rngTotal": 2514,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1225",
+   "kind": "opts",
+   "seed": 1225,
+   "recMs": 504,
+   "passed": true,
+   "screens": 171,
+   "screensTotal": 171,
+   "rng": 2868,
+   "rngTotal": 2868,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1226",
+   "kind": "opts",
+   "seed": 1226,
+   "recMs": 317,
+   "passed": true,
+   "screens": 67,
+   "screensTotal": 67,
+   "rng": 3153,
+   "rngTotal": 3153,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1227",
+   "kind": "opts",
+   "seed": 1227,
+   "recMs": 327,
+   "passed": true,
+   "screens": 68,
+   "screensTotal": 68,
+   "rng": 2775,
+   "rngTotal": 2775,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1228",
+   "kind": "opts",
+   "seed": 1228,
+   "recMs": 547,
+   "passed": true,
+   "screens": 245,
+   "screensTotal": 245,
+   "rng": 2864,
+   "rngTotal": 2864,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1229",
+   "kind": "opts",
+   "seed": 1229,
+   "recMs": 301,
+   "passed": true,
+   "screens": 96,
+   "screensTotal": 96,
+   "rng": 3027,
+   "rngTotal": 3027,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1230",
+   "kind": "opts",
+   "seed": 1230,
+   "recMs": 397,
+   "passed": true,
+   "screens": 138,
+   "screensTotal": 138,
+   "rng": 3335,
+   "rngTotal": 3335,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1231",
+   "kind": "opts",
+   "seed": 1231,
+   "recMs": 617,
+   "passed": true,
+   "screens": 251,
+   "screensTotal": 251,
+   "rng": 3003,
+   "rngTotal": 3003,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "opts-1232",
+   "kind": "opts",
+   "seed": 1232,
+   "recMs": 412,
+   "passed": true,
+   "screens": 139,
+   "screensTotal": 139,
+   "rng": 2841,
+   "rngTotal": 2841,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1233",
+   "kind": "opts",
+   "seed": 1233,
+   "recMs": 486,
+   "passed": true,
+   "screens": 263,
+   "screensTotal": 263,
+   "rng": 4140,
+   "rngTotal": 4140,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1234",
+   "kind": "opts",
+   "seed": 1234,
+   "recMs": 513,
+   "passed": true,
+   "screens": 108,
+   "screensTotal": 108,
+   "rng": 2722,
+   "rngTotal": 2722,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1235",
+   "kind": "opts",
+   "seed": 1235,
+   "recMs": 490,
+   "passed": true,
+   "screens": 211,
+   "screensTotal": 211,
+   "rng": 2576,
+   "rngTotal": 2576,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1236",
+   "kind": "opts",
+   "seed": 1236,
+   "recMs": 362,
+   "passed": true,
+   "screens": 72,
+   "screensTotal": 72,
+   "rng": 3155,
+   "rngTotal": 3155,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1237",
+   "kind": "opts",
+   "seed": 1237,
+   "recMs": 388,
+   "passed": true,
+   "screens": 66,
+   "screensTotal": 66,
+   "rng": 3401,
+   "rngTotal": 3401,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1238",
+   "kind": "opts",
+   "seed": 1238,
+   "recMs": 468,
+   "passed": true,
+   "screens": 142,
+   "screensTotal": 142,
+   "rng": 2625,
+   "rngTotal": 2625,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1239",
+   "kind": "opts",
+   "seed": 1239,
+   "recMs": 950,
+   "recordShort": 55,
+   "passed": true,
+   "screens": 126,
+   "screensTotal": 126,
+   "rng": 3110,
+   "rngTotal": 3110,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1240",
+   "kind": "opts",
+   "seed": 1240,
+   "recMs": 374,
+   "passed": true,
+   "screens": 109,
+   "screensTotal": 109,
+   "rng": 2370,
+   "rngTotal": 2370,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1241",
+   "kind": "opts",
+   "seed": 1241,
+   "recMs": 429,
+   "passed": true,
+   "screens": 153,
+   "screensTotal": 153,
+   "rng": 2768,
+   "rngTotal": 2768,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1242",
+   "kind": "opts",
+   "seed": 1242,
+   "recMs": 371,
+   "passed": true,
+   "screens": 72,
+   "screensTotal": 72,
+   "rng": 2790,
+   "rngTotal": 2790,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1243",
+   "kind": "opts",
+   "seed": 1243,
+   "recMs": 415,
+   "passed": true,
+   "screens": 262,
+   "screensTotal": 262,
+   "rng": 3774,
+   "rngTotal": 3774,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1244",
+   "kind": "opts",
+   "seed": 1244,
+   "recMs": 373,
+   "passed": true,
+   "screens": 112,
+   "screensTotal": 112,
+   "rng": 2972,
+   "rngTotal": 2972,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1245",
+   "kind": "opts",
+   "seed": 1245,
+   "recMs": 378,
+   "passed": true,
+   "screens": 109,
+   "screensTotal": 109,
+   "rng": 3358,
+   "rngTotal": 3358,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1246",
+   "kind": "opts",
+   "seed": 1246,
+   "recMs": 442,
+   "passed": true,
+   "screens": 169,
+   "screensTotal": 169,
+   "rng": 2947,
+   "rngTotal": 2947,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1247",
+   "kind": "opts",
+   "seed": 1247,
+   "recMs": 500,
+   "passed": true,
+   "screens": 153,
+   "screensTotal": 153,
+   "rng": 2108,
+   "rngTotal": 2108,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1248",
+   "kind": "opts",
+   "seed": 1248,
+   "recMs": 429,
+   "passed": true,
+   "screens": 189,
+   "screensTotal": 189,
+   "rng": 2499,
+   "rngTotal": 2499,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1249",
+   "kind": "opts",
+   "seed": 1249,
+   "recMs": 598,
+   "passed": true,
+   "screens": 223,
+   "screensTotal": 223,
+   "rng": 2582,
+   "rngTotal": 2582,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1250",
+   "kind": "opts",
+   "seed": 1250,
+   "recMs": 600,
+   "passed": true,
+   "screens": 230,
+   "screensTotal": 230,
+   "rng": 2925,
+   "rngTotal": 2925,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1251",
+   "kind": "opts",
+   "seed": 1251,
+   "recMs": 582,
+   "passed": true,
+   "screens": 205,
+   "screensTotal": 205,
+   "rng": 2769,
+   "rngTotal": 2769,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1252",
+   "kind": "opts",
+   "seed": 1252,
+   "recMs": 603,
+   "passed": true,
+   "screens": 217,
+   "screensTotal": 217,
+   "rng": 3277,
+   "rngTotal": 3277,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1253",
+   "kind": "opts",
+   "seed": 1253,
+   "recMs": 591,
+   "passed": true,
+   "screens": 180,
+   "screensTotal": 180,
+   "rng": 3255,
+   "rngTotal": 3255,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "opts-1254",
+   "kind": "opts",
+   "seed": 1254,
+   "recMs": 626,
+   "passed": true,
+   "screens": 180,
+   "screensTotal": 180,
+   "rng": 2835,
+   "rngTotal": 2835,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "opts-1255",
+   "kind": "opts",
+   "seed": 1255,
+   "recMs": 560,
+   "passed": true,
+   "screens": 131,
+   "screensTotal": 131,
+   "rng": 4473,
+   "rngTotal": 4473,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1202",
+   "kind": "play",
+   "seed": 1202,
+   "recMs": 747,
+   "passed": true,
+   "screens": 405,
+   "screensTotal": 405,
+   "rng": 2909,
+   "rngTotal": 2909,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1203",
+   "kind": "play",
+   "seed": 1203,
+   "recMs": 1623,
+   "passed": true,
+   "screens": 712,
+   "screensTotal": 712,
+   "rng": 3168,
+   "rngTotal": 3168,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1204",
+   "kind": "play",
+   "seed": 1204,
+   "recMs": 1044,
+   "passed": true,
+   "screens": 427,
+   "screensTotal": 427,
+   "rng": 2796,
+   "rngTotal": 2796,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1205",
+   "kind": "play",
+   "seed": 1205,
+   "recMs": 41493,
+   "recordShort": 267,
+   "passed": true,
+   "screens": 401,
+   "screensTotal": 401,
+   "rng": 3153,
+   "rngTotal": 3153,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1206",
+   "kind": "play",
+   "seed": 1206,
+   "recMs": 462,
+   "passed": true,
+   "screens": 563,
+   "screensTotal": 563,
+   "rng": 4274,
+   "rngTotal": 4274,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1207",
+   "kind": "play",
+   "seed": 1207,
+   "recMs": 583,
+   "passed": true,
+   "screens": 207,
+   "screensTotal": 207,
+   "rng": 3088,
+   "rngTotal": 3088,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1208",
+   "kind": "play",
+   "seed": 1208,
+   "recMs": 1278,
+   "recordShort": 13,
+   "passed": true,
+   "screens": 738,
+   "screensTotal": 738,
+   "rng": 4202,
+   "rngTotal": 4202,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1209",
+   "kind": "play",
+   "seed": 1209,
+   "recMs": 939,
+   "passed": true,
+   "screens": 750,
+   "screensTotal": 750,
+   "rng": 4351,
+   "rngTotal": 4351,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1210",
+   "kind": "play",
+   "seed": 1210,
+   "recMs": 709,
+   "passed": true,
+   "screens": 342,
+   "screensTotal": 342,
+   "rng": 3593,
+   "rngTotal": 3593,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1211",
+   "kind": "play",
+   "seed": 1211,
+   "recMs": 798,
+   "passed": true,
+   "screens": 672,
+   "screensTotal": 672,
+   "rng": 2860,
+   "rngTotal": 2860,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1212",
+   "kind": "play",
+   "seed": 1212,
+   "recMs": 796,
+   "passed": true,
+   "screens": 409,
+   "screensTotal": 409,
+   "rng": 4133,
+   "rngTotal": 4133,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1213",
+   "kind": "play",
+   "seed": 1213,
+   "recMs": 779,
+   "passed": true,
+   "screens": 497,
+   "screensTotal": 497,
+   "rng": 4034,
+   "rngTotal": 4034,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1214",
+   "kind": "play",
+   "seed": 1214,
+   "recMs": 541,
+   "passed": true,
+   "screens": 294,
+   "screensTotal": 294,
+   "rng": 2984,
+   "rngTotal": 2984,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1215",
+   "kind": "play",
+   "seed": 1215,
+   "recMs": 664,
+   "passed": true,
+   "screens": 609,
+   "screensTotal": 609,
+   "rng": 3796,
+   "rngTotal": 3796,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1216",
+   "kind": "play",
+   "seed": 1216,
+   "recMs": 980,
+   "passed": true,
+   "screens": 616,
+   "screensTotal": 616,
+   "rng": 3903,
+   "rngTotal": 3903,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1217",
+   "kind": "play",
+   "seed": 1217,
+   "recMs": 476,
+   "passed": true,
+   "screens": 717,
+   "screensTotal": 717,
+   "rng": 3363,
+   "rngTotal": 3363,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1218",
+   "kind": "play",
+   "seed": 1218,
+   "recMs": 885,
+   "passed": true,
+   "screens": 572,
+   "screensTotal": 572,
+   "rng": 2769,
+   "rngTotal": 2769,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1219",
+   "kind": "play",
+   "seed": 1219,
+   "recMs": 723,
+   "passed": true,
+   "screens": 381,
+   "screensTotal": 381,
+   "rng": 7755,
+   "rngTotal": 7755,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1220",
+   "kind": "play",
+   "seed": 1220,
+   "recMs": 910,
+   "passed": true,
+   "screens": 526,
+   "screensTotal": 526,
+   "rng": 3185,
+   "rngTotal": 3185,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1221",
+   "kind": "play",
+   "seed": 1221,
+   "recMs": 1414,
+   "recordShort": 115,
+   "passed": true,
+   "screens": 678,
+   "screensTotal": 678,
+   "rng": 3907,
+   "rngTotal": 3907,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1222",
+   "kind": "play",
+   "seed": 1222,
+   "recMs": 682,
+   "passed": true,
+   "screens": 405,
+   "screensTotal": 405,
+   "rng": 3440,
+   "rngTotal": 3440,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1223",
+   "kind": "play",
+   "seed": 1223,
+   "recMs": 803,
+   "passed": true,
+   "screens": 608,
+   "screensTotal": 608,
+   "rng": 5505,
+   "rngTotal": 5505,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1224",
+   "kind": "play",
+   "seed": 1224,
+   "recMs": 717,
+   "passed": true,
+   "screens": 461,
+   "screensTotal": 461,
+   "rng": 4444,
+   "rngTotal": 4444,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1225",
+   "kind": "play",
+   "seed": 1225,
+   "recMs": 585,
+   "passed": true,
+   "screens": 348,
+   "screensTotal": 348,
+   "rng": 3387,
+   "rngTotal": 3387,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1226",
+   "kind": "play",
+   "seed": 1226,
+   "recMs": 495,
+   "passed": true,
+   "screens": 343,
+   "screensTotal": 343,
+   "rng": 3092,
+   "rngTotal": 3092,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1227",
+   "kind": "play",
+   "seed": 1227,
+   "recMs": 720,
+   "passed": true,
+   "screens": 684,
+   "screensTotal": 684,
+   "rng": 4320,
+   "rngTotal": 4320,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1228",
+   "kind": "play",
+   "seed": 1228,
+   "recMs": 872,
+   "passed": true,
+   "screens": 753,
+   "screensTotal": 753,
+   "rng": 3996,
+   "rngTotal": 3996,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1229",
+   "kind": "play",
+   "seed": 1229,
+   "recMs": 42201,
+   "recordShort": 105,
+   "passed": true,
+   "screens": 535,
+   "screensTotal": 535,
+   "rng": 4203,
+   "rngTotal": 4203,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1230",
+   "kind": "play",
+   "seed": 1230,
+   "recMs": 791,
+   "passed": true,
+   "screens": 758,
+   "screensTotal": 758,
+   "rng": 5857,
+   "rngTotal": 5857,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1231",
+   "kind": "play",
+   "seed": 1231,
+   "recMs": 632,
+   "passed": true,
+   "screens": 309,
+   "screensTotal": 309,
+   "rng": 3007,
+   "rngTotal": 3007,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1232",
+   "kind": "play",
+   "seed": 1232,
+   "recMs": 522,
+   "recordShort": 536,
+   "passed": true,
+   "screens": 9,
+   "screensTotal": 9,
+   "rng": 2185,
+   "rngTotal": 2185,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1233",
+   "kind": "play",
+   "seed": 1233,
+   "recMs": 885,
+   "passed": true,
+   "screens": 728,
+   "screensTotal": 728,
+   "rng": 6229,
+   "rngTotal": 6229,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1234",
+   "kind": "play",
+   "seed": 1234,
+   "recMs": 482,
+   "passed": true,
+   "screens": 295,
+   "screensTotal": 295,
+   "rng": 3121,
+   "rngTotal": 3121,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1235",
+   "kind": "play",
+   "seed": 1235,
+   "recMs": 1010,
+   "passed": true,
+   "screens": 763,
+   "screensTotal": 763,
+   "rng": 6528,
+   "rngTotal": 6528,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1236",
+   "kind": "play",
+   "seed": 1236,
+   "recMs": 896,
+   "passed": true,
+   "screens": 796,
+   "screensTotal": 796,
+   "rng": 3353,
+   "rngTotal": 3353,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1237",
+   "kind": "play",
+   "seed": 1237,
+   "recMs": 782,
+   "passed": true,
+   "screens": 734,
+   "screensTotal": 734,
+   "rng": 5255,
+   "rngTotal": 5255,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1238",
+   "kind": "play",
+   "seed": 1238,
+   "recMs": 968,
+   "passed": true,
+   "screens": 763,
+   "screensTotal": 763,
+   "rng": 3601,
+   "rngTotal": 3601,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1239",
+   "kind": "play",
+   "seed": 1239,
+   "recMs": 22845,
+   "recordShort": 47,
+   "passed": true,
+   "screens": 611,
+   "screensTotal": 611,
+   "rng": 4100,
+   "rngTotal": 4100,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1240",
+   "kind": "play",
+   "seed": 1240,
+   "recMs": 703,
+   "passed": true,
+   "screens": 586,
+   "screensTotal": 586,
+   "rng": 4152,
+   "rngTotal": 4152,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1241",
+   "kind": "play",
+   "seed": 1241,
+   "recMs": 489,
+   "passed": true,
+   "screens": 326,
+   "screensTotal": 326,
+   "rng": 2845,
+   "rngTotal": 2845,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1242",
+   "kind": "play",
+   "seed": 1242,
+   "recMs": 760,
+   "passed": true,
+   "screens": 421,
+   "screensTotal": 421,
+   "rng": 2973,
+   "rngTotal": 2973,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1243",
+   "kind": "play",
+   "seed": 1243,
+   "recMs": 480,
+   "passed": true,
+   "screens": 486,
+   "screensTotal": 486,
+   "rng": 4565,
+   "rngTotal": 4565,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1244",
+   "kind": "play",
+   "seed": 1244,
+   "recMs": 611,
+   "passed": true,
+   "screens": 573,
+   "screensTotal": 573,
+   "rng": 4173,
+   "rngTotal": 4173,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1245",
+   "kind": "play",
+   "seed": 1245,
+   "recMs": 452,
+   "passed": true,
+   "screens": 243,
+   "screensTotal": 243,
+   "rng": 2777,
+   "rngTotal": 2777,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1246",
+   "kind": "play",
+   "seed": 1246,
+   "recMs": 731,
+   "passed": true,
+   "screens": 663,
+   "screensTotal": 663,
+   "rng": 4086,
+   "rngTotal": 4086,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1247",
+   "kind": "play",
+   "seed": 1247,
+   "recMs": 900,
+   "passed": true,
+   "screens": 559,
+   "screensTotal": 559,
+   "rng": 4436,
+   "rngTotal": 4436,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1248",
+   "kind": "play",
+   "seed": 1248,
+   "recMs": 762,
+   "passed": true,
+   "screens": 640,
+   "screensTotal": 640,
+   "rng": 5415,
+   "rngTotal": 5415,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1249",
+   "kind": "play",
+   "seed": 1249,
+   "recMs": 977,
+   "passed": true,
+   "screens": 609,
+   "screensTotal": 609,
+   "rng": 3274,
+   "rngTotal": 3274,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1250",
+   "kind": "play",
+   "seed": 1250,
+   "recMs": 833,
+   "passed": true,
+   "screens": 402,
+   "screensTotal": 402,
+   "rng": 2660,
+   "rngTotal": 2660,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1251",
+   "kind": "play",
+   "seed": 1251,
+   "recMs": 854,
+   "passed": true,
+   "screens": 624,
+   "screensTotal": 624,
+   "rng": 3286,
+   "rngTotal": 3286,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1252",
+   "kind": "play",
+   "seed": 1252,
+   "recMs": 575,
+   "passed": true,
+   "screens": 453,
+   "screensTotal": 453,
+   "rng": 4838,
+   "rngTotal": 4838,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1253",
+   "kind": "play",
+   "seed": 1253,
+   "recMs": 779,
+   "passed": true,
+   "screens": 395,
+   "screensTotal": 395,
+   "rng": 3177,
+   "rngTotal": 3177,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1254",
+   "kind": "play",
+   "seed": 1254,
+   "recMs": 1037,
+   "passed": true,
+   "screens": 663,
+   "screensTotal": 663,
+   "rng": 4112,
+   "rngTotal": 4112,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "play-1255",
+   "kind": "play",
+   "seed": 1255,
+   "recMs": 875,
+   "passed": true,
+   "screens": 677,
+   "screensTotal": 677,
+   "rng": 3265,
+   "rngTotal": 3265,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1202",
+   "kind": "saves",
+   "seed": 1202,
+   "recMs": 4276,
+   "passed": true,
+   "screens": 818,
+   "screensTotal": 818,
+   "rng": 3705,
+   "rngTotal": 3705,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1203",
+   "kind": "saves",
+   "seed": 1203,
+   "recMs": 3937,
+   "passed": true,
+   "screens": 969,
+   "screensTotal": 969,
+   "rng": 7732,
+   "rngTotal": 7732,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:2"
+   ]
+  },
+  {
+   "name": "saves-1204",
+   "kind": "saves",
+   "seed": 1204,
+   "recMs": 987,
+   "passed": true,
+   "screens": 392,
+   "screensTotal": 392,
+   "rng": 3625,
+   "rngTotal": 3625,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1205",
+   "kind": "saves",
+   "seed": 1205,
+   "recMs": 1070,
+   "passed": true,
+   "screens": 677,
+   "screensTotal": 677,
+   "rng": 3992,
+   "rngTotal": 3992,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1206",
+   "kind": "saves",
+   "seed": 1206,
+   "recMs": 1313,
+   "passed": true,
+   "screens": 615,
+   "screensTotal": 615,
+   "rng": 6758,
+   "rngTotal": 6758,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1207",
+   "kind": "saves",
+   "seed": 1207,
+   "recMs": 3787,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 758,
+   "screensTotal": 758,
+   "rng": 6428,
+   "rngTotal": 6428,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1208",
+   "kind": "saves",
+   "seed": 1208,
+   "recMs": 1253,
+   "recordShort": 229,
+   "passed": true,
+   "screens": 699,
+   "screensTotal": 699,
+   "rng": 7524,
+   "rngTotal": 7524,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1209",
+   "kind": "saves",
+   "seed": 1209,
+   "recMs": 1589,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 491,
+   "screensTotal": 491,
+   "rng": 3647,
+   "rngTotal": 3647,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1210",
+   "kind": "saves",
+   "seed": 1210,
+   "recMs": 1202,
+   "passed": true,
+   "screens": 210,
+   "screensTotal": 210,
+   "rng": 3343,
+   "rngTotal": 3343,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1211",
+   "kind": "saves",
+   "seed": 1211,
+   "recMs": 1154,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 281,
+   "screensTotal": 281,
+   "rng": 3841,
+   "rngTotal": 3841,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1212",
+   "kind": "saves",
+   "seed": 1212,
+   "recMs": 2414,
+   "recordShort": 2,
+   "passed": true,
+   "screens": 755,
+   "screensTotal": 755,
+   "rng": 3920,
+   "rngTotal": 3920,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1213",
+   "kind": "saves",
+   "seed": 1213,
+   "recMs": 592,
+   "passed": true,
+   "screens": 426,
+   "screensTotal": 426,
+   "rng": 3964,
+   "rngTotal": 3964,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1214",
+   "kind": "saves",
+   "seed": 1214,
+   "recMs": 1512,
+   "passed": true,
+   "screens": 585,
+   "screensTotal": 585,
+   "rng": 5383,
+   "rngTotal": 5383,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1215",
+   "kind": "saves",
+   "seed": 1215,
+   "recMs": 2154,
+   "recordShort": 154,
+   "passed": true,
+   "screens": 853,
+   "screensTotal": 853,
+   "rng": 6704,
+   "rngTotal": 6704,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1216",
+   "kind": "saves",
+   "seed": 1216,
+   "recMs": 21759,
+   "recordShort": 5,
+   "passed": true,
+   "screens": 639,
+   "screensTotal": 639,
+   "rng": 7301,
+   "rngTotal": 7301,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1217",
+   "kind": "saves",
+   "seed": 1217,
+   "recMs": 2408,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 545,
+   "screensTotal": 545,
+   "rng": 5853,
+   "rngTotal": 5853,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1218",
+   "kind": "saves",
+   "seed": 1218,
+   "recMs": 1972,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 1132,
+   "screensTotal": 1132,
+   "rng": 4688,
+   "rngTotal": 4688,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1219",
+   "kind": "saves",
+   "seed": 1219,
+   "recMs": 2009,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 755,
+   "screensTotal": 755,
+   "rng": 4559,
+   "rngTotal": 4559,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1220",
+   "kind": "saves",
+   "seed": 1220,
+   "recMs": 2534,
+   "passed": true,
+   "screens": 1276,
+   "screensTotal": 1276,
+   "rng": 7626,
+   "rngTotal": 7626,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1221",
+   "kind": "saves",
+   "seed": 1221,
+   "recMs": 3076,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 935,
+   "screensTotal": 935,
+   "rng": 4347,
+   "rngTotal": 4347,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1222",
+   "kind": "saves",
+   "seed": 1222,
+   "recMs": 2417,
+   "recordShort": 2,
+   "passed": true,
+   "screens": 878,
+   "screensTotal": 878,
+   "rng": 3444,
+   "rngTotal": 3444,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1223",
+   "kind": "saves",
+   "seed": 1223,
+   "recMs": 995,
+   "passed": true,
+   "screens": 993,
+   "screensTotal": 993,
+   "rng": 5625,
+   "rngTotal": 5625,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1224",
+   "kind": "saves",
+   "seed": 1224,
+   "recMs": 954,
+   "passed": true,
+   "screens": 705,
+   "screensTotal": 705,
+   "rng": 3013,
+   "rngTotal": 3013,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1225",
+   "kind": "saves",
+   "seed": 1225,
+   "recMs": 985,
+   "passed": true,
+   "screens": 332,
+   "screensTotal": 332,
+   "rng": 3650,
+   "rngTotal": 3650,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1226",
+   "kind": "saves",
+   "seed": 1226,
+   "recMs": 1281,
+   "recordShort": 245,
+   "passed": true,
+   "screens": 652,
+   "screensTotal": 652,
+   "rng": 6365,
+   "rngTotal": 6365,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1227",
+   "kind": "saves",
+   "seed": 1227,
+   "recMs": 1811,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 574,
+   "screensTotal": 574,
+   "rng": 4362,
+   "rngTotal": 4362,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1228",
+   "kind": "saves",
+   "seed": 1228,
+   "recMs": 22928,
+   "recordShort": 2,
+   "passed": true,
+   "screens": 741,
+   "screensTotal": 741,
+   "rng": 8261,
+   "rngTotal": 8261,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1229",
+   "kind": "saves",
+   "seed": 1229,
+   "recMs": 1818,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 765,
+   "screensTotal": 765,
+   "rng": 5535,
+   "rngTotal": 5535,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1230",
+   "kind": "saves",
+   "seed": 1230,
+   "recMs": 973,
+   "passed": true,
+   "screens": 719,
+   "screensTotal": 719,
+   "rng": 7133,
+   "rngTotal": 7133,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1231",
+   "kind": "saves",
+   "seed": 1231,
+   "recMs": 829,
+   "passed": true,
+   "screens": 465,
+   "screensTotal": 465,
+   "rng": 3190,
+   "rngTotal": 3190,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1232",
+   "kind": "saves",
+   "seed": 1232,
+   "recMs": 949,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 350,
+   "screensTotal": 350,
+   "rng": 3102,
+   "rngTotal": 3102,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1233",
+   "kind": "saves",
+   "seed": 1233,
+   "recMs": 1107,
+   "passed": true,
+   "screens": 546,
+   "screensTotal": 546,
+   "rng": 5911,
+   "rngTotal": 5911,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1234",
+   "kind": "saves",
+   "seed": 1234,
+   "recMs": 1440,
+   "passed": true,
+   "screens": 1082,
+   "screensTotal": 1082,
+   "rng": 8574,
+   "rngTotal": 8574,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1235",
+   "kind": "saves",
+   "seed": 1235,
+   "recMs": 2089,
+   "passed": true,
+   "screens": 1002,
+   "screensTotal": 1002,
+   "rng": 5401,
+   "rngTotal": 5401,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1236",
+   "kind": "saves",
+   "seed": 1236,
+   "recMs": 2254,
+   "passed": true,
+   "screens": 696,
+   "screensTotal": 696,
+   "rng": 3001,
+   "rngTotal": 3001,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1237",
+   "kind": "saves",
+   "seed": 1237,
+   "recMs": 4478,
+   "passed": true,
+   "screens": 1265,
+   "screensTotal": 1265,
+   "rng": 6322,
+   "rngTotal": 6322,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1238",
+   "kind": "saves",
+   "seed": 1238,
+   "recMs": 733,
+   "passed": true,
+   "screens": 491,
+   "screensTotal": 491,
+   "rng": 4244,
+   "rngTotal": 4244,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1239",
+   "kind": "saves",
+   "seed": 1239,
+   "recMs": 685,
+   "passed": true,
+   "screens": 586,
+   "screensTotal": 586,
+   "rng": 3925,
+   "rngTotal": 3925,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1240",
+   "kind": "saves",
+   "seed": 1240,
+   "recMs": 842,
+   "passed": true,
+   "screens": 564,
+   "screensTotal": 564,
+   "rng": 3703,
+   "rngTotal": 3703,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1241",
+   "kind": "saves",
+   "seed": 1241,
+   "recMs": 1130,
+   "passed": true,
+   "screens": 467,
+   "screensTotal": 467,
+   "rng": 3875,
+   "rngTotal": 3875,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1242",
+   "kind": "saves",
+   "seed": 1242,
+   "recMs": 540,
+   "passed": true,
+   "screens": 582,
+   "screensTotal": 582,
+   "rng": 3988,
+   "rngTotal": 3988,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1243",
+   "kind": "saves",
+   "seed": 1243,
+   "recMs": 682,
+   "passed": true,
+   "screens": 1240,
+   "screensTotal": 1240,
+   "rng": 6441,
+   "rngTotal": 6441,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1244",
+   "kind": "saves",
+   "seed": 1244,
+   "recMs": 2509,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 594,
+   "screensTotal": 594,
+   "rng": 4315,
+   "rngTotal": 4315,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1245",
+   "kind": "saves",
+   "seed": 1245,
+   "recMs": 502,
+   "passed": true,
+   "screens": 598,
+   "screensTotal": 598,
+   "rng": 2996,
+   "rngTotal": 2996,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1246",
+   "kind": "saves",
+   "seed": 1246,
+   "recMs": 2581,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 563,
+   "screensTotal": 563,
+   "rng": 5571,
+   "rngTotal": 5571,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1247",
+   "kind": "saves",
+   "seed": 1247,
+   "recMs": 1342,
+   "passed": true,
+   "screens": 275,
+   "screensTotal": 275,
+   "rng": 4145,
+   "rngTotal": 4145,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1248",
+   "kind": "saves",
+   "seed": 1248,
+   "recMs": 791,
+   "passed": true,
+   "screens": 698,
+   "screensTotal": 698,
+   "rng": 4861,
+   "rngTotal": 4861,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1249",
+   "kind": "saves",
+   "seed": 1249,
+   "recMs": 901,
+   "passed": true,
+   "screens": 437,
+   "screensTotal": 437,
+   "rng": 3676,
+   "rngTotal": 3676,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1250",
+   "kind": "saves",
+   "seed": 1250,
+   "recMs": 910,
+   "passed": true,
+   "screens": 353,
+   "screensTotal": 353,
+   "rng": 3078,
+   "rngTotal": 3078,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1251",
+   "kind": "saves",
+   "seed": 1251,
+   "recMs": 1594,
+   "recordShort": 2,
+   "passed": true,
+   "screens": 707,
+   "screensTotal": 707,
+   "rng": 5784,
+   "rngTotal": 5784,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1252",
+   "kind": "saves",
+   "seed": 1252,
+   "recMs": 1123,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 552,
+   "screensTotal": 552,
+   "rng": 3429,
+   "rngTotal": 3429,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1253",
+   "kind": "saves",
+   "seed": 1253,
+   "recMs": 1275,
+   "passed": true,
+   "screens": 839,
+   "screensTotal": 839,
+   "rng": 5752,
+   "rngTotal": 5752,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1254",
+   "kind": "saves",
+   "seed": 1254,
+   "recMs": 2341,
+   "passed": true,
+   "screens": 866,
+   "screensTotal": 866,
+   "rng": 4876,
+   "rngTotal": 4876,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1255",
+   "kind": "saves",
+   "seed": 1255,
+   "recMs": 3487,
+   "passed": true,
+   "screens": 863,
+   "screensTotal": 863,
+   "rng": 4300,
+   "rngTotal": 4300,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "special-1202",
+   "kind": "special",
+   "seed": 1202,
+   "recMs": 779,
+   "passed": true,
+   "screens": 372,
+   "screensTotal": 372,
+   "rng": 3510,
+   "rngTotal": 3510,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:4 soko4"
+   ]
+  },
+  {
+   "name": "special-1203",
+   "kind": "special",
+   "seed": 1203,
+   "recMs": 4176,
+   "recordShort": 2,
+   "passed": true,
+   "screens": 550,
+   "screensTotal": 550,
+   "rng": 7007,
+   "rngTotal": 7007,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:4 juiblex"
+   ]
+  },
+  {
+   "name": "special-1204",
+   "kind": "special",
+   "seed": 1204,
+   "recMs": 928,
+   "passed": true,
+   "screens": 306,
+   "screensTotal": 306,
+   "rng": 16121,
+   "rngTotal": 16121,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Elemental Planes:1 astral"
+   ]
+  },
+  {
+   "name": "special-1205",
+   "kind": "special",
+   "seed": 1205,
+   "recMs": 1084,
+   "passed": true,
+   "screens": 391,
+   "screensTotal": 391,
+   "rng": 10053,
+   "rngTotal": 10053,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:1 soko1",
+    "The Quest:3 Ran-loca"
+   ]
+  },
+  {
+   "name": "special-1206",
+   "kind": "special",
+   "seed": 1206,
+   "recMs": 2449,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 667,
+   "screensTotal": 667,
+   "rng": 20581,
+   "rngTotal": 20581,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:8 baalz",
+    "Gehennom:10 orcus",
+    "The Gnomish Mines:3 minetn"
+   ]
+  },
+  {
+   "name": "special-1207",
+   "kind": "special",
+   "seed": 1207,
+   "recMs": 2028,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 412,
+   "screensTotal": 412,
+   "rng": 22896,
+   "rngTotal": 22896,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:1 valley",
+    "The Elemental Planes:5 earth"
+   ]
+  },
+  {
+   "name": "special-1208",
+   "kind": "special",
+   "seed": 1208,
+   "recMs": 795,
+   "passed": true,
+   "screens": 326,
+   "screensTotal": 326,
+   "rng": 12085,
+   "rngTotal": 12085,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:11 wizard1",
+    "The Quest:3 Sam-loca"
+   ]
+  },
+  {
+   "name": "special-1209",
+   "kind": "special",
+   "seed": 1209,
+   "recMs": 1723,
+   "recordShort": 31,
+   "passed": true,
+   "screens": 379,
+   "screensTotal": 379,
+   "rng": 26435,
+   "rngTotal": 26435,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Quest:3 Pri-loca",
+    "The Quest:1 Pri-strt"
+   ]
+  },
+  {
+   "name": "special-1210",
+   "kind": "special",
+   "seed": 1210,
+   "recMs": 2645,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 409,
+   "screensTotal": 409,
+   "rng": 5047,
+   "rngTotal": 5047,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:5 juiblex"
+   ]
+  },
+  {
+   "name": "special-1211",
+   "kind": "special",
+   "seed": 1211,
+   "recMs": 1517,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 459,
+   "screensTotal": 459,
+   "rng": 8034,
+   "rngTotal": 8034,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Quest:1 Sam-strt"
+   ]
+  },
+  {
+   "name": "special-1212",
+   "kind": "special",
+   "seed": 1212,
+   "recMs": 2448,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 536,
+   "screensTotal": 536,
+   "rng": 14484,
+   "rngTotal": 14484,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:6 baalz",
+    "Gehennom:10 orcus"
+   ]
+  },
+  {
+   "name": "special-1213",
+   "kind": "special",
+   "seed": 1213,
+   "recMs": 1327,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 248,
+   "screensTotal": 248,
+   "rng": 5033,
+   "rngTotal": 5033,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Elemental Planes:2 water"
+   ]
+  },
+  {
+   "name": "special-1214",
+   "kind": "special",
+   "seed": 1214,
+   "recMs": 1321,
+   "recordShort": 21,
+   "passed": true,
+   "screens": 357,
+   "screensTotal": 357,
+   "rng": 7993,
+   "rngTotal": 7993,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:16 rogue",
+    "The Quest:3 Mon-loca"
+   ]
+  },
+  {
+   "name": "special-1215",
+   "kind": "special",
+   "seed": 1215,
+   "recMs": 2085,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 545,
+   "screensTotal": 545,
+   "rng": 40160,
+   "rngTotal": 40160,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:29 castle",
+    "The Elemental Planes:1 astral"
+   ]
+  },
+  {
+   "name": "special-1216",
+   "kind": "special",
+   "seed": 1216,
+   "recMs": 1065,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 387,
+   "screensTotal": 387,
+   "rng": 7788,
+   "rngTotal": 7788,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Quest:1 Mon-strt"
+   ]
+  },
+  {
+   "name": "special-1217",
+   "kind": "special",
+   "seed": 1217,
+   "recMs": 999,
+   "passed": true,
+   "screens": 591,
+   "screensTotal": 591,
+   "rng": 11333,
+   "rngTotal": 11333,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Quest:6 Val-goal",
+    "The Dungeons of Doom:16 rogue"
+   ]
+  },
+  {
+   "name": "special-1218",
+   "kind": "special",
+   "seed": 1218,
+   "recMs": 1102,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 249,
+   "screensTotal": 249,
+   "rng": 5907,
+   "rngTotal": 5907,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:18 fakewiz1"
+   ]
+  },
+  {
+   "name": "special-1219",
+   "kind": "special",
+   "seed": 1219,
+   "recMs": 973,
+   "passed": true,
+   "screens": 366,
+   "screensTotal": 366,
+   "rng": 8554,
+   "rngTotal": 8554,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:1 soko1"
+   ]
+  },
+  {
+   "name": "special-1220",
+   "kind": "special",
+   "seed": 1220,
+   "recMs": 1105,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 235,
+   "screensTotal": 235,
+   "rng": 4948,
+   "rngTotal": 4948,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Gnomish Mines:8 minend"
+   ]
+  },
+  {
+   "name": "special-1221",
+   "kind": "special",
+   "seed": 1221,
+   "recMs": 615,
+   "passed": true,
+   "screens": 386,
+   "screensTotal": 386,
+   "rng": 3699,
+   "rngTotal": 3699,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Vlad's Tower:2 tower2",
+    "Sokoban:4 soko4"
+   ]
+  },
+  {
+   "name": "special-1222",
+   "kind": "special",
+   "seed": 1222,
+   "recMs": 1128,
+   "passed": true,
+   "screens": 231,
+   "screensTotal": 231,
+   "rng": 5221,
+   "rngTotal": 5221,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Vlad's Tower:3 tower3"
+   ]
+  },
+  {
+   "name": "special-1223",
+   "kind": "special",
+   "seed": 1223,
+   "recMs": 902,
+   "passed": true,
+   "screens": 140,
+   "screensTotal": 140,
+   "rng": 7152,
+   "rngTotal": 7152,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:1 soko1"
+   ]
+  },
+  {
+   "name": "special-1224",
+   "kind": "special",
+   "seed": 1224,
+   "recMs": 62493,
+   "recordShort": 288,
+   "passed": true,
+   "screens": 406,
+   "screensTotal": 406,
+   "rng": 14459,
+   "rngTotal": 14459,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:10 bigrm"
+   ]
+  },
+  {
+   "name": "special-1225",
+   "kind": "special",
+   "seed": 1225,
+   "recMs": 1185,
+   "recordShort": 95,
+   "passed": true,
+   "screens": 340,
+   "screensTotal": 340,
+   "rng": 17748,
+   "rngTotal": 17748,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:2 soko2",
+    "The Dungeons of Doom:26 castle"
+   ]
+  },
+  {
+   "name": "special-1226",
+   "kind": "special",
+   "seed": 1226,
+   "recMs": 1419,
+   "recordShort": 169,
+   "passed": true,
+   "screens": 296,
+   "screensTotal": 296,
+   "rng": 11680,
+   "rngTotal": 11680,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Gnomish Mines:9 minend"
+   ]
+  },
+  {
+   "name": "special-1227",
+   "kind": "special",
+   "seed": 1227,
+   "recMs": 857,
+   "passed": true,
+   "screens": 398,
+   "screensTotal": 398,
+   "rng": 22110,
+   "rngTotal": 22110,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:28 castle",
+    "Gehennom:19 fakewiz2"
+   ]
+  },
+  {
+   "name": "special-1228",
+   "kind": "special",
+   "seed": 1228,
+   "recMs": 2387,
+   "recordShort": 2,
+   "passed": true,
+   "screens": 650,
+   "screensTotal": 650,
+   "rng": 14741,
+   "rngTotal": 14741,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:2 soko2",
+    "Gehennom:15 wizard1",
+    "The Dungeons of Doom:25 medusa"
+   ]
+  },
+  {
+   "name": "special-1229",
+   "kind": "special",
+   "seed": 1229,
+   "recMs": 812,
+   "passed": true,
+   "screens": 530,
+   "screensTotal": 530,
+   "rng": 12668,
+   "rngTotal": 12668,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Vlad's Tower:3 tower3",
+    "Gehennom:2 asmodeus"
+   ]
+  },
+  {
+   "name": "special-1230",
+   "kind": "special",
+   "seed": 1230,
+   "recMs": 1505,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 210,
+   "screensTotal": 210,
+   "rng": 5547,
+   "rngTotal": 5547,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:17 wizard3"
+   ]
+  },
+  {
+   "name": "special-1231",
+   "kind": "special",
+   "seed": 1231,
+   "recMs": 3055,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 612,
+   "screensTotal": 612,
+   "rng": 12795,
+   "rngTotal": 12795,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Quest:3 Rog-loca"
+   ]
+  },
+  {
+   "name": "special-1232",
+   "kind": "special",
+   "seed": 1232,
+   "recMs": 2012,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 731,
+   "screensTotal": 731,
+   "rng": 13028,
+   "rngTotal": 13028,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Vlad's Tower:2 tower2",
+    "The Dungeons of Doom:8 oracle"
+   ]
+  },
+  {
+   "name": "special-1233",
+   "kind": "special",
+   "seed": 1233,
+   "recMs": 1468,
+   "passed": true,
+   "screens": 497,
+   "screensTotal": 497,
+   "rng": 28409,
+   "rngTotal": 28409,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:14 orcus"
+   ]
+  },
+  {
+   "name": "special-1234",
+   "kind": "special",
+   "seed": 1234,
+   "recMs": 1004,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 348,
+   "screensTotal": 348,
+   "rng": 6885,
+   "rngTotal": 6885,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Quest:1 Val-strt",
+    "The Dungeons of Doom:15 rogue",
+    "The Quest:6 Val-goal"
+   ]
+  },
+  {
+   "name": "special-1235",
+   "kind": "special",
+   "seed": 1235,
+   "recMs": 598,
+   "passed": true,
+   "screens": 416,
+   "screensTotal": 416,
+   "rng": 6371,
+   "rngTotal": 6371,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:7 juiblex"
+   ]
+  },
+  {
+   "name": "special-1236",
+   "kind": "special",
+   "seed": 1236,
+   "recMs": 1960,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 531,
+   "screensTotal": 531,
+   "rng": 10652,
+   "rngTotal": 10652,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:3 asmodeus",
+    "Gehennom:19 fakewiz2"
+   ]
+  },
+  {
+   "name": "special-1237",
+   "kind": "special",
+   "seed": 1237,
+   "recMs": 1981,
+   "passed": true,
+   "screens": 508,
+   "screensTotal": 508,
+   "rng": 11552,
+   "rngTotal": 11552,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8 oracle",
+    "Gehennom:6 juiblex"
+   ]
+  },
+  {
+   "name": "special-1238",
+   "kind": "special",
+   "seed": 1238,
+   "recMs": 1709,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 279,
+   "screensTotal": 279,
+   "rng": 5486,
+   "rngTotal": 5486,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:3 soko3",
+    "Gehennom:4 asmodeus"
+   ]
+  },
+  {
+   "name": "special-1239",
+   "kind": "special",
+   "seed": 1239,
+   "recMs": 2016,
+   "passed": true,
+   "screens": 757,
+   "screensTotal": 757,
+   "rng": 10964,
+   "rngTotal": 10964,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Vlad's Tower:1 tower1",
+    "The Dungeons of Doom:25 medusa"
+   ]
+  },
+  {
+   "name": "special-1240",
+   "kind": "special",
+   "seed": 1240,
+   "recMs": 667,
+   "passed": true,
+   "screens": 347,
+   "screensTotal": 347,
+   "rng": 3912,
+   "rngTotal": 3912,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:4 soko4"
+   ]
+  },
+  {
+   "name": "special-1241",
+   "kind": "special",
+   "seed": 1241,
+   "recMs": 1625,
+   "recordShort": 4,
+   "passed": true,
+   "screens": 262,
+   "screensTotal": 262,
+   "rng": 6542,
+   "rngTotal": 6542,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:2 soko2",
+    "The Dungeons of Doom:12 bigrm"
+   ]
+  },
+  {
+   "name": "special-1242",
+   "kind": "special",
+   "seed": 1242,
+   "recMs": 1429,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 832,
+   "screensTotal": 832,
+   "rng": 11261,
+   "rngTotal": 11261,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Gnomish Mines:3 minetn",
+    "Vlad's Tower:1 tower1"
+   ]
+  },
+  {
+   "name": "special-1243",
+   "kind": "special",
+   "seed": 1243,
+   "recMs": 1456,
+   "recordShort": 73,
+   "passed": true,
+   "screens": 209,
+   "screensTotal": 209,
+   "rng": 6459,
+   "rngTotal": 6459,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Elemental Planes:3 fire"
+   ]
+  },
+  {
+   "name": "special-1244",
+   "kind": "special",
+   "seed": 1244,
+   "recMs": 1302,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 263,
+   "screensTotal": 263,
+   "rng": 6150,
+   "rngTotal": 6150,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8 oracle"
+   ]
+  },
+  {
+   "name": "special-1245",
+   "kind": "special",
+   "seed": 1245,
+   "recMs": 642,
+   "passed": true,
+   "screens": 614,
+   "screensTotal": 614,
+   "rng": 10538,
+   "rngTotal": 10538,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:5 juiblex",
+    "Gehennom:15 wizard1"
+   ]
+  },
+  {
+   "name": "special-1246",
+   "kind": "special",
+   "seed": 1246,
+   "recMs": 2058,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 413,
+   "screensTotal": 413,
+   "rng": 17575,
+   "rngTotal": 17575,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:20 sanctum",
+    "Vlad's Tower:2 tower2",
+    "Vlad's Tower:3 tower3"
+   ]
+  },
+  {
+   "name": "special-1247",
+   "kind": "special",
+   "seed": 1247,
+   "recMs": 2839,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 436,
+   "screensTotal": 436,
+   "rng": 7985,
+   "rngTotal": 7985,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:9 oracle"
+   ]
+  },
+  {
+   "name": "special-1248",
+   "kind": "special",
+   "seed": 1248,
+   "recMs": 1759,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 530,
+   "screensTotal": 530,
+   "rng": 11297,
+   "rngTotal": 11297,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Gehennom:9 baalz",
+    "The Elemental Planes:4 air"
+   ]
+  },
+  {
+   "name": "special-1249",
+   "kind": "special",
+   "seed": 1249,
+   "recMs": 2846,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 291,
+   "screensTotal": 291,
+   "rng": 5029,
+   "rngTotal": 5029,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:8"
+   ]
+  },
+  {
+   "name": "special-1250",
+   "kind": "special",
+   "seed": 1250,
+   "recMs": 1831,
+   "recordShort": 106,
+   "passed": true,
+   "screens": 261,
+   "screensTotal": 261,
+   "rng": 22896,
+   "rngTotal": 22896,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:29 castle",
+    "Sokoban:2 soko2"
+   ]
+  },
+  {
+   "name": "special-1251",
+   "kind": "special",
+   "seed": 1251,
+   "recMs": 1207,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 283,
+   "screensTotal": 283,
+   "rng": 3479,
+   "rngTotal": 3479,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:3 soko3"
+   ]
+  },
+  {
+   "name": "special-1252",
+   "kind": "special",
+   "seed": 1252,
+   "recMs": 1362,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 571,
+   "screensTotal": 571,
+   "rng": 5708,
+   "rngTotal": 5708,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:3 soko3",
+    "The Quest:5 Rog-goal"
+   ]
+  },
+  {
+   "name": "special-1253",
+   "kind": "special",
+   "seed": 1253,
+   "recMs": 4076,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 749,
+   "screensTotal": 749,
+   "rng": 8079,
+   "rngTotal": 8079,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:2 soko2",
+    "Gehennom:6 baalz"
+   ]
+  },
+  {
+   "name": "special-1254",
+   "kind": "special",
+   "seed": 1254,
+   "recMs": 3760,
+   "recordShort": 144,
+   "passed": true,
+   "screens": 512,
+   "screensTotal": 512,
+   "rng": 26613,
+   "rngTotal": 26613,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:12 bigrm",
+    "Gehennom:16 wizard2"
+   ]
+  },
+  {
+   "name": "special-1255",
+   "kind": "special",
+   "seed": 1255,
+   "recMs": 696,
+   "passed": true,
+   "screens": 246,
+   "screensTotal": 246,
+   "rng": 8330,
+   "rngTotal": 8330,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "Sokoban:3 soko3",
+    "Vlad's Tower:3 tower3"
+   ]
+  }
+ ]
+}

@@ -136,8 +136,13 @@ and `derivations.json`). In short:
   - `^Z` undoes (`^Y` with `number_pad:-1`). `#undo [N]` and `#redo [N]` are also available.
   - The `undo` option is saved as `settings.historyEnabled`.
   - Undo conduct is kept in `conduct.reserved1`.
-- **Current state:** `phase2-adapter.mjs` is a **stub** (Stage 0) that returns blank
-  observations. `run-example.mjs` fails at the first export checkpoint (boundary 6).
+- **Current state (M0, 2026-12-02):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
+  which plays Base games key by key (`js/phase2/game.js`, `screen.js`; phases from the C patch
+  `transpiler/c-patches/001-p2-boundary.patch`). Refused with an error for now: `exportLivesnap`,
+  `importLivesnap`, `jsModules`. Not there yet: undo/redo, and the `mods` option (the game
+  reports it as an unknown option).
+  `run-example.mjs` plays game 1 and stops at the first export checkpoint (boundary 6).
+  Check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
 
 ## A.6 Reference C, recorder, ground truth
 
@@ -182,7 +187,10 @@ and `derivations.json`). In short:
 | Stage | Content | Status |
 |---|---|---|
 | 0. Setup | Merge `upstream/phase2` (Phase 2 `nethack-c/` and `scripts/record-session.mjs`, our README); `package.json` `phase2.sources`; stub adapter; `run-example.mjs` under its sandbox; build the recorder; this file | done 2026-11-30 |
-| 1. Regenerate and measure | Transpile the new C checkpoint with the Phase 2 recorder tree, then measure and report back. Do not optimize. | |
+| 1. Regenerate and measure | Transpile the new C checkpoint with the Phase 2 recorder tree, then measure and report back. Do not optimize. | done 2026-12-02 |
+| 2. Design | `method/phase2-design.md`; owner decisions D27–D33 in `method/decisions.md` | approved 2026-12-02 |
+| M0. Base adapter | adapter, observations, phases; merge to `main` once every check passes | 2026-12-02 |
+| M1–M4 | Undo → Extension host + Quendor → Livesnap → freeze (`method/phase2-design.md` §f, order per D27) | |
 
 Later stages are defined by the owner. Do not start a later stage without the owner's
 go-ahead.
