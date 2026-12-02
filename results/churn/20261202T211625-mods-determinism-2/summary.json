@@ -1,0 +1,16 @@
+{
+ "ts": "20261202T211625",
+ "label": "mods-determinism-2",
+ "commit": "7e85a88",
+ "variants": {},
+ "determinism": {
+  "identical": true,
+  "differ": [],
+  "extra": [],
+  "series": [
+   "001-p2-boundary.patch",
+   "002-p2-mods-option.patch"
+  ]
+ },
+ "codeLines": 257679
+}
