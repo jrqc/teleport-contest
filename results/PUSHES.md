@@ -26,3 +26,4 @@ step to revert is the one pushed last before that run.
 | 2026-11-24 03:18 | `6fe9c78` | Readability (b): more macro expansions as calls (Role_if, rn1, strcmpi, max, Is_waterlevel...) |
 | 2026-11-24 04:02 | `b23c4a7` | Readability (c): the C's line breaks in long statements |
 | 2026-11-24 04:47 | `8e69e35` | Readability (d): no `| 0` on loop steps that cannot overflow |
+| 2026-12-02 20:26 | `206f231` | Phase 2 M0: Base adapter (phase2-adapter.mjs -> js/phase2), C patch 001-p2-boundary, readability (e) reverted; carries main's 3 readability (e) commits and their revert |
