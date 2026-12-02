@@ -820,7 +820,7 @@ async function search_loadsyms(buf, len) {   // symbols.c:903
     }
     bstr.str = buf;
     bstr.len = len;
-    const sp$2 = $c.asArr($c.missing("bsearch")(bstr, new $c.Ptr(search_loadsyms$loadsyms_sorted, 0),
+    const sp$2 = $c.asArr($c.bsearch(bstr, new $c.Ptr(search_loadsyms$loadsyms_sorted, 0),
         196, 8,
         symparse_find), 'ptr');
     return sp$2 ? sp$2.get(0) : null;

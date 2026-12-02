@@ -9,11 +9,12 @@ export default "\n    NetHack version 5.0.1 [work-in-progress]\n\nOptions compil
     "  highlighting, suspend command, terminal info library, system\n    configuration at run-time, show s" +
     "tack trace on error, launch browser to\n    report issues, save and bones files accepted from version" +
     "s 5.0.0 through\n    5.0.1, and basic NetHack features.\n\nSupported windowing system:\n\n    \"tty\" (trad" +
-    "itional text with optional line-drawing).\n\nNetHack 5.0.* uses the 'Lua' interpreter to process some " +
-    "data:\n\n    :LUACOPYRIGHT:\n\n    \"Permission is hereby granted, free of charge, to any person obtainin" +
-    "g\n     a copy of this software and associated documentation files (the \n     \"Software\"), to deal in" +
-    " the Software without restriction including\n     without limitation the rights to use, copy, modify," +
-    " merge, publish,\n     distribute, sublicense, and/or sell copies of the Software, and to \n     permi" +
-    "t persons to whom the Software is furnished to do so, subject to\n     the following conditions:\n    " +
-    " The above copyright notice and this permission notice shall be\n     included in all copies or subst" +
-    "antial portions of the Software.\"\n\n";
+    "itiona" +
+    "l text with optional line-drawing).\n\nNetHack 5.0.* uses the 'Lua' interpreter to process some data:\n" +
+    "\n    :LUACOPYRIGHT:\n\n    \"Permission is hereby granted, free of charge, to any person obtaining\n    " +
+    " a copy of this software and associated documentation files (the \n     \"Software\"), to deal in the S" +
+    "oftware without restriction including\n     without limitation the rights to use, copy, modify, merge" +
+    ", publish,\n     distribute, sublicense, and/or sell copies of the Software, and to \n     permit pers" +
+    "ons to whom the Software is furnished to do so, subject to\n     the following conditions:\n     The a" +
+    "bove copyright notice and this permission notice shall be\n     included in all copies or substantial" +
+    " portions of the Software.\"\n\n";

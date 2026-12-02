@@ -18,17 +18,18 @@ export default "-- $NHDT-Header: NetHack 5.0 Mon-loca.lua 2026/06/20_22:34:29 Ne
     "math.random(#formations)], lit = 1,\n          contents = function() end });\n\nif (percent(75)) then\n " +
     "  des.replace_terrain({ selection = selection.negate(), fromterrain =\"L\", toterrain = \"P\" });\nend\n\nd" +
     "es.wallify();\n\n-- Stairs\ndes.stair(\"up\")\ndes.stair(\"down\")\n-- Objects\ndes.object()\ndes.object()\ndes." +
-    "object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\n" +
-    "des.object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\n-- since vegetarian monks shouldn't" +
-    " eat giant corpses, give a chance for\n-- Str boost that isn't throttled by exercise restrictions;\n--" +
-    " make a modest effort (Elbereth only) to prevent xorns from eating the tins\nlocal tinplace = selecti" +
-    "on.negate():filter_mapchar('.')\nlocal tinloc = tinplace:rndcoord(0)\ndes.object({ id=\"tin\", coord=tin" +
-    "loc, quantity=2, buc=\"blessed\",\n             montype=\"spinach\" })\ndes.engraving({ coord=tinloc, type" +
-    "=\"burn\", text=\"Elbereth\" })\n-- Random traps\ndes.trap()\ndes.trap()\ndes.trap()\ndes.trap()\ndes.trap()\nd" +
-    "es.trap()\n-- Random monsters.\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.mons" +
-    "ter(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"ea" +
-    "rth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth ele" +
-    "mental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\"" +
-    ")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"xorn\")\ndes.monster(\"xor" +
-    "n\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\ndes.monster(\"xor" +
-    "n\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\n";
+    "object" +
+    "()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\ndes.ob" +
+    "ject()\ndes.object()\ndes.object()\ndes.object()\ndes.object()\n-- since vegetarian monks shouldn't eat g" +
+    "iant corpses, give a chance for\n-- Str boost that isn't throttled by exercise restrictions;\n-- make " +
+    "a modest effort (Elbereth only) to prevent xorns from eating the tins\nlocal tinplace = selection.neg" +
+    "ate():filter_mapchar('.')\nlocal tinloc = tinplace:rndcoord(0)\ndes.object({ id=\"tin\", coord=tinloc, q" +
+    "uantity=2, buc=\"blessed\",\n             montype=\"spinach\" })\ndes.engraving({ coord=tinloc, type=\"burn" +
+    "\", text=\"Elbereth\" })\n-- Random traps\ndes.trap()\ndes.trap()\ndes.trap()\ndes.trap()\ndes.trap()\ndes.tra" +
+    "p()\n-- Random monsters.\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"e" +
+    "arth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth el" +
+    "emental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental" +
+    "\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes." +
+    "monster(\"earth elemental\")\ndes.monster(\"earth elemental\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\nde" +
+    "s.monster(\"xorn\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\ndes.monster(\"xorn\")\nde" +
+    "s.monster(\"xorn\")\ndes.monster(\"xorn\")\n";

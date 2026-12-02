@@ -176,46 +176,46 @@ export default "NetHack History file for release 5.0\n\nBehold, mortal, the orig
     "cluding porting the curses interface to it.\nMichael Allison ensured that NetHack 5.0 core changes co" +
     "ntinued to work\nwith the msdos port and keep it alive.  Cross-compiling the MS-DOS port\nhas helped m" +
     "ake that possible and mostly painless.\n\nPeople that contributed to the Windows port of NetHack 5.0 s" +
-    "ince the\ndevelopment of NetHack 5.0 began over eleven years ago, included\nMichael Allison, David Coh" +
-    "rs, Bart House, Pasi Kallinen, Alex Kompel,\nDion Nicolaas, Derek S. Ray and Yitzhak Sapir.\n\nWith sad" +
-    "ness, the devteam would like to acknowledge and remember the past\ncontributions from the late Ron Va" +
-    "n Iwaarden, who was the sole maintainer\nof NetHack for OS/2 for several past NetHack releases. Ron w" +
-    "ill be missed.\n\nThe official NetHack web site is maintained by Ken Lorber at\nhttps://www.nethack.org" +
-    "/.\n\nOn behalf of the NetHack community, thank you very much once again  to\nM.  Drew  Streib and Pasi" +
-    " Kallinen for providing a public NetHack server\nat nethack.alt.org. Thanks to  Keith  Simpson  and A" +
-    "ndy Thomson for\nhardfought.org. Thanks to all those unnamed dungeoneers who invest their\ntime and  e" +
-    "ffort  into  annual  NetHack tournaments such as Junethack,\nThe November NetHack Tournament, and in " +
-    "days past, devnull.net (gone for\nnow, but not forgotten).\n\n                           - - - - - - - " +
-    "- - -\n\nFrom time to time, some depraved individual out there in netland sends a\nparticularly intrigu" +
-    "ing modification to help out with the game.  The\nNetHack Development Team sometimes makes note of th" +
-    "e names of the worst\nof these miscreants in this, the list of Dungeoneers:\n\n    Adam Aronow         " +
-    "      Irina Rempt-Drijfhout     Mike Gallop\n    Alex Kompel               Izchak Miller             " +
-    "Mike Passaretti\n    Alex Smith                J. Ali Harlow             Mike Stephenson\n    Andreas " +
-    "Dorn              Janet Walz                Mikko Juola\n    Andy Church               Janne Salmijar" +
-    "vi          Nathan Eady\n    Andy Swanson              Jean-Christophe Collet    Norm Meluch\n    Andy" +
-    " Thomson              Jeff Bailey               Olaf Seibert\n    Ari Huttunen              Jochen Er" +
-    "wied             Pasi Kallinen\n    Bart House                John Kallen               Pat Rankin\n  " +
-    "  Benson I. Margulies       John Rupley               Patric Mueller\n    Bill Dyer                 J" +
-    "ohn S. Bien              Paul Winner\n    Boudewijn Waijers         Johnny Lee                Pierre " +
-    "Martineau\n    Bruce Cox                 Jon W{tte                 Ralf Brown\n    Bruce Holloway     " +
-    "       Jonathan Handler          Ray Chason\n    Bruce Mewborne            Joshua Delahunty          " +
-    "Richard Addison\n    Cameron Root              Karl Garrison             Richard Beigel\n    Carl Sche" +
-    "lin              Keizo Yamamoto            Richard P. Hughey\n    Chris Russo               Keith Sim" +
-    "pson             Rob Menke\n    David Cohrs               Ken Arnold                Robin Bandy\n    D" +
-    "avid Damerell            Ken Arromdee              Robin Johnson\n    David Gentzel             Ken L" +
-    "orber                Roderick Schertler\n    David Hairston            Ken Washikita             Rola" +
-    "nd McGrath\n    Dean Luick                Kestrel Gregorich-Trevor  Ron Van Iwaarden\n    Del Lamb    " +
-    "              Kevin Darcy               Ronnen Miller\n    Derek S. Ray              Kevin Hugo      " +
-    "          Ross Brown\n    Deron Meranda             Kevin Sitze               Sascha Wostmann\n    Dio" +
-    "n Nicolaas             Kevin Smolkowski          Scott Bigham\n    Dylan O'Donnell           Kevin Sw" +
-    "eet               Scott R. Turner\n    Eric Backus               Lars Huttar               Sean Hunt\n" +
-    "    Eric Hendrickson          Leon Arnott               Stephen Spackman\n    Eric R. Smith          " +
-    "   M. Drew Streib            Stefan Thielscher\n    Eric S. Raymond           Malcolm Ryan           " +
-    "   Stephen White\n    Erik Andersen             Mark Gooderum             Steve Creps\n    Fredrik Lju" +
-    "ngdahl         Mark Modrall              Steve Linhart\n    Frederick Roeber          Marvin Bressler" +
-    "           Steve VanDevender\n    G. Branden Robinson       Matthew Day               Teemu Suikki\n  " +
-    "  Gil Neiger                Merlyn LeRoy              Tim Lennan\n    Greg Laskin               Micha" +
-    "el Allison           Timo Hakulinen\n    Greg Olson                Michael Feir              Tom Almy" +
-    "\n    Gregg Wonderly            Michael Hamel             Tom West\n    Hao-yang Wang             Mich" +
-    "ael Meyer             Warren Cheung\n    Helge Hafting             Michael Sokolov           Warwick " +
-    "Allison\n    Ingo Paschke              Mike Engber               Yitzhak Sapir\n";
+    "ince the\ndevelopment of NetHack 5.0 began over eleven years ago, included\nMichael Allison, David Co" +
+    "hrs, Bart House, Pasi Kallinen, Alex Kompel,\nDion Nicolaas, Derek S. Ray and Yitzhak Sapir.\n\nWith sa" +
+    "dness, the devteam would like to acknowledge and remember the past\ncontributions from the late Ron V" +
+    "an Iwaarden, who was the sole maintainer\nof NetHack for OS/2 for several past NetHack releases. Ron " +
+    "will be missed.\n\nThe official NetHack web site is maintained by Ken Lorber at\nhttps://www.nethack.or" +
+    "g/.\n\nOn behalf of the NetHack community, thank you very much once again  to\nM.  Drew  Streib and Pas" +
+    "i Kallinen for providing a public NetHack server\nat nethack.alt.org. Thanks to  Keith  Simpson  and " +
+    "Andy Thomson for\nhardfought.org. Thanks to all those unnamed dungeoneers who invest their\ntime and  " +
+    "effort  into  annual  NetHack tournaments such as Junethack,\nThe November NetHack Tournament, and in" +
+    " days past, devnull.net (gone for\nnow, but not forgotten).\n\n                           - - - - - - -" +
+    " - - -\n\nFrom time to time, some depraved individual out there in netland sends a\nparticularly intrig" +
+    "uing modification to help out with the game.  The\nNetHack Development Team sometimes makes note of t" +
+    "he names of the worst\nof these miscreants in this, the list of Dungeoneers:\n\n    Adam Aronow        " +
+    "       Irina Rempt-Drijfhout     Mike Gallop\n    Alex Kompel               Izchak Miller            " +
+    " Mike Passaretti\n    Alex Smith                J. Ali Harlow             Mike Stephenson\n    Andreas" +
+    " Dorn              Janet Walz                Mikko Juola\n    Andy Church               Janne Salmija" +
+    "rvi          Nathan Eady\n    Andy Swanson              Jean-Christophe Collet    Norm Meluch\n    And" +
+    "y Thomson              Jeff Bailey               Olaf Seibert\n    Ari Huttunen              Jochen E" +
+    "rwied             Pasi Kallinen\n    Bart House                John Kallen               Pat Rankin\n " +
+    "   Benson I. Margulies       John Rupley               Patric Mueller\n    Bill Dyer                 " +
+    "John S. Bien              Paul Winner\n    Boudewijn Waijers         Johnny Lee                Pierre" +
+    " Martineau\n    Bruce Cox                 Jon W{tte                 Ralf Brown\n    Bruce Holloway    " +
+    "        Jonathan Handler          Ray Chason\n    Bruce Mewborne            Joshua Delahunty         " +
+    " Richard Addison\n    Cameron Root              Karl Garrison             Richard Beigel\n    Carl Sch" +
+    "elin              Keizo Yamamoto            Richard P. Hughey\n    Chris Russo               Keith Si" +
+    "mpson             Rob Menke\n    David Cohrs               Ken Arnold                Robin Bandy\n    " +
+    "David Damerell            Ken Arromdee              Robin Johnson\n    David Gentzel             Ken " +
+    "Lorber                Roderick Schertler\n    David Hairston            Ken Washikita             Rol" +
+    "and McGrath\n    Dean Luick                Kestrel Gregorich-Trevor  Ron Van Iwaarden\n    Del Lamb   " +
+    "               Kevin Darcy               Ronnen Miller\n    Derek S. Ray              Kevin Hugo     " +
+    "           Ross Brown\n    Deron Meranda             Kevin Sitze               Sascha Wostmann\n    Di" +
+    "on Nicolaas             Kevin Smolkowski          Scott Bigham\n    Dylan O'Donnell           Kevin S" +
+    "weet               Scott R. Turner\n    Eric Backus               Lars Huttar               Sean Hunt" +
+    "\n    Eric Hendrickson          Leon Arnott               Stephen Spackman\n    Eric R. Smith         " +
+    "    M. Drew Streib            Stefan Thielscher\n    Eric S. Raymond           Malcolm Ryan          " +
+    "    Stephen White\n    Erik Andersen             Mark Gooderum             Steve Creps\n    Fredrik Lj" +
+    "ungdahl         Mark Modrall              Steve Linhart\n    Frederick Roeber          Marvin Bressle" +
+    "r           Steve VanDevender\n    G. Branden Robinson       Matthew Day               Teemu Suikki\n " +
+    "   Gil Neiger                Merlyn LeRoy              Tim Lennan\n    Greg Laskin               Mich" +
+    "ael Allison           Timo Hakulinen\n    Greg Olson                Michael Feir              Tom Alm" +
+    "y\n    Gregg Wonderly            Michael Hamel             Tom West\n    Hao-yang Wang             Mic" +
+    "hael Meyer             Warren Cheung\n    Helge Hafting             Michael Sokolov           Warwick" +
+    " Allison\n    Ingo Paschke              Mike Engber               Yitzhak Sapir\n";
