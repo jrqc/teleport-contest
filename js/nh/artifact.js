@@ -237,7 +237,7 @@ export async function mk_artifact(otmp, alignment, max_giftvalue, adjust_spe) { 
         if (artiexist[m].exists) {
             continue;
         }
-        if (a.spfx & SPFX.NOGEN || unique) {
+        if ($c.andu64(a.spfx, SPFX.NOGEN) || unique) {
             continue;
         }
         if (a.gift_value > max_giftvalue && !Role_if(a.role)) {
@@ -609,11 +609,11 @@ export function arti_reflects(obj) {   // artifact.c:537
     const arti = get_artifact(obj);
     if (arti !== artilist[ART.NONARTIFACT]) {
         /* while being worn */
-        if ($c.and64(obj.owornmask, ~W.ART) && arti.spfx & SPFX.REFLECT) {
+        if ($c.and64(obj.owornmask, ~W.ART) && $c.andu64(arti.spfx, SPFX.REFLECT)) {
             return TRUE;
         }
         /* just being carried */
-        if (arti.cspfx & SPFX.REFLECT) {
+        if ($c.andu64(arti.cspfx, SPFX.REFLECT)) {
             return TRUE;
         }
     }
@@ -632,7 +632,7 @@ export function shade_glare(obj) {   // artifact.c:555
     }
     /* non-silver artifacts with bonus against undead also are effective */
     const arti = get_artifact(obj);
-    if (arti !== artilist[ART.NONARTIFACT] && arti.spfx & SPFX.DFLAG2
+    if (arti !== artilist[ART.NONARTIFACT] && $c.andu64(arti.spfx, SPFX.DFLAG2)
         && arti.mtype === M2.UNDEAD) {
         return TRUE;
     }
@@ -691,7 +691,7 @@ export function restrict_name(otmp, name) {   // artifact.c:575
             aname = aname.add(4);
         }
         if (!$c.strcmp(aname, name)) {
-            return (a.spfx & (SPFX.NOGEN | SPFX.RESTR)) !== 0
+            return $c.andu64(a.spfx, SPFX.NOGEN | SPFX.RESTR) !== 0
                 || otmp.quan > 1 ? 1 : 0;
         }
     }
@@ -799,8 +799,8 @@ export function protects(otmp, being_worn) {   // artifact.c:698
     if (arti === artilist[ART.NONARTIFACT]) {
         return FALSE;
     }
-    return (arti.cspfx & SPFX.PROTECT) !== 0
-        || being_worn && (arti.spfx & SPFX.PROTECT) !== 0 ? 1 : 0;
+    return $c.andu64(arti.cspfx, SPFX.PROTECT) !== 0
+        || being_worn && $c.andu64(arti.spfx, SPFX.PROTECT) !== 0 ? 1 : 0;
 }
 /*
  * a potential artifact has just been worn/wielded/picked-up or
@@ -1017,19 +1017,19 @@ export async function touch_artifact(obj, mon) {   // artifact.c:908
     const yours = mon === gy.youmonst ? 1 : 0;
     /* all quest artifacts are self-willed; if this ever changes, `badclass'
        will have to be extended to explicitly include quest artifacts */
-    const self_willed = (oart.spfx & SPFX.INTEL) !== 0 ? 1 : 0;
+    const self_willed = $c.andu64(oart.spfx, SPFX.INTEL) !== 0 ? 1 : 0;
     if (yours) {
         badclass = self_willed
             && (oart.role !== NON_PM && !Role_if(oart.role)
             || oart.race !== NON_PM && !Race_if(oart.race)) ? 1 : 0;
-        badalign = (oart.spfx & SPFX.RESTR) !== 0
+        badalign = $c.andu64(oart.spfx, SPFX.RESTR) !== 0
             && oart.alignment !== A.NONE
             && (oart.alignment !== u.ualign.type
             || u.ualign.record < 0) ? 1 : 0;
     } else if (!is_covetous(mon.data) && !is_mplayer(mon.data)) {
         badclass = self_willed && oart.role !== NON_PM
             && oart !== artilist[ART.EXCALIBUR] ? 1 : 0;
-        badalign = oart.spfx & SPFX.RESTR && oart.alignment !== A.NONE
+        badalign = $c.andu64(oart.spfx, SPFX.RESTR) && oart.alignment !== A.NONE
             && oart.alignment !== mon_aligntyp(mon) ? 1 : 0;
     } else {
         /* an M3_WANTSxxx monster or a fake player */
@@ -1098,7 +1098,7 @@ export function arti_immune(obj, dtyp) {   // artifact.c:979
 async function bane_applies(oart, mon) {   // artifact.c:993
     let atmp = new $T.artifact();
     if (oart !== artilist[ART.NONARTIFACT]
-        && (oart.spfx & SPFX.DBONUS) !== 0) {
+        && $c.andu64(oart.spfx, SPFX.DBONUS) !== 0) {
         atmp.$copyFrom(oart);
         atmp.spfx = $c.andu64(atmp.spfx, SPFX.DBONUS);   /* clear other spfx fields */
         if (await spec_applies(atmp, mon)) {
@@ -1114,27 +1114,27 @@ async function bane_applies(oart, mon) {   // artifact.c:993
  * @returns {Promise<number>} int
  */
 async function spec_applies(weap, mtmp) {   // artifact.c:1009
-    if (!(weap.spfx & (SPFX.DBONUS | SPFX.ATTK))) {
+    if (!$c.andu64(weap.spfx, SPFX.DBONUS | SPFX.ATTK)) {
         return weap.attk.adtyp === AD.PHYS ? 1 : 0;
     }
     const yours = mtmp === gy.youmonst ? 1 : 0;
     const ptr = mtmp.data;
-    if (weap.spfx & SPFX.DMONS) {
+    if ($c.andu64(weap.spfx, SPFX.DMONS)) {
         return ptr === $c.relem(mons, $c.i32(weap.mtype)) ? 1 : 0;
-    } else if (weap.spfx & SPFX.DCLAS) {
+    } else if ($c.andu64(weap.spfx, SPFX.DCLAS)) {
         return weap.mtype === $c.u64(ptr.mlet) ? 1 : 0;
-    } else if (weap.spfx & SPFX.DFLAG1) {
+    } else if ($c.andu64(weap.spfx, SPFX.DFLAG1)) {
         return $c.andu64(ptr.mflags1, weap.mtype) !== 0 ? 1 : 0;
-    } else if (weap.spfx & SPFX.DFLAG2) {
+    } else if ($c.andu64(weap.spfx, SPFX.DFLAG2)) {
         return $c.andu64(ptr.mflags2, weap.mtype)
             || yours
             && (!Upolyd() && $c.andu64($c.u64(gu.urace.selfmask), weap.mtype)
             || $c.andu64(weap.mtype, M2.WERE) && ismnum(u.ulycn)) ? 1 : 0;
-    } else if (weap.spfx & SPFX.DALIGN) {
+    } else if ($c.andu64(weap.spfx, SPFX.DALIGN)) {
         return yours ? u.ualign.type !== weap.alignment ? 1 : 0
             : ptr.maligntyp === A.NONE
             || sgn(ptr.maligntyp) !== weap.alignment ? 1 : 0;
-    } else if (weap.spfx & SPFX.ATTK) {
+    } else if ($c.andu64(weap.spfx, SPFX.ATTK)) {
         if (await defended(mtmp, weap.attk.adtyp)) {
             return FALSE;
         }
@@ -2394,7 +2394,7 @@ export async function arti_speak(obj) {   // artifact.c:2279
     let buf = new Int8Array(256);
     const oart = get_artifact(obj);
     /* Is this a speaking artifact? */
-    if (oart === artilist[ART.NONARTIFACT] || !(oart.spfx & SPFX.SPEAK)) {
+    if (oart === artilist[ART.NONARTIFACT] || !$c.andu64(oart.spfx, SPFX.SPEAK)) {
         return ECMD.OK;   /* nothing happened */
     }
     let line = await getrumor(bcsign(obj), new $c.Ptr(buf, 0), TRUE);

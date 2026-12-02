@@ -27,70 +27,70 @@ export function immune_poisongas(ptr) {
     return ptr === mons[PM.HEZROU] || ptr === mons[PM.VROCK] ? 1 : 0;
 }
 export function is_flyer(ptr) {
-    return (ptr.mflags1 & M1.FLY) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.FLY) !== 0 ? 1 : 0;
 }
 export function is_floater(ptr) {
     return ptr.mlet === S.EYE || ptr.mlet === S.LIGHT ? 1 : 0;
 }
 export function is_clinger(ptr) {
-    return (ptr.mflags1 & M1.CLING) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.CLING) !== 0 ? 1 : 0;
 }
 export function grounded(ptr) {
-    return !((ptr.mflags1 & M1.FLY) !== 0) && !(ptr.mlet === S.EYE || ptr.mlet === S.LIGHT) && (!((ptr.mflags1 & M1.CLING) !== 0) || !has_ceiling(u.uz)) ? 1 : 0;
+    return !($c.andu64(ptr.mflags1, M1.FLY) !== 0) && !(ptr.mlet === S.EYE || ptr.mlet === S.LIGHT) && (!($c.andu64(ptr.mflags1, M1.CLING) !== 0) || !has_ceiling(u.uz)) ? 1 : 0;
 }
 export function is_swimmer(ptr) {
-    return (ptr.mflags1 & M1.SWIM) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.SWIM) !== 0 ? 1 : 0;
 }
 export function breathless(ptr) {
-    return (ptr.mflags1 & M1.BREATHLESS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.BREATHLESS) !== 0 ? 1 : 0;
 }
 export function amphibious(ptr) {
-    return (ptr.mflags1 & M1.AMPHIBIOUS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.AMPHIBIOUS) !== 0 ? 1 : 0;
 }
 export function cant_drown(ptr) {
-    return (ptr.mflags1 & M1.SWIM) !== 0 || (ptr.mflags1 & M1.AMPHIBIOUS) !== 0 || (ptr.mflags1 & M1.BREATHLESS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.SWIM) !== 0 || $c.andu64(ptr.mflags1, M1.AMPHIBIOUS) !== 0 || $c.andu64(ptr.mflags1, M1.BREATHLESS) !== 0 ? 1 : 0;
 }
 export function passes_walls(ptr) {
-    return (ptr.mflags1 & M1.WALLWALK) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.WALLWALK) !== 0 ? 1 : 0;
 }
 export function amorphous(ptr) {
-    return (ptr.mflags1 & M1.AMORPHOUS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.AMORPHOUS) !== 0 ? 1 : 0;
 }
 export function noncorporeal(ptr) {
     return ptr.mlet === S.GHOST ? 1 : 0;
 }
 export function tunnels(ptr) {
-    return (ptr.mflags1 & M1.TUNNEL) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.TUNNEL) !== 0 ? 1 : 0;
 }
 export function needspick(ptr) {
-    return (ptr.mflags1 & M1.NEEDPICK) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.NEEDPICK) !== 0 ? 1 : 0;
 }
 export function hides_under(ptr) {
-    return (ptr.mflags1 & M1.CONCEAL) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.CONCEAL) !== 0 ? 1 : 0;
 }
 export function is_hider(ptr) {
-    return (ptr.mflags1 & M1.HIDE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.HIDE) !== 0 ? 1 : 0;
 }
 export function ceiling_hider(ptr) {
-    return (ptr.mflags1 & M1.HIDE) !== 0 && ((ptr.mflags1 & M1.CLING) !== 0 && ptr.mlet !== S.MIMIC || (ptr.mflags1 & M1.FLY) !== 0) ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.HIDE) !== 0 && ($c.andu64(ptr.mflags1, M1.CLING) !== 0 && ptr.mlet !== S.MIMIC || $c.andu64(ptr.mflags1, M1.FLY) !== 0) ? 1 : 0;
 }
 export function haseyes(ptr) {
-    return (ptr.mflags1 & M1.NOEYES) === 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.NOEYES) === 0 ? 1 : 0;
 }
 export function eyecount(ptr) {
-    return !((ptr.mflags1 & M1.NOEYES) === 0) ? 0 : ptr === mons[PM.CYCLOPS] || ptr === mons[PM.FLOATING_EYE] ? 1 : 2;
+    return !($c.andu64(ptr.mflags1, M1.NOEYES) === 0) ? 0 : ptr === mons[PM.CYCLOPS] || ptr === mons[PM.FLOATING_EYE] ? 1 : 2;
 }
 export function nohands(ptr) {
-    return (ptr.mflags1 & M1.NOHANDS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.NOHANDS) !== 0 ? 1 : 0;
 }
 export function nolimbs(ptr) {
-    return (ptr.mflags1 & M1.NOLIMBS) === M1.NOLIMBS ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.NOLIMBS) === M1.NOLIMBS ? 1 : 0;
 }
 export function notake(ptr) {
-    return (ptr.mflags1 & M1.NOTAKE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.NOTAKE) !== 0 ? 1 : 0;
 }
 export function has_head(ptr) {
-    return (ptr.mflags1 & M1.NOHEAD) === 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.NOHEAD) === 0 ? 1 : 0;
 }
 export function has_horns(ptr) {
     return num_horns(ptr) > 0 ? 1 : 0;
@@ -105,25 +105,25 @@ export function is_silent(ptr) {
     return ptr.msound === MS.SILENT ? 1 : 0;
 }
 export function unsolid(ptr) {
-    return (ptr.mflags1 & M1.UNSOLID) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.UNSOLID) !== 0 ? 1 : 0;
 }
 export function mindless(ptr) {
-    return (ptr.mflags1 & M1.MINDLESS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.MINDLESS) !== 0 ? 1 : 0;
 }
 export function humanoid(ptr) {
-    return (ptr.mflags1 & M1.HUMANOID) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.HUMANOID) !== 0 ? 1 : 0;
 }
 export function is_animal(ptr) {
-    return (ptr.mflags1 & M1.ANIMAL) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.ANIMAL) !== 0 ? 1 : 0;
 }
 export function slithy(ptr) {
-    return (ptr.mflags1 & M1.SLITHY) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.SLITHY) !== 0 ? 1 : 0;
 }
 export function is_wooden(ptr) {
     return ptr === mons[PM.WOOD_GOLEM] ? 1 : 0;
 }
 export function thick_skinned(ptr) {
-    return (ptr.mflags1 & M1.THICK_HIDE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.THICK_HIDE) !== 0 ? 1 : 0;
 }
 export function hug_throttles(ptr) {
     return ptr === mons[PM.ROPE_GOLEM] ? 1 : 0;
@@ -138,22 +138,22 @@ export function slimeproof(ptr) {
     return ptr === mons[PM.GREEN_SLIME] || (ptr === mons[PM.FIRE_VORTEX] || ptr === mons[PM.FLAMING_SPHERE] || ptr === mons[PM.FIRE_ELEMENTAL] || ptr === mons[PM.SALAMANDER]) || ptr.mlet === S.GHOST ? 1 : 0;
 }
 export function lays_eggs(ptr) {
-    return (ptr.mflags1 & M1.OVIPAROUS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.OVIPAROUS) !== 0 ? 1 : 0;
 }
 export function eggs_in_water(ptr) {
-    return (ptr.mflags1 & M1.OVIPAROUS) !== 0 && ptr.mlet === S.EEL && (ptr.mflags1 & M1.SWIM) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.OVIPAROUS) !== 0 && ptr.mlet === S.EEL && $c.andu64(ptr.mflags1, M1.SWIM) !== 0 ? 1 : 0;
 }
 export function regenerates(ptr) {
-    return (ptr.mflags1 & M1.REGEN) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.REGEN) !== 0 ? 1 : 0;
 }
 export function perceives(ptr) {
-    return (ptr.mflags1 & M1.SEE_INVIS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.SEE_INVIS) !== 0 ? 1 : 0;
 }
 export function can_teleport(ptr) {
-    return (ptr.mflags1 & M1.TPORT) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.TPORT) !== 0 ? 1 : 0;
 }
 export function control_teleport(ptr) {
-    return (ptr.mflags1 & M1.TPORT_CNTRL) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.TPORT_CNTRL) !== 0 ? 1 : 0;
 }
 export function telepathic(ptr) {
     return ptr === mons[PM.FLOATING_EYE] || ptr === mons[PM.MIND_FLAYER] || ptr === mons[PM.MASTER_MIND_FLAYER] ? 1 : 0;
@@ -162,46 +162,46 @@ export function is_armed(ptr) {
     return attacktype(ptr, AT.WEAP);
 }
 export function acidic(ptr) {
-    return (ptr.mflags1 & M1.ACID) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.ACID) !== 0 ? 1 : 0;
 }
 export function poisonous(ptr) {
-    return (ptr.mflags1 & M1.POIS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.POIS) !== 0 ? 1 : 0;
 }
 export function carnivorous(ptr) {
-    return (ptr.mflags1 & M1.CARNIVORE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.CARNIVORE) !== 0 ? 1 : 0;
 }
 export function herbivorous(ptr) {
-    return (ptr.mflags1 & M1.HERBIVORE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.HERBIVORE) !== 0 ? 1 : 0;
 }
 export function metallivorous(ptr) {
-    return (ptr.mflags1 & 2147483648) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags1, 2147483648) !== 0 ? 1 : 0;
 }
 export function polyok(ptr) {
-    return (ptr.mflags2 & M2.NOPOLY) === 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.NOPOLY) === 0 ? 1 : 0;
 }
 export function is_shapeshifter(ptr) {
-    return (ptr.mflags2 & M2.SHAPESHIFTER) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.SHAPESHIFTER) !== 0 ? 1 : 0;
 }
 export function is_undead(ptr) {
-    return (ptr.mflags2 & M2.UNDEAD) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.UNDEAD) !== 0 ? 1 : 0;
 }
 export function is_were(ptr) {
-    return (ptr.mflags2 & M2.WERE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.WERE) !== 0 ? 1 : 0;
 }
 export function is_elf(ptr) {
-    return (ptr.mflags2 & M2.ELF) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.ELF) !== 0 ? 1 : 0;
 }
 export function is_dwarf(ptr) {
-    return (ptr.mflags2 & M2.DWARF) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.DWARF) !== 0 ? 1 : 0;
 }
 export function is_gnome(ptr) {
-    return (ptr.mflags2 & M2.GNOME) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.GNOME) !== 0 ? 1 : 0;
 }
 export function is_orc(ptr) {
-    return (ptr.mflags2 & M2.ORC) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.ORC) !== 0 ? 1 : 0;
 }
 export function is_human(ptr) {
-    return (ptr.mflags2 & M2.HUMAN) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.HUMAN) !== 0 ? 1 : 0;
 }
 export function your_race(ptr) {
     return $c.andu64(ptr.mflags2, $c.u64(gu.urace.selfmask)) !== 0 ? 1 : 0;
@@ -210,37 +210,37 @@ export function is_bat(ptr) {
     return ptr === mons[PM.BAT] || ptr === mons[PM.GIANT_BAT] || ptr === mons[PM.VAMPIRE_BAT] ? 1 : 0;
 }
 export function is_giant(ptr) {
-    return (ptr.mflags2 & M2.GIANT) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.GIANT) !== 0 ? 1 : 0;
 }
 export function is_golem(ptr) {
     return ptr.mlet === S.GOLEM ? 1 : 0;
 }
 export function is_domestic(ptr) {
-    return (ptr.mflags2 & M2.DOMESTIC) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.DOMESTIC) !== 0 ? 1 : 0;
 }
 export function is_demon(ptr) {
-    return (ptr.mflags2 & M2.DEMON) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.DEMON) !== 0 ? 1 : 0;
 }
 export function is_mercenary(ptr) {
-    return (ptr.mflags2 & M2.MERC) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.MERC) !== 0 ? 1 : 0;
 }
 export function is_male(ptr) {
-    return (ptr.mflags2 & M2.MALE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.MALE) !== 0 ? 1 : 0;
 }
 export function is_female(ptr) {
-    return (ptr.mflags2 & M2.FEMALE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.FEMALE) !== 0 ? 1 : 0;
 }
 export function is_neuter(ptr) {
-    return (ptr.mflags2 & M2.NEUTER) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.NEUTER) !== 0 ? 1 : 0;
 }
 export function is_wanderer(ptr) {
-    return (ptr.mflags2 & M2.WANDER) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.WANDER) !== 0 ? 1 : 0;
 }
 export function always_hostile(ptr) {
-    return (ptr.mflags2 & M2.HOSTILE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.HOSTILE) !== 0 ? 1 : 0;
 }
 export function always_peaceful(ptr) {
-    return (ptr.mflags2 & M2.PEACEFUL) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.PEACEFUL) !== 0 ? 1 : 0;
 }
 export function race_hostile(ptr) {
     return $c.andu64(ptr.mflags2, $c.u64(gu.urace.hatemask)) !== 0 ? 1 : 0;
@@ -249,58 +249,58 @@ export function race_peaceful(ptr) {
     return $c.andu64(ptr.mflags2, $c.u64(gu.urace.lovemask)) !== 0 ? 1 : 0;
 }
 export function extra_nasty(ptr) {
-    return (ptr.mflags2 & M2.NASTY) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.NASTY) !== 0 ? 1 : 0;
 }
 export function strongmonst(ptr) {
-    return (ptr.mflags2 & M2.STRONG) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.STRONG) !== 0 ? 1 : 0;
 }
 export function can_breathe(ptr) {
     return attacktype(ptr, AT.BREA);
 }
 export function cantwield(ptr) {
-    return (ptr.mflags1 & M1.NOHANDS) !== 0 || ptr.msize < MZ.SMALL ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.NOHANDS) !== 0 || ptr.msize < MZ.SMALL ? 1 : 0;
 }
 export function could_twoweap(ptr) {
     return (ptr.mattk[0].aatyp === AT.WEAP ? 1 : 0) + (ptr.mattk[1].aatyp === AT.WEAP ? 1 : 0) + (ptr.mattk[2].aatyp === AT.WEAP ? 1 : 0) > 1 ? 1 : 0;
 }
 export function throws_rocks(ptr) {
-    return (ptr.mflags2 & M2.ROCKTHROW) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.ROCKTHROW) !== 0 ? 1 : 0;
 }
 export function type_is_pname(ptr) {
-    return (ptr.mflags2 & M2.PNAME) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.PNAME) !== 0 ? 1 : 0;
 }
 export function is_lord(ptr) {
-    return (ptr.mflags2 & M2.LORD) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.LORD) !== 0 ? 1 : 0;
 }
 export function is_prince(ptr) {
-    return (ptr.mflags2 & M2.PRINCE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.PRINCE) !== 0 ? 1 : 0;
 }
 export function is_ndemon(ptr) {
-    return (ptr.mflags2 & M2.DEMON) !== 0 && (ptr.mflags2 & (M2.LORD | M2.PRINCE)) === 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.DEMON) !== 0 && $c.andu64(ptr.mflags2, M2.LORD | M2.PRINCE) === 0 ? 1 : 0;
 }
 export function is_dlord(ptr) {
-    return (ptr.mflags2 & M2.DEMON) !== 0 && (ptr.mflags2 & M2.LORD) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.DEMON) !== 0 && $c.andu64(ptr.mflags2, M2.LORD) !== 0 ? 1 : 0;
 }
 export function is_dprince(ptr) {
-    return (ptr.mflags2 & M2.DEMON) !== 0 && (ptr.mflags2 & M2.PRINCE) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.DEMON) !== 0 && $c.andu64(ptr.mflags2, M2.PRINCE) !== 0 ? 1 : 0;
 }
 export function is_minion(ptr) {
-    return (ptr.mflags2 & M2.MINION) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.MINION) !== 0 ? 1 : 0;
 }
 export function likes_gold(ptr) {
-    return (ptr.mflags2 & M2.GREEDY) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.GREEDY) !== 0 ? 1 : 0;
 }
 export function likes_gems(ptr) {
-    return (ptr.mflags2 & M2.JEWELS) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.JEWELS) !== 0 ? 1 : 0;
 }
 export function likes_magic(ptr) {
-    return (ptr.mflags2 & 2147483648) !== 0 ? 1 : 0;
+    return $c.andu64(ptr.mflags2, 2147483648) !== 0 ? 1 : 0;
 }
 export function webmaker(ptr) {
     return ptr === mons[PM.CAVE_SPIDER] || ptr === mons[PM.GIANT_SPIDER] ? 1 : 0;
 }
 export function is_unicorn(ptr) {
-    return ptr.mlet === S.UNICORN && (ptr.mflags2 & M2.JEWELS) !== 0 ? 1 : 0;
+    return ptr.mlet === S.UNICORN && $c.andu64(ptr.mflags2, M2.JEWELS) !== 0 ? 1 : 0;
 }
 export function is_longworm(ptr) {
     return ptr === mons[PM.BABY_LONG_WORM] || ptr === mons[PM.LONG_WORM] || ptr === mons[PM.LONG_WORM_TAIL] ? 1 : 0;
@@ -348,7 +348,7 @@ export function flesh_petrifies(pm) {
     return pm === mons[PM.COCKATRICE] || pm === mons[PM.CHICKATRICE] || pm === mons[PM.MEDUSA] ? 1 : 0;
 }
 export function passes_rocks(ptr) {
-    return (ptr.mflags1 & M1.WALLWALK) !== 0 && !((ptr.mflags1 & M1.UNSOLID) !== 0) ? 1 : 0;
+    return $c.andu64(ptr.mflags1, M1.WALLWALK) !== 0 && !($c.andu64(ptr.mflags1, M1.UNSOLID) !== 0) ? 1 : 0;
 }
 export function is_mind_flayer(ptr) {
     return ptr === mons[PM.MIND_FLAYER] || ptr === mons[PM.MASTER_MIND_FLAYER] ? 1 : 0;
@@ -363,7 +363,7 @@ export function weirdnonliving(ptr) {
     return ptr.mlet === S.GOLEM || ptr.mlet === S.VORTEX ? 1 : 0;
 }
 export function nonliving(ptr) {
-    return (ptr.mflags2 & M2.UNDEAD) !== 0 || ptr === mons[PM.MANES] || (ptr.mlet === S.GOLEM || ptr.mlet === S.VORTEX) ? 1 : 0;
+    return $c.andu64(ptr.mflags2, M2.UNDEAD) !== 0 || ptr === mons[PM.MANES] || (ptr.mlet === S.GOLEM || ptr.mlet === S.VORTEX) ? 1 : 0;
 }
 export function completelyburns(ptr) {
     return ptr === mons[PM.PAPER_GOLEM] || ptr === mons[PM.STRAW_GOLEM] ? 1 : 0;
@@ -384,5 +384,5 @@ export function corpse_eater(ptr) {
     return ptr === mons[PM.PURPLE_WORM] || ptr === mons[PM.BABY_PURPLE_WORM] || ptr === mons[PM.GHOUL] || ptr === mons[PM.PIRANHA] ? 1 : 0;
 }
 export function befriend_with_obj(ptr, obj) {
-    return ptr === mons[PM.MONKEY] || ptr === mons[PM.APE] ? obj.otyp === BANANA ? 1 : 0 : (ptr.mflags2 & M2.DOMESTIC) !== 0 && obj.oclass === FOOD_CLASS && (ptr.mlet !== S.UNICORN || objects[obj.otyp].oc_material === VEGGY || obj.otyp === CORPSE && obj.corpsenm === PM.LICHEN) ? 1 : 0;
+    return ptr === mons[PM.MONKEY] || ptr === mons[PM.APE] ? obj.otyp === BANANA ? 1 : 0 : $c.andu64(ptr.mflags2, M2.DOMESTIC) !== 0 && obj.oclass === FOOD_CLASS && (ptr.mlet !== S.UNICORN || objects[obj.otyp].oc_material === VEGGY || obj.otyp === CORPSE && obj.corpsenm === PM.LICHEN) ? 1 : 0;
 }

@@ -4924,7 +4924,7 @@ function can_set_perm_invent() {   // options.c:5499
      * and is about to be changed to True.
      */
     const old_perminv_mode = iflags.perminv_mode;
-    if (!(windowprocs.wincap & WC.PERM_INVENT)) {
+    if (!$c.andu64(windowprocs.wincap, WC.PERM_INVENT)) {
         /* check tty, not necessarily the active window port;
            windows early startup can still be set to safeprocs */
         return FALSE;
@@ -8922,7 +8922,7 @@ function wc_supported(optnam) {   // options.c:9955
     let k = 0;
     for (k = 0; wc_options[k].wc_name; k = k + 1 | 0) {
         if (!$c.strcmp(wc_options[k].wc_name, optnam)) {
-            return windowprocs.wincap & wc_options[k].wc_bit ? TRUE : FALSE;
+            return $c.andu64(windowprocs.wincap, wc_options[k].wc_bit) ? TRUE : FALSE;
         }
     }
     return FALSE;
@@ -8978,7 +8978,7 @@ function wc2_supported(optnam) {   // options.c:10009
     let k = 0;
     for (k = 0; wc2_options[k].wc_name; k = k + 1 | 0) {
         if (!$c.strcmp(wc2_options[k].wc_name, optnam)) {
-            return windowprocs.wincap2 & wc2_options[k].wc_bit ? TRUE
+            return $c.andu64(windowprocs.wincap2, wc2_options[k].wc_bit) ? TRUE
                 : FALSE;
         }
     }

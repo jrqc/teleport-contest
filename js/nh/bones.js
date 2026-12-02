@@ -308,7 +308,7 @@ async function give_to_nearby_mon(otmp, x, y) {   // bones.c:230
              * likes_* property, intentionally. Assume that the monster is
              * rifling through and taking things that look interesting. */
             if (!(likes_gold(mtmp.data) || likes_gems(mtmp.data)
-                || ((mtmp.data.mflags2 & M2.COLLECT) !== 0 || attacktype(mtmp.data, AT.WEAP)) || likes_magic(mtmp.data))) {
+                || ($c.andu64(mtmp.data.mflags2, M2.COLLECT) !== 0 || attacktype(mtmp.data, AT.WEAP)) || likes_magic(mtmp.data))) {
                 continue;
             }
             nmon = nmon + 1 | 0;

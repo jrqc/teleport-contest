@@ -13,6 +13,7 @@ import { nh_basename } from './files.js';
 import { VI } from './flag.h.js';
 import { BUFSZ, COLNO, FALSE, SFCTOOL_BIT, TRUE } from './global.h.js';
 import { ECMD, SF, UTD, WRITING, exportascii } from './hack.h.js';
+import { FEATURE_NOTICE_VER } from './hack.macros.js';
 import { datamodel, eos, nh_snprintf, strip_newline, strncmpi, strstri, strsubst, tabexpand, what_datamodel_is_this } from './hacklib.js';
 import { nhStr } from './lint.macros.js';
 import { do_runtime_info, mdlib_version_string, release_runtime_info, runtime_info_init } from './mdlib.js';
@@ -342,7 +343,7 @@ export async function check_version(version_data, filename, complain, utdflags) 
         }
         complain = FALSE;   /* 'complain' requires 'filename' for pline("%s") */
     }
-    if ((version_data.feature_set & SFCTOOL_BIT) !== 0) {
+    if ($c.andu64(version_data.feature_set, SFCTOOL_BIT) !== 0) {
         gc.converted_savefile_loaded = TRUE;
         version_data.feature_set = $c.andu64(version_data.feature_set, 18446744072635809791n);
     }
@@ -400,7 +401,7 @@ export function get_feature_notice_ver(str) {   // version.c:431
     const ver_maj = $c.atoi(istr[0]);
     const ver_min = $c.atoi(istr[1]);
     const patch = $c.atoi(istr[2]);
-    return $c.oru64($c.oru64($c.oru64($c.shlu64($c.u64(ver_maj), 24), $c.shlu64($c.u64(ver_min), 16)), $c.shlu64($c.u64(patch), 8)), 0);
+    return FEATURE_NOTICE_VER(ver_maj, ver_min, patch);
     /* macro from hack.h */
 }
 /**

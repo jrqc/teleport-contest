@@ -382,13 +382,13 @@ function adj_victual_nutrition() {   // eat.c:338
     let nut = -svc.context.victual.nmod | 0;   /* convert 'nmod' to positive */
     (!(nut > 0) ? 1 : 0) ? $c.__assert_rtn($C`adj_victual_nutrition`, $C`eat.c`, 344, $C`nut > 0`) : 0;
     if (otyp === LEMBAS_WAFER) {
-        if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ELF) !== 0 : gu.urace.mnum === PM.ELF) {
+        if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ELF) !== 0 : gu.urace.mnum === PM.ELF) {
             nut = nut + $c.div32(nut + 2 | 0, 4) | 0;   /* 800 -> 1000 */
-        } else if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
+        } else if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
             nut = nut - $c.div32(nut + 2 | 0, 4) | 0;   /* 800 -> 600 */
         }
     } else if (otyp === CRAM_RATION) {
-        if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.DWARF) !== 0 : gu.urace.mnum === PM.DWARF) {
+        if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.DWARF) !== 0 : gu.urace.mnum === PM.DWARF) {
             nut = nut + $c.div32(nut + 3 | 0, 6) | 0;   /* 600 -> 700 */
         }
     }
@@ -2447,7 +2447,7 @@ async function fprefx(otmp) {   // eat.c:2107
             case TRIPE_RATION:
                 if (carnivorous(gy.youmonst.data) && !humanoid(gy.youmonst.data)) {
                     await pline($C`This tripe ration is surprisingly good!`);
-                } else if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
+                } else if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
                     await pline(Hallucination() ? $C`Tastes great!  Less filling!`
                         : $C`Mmm, tripe... not bad!`);
                 } else {
@@ -2463,10 +2463,10 @@ async function fprefx(otmp) {   // eat.c:2107
                 }
                 break;
             case LEMBAS_WAFER:
-                if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
+                if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ORC) !== 0 : gu.urace.mnum === PM.ORC) {
                     await pline($C`%s`, $C`!#?&* elf kibble!`);
                     break;
-                } else if (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ELF) !== 0 : gu.urace.mnum === PM.ELF) {
+                } else if (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ELF) !== 0 : gu.urace.mnum === PM.ELF) {
                     await pline($C`A little goes a long way.`);
                     break;
                 }

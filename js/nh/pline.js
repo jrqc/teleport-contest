@@ -85,11 +85,11 @@ async function putmesg(line) {   // pline.c:65
         return;
     }
     if ((gp.pline_flags & URGENT_MESSAGE) >>> 0 !== 0
-        && (windowprocs.wincap2 & WC2_URGENT_MESG) !== 0) {
+        && $c.andu64(windowprocs.wincap2, WC2_URGENT_MESG) !== 0) {
         attr = attr | ATR.URGENT;
     }
     if ((gp.pline_flags & SUPPRESS_HISTORY) >>> 0 !== 0
-        && (windowprocs.wincap2 & WC2_SUPPRESS_HIST) !== 0) {
+        && $c.andu64(windowprocs.wincap2, WC2_SUPPRESS_HIST) !== 0) {
         attr = attr | ATR.NOHISTORY;
     }
     await putstr()($G.WIN_MESSAGE, attr, line);

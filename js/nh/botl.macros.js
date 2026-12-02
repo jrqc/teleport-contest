@@ -9,5 +9,5 @@ import { windowprocs } from './windows.js';
 import { WC2, WC2_FLUSH_STATUS } from './winprocs.h.js';
 
 export function VIA_WINDOWPORT() {
-    return (windowprocs.wincap2 & (WC2.HILITE_STATUS | WC2_FLUSH_STATUS)) !== 0 ? 1 : 0;
+    return $c.andu64(windowprocs.wincap2, WC2.HILITE_STATUS | WC2_FLUSH_STATUS) !== 0 ? 1 : 0;
 }

@@ -1951,7 +1951,7 @@ export async function deliver_obj_to_mon(mtmp, cnt, deliverflags) {   // dokick.
             continue;
         }
         if (otmp.corpsenm !== NON_PM
-            && (mtmp.data.mflags2 & DELIVER_PM)
+            && $c.andu64(mtmp.data.mflags2, DELIVER_PM)
             === otmp.corpsenm >>> 0) {
             await obj_extract_self(otmp);
             otmp.owornmask = 0;

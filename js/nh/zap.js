@@ -6737,7 +6737,7 @@ function is_hero_spell(type) {
     return type >= 10 && type < 20 ? 1 : 0;
 }
 function M_IN_WATER(ptr) {
-    return ptr.mlet === S.EEL || ((ptr.mflags1 & M1.SWIM) !== 0 || (ptr.mflags1 & M1.AMPHIBIOUS) !== 0 || (ptr.mflags1 & M1.BREATHLESS) !== 0) ? 1 : 0;
+    return ptr.mlet === S.EEL || ($c.andu64(ptr.mflags1, M1.SWIM) !== 0 || $c.andu64(ptr.mflags1, M1.AMPHIBIOUS) !== 0 || $c.andu64(ptr.mflags1, M1.BREATHLESS) !== 0) ? 1 : 0;
 }
 function box_or_door(monst) {
     return (monst.m_ap_type & M_AP.TYPMASK) === M_AP.OBJECT && (monst.mappearance === CHEST || monst.mappearance === LARGE_BOX) || (monst.m_ap_type & M_AP.TYPMASK) === M_AP.FURNITURE && (monst.mappearance >= S.vodoor && monst.mappearance <= S.hcdoor) ? 1 : 0;

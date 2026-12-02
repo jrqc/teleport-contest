@@ -896,7 +896,7 @@ export async function cuss(mtmp) {   // wizard.c:846
         /*com_pager(rn2(QTN_ANGELIC - 1 + (Hallucination ? 1 : 0))
           + QT_ANGELIC);*/
     } else {
-        if (!await rn2((mtmp.data.mflags2 & M2.MINION) !== 0 ? 100 : 5)) {
+        if (!await rn2($c.andu64(mtmp.data.mflags2, M2.MINION) !== 0 ? 100 : 5)) {
             await pline($C`%s casts aspersions on your ancestry.`, await Monnam(mtmp));
         } else {
             await com_pager($C`demon_cuss`);

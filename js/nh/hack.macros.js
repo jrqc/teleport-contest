@@ -70,7 +70,7 @@ export async function panic1(cstr) {
     await panic($C`%s`, cstr);
 }
 export function MATCH_WARN_OF_MON(mon) {
-    return (u.uprops[WARN_OF_MON].intrinsic || u.uprops[WARN_OF_MON].extrinsic) && ($c.andu64(svc.context.warntype.obj, mon.data.mflags2) !== 0 || (svc.context.warntype.polyd & mon.data.mflags2) !== 0 || svc.context.warntype.species && svc.context.warntype.species === mon.data) ? 1 : 0;
+    return (u.uprops[WARN_OF_MON].intrinsic || u.uprops[WARN_OF_MON].extrinsic) && ($c.andu64(svc.context.warntype.obj, mon.data.mflags2) !== 0 || $c.andu64(svc.context.warntype.polyd, mon.data.mflags2) !== 0 || svc.context.warntype.species && svc.context.warntype.species === mon.data) ? 1 : 0;
 }
 export function Maybe_Half_Phys(dmg) {
     return u.uprops[HALF_PHDAM].intrinsic || u.uprops[HALF_PHDAM].extrinsic ? $c.div32(dmg + 1 | 0, 2) : dmg;
@@ -118,7 +118,7 @@ export function BZ_M_BREATH(bztyp) {
     return -20 - $c.rem32($c.abs(bztyp - AD.MAGM | 0), 10) | 0;
 }
 export function FEATURE_NOTICE_VER(major, minor, patch) {
-    return $c.shlu64($c.u64(major), 24) | $c.shlu64($c.u64(minor), 16) | $c.shlu64($c.u64(patch), 8) | 0;
+    return $c.oru64($c.oru64($c.oru64($c.shlu64($c.u64(major), 24), $c.shlu64($c.u64(minor), 16)), $c.shlu64($c.u64(patch), 8)), 0);
 }
 export function max(a, b) {
     return a > b ? a : b;

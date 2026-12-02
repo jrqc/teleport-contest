@@ -306,7 +306,7 @@ export async function mhidden_description(mon, mhid_flags, outbuf) {   // pager.
                     }
                     $c.strcat(outbuf, c_common_strings.c_something);
                 } else if (is_hider(mon.data)) {
-                    $c.sprintf(eos(outbuf), $C` on the %s`, (mon.data.mflags1 & M1.HIDE) !== 0 && ((mon.data.mflags1 & M1.CLING) !== 0 && mon.data.mlet !== S.MIMIC || (mon.data.mflags1 & M1.FLY) !== 0) ? $C`ceiling` : surface(x, y));
+                    $c.sprintf(eos(outbuf), $C` on the %s`, $c.andu64(mon.data.mflags1, M1.HIDE) !== 0 && ($c.andu64(mon.data.mflags1, M1.CLING) !== 0 && mon.data.mlet !== S.MIMIC || $c.andu64(mon.data.mflags1, M1.FLY) !== 0) ? $C`ceiling` : surface(x, y));
                     /* trapper */
                 } else {
                     if (mon.data.mlet === S.EEL && is_pool(x, y)) {

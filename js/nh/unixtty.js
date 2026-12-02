@@ -122,8 +122,8 @@ export async function settty(s) {   // unixtty.c:247
             $c.perror($C`NetHack (settty)`);
         }
     }
-    iflags.echo = inittyb.c_lflag & 8 ? ON : OFF;
-    iflags.cbreak = !(inittyb.c_lflag & 256) ? ON : OFF;
+    iflags.echo = $c.andu64(inittyb.c_lflag, 8) ? ON : OFF;
+    iflags.cbreak = !$c.andu64(inittyb.c_lflag, 256) ? ON : OFF;
     curttyb.c_iflag = $c.oru64(curttyb.c_iflag, 32);
     setioctls();
     settty_needed = 0;
@@ -136,12 +136,12 @@ export function setftty() {   // unixtty.c:267
     iflags.cbreak = ON;
     iflags.echo = OFF;
     /* Should use (ECHO|CRMOD) here instead of ECHO */
-    if ($c.u32(curttyb.c_lflag & 8) !== ef) {
+    if ($c.u32($c.andu64(curttyb.c_lflag, 8)) !== ef) {
         curttyb.c_lflag = $c.andu64(curttyb.c_lflag, 18446744073709551607n);
         /* curttyb.echoflgs |= ef; */
         change = change + 1 | 0;
     }
-    if ($c.u32(curttyb.c_lflag & 256) !== cf) {
+    if ($c.u32($c.andu64(curttyb.c_lflag, 256)) !== cf) {
         curttyb.c_lflag = $c.andu64(curttyb.c_lflag, 18446744073709551359n);
         curttyb.c_lflag = $c.oru64(curttyb.c_lflag, cf);
         /* be satisfied with one character; no timeout */

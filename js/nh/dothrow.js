@@ -2251,7 +2251,7 @@ export async function thitmonst(mon, obj) {   // dothrow.c:2067
     }
     tmp = tmp + await omon_adj(mon, obj, TRUE) | 0;
     if (is_orc(mon.data)
-        && (u.umonnum !== u.umonster ? (gy.youmonst.data.mflags2 & M2.ELF) !== 0 : gu.urace.mnum === PM.ELF)) {
+        && (u.umonnum !== u.umonster ? $c.andu64(gy.youmonst.data.mflags2, M2.ELF) !== 0 : gu.urace.mnum === PM.ELF)) {
         tmp = tmp + 1 | 0;
     }
     if (guaranteed_hit) {

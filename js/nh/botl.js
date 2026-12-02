@@ -931,7 +931,7 @@ async function bot_via_windowport() {   // botl.c:962
     condtests[bl_blind].test = (u.uprops[BLINDED].intrinsic || u.uprops[BLINDED].extrinsic) && !u.uprops[BLINDED].blocked ? TRUE : FALSE;
     condtests[bl_conf].test = u.uprops[CONFUSION].intrinsic ? TRUE : FALSE;
     condtests[bl_deaf].test = u.uprops[DEAF].intrinsic || u.uprops[DEAF].extrinsic || u.uroleplay.deaf ? TRUE : FALSE;
-    condtests[bl_fly].test = (u.uprops[FLYING].intrinsic || u.uprops[FLYING].extrinsic || u.usteed && (u.usteed.data.mflags1 & M1.FLY) !== 0) && !u.uprops[FLYING].blocked ? TRUE : FALSE;
+    condtests[bl_fly].test = (u.uprops[FLYING].intrinsic || u.uprops[FLYING].extrinsic || u.usteed && $c.andu64(u.usteed.data.mflags1, M1.FLY) !== 0) && !u.uprops[FLYING].blocked ? TRUE : FALSE;
     condtests[bl_glowhands].test = u.umconf ? TRUE : FALSE;
     condtests[bl_hallu].test = u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? TRUE : FALSE;
     condtests[bl_lev].test = (u.uprops[LEVITATION].intrinsic || u.uprops[LEVITATION].extrinsic) && !u.uprops[LEVITATION].blocked ? TRUE : FALSE;
@@ -1060,7 +1060,7 @@ async function stat_update_time() {   // botl.c:1285
     gb.blstats[idx][fld].a.a_long = svm.moves;
     gv.valset[fld] = FALSE;
     await eval_notify_windowport_field(fld, new $c.Ptr(gv.valset, 0), idx);
-    if ((windowprocs.wincap2 & WC2_FLUSH_STATUS) !== 0) {
+    if ($c.andu64(windowprocs.wincap2, WC2_FLUSH_STATUS) !== 0) {
         await status_update()(BL.FLUSH, null, 0, 0,
             NO_COLOR, null);
     }
@@ -1418,11 +1418,11 @@ async function evaluate_and_notify_windowport(valsetlist, idx) {   // botl.c:162
      * the display, call status_update() with BL_FLUSH.
      *
      */
-    if (disp.botlx && (windowprocs.wincap2 & WC2_RESET_STATUS) !== 0) {
+    if (disp.botlx && $c.andu64(windowprocs.wincap2, WC2_RESET_STATUS) !== 0) {
         await status_update()(BL.RESET, null, 0, 0,
             NO_COLOR, null);
     } else if ((updated || disp.botlx)
-        && (windowprocs.wincap2 & WC2_FLUSH_STATUS) !== 0) {
+        && $c.andu64(windowprocs.wincap2, WC2_FLUSH_STATUS) !== 0) {
         await status_update()(BL.FLUSH, null, 0, 0,
             NO_COLOR, null);
     }

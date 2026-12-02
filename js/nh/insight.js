@@ -940,7 +940,7 @@ async function status_enlightenment(mode, final) {   // insight.c:941
     if (Underwater()) {
         await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), $C`underwater`, $C``);
     } else if (u.uinwater) {
-        await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), u.uprops[SWIMMING].intrinsic || u.uprops[SWIMMING].extrinsic || u.usteed && (u.usteed.data.mflags1 & M1.SWIM) !== 0 ? $C`swimming` : $C`in water`, await from_what(SWIMMING));
+        await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), u.uprops[SWIMMING].intrinsic || u.uprops[SWIMMING].extrinsic || u.usteed && $c.andu64(u.usteed.data.mflags1, M1.SWIM) !== 0 ? $C`swimming` : $C`in water`, await from_what(SWIMMING));
     } else if (walking_on_water()) {
         /* show active Wwalking here, potential Wwalking elsewhere */
         $c.sprintf(new $c.Ptr(buf, 0), $C`walking on %s`, is_pool(u.ux, u.uy) ? $C`water` : is_lava(u.ux, u.uy) ? $C`lava` : surface(u.ux, u.uy));
@@ -1021,7 +1021,7 @@ async function status_enlightenment(mode, final) {   // insight.c:941
             $c.sprintf(eos(new $c.Ptr(buf, 0)), $C` (%ld)`, $c.and64(u.uprops[BLINDED].intrinsic, TIMEOUT));
         }
         /* !haseyes: avoid "you are innately blind innately" */
-        await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), new $c.Ptr(buf, 0), !((gy.youmonst.data.mflags1 & M1.NOEYES) === 0) ? $C`` : await from_what(BLINDED));
+        await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), new $c.Ptr(buf, 0), !($c.andu64(gy.youmonst.data.mflags1, M1.NOEYES) === 0) ? $C`` : await from_what(BLINDED));
     }
     if (Deaf()) {
         await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), $C`deaf`, await from_what(DEAF));
@@ -1515,7 +1515,7 @@ async function attributes_enlightenment(unused_mode, final) {   // insight.c:148
         await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), new $c.Ptr(buf, 0), await from_what(WARN_OF_MON));
     }
     if (Warn_of_mon() && svc.context.warntype.polyd) {
-        $c.sprintf(new $c.Ptr(buf, 0), $C`aware of the presence of %s`, (svc.context.warntype.polyd & (M2.HUMAN | M2.ELF)) === (M2.HUMAN | M2.ELF) ? $C`humans and elves` : svc.context.warntype.polyd & M2.HUMAN ? $C`humans` : svc.context.warntype.polyd & M2.ELF ? $C`elves` : svc.context.warntype.polyd & M2.ORC ? $C`orcs` : svc.context.warntype.polyd & M2.DEMON ? $C`demons` : $C`certain monsters`);
+        $c.sprintf(new $c.Ptr(buf, 0), $C`aware of the presence of %s`, $c.andu64(svc.context.warntype.polyd, M2.HUMAN | M2.ELF) === (M2.HUMAN | M2.ELF) ? $C`humans and elves` : $c.andu64(svc.context.warntype.polyd, M2.HUMAN) ? $C`humans` : $c.andu64(svc.context.warntype.polyd, M2.ELF) ? $C`elves` : $c.andu64(svc.context.warntype.polyd, M2.ORC) ? $C`orcs` : $c.andu64(svc.context.warntype.polyd, M2.DEMON) ? $C`demons` : $C`certain monsters`);
         await enlght_line(new $c.Ptr(You_, 0), final ? new $c.Ptr(were, 0) : new $c.Ptr(are, 0), new $c.Ptr(buf, 0), $C``);
     }
     const warnspecies = svc.context.warntype.speciesidx;
@@ -2709,7 +2709,7 @@ export async function list_vanquished(defquery, ask) {   // insight.c:2785
                     prev_mlet = mlet;
                 }
                 if (UniqCritterIndx(i)) {
-                    $c.sprintf(new $c.Ptr(buf, 0), $C`%s%s`, !(($c.relem(mons, i).mflags2 & M2.PNAME) !== 0) ? $C`the ` : $C``, mons[i].pmnames[NEUTRAL]);
+                    $c.sprintf(new $c.Ptr(buf, 0), $C`%s%s`, !($c.andu64($c.relem(mons, i).mflags2, M2.PNAME) !== 0) ? $C`the ` : $C``, mons[i].pmnames[NEUTRAL]);
                     if (nkilled > 1) {
                         $c.sprintf(eos(new $c.Ptr(buf, 0)), $C` (%s)`, N_times(nkilled, new $c.Ptr(buftoo, 0)));
                     }
@@ -3159,7 +3159,7 @@ export async function mstatusline(mtmp) {   // insight.c:3277
         const pm = u.ustuck.data;
         /* being swallowed/engulfed takes priority over sticks(youmonst);
            this used to have that backwards and checked sticks() first */
-        $c.strcat(new $c.Ptr(info, 0), u.uswallow ? dmgtype_fromattack(pm, AD.DGST, AT.ENGL) !== null ? $C`, digesting you` : (pm.mflags1 & M1.ANIMAL) !== 0 && !(dmgtype_fromattack(pm, AD.WRAP, AT.ENGL) !== null) ? $C`, swallowing you` : $C`, engulfing you` : !sticks(gy.youmonst.data) ? $C`, holding you` : $C`, held by you`);
+        $c.strcat(new $c.Ptr(info, 0), u.uswallow ? dmgtype_fromattack(pm, AD.DGST, AT.ENGL) !== null ? $C`, digesting you` : $c.andu64(pm.mflags1, M1.ANIMAL) !== 0 && !(dmgtype_fromattack(pm, AD.WRAP, AT.ENGL) !== null) ? $C`, swallowing you` : $C`, engulfing you` : !sticks(gy.youmonst.data) ? $C`, holding you` : $C`, held by you`);
         /* note: the "swallowing you" case won't
            happen because all animal engulfers
            either digest their victims (purple

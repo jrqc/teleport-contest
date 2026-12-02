@@ -65,7 +65,7 @@ export async function quest_info(typ) {   // questpgr.c:33
  */
 export function ldrname() {   // questpgr.c:52
     const i = gu.urole.ldrnum;
-    $c.sprintf(new $c.Ptr(gn.nambuf, 0), $C`%s%s`, ($c.relem(mons, i).mflags2 & M2.PNAME) !== 0 ? $C`` : $C`the `, mons[i].pmnames[NEUTRAL]);
+    $c.sprintf(new $c.Ptr(gn.nambuf, 0), $C`%s%s`, $c.andu64($c.relem(mons, i).mflags2, M2.PNAME) !== 0 ? $C`` : $C`the `, mons[i].pmnames[NEUTRAL]);
     return new $c.Ptr(gn.nambuf, 0);
 }
 /* return your intermediate target string */
@@ -148,7 +148,7 @@ export function find_quest_artifact(whichchains) {   // questpgr.c:91
  */
 function neminame() {   // questpgr.c:126
     const i = gu.urole.neminum;
-    $c.sprintf(new $c.Ptr(gn.nambuf, 0), $C`%s%s`, ($c.relem(mons, i).mflags2 & M2.PNAME) !== 0 ? $C`` : $C`the `, mons[i].pmnames[NEUTRAL]);
+    $c.sprintf(new $c.Ptr(gn.nambuf, 0), $C`%s%s`, $c.andu64($c.relem(mons, i).mflags2, M2.PNAME) !== 0 ? $C`` : $C`the `, mons[i].pmnames[NEUTRAL]);
     return new $c.Ptr(gn.nambuf, 0);
 }
 /**

@@ -17,5 +17,5 @@ export function SP_COORD_PACK(x, y) {
     return (x & 255) + ((y & 255) << 16) | 0;
 }
 export function SP_COORD_PACK_RANDOM(f) {
-    return SP_COORD_IS_RANDOM | f;
+    return $c.or64(SP_COORD_IS_RANDOM, f);
 }

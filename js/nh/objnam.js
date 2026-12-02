@@ -853,7 +853,7 @@ async function xname_flags(obj, cxn_flags) {   // objnam.c:581
                 case ROCK_CLASS:
                     if (typ === STATUE && omndx !== NON_PM) {
                         statue_pmname = await obj_pmname(obj);
-                        nh_snprintf($C`xname_flags`, 813, buf, bufspaceleft, $C`%s%s of %s%s`, gu.urole.mnum === PM.ARCHEOLOGIST && (obj.spe & CORPSTAT.HISTORIC) !== 0 ? $C`historic ` : $C``, actualn, ($c.relem(mons, omndx).mflags2 & M2.PNAME) !== 0 ? $C`` : the_unique_pm($c.relem(mons, omndx)) ? $C`the ` : just_an(new $c.Ptr(anbuf$2, 0), statue_pmname), statue_pmname);
+                        nh_snprintf($C`xname_flags`, 813, buf, bufspaceleft, $C`%s%s of %s%s`, gu.urole.mnum === PM.ARCHEOLOGIST && (obj.spe & CORPSTAT.HISTORIC) !== 0 ? $C`historic ` : $C``, actualn, $c.andu64($c.relem(mons, omndx).mflags2, M2.PNAME) !== 0 ? $C`` : the_unique_pm($c.relem(mons, omndx)) ? $C`the ` : just_an(new $c.Ptr(anbuf$2, 0), statue_pmname), statue_pmname);
                     } else if (typ === BOULDER && obj.corpsenm === 1) {
                         /* sometimes caller wants "next boulder" rather than just
                            "boulder" (when pushing against a pile of more than one);

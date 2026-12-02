@@ -266,22 +266,22 @@ export function BFlying() {
     return u.uprops[FLYING].blocked;
 }
 export function Flying() {
-    return (u.uprops[FLYING].intrinsic || u.uprops[FLYING].extrinsic || u.usteed && (u.usteed.data.mflags1 & M1.FLY) !== 0) && !u.uprops[FLYING].blocked ? 1 : 0;
+    return (u.uprops[FLYING].intrinsic || u.uprops[FLYING].extrinsic || u.usteed && $c.andu64(u.usteed.data.mflags1, M1.FLY) !== 0) && !u.uprops[FLYING].blocked ? 1 : 0;
 }
 export function Wwalking() {
     return (u.uprops[WWALKING].intrinsic || u.uprops[WWALKING].extrinsic) && !((svd.dungeon_topology.d_water_level.dlevel || svd.dungeon_topology.d_water_level.dnum) && on_level(u.uz, svd.dungeon_topology.d_water_level)) ? 1 : 0;
 }
 export function Swimming() {
-    return u.uprops[SWIMMING].intrinsic || u.uprops[SWIMMING].extrinsic || u.usteed && (u.usteed.data.mflags1 & M1.SWIM) !== 0 ? 1 : 0;
+    return u.uprops[SWIMMING].intrinsic || u.uprops[SWIMMING].extrinsic || u.usteed && $c.andu64(u.usteed.data.mflags1, M1.SWIM) !== 0 ? 1 : 0;
 }
 export function EMagical_breathing() {
     return u.uprops[MAGICAL_BREATHING].extrinsic;
 }
 export function Amphibious() {
-    return u.uprops[MAGICAL_BREATHING].intrinsic || u.uprops[MAGICAL_BREATHING].extrinsic || (gy.youmonst.data.mflags1 & M1.AMPHIBIOUS) !== 0 ? 1 : 0;
+    return u.uprops[MAGICAL_BREATHING].intrinsic || u.uprops[MAGICAL_BREATHING].extrinsic || $c.andu64(gy.youmonst.data.mflags1, M1.AMPHIBIOUS) !== 0 ? 1 : 0;
 }
 export function Breathless() {
-    return u.uprops[MAGICAL_BREATHING].intrinsic || u.uprops[MAGICAL_BREATHING].extrinsic || (gy.youmonst.data.mflags1 & M1.BREATHLESS) !== 0 ? 1 : 0;
+    return u.uprops[MAGICAL_BREATHING].intrinsic || u.uprops[MAGICAL_BREATHING].extrinsic || $c.andu64(gy.youmonst.data.mflags1, M1.BREATHLESS) !== 0 ? 1 : 0;
 }
 export function Underwater() {
     return u.uinwater;
