@@ -3,8 +3,9 @@
 // bones and save chains): generate recipes (gen.mjs), record each with the Phase 2
 // recorder as the kit does (tools/p2/lib.mjs recordSession, each worker with its own copy
 // of the game directory), score the port on the recording with the Phase 2 scorer
-// (tools/p2/score.mjs --json, which passes every segment's launch config), and triage
-// failures (triage.mjs).
+// (tools/p2/score.mjs --json, which passes every segment's launch config) and through the
+// Phase 2 adapter key by key (tools/p2/adapter-check.mjs: observations, phases, frames), and
+// triage failures (triage.mjs).
 //
 // Usage: node tools/fuzz/run.mjs [--kinds opts,play,deep,bones,saves] [--n 40]
 //                                [--seed 1] [--jobs 6] [--out DIR] [--keep]
@@ -71,6 +72,12 @@ async function worker(w) {
             const m = JSON.parse(line);
             Object.assign(row, { passed: m.passed, screens: m.screens, screensTotal: m.screensTotal, rng: m.rng, rngTotal: m.rngTotal });
         } catch { row.error = `scorer: ${s.err.trim().split('\n').slice(-3).join(' | ')}`; }
+        if (row.passed) {
+            const a = await sh('node', ['tools/p2/adapter-check.mjs', '--json', rec], {}, 900_000);
+            let m = null;
+            try { m = JSON.parse(a.out.split('\n').find((l) => l.startsWith('{'))); } catch { /* reported below */ }
+            if (!m?.pass) { row.passed = false; row.error = `adapter: ${m ? m.first || m.errors[0] : a.err.trim().split('\n').slice(-1)[0]}`; }
+        }
         if (!row.passed) {
             const t = await sh('node', ['tools/fuzz/triage.mjs', rec], {}, 900_000);
             try { row.triage = JSON.parse(t.out); } catch { row.triage = { error: t.err.trim().split('\n').slice(-3).join(' | ') }; }
