@@ -20,3 +20,5 @@ import * as fsModule from './fs.js';
 import { setFs } from './stdio.js';
 setFs(fsModule);
 export * from './isaac64-glue.js';
+// the host functions the Phase 2 patch series calls (include/p2.h)
+export { p2_boundary } from '../phase2/bridge.js';
