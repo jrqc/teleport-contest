@@ -1,0 +1,15 @@
+{
+ "ts": "20261202T195859",
+ "label": "m0-determinism",
+ "commit": "12d8f6a",
+ "variants": {},
+ "determinism": {
+  "identical": true,
+  "differ": [],
+  "extra": [],
+  "series": [
+   "001-p2-boundary.patch"
+  ]
+ },
+ "codeLines": 257636
+}

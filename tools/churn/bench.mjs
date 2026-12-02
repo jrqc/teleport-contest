@@ -12,7 +12,9 @@
 //            function; the async ripple (lines that differ only by async/await) is
 //            reported separately
 // The unmodified transpile is also compared byte for byte with js/nh: the
-// determinism check (two transpiles, the committed one and this one).
+// determinism check (two transpiles, the committed one and this one). "Unmodified" is the
+// recorder tree with the Phase 2 patch series (transpiler/c-patches), as every transpile
+// reads it; the variants edit that patched text.
 //
 // Usage: node tools/churn/bench.mjs [--label NAME] [--jobs 2] [--variants base,monster,field,yn]
 // Output: results/churn/<ts>-<label>/summary.json, summary.md, onscary.js
@@ -29,6 +31,7 @@ const want = opt('variants', 'base,monster,field,yn').split(',');
 // the tree the transpiler reads (transpiler/tree.mjs): an overlay entry must name its
 // real path, or clang reads the unedited file (Phase 2: nethack-c/recorder, not Phase 1's tree)
 const { TREE: REC } = await import(path.join(ROOT, 'transpiler/tree.mjs'));
+const { overlaid, series } = await import(path.join(ROOT, 'transpiler/frontend/overlay.mjs'));
 const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
 const OUT = path.join(ROOT, 'results', 'churn', `${ts}-${label}`);
 mkdirSync(OUT, { recursive: true });
@@ -36,7 +39,7 @@ const TMP = mkdtempSync(path.join(os.tmpdir(), 'nhchurn-'));
 
 // one edit: [file in the recorder tree, text to find (must occur once), replacement]
 function edit(file, find, repl) {
-    const src = readFileSync(path.join(REC, file), 'latin1');
+    const src = readFileSync(overlaid(path.join(REC, file)), 'latin1');   // as patched by the series
     if (src.split(find).length !== 2) throw new Error(`${file}: anchor not found exactly once: ${find.slice(0, 60)}`);
     return { file, text: src.replace(find, repl) };
 }
@@ -146,7 +149,7 @@ if (outs.base) {
     const differ = readdirSync(outs.base).filter((f) => f.endsWith('.js') && f !== 'isaac64.js')
         .filter((f) => !existsSync(path.join(committed, f)) || !readFileSync(path.join(committed, f)).equals(readFileSync(path.join(outs.base, f))));
     const extra = readdirSync(committed).filter((f) => f.endsWith('.js') && !existsSync(path.join(outs.base, f)));
-    summary.determinism = { identical: differ.length === 0 && extra.length === 0, differ, extra };
+    summary.determinism = { identical: differ.length === 0 && extra.length === 0, differ, extra, series: series().map((p) => path.basename(p)) };
     const lines = readdirSync(outs.base).filter((f) => f.endsWith('.js') && f !== 'isaac64.js').reduce((s, f) => s + normalize(readFileSync(path.join(outs.base, f), 'latin1')).split('\n').length - 1, 0);
     summary.codeLines = lines;
     const on = fnText(outs.base, 'monmove.js', 'onscary');
@@ -167,6 +170,7 @@ if (outs.base) {
 writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(summary, null, 1));
 const md = [`# Churn benchmark ${ts} ${label} (commit ${summary.commit})`, '',
     `Determinism (fresh transpile vs committed js/nh): ${summary.determinism ? (summary.determinism.identical ? 'byte-identical' : `DIFFERS: ${summary.determinism.differ.concat(summary.determinism.extra).slice(0, 10).join(', ')}`) : 'not run'}`,
+    `C patch series in both: ${summary.determinism ? summary.determinism.series.join(', ') || 'none' : 'not run'}`,
     `Generated code: ${summary.codeLines} normalized lines`, '',
     '| Edit | Changed js/ lines | Files | Largest files |', '|---|---|---|---|',
     ...Object.entries(summary.variants).map(([v, r]) => `| ${v}${v === 'yn' ? ` (async ripple ${r.asyncRipple} lines, ${r.newlyAsync} functions became async; ${r.withoutAsync} without it)` : ''} | ${r.lines} | ${r.files} | ${r.top.slice(0, 5).map((t) => `${t.file} ${t.added + t.deleted}`).join(', ')} |`)];
