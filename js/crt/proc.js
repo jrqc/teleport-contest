@@ -23,11 +23,11 @@ export const proc = {
     readKey: null,        // interactive play: async () => key code, asked when the queue is empty
     cwd: '/',
     uid: 501, gid: 20, pid: 4242,
-    login: 'davidbau',
+    login: 'rodney',      // the account getlogin() and getpwuid() report (resetProcess)
     umask: 0o022,
     signals: new Map(),
 };
-export function resetProcess({ env = {}, keys = '', cwd = '/', onStarve = null, readKey = null } = {}) {
+export function resetProcess({ env = {}, keys = '', cwd = '/', onStarve = null, readKey = null, login = 'rodney' } = {}) {
     proc.env = new Map(Object.entries(env));
     proc.envPtrs = new Map();
     proc.keys = Array.from(keys, (ch) => ch.charCodeAt(0) & 0xff);
@@ -35,6 +35,7 @@ export function resetProcess({ env = {}, keys = '', cwd = '/', onStarve = null, 
     proc.onStarve = onStarve;
     proc.readKey = readKey;
     proc.cwd = cwd;
+    proc.login = login;
     proc.umask = 0o022;
     proc.signals = new Map();
     $libc.errno = 0;

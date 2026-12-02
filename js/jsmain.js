@@ -41,6 +41,7 @@ export async function runSegment(input, _prevGame = null) {
     const starvedP = new Promise((res) => { starved = res; });
     const p = bootProcess({
         seed: input.seed, datetime: input.datetime, nethackrc: input.nethackrc, storage: input.storage,
+        tzOffset: input.tzOffset, configfile_path: input.configfile_path, unix_username: input.unix_username,
         keys: moves, onStarve: () => starved(),
         onMarker: (m) => {
             if (m.kind === 'anim') { pendingAnim.push({ screen: encodeScreen(m.payload), cursor: [m.cx, m.cy, 1] }); return; }

@@ -1,6 +1,9 @@
 // js/crt/time.js: time(), localtime(), mktime() as the recorder sees them
 // (method/design.md 5; CLAUDE.md 2.4 "Time"). Hand-written runtime.
 //
+// Phase 2: the recorder runs each segment in the fixed-offset zone of its tzOffset
+// (setZone below), where the daylight-time quirk described next cannot arise.
+//
 // Recorder environment (docs/recording-environment.md, transpiler/out/stage1-findings.md):
 //   - TZ=America/New_York, Darwin libc (tzcode) semantics.
 //   - The official recordings were made while US daylight time was in effect,
@@ -66,8 +69,13 @@ function dstRange(y) {
 const RULES_FROM = dstRange(1955)[0];   // the first transition the rules cover
 const ZONES = new Map();
 const zoneName = (a) => { let z = ZONES.get(a); if (z === undefined) { z = cstrLiteral(a); ZONES.set(a, z); } return z; };
+// A run's zone (setZone): null is New York; a fixed offset is the Phase 2 recorder's
+// zone for a segment's tzOffset (scripts/record-session.mjs segmentTimezone: Etc/UTC,
+// Etc/GMT+5 ...), which has no daylight time and tzdata's abbreviation ("UTC", "-05").
+let fixedZone = null;
 /** The local time type at UTC time t: { off, dst, abbr }. */
 function zoneAt(t) {
+    if (fixedZone) return fixedZone;
     if (t < RULES_FROM) {
         let lo = 0, hi = NY_EARLY.length - 1;   // the last row starting at or before t
         while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (NY_EARLY[mid][0] <= t) lo = mid; else hi = mid - 1; }
@@ -117,7 +125,21 @@ export const localtime_r = (tp, tm) => localtimeInto(Number(tp.get(0)), tm);
 // returns depends on the search path. Probes far from the target only need the
 // right comparison sign; they use standard time before 1955 and report an
 // extreme year beyond 2^53 seconds (as localsub's NULL does).
-const TYPES = [{ off: EST, isdst: 0 }, { off: EDT, isdst: 1 }];   // most recent first (time1's "seen" order)
+const NY_TYPES = [{ off: EST, isdst: 0 }, { off: EDT, isdst: 1 }];   // most recent first (time1's "seen" order)
+let TYPES = NY_TYPES;   // the zone's local time types (setZone)
+
+/**
+ * setZone(tzOffset): local time for this run. tzOffset is the minutes to add to local
+ * time to get UTC (phase2/README.md config.tzOffset; 300 is UTC-5); null or undefined
+ * restores New York.
+ */
+export function setZone(tzOffset) {
+    if (tzOffset === null || tzOffset === undefined) { fixedZone = null; TYPES = NY_TYPES; return; }
+    const off = -tzOffset * 60, a = Math.abs(tzOffset);
+    const hhmm = String(Math.trunc(a / 60)).padStart(2, '0') + (a % 60 ? String(a % 60).padStart(2, '0') : '');
+    fixedZone = { off, dst: false, abbr: off === 0 ? 'UTC' : (off > 0 ? '+' : '-') + hhmm };
+    TYPES = [{ off, isdst: 0 }];
+}
 const WRONG = -1;
 
 function probe(tb) {   // localsub for a BigInt time: fields, or null when out of range
