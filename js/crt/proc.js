@@ -23,11 +23,11 @@ export const proc = {
     readKey: null,        // interactive play: async () => key code, asked when the queue is empty
     cwd: '/',
     uid: 501, gid: 20, pid: 4242,
-    login: 'rodney',      // the account getlogin() and getpwuid() report (resetProcess)
+    login: null,          // the account name getlogin() and getpwuid() report; null: none (resetProcess)
     umask: 0o022,
     signals: new Map(),
 };
-export function resetProcess({ env = {}, keys = '', cwd = '/', onStarve = null, readKey = null, login = 'rodney' } = {}) {
+export function resetProcess({ env = {}, keys = '', cwd = '/', onStarve = null, readKey = null, login = null } = {}) {
     proc.env = new Map(Object.entries(env));
     proc.envPtrs = new Map();
     proc.keys = Array.from(keys, (ch) => ch.charCodeAt(0) & 0xff);
@@ -49,18 +49,23 @@ export function getenv(name) {
     if (!p) { p = new Ptr(Int8Array.from(Array.from(proc.env.get(k) + '\0', (c) => c.charCodeAt(0) << 24 >> 24)), 0); proc.envPtrs.set(k, p); }
     return p;
 }
-export const getlogin = () => lit(proc.login);
+export const getlogin = () => (proc.login === null ? null : lit(proc.login));
 export const getuid = () => proc.uid, geteuid = () => proc.uid;
 export const getgid = () => proc.gid, getegid = () => proc.gid;
 export const getpid = () => proc.pid;
 export const setuid = () => 0, setgid = () => 0;
-/** struct passwd for the recorder's user (a plain object: record pointers are objects). */
+/** struct passwd for the process's user (a plain object: record pointers are objects). */
 function passwd() {
-    return { pw_name: lit(proc.login), pw_passwd: lit('*'), pw_uid: proc.uid, pw_gid: proc.gid, pw_change: 0, pw_class: lit(''),
-        pw_gecos: lit(proc.login), pw_dir: lit(proc.env.get('HOME') || '/'), pw_shell: lit('/bin/zsh'), pw_expire: 0 };
+    const name = proc.login ?? '';
+    return { pw_name: lit(name), pw_passwd: lit('*'), pw_uid: proc.uid, pw_gid: proc.gid, pw_change: 0, pw_class: lit(''),
+        pw_gecos: lit(name), pw_dir: lit(proc.env.get('HOME') || '/'), pw_shell: lit('/bin/zsh'), pw_expire: 0 };
 }
+// With no account name (config.unix_username omitted: "no account matches any list except
+// *", phase2/README.md) there is no login and no name to look up, but the process's uid
+// still has an entry (mail.c dereferences getpwuid(getuid())), with an empty name: unixmain.c
+// check_user_string() matches an empty name against nothing.
 export const getpwuid = (uid) => (uid === proc.uid ? passwd() : null);
-export const getpwnam = (name) => (cstrToJs(name) === proc.login ? passwd() : null);
+export const getpwnam = (name) => (proc.login !== null && cstrToJs(name) === proc.login ? passwd() : null);
 export function umask(m) { const o = proc.umask; proc.umask = m; return o; }
 
 // ---------- exit ----------

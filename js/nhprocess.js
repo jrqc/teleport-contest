@@ -18,12 +18,13 @@ import { files as dataFiles, dirs as dataDirs } from './data/index.js';
 // The Phase 2 recording machine (scripts/record-session.mjs recordSegment, phase2/README.md
 // "Launch config"): the options file is config.configfile_path (default below; the recorder
 // honors an absolute path ending in /.nethackrc) and HOME is its directory; TZ is the
-// fixed-offset zone of config.tzOffset (0 when omitted); USER and LOGNAME are
-// config.unix_username, else an account that no sysconf list names. The sysconf's
+// fixed-offset zone of config.tzOffset (0 when omitted); USER, LOGNAME and the login
+// account are config.unix_username, and without it there is none: no USER or LOGNAME, no
+// login, an unnamed passwd entry, so only '*' matches a sysconf list ("no account matches
+// any list except *"). The sysconf's
 // GREPPATH (PANICTRACE builds check that it exists) is there.
 export const CONFIGFILE = '/home/rodney/.nethackrc';
 export const HOME = '/home/rodney';
-const LOGIN = 'rodney';
 const SYSTEM_FILES = [['/usr/bin', 'grep']];
 export const HACKDIR = '/Users/davidbau/git/mazesofmenace/teleport/nethack-c/recorder/install/games/lib/nethackdir';
 const RNGLOG = '/dev/nethack-rnglog';
@@ -145,7 +146,7 @@ export function bootProcess(opts) {
     for (const d of dataDirs) $c.mountData(`${HACKDIR}/${d}`, []);
     const rc = /^\/(.*\/)?\.nethackrc$/.test(opts.configfile_path ?? '') ? opts.configfile_path : CONFIGFILE;
     const home = rc.slice(0, rc.lastIndexOf('/')) || '/';
-    const login = opts.unix_username ?? LOGIN;
+    const login = opts.unix_username ?? null;
     const tzOffset = opts.tzOffset ?? 0;
     $c.mountData(home, []);
     for (const [dir, name] of SYSTEM_FILES) $c.mountData(dir, [[name, new Uint8Array(0)]]);
@@ -153,7 +154,7 @@ export function bootProcess(opts) {
     $c.putFile(rc, opts.nethackrc || '');
     $c.setZone(tzOffset);
     const env = {
-        HOME: home, TERM: 'xterm-256color', TZ: zoneName(tzOffset), USER: login, LOGNAME: login,
+        HOME: home, TERM: 'xterm-256color', TZ: zoneName(tzOffset), ...(login !== null ? { USER: login, LOGNAME: login } : {}),
         NETHACKDIR: HACKDIR, HACKDIR, NETHACK_NO_DELAY: '1',
         NETHACK_SEED: String(opts.seed ?? 0), NETHACK_FIXED_DATETIME: opts.datetime || '20000110090000',
         ...(rng ? { NETHACK_RNGLOG: RNGLOG } : {}), NOMUX_MARKERS: '1', NETHACK_RAW_KEYS: '1',
