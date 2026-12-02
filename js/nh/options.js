@@ -46,7 +46,7 @@ import { newfruit } from './objclass.macros.js';
 import { obj_descr, objects } from './objects.js';
 import { BOULDER, SLIME_MOLD } from './objects.h.js';
 import { fruit_from_name, makeplural, makesingular } from './objnam.js';
-import { BoolOpt, CompOpt, No, Off, On, OptS, OthrOpt, Term, Yes, num_terms, opt_BIOS, opt_DECgraphics, opt_IBMgraphics, opt_accessiblemsg, opt_acoustics, opt_align_message, opt_align_status, opt_alignment, opt_altkeyhandling, opt_altmeta, opt_armorstatus, opt_ascii_map, opt_autodescribe, opt_autodig, opt_autoopen, opt_autopickup, opt_autoquiver, opt_autounlock, opt_bgcolors, opt_blind, opt_bones, opt_boulder, opt_catname, opt_checkpoint, opt_cmdassist, opt_color, opt_confirm, opt_crash_email, opt_crash_name, opt_crash_urlmax, opt_customcolors, opt_customsymbols, opt_dark_room, opt_deaf, opt_debug_hunger, opt_debug_mongen, opt_debug_overwrite_stairs, opt_disclose, opt_dogname, opt_dropped_nopick, opt_dungeon, opt_effects, opt_eight_bit_tty, opt_extmenu, opt_female, opt_fireassist, opt_fixinv, opt_font_map, opt_font_menu, opt_font_message, opt_font_size_map, opt_font_size_menu, opt_font_size_message, opt_font_size_status, opt_font_size_text, opt_font_status, opt_font_text, opt_force_invmenu, opt_fruit, opt_fullscreen, opt_gender, opt_glyph, opt_goldX, opt_guicolor, opt_help, opt_herecmd_menu, opt_hilite_pet, opt_hilite_pile, opt_hilite_status, opt_hitpointbar, opt_horsename, opt_idlecheckpoint, opt_ignintr, opt_implicit_uncursed, opt_legacy, opt_lit_corridor, opt_lootabc, opt_mail, opt_map_mode, opt_mention_decor, opt_mention_map, opt_mention_walls, opt_menu_deselect_all, opt_menu_deselect_page, opt_menu_first_page, opt_menu_headings, opt_menu_invert_all, opt_menu_invert_page, opt_menu_last_page, opt_menu_next_page, opt_menu_objsyms, opt_menu_overlay, opt_menu_previous_page, opt_menu_search, opt_menu_select_all, opt_menu_select_page, opt_menu_shift_left, opt_menu_shift_right, opt_menu_tab_sep, opt_menucolors, opt_menuinvertmode, opt_menustyle, opt_mon_movement, opt_monpolycontrol, opt_monsters, opt_montelecontrol, opt_mouse_support, opt_msg_window, opt_msghistory, opt_name, opt_news, opt_nudist, opt_null, opt_number_pad, opt_o_autocomplete, opt_o_autopickup_exceptions, opt_o_bind_keys, opt_o_menu_colors, opt_o_message_types, opt_o_status_cond, opt_o_status_hilites, opt_objects, opt_packorder, opt_paranoid_confirmation, opt_pauper, opt_perm_invent, opt_perminv_mode, opt_petattr, opt_pettype, opt_pickup_burden, opt_pickup_stolen, opt_pickup_thrown, opt_pickup_types, opt_pile_limit, opt_player_selection, opt_playmode, opt_popup_dialog, opt_preload_tiles, opt_price_quotes, opt_pushweapon, opt_query_menu, opt_quick_farsight, opt_race, opt_rawio, opt_reroll, opt_rest_on_space, opt_roguesymset, opt_role, opt_runmode, opt_safe_pet, opt_safe_wait, opt_sanity_check, opt_scores, opt_scroll_amount, opt_scroll_margin, opt_selectsaved, opt_showdamage, opt_showexp, opt_showrace, opt_showscore, opt_showvers, opt_silent, opt_softkeyboard, opt_sortdiscoveries, opt_sortloot, opt_sortpack, opt_sortvanquished, opt_soundlib, opt_sounds, opt_sparkle, opt_splash_screen, opt_spot_monsters, opt_standout, opt_status_updates, opt_statushilites, opt_statuslines, opt_suppress_alert, opt_symset, opt_term_cols, opt_term_rows, opt_terrainstatus, opt_tile_file, opt_tile_height, opt_tile_width, opt_tiled_map, opt_time, opt_timed_delay, opt_tips, opt_tombstone, opt_toptenwin, opt_traps, opt_travel, opt_travel_debug, opt_tutorial, opt_undo, opt_use_darkgray, opt_use_inverse, opt_use_truecolor, opt_vary_msgcount, opt_verbose, opt_versinfo, opt_voices, opt_vt_sounddata, opt_vt_tiledata, opt_warnings, opt_weaponstatus, opt_whatis_coord, opt_whatis_filter, opt_whatis_menu, opt_whatis_moveskip, opt_windowborders, opt_windowcolors, opt_windowtype, opt_wizmgender, opt_wizweight, opt_wraptext, pfx_cond_, pfx_font } from './optlist.h.js';
+import { BoolOpt, CompOpt, No, Off, On, OptS, OthrOpt, Term, Yes, num_terms, opt_BIOS, opt_DECgraphics, opt_IBMgraphics, opt_accessiblemsg, opt_acoustics, opt_align_message, opt_align_status, opt_alignment, opt_altkeyhandling, opt_altmeta, opt_armorstatus, opt_ascii_map, opt_autodescribe, opt_autodig, opt_autoopen, opt_autopickup, opt_autoquiver, opt_autounlock, opt_bgcolors, opt_blind, opt_bones, opt_boulder, opt_catname, opt_checkpoint, opt_cmdassist, opt_color, opt_confirm, opt_crash_email, opt_crash_name, opt_crash_urlmax, opt_customcolors, opt_customsymbols, opt_dark_room, opt_deaf, opt_debug_hunger, opt_debug_mongen, opt_debug_overwrite_stairs, opt_disclose, opt_dogname, opt_dropped_nopick, opt_dungeon, opt_effects, opt_eight_bit_tty, opt_extmenu, opt_female, opt_fireassist, opt_fixinv, opt_font_map, opt_font_menu, opt_font_message, opt_font_size_map, opt_font_size_menu, opt_font_size_message, opt_font_size_status, opt_font_size_text, opt_font_status, opt_font_text, opt_force_invmenu, opt_fruit, opt_fullscreen, opt_gender, opt_glyph, opt_goldX, opt_guicolor, opt_help, opt_herecmd_menu, opt_hilite_pet, opt_hilite_pile, opt_hilite_status, opt_hitpointbar, opt_horsename, opt_idlecheckpoint, opt_ignintr, opt_implicit_uncursed, opt_legacy, opt_lit_corridor, opt_lootabc, opt_mail, opt_map_mode, opt_mention_decor, opt_mention_map, opt_mention_walls, opt_menu_deselect_all, opt_menu_deselect_page, opt_menu_first_page, opt_menu_headings, opt_menu_invert_all, opt_menu_invert_page, opt_menu_last_page, opt_menu_next_page, opt_menu_objsyms, opt_menu_overlay, opt_menu_previous_page, opt_menu_search, opt_menu_select_all, opt_menu_select_page, opt_menu_shift_left, opt_menu_shift_right, opt_menu_tab_sep, opt_menucolors, opt_menuinvertmode, opt_menustyle, opt_mods, opt_mon_movement, opt_monpolycontrol, opt_monsters, opt_montelecontrol, opt_mouse_support, opt_msg_window, opt_msghistory, opt_name, opt_news, opt_nudist, opt_null, opt_number_pad, opt_o_autocomplete, opt_o_autopickup_exceptions, opt_o_bind_keys, opt_o_menu_colors, opt_o_message_types, opt_o_status_cond, opt_o_status_hilites, opt_objects, opt_packorder, opt_paranoid_confirmation, opt_pauper, opt_perm_invent, opt_perminv_mode, opt_petattr, opt_pettype, opt_pickup_burden, opt_pickup_stolen, opt_pickup_thrown, opt_pickup_types, opt_pile_limit, opt_player_selection, opt_playmode, opt_popup_dialog, opt_preload_tiles, opt_price_quotes, opt_pushweapon, opt_query_menu, opt_quick_farsight, opt_race, opt_rawio, opt_reroll, opt_rest_on_space, opt_roguesymset, opt_role, opt_runmode, opt_safe_pet, opt_safe_wait, opt_sanity_check, opt_scores, opt_scroll_amount, opt_scroll_margin, opt_selectsaved, opt_showdamage, opt_showexp, opt_showrace, opt_showscore, opt_showvers, opt_silent, opt_softkeyboard, opt_sortdiscoveries, opt_sortloot, opt_sortpack, opt_sortvanquished, opt_soundlib, opt_sounds, opt_sparkle, opt_splash_screen, opt_spot_monsters, opt_standout, opt_status_updates, opt_statushilites, opt_statuslines, opt_suppress_alert, opt_symset, opt_term_cols, opt_term_rows, opt_terrainstatus, opt_tile_file, opt_tile_height, opt_tile_width, opt_tiled_map, opt_time, opt_timed_delay, opt_tips, opt_tombstone, opt_toptenwin, opt_traps, opt_travel, opt_travel_debug, opt_tutorial, opt_undo, opt_use_darkgray, opt_use_inverse, opt_use_truecolor, opt_vary_msgcount, opt_verbose, opt_versinfo, opt_voices, opt_vt_sounddata, opt_vt_tiledata, opt_warnings, opt_weaponstatus, opt_whatis_coord, opt_whatis_filter, opt_whatis_menu, opt_whatis_moveskip, opt_windowborders, opt_windowcolors, opt_windowtype, opt_wizmgender, opt_wizweight, opt_wraptext, pfx_cond_, pfx_font } from './optlist.h.js';
 import { LOW_PM, NUMMONS } from './permonst.h.js';
 import { You_cant, impossible, pline, raw_printf } from './pline.js';
 import { regex_compile, regex_error_desc, regex_free, regex_init, regex_match } from './posixregex.js';
@@ -84,7 +84,7 @@ const do_handler = do_set + 1;
 const get_val = do_handler + 1;
 const get_cnf_val = get_val + 1;
 const MAX_ROLEOPT = 4;
-const HELP_IDX = 219;
+const HELP_IDX = 220;
 const CONFIG_SLOT = 3;
 
 const optfn_autounlock$plus = new Int8Array(4);   // static in optfn_autounlock()
@@ -143,8 +143,8 @@ let next_opt$buf = null;   // static in next_opt()
  * to fill out the allopt[] array of options (both boolean and compound).
  *
  */
-const allopt_init = $c.recArray($T.allopt_t, 219);
-const allopt = $c.recArray($T.allopt_t, 219);
+const allopt_init = $c.recArray($T.allopt_t, 220);
+const allopt = $c.recArray($T.allopt_t, 220);
 /* in tos.c */
 /* in sys/msdos/video.c */
 /* in sys/msdos/video.c */
@@ -153,7 +153,7 @@ let duplicate = 0;
 let using_alias = 0;
 let give_opt_msg = 0;
 /* 4: role,race,gend,algn */
-const opt_set_in_config = new Int8Array(218);
+const opt_set_in_config = new Int8Array(219);
 const roleoptvals = $c.arrayOf(4, () => $c.nulls(7));
 const OptS_type = $c.nulls(5);
 const def_inv_order = new Int8Array(18);
@@ -6018,12 +6018,12 @@ async function bad_negation(optname, with_parameter) {   // options.c:6709
  * @returns {Promise<void>}
  */
 async function determine_ambiguities() {   // options.c:6719
-    let i = 0, j = 0, needed = new Int32Array(219);
-    for (i = 0; i < 218; i = i + 1) {
+    let i = 0, j = 0, needed = new Int32Array(220);
+    for (i = 0; i < 219; i = i + 1) {
         needed[i] = 0;
     }
-    for (i = 0; i < 218; i = i + 1) {
-        for (j = 0; j < 218; j = j + 1) {
+    for (i = 0; i < 219; i = i + 1) {
+        for (j = 0; j < 219; j = j + 1) {
             if (j === i) {
                 continue;
             }
@@ -6043,7 +6043,7 @@ async function determine_ambiguities() {   // options.c:6719
             }
         }
     }
-    for (i = 0; i < 218; i = i + 1) {
+    for (i = 0; i < 219; i = i + 1) {
         const len = await Strlen_(allopt[i].name, $C`determine_ambiguities`, 6748) | 0;
         allopt[i].minmatch = needed[i] < 3 ? 3
             : needed[i] <= len ? needed[i] : len;
@@ -6679,7 +6679,7 @@ export async function initoptions_finish() {   // options.c:7349
 export async function allopt_array_init() {   // options.c:7431
     let i = 0;
     if (!allopt_array_init$options_array_inited_already) {
-        $c.memcpy(allopt[0], allopt_init[0], 22776);
+        $c.memcpy(allopt[0], allopt_init[0], 22880);
         await determine_ambiguities();
         for (i = 0; allopt[i].name; i = i + 1 | 0) {
             if (allopt[i].addr) {
@@ -8141,7 +8141,7 @@ export async function doset() {   // options.c:8800
                     opt_indx = opt_indx + 1 | 0;   /* -1 offset for select_menu() */
                 }
                 opt_indx = opt_indx - indexoffset | 0;
-                (!(opt_indx >= 0 && opt_indx < 219) ? 1 : 0) ? $c.__assert_rtn($C`doset`, $C`options.c`, 8966, $C`IndexOk(opt_indx, allopt)`) : 0;
+                (!(opt_indx >= 0 && opt_indx < 220) ? 1 : 0) ? $c.__assert_rtn($C`doset`, $C`options.c`, 8966, $C`IndexOk(opt_indx, allopt)`) : 0;
                 if (allopt[opt_indx].opttyp === BoolOpt) {
                     /* boolean option */
                     $c.sprintf(new $c.Ptr(buf, 0), $C`%s%s`, allopt[opt_indx].addr.get(0) ? $C`!` : $C``, allopt[opt_indx].name);
@@ -8593,7 +8593,8 @@ export async function option_help() {   // options.c:9505
     /* Compound options */
     await putstr()(datawin, 0, $C`Compound options:`);
     for (i = 0; allopt[i].name; i = i + 1 | 0) {
-        if (allopt[i].opttyp !== CompOpt
+        /* not in the C */
+        if (allopt[i].opttyp !== CompOpt || i === opt_mods
             || allopt[i].setwhere === set_wizonly && !wizard()) {
             continue;
         }
@@ -9205,9 +9206,62 @@ export function disregard_this_option(optidx) {   // options.c:10256
         allopt[optidx].disregarded = TRUE;
     }
 }
+/* Phase 2: the extension modules the game enables (phase2/extensions/API.md,
+   "The mods option").  The value lists module ids separated by spaces or
+   '+'; "none" alone is the empty list; no value, or !mods, gives each
+   module's default.  A name that is no installed module's id is reported
+   with the other option errors and skipped.  Config file only: the options
+   menus never list it, and #saveoptions writes it when the rc set it. */
+/**
+ * @param {number} optidx int
+ * @param {number} req int
+ * @param {number} negated boolean
+ * @param {$c.Ptr | null} opts char *
+ * @param {$c.Ptr | null} op char *
+ * @returns {Promise<number>} int
+ */
+async function optfn_mods(optidx, req, negated, opts, op) {   // options.c:10269
+    let err = null, nxt = null, $t1;
+    if (req === do_set) {
+        if (negated || $c.peq(op = await string_for_opt(opts, TRUE), new $c.Ptr(empty_optstr, 0))) {
+            $c.p2_mods_clear(TRUE);
+            return optn_ok;
+        }
+        $c.p2_mods_clear(FALSE);
+        for (nxt = op; nxt.get(0); nxt = nxt.add(1)) {
+            if (nxt.get(0) === 43) {
+                nxt.set(0, 32);
+            }
+        }
+        op = trimspaces(op);
+        if (!strcmpi(op, $C`none`)) {
+            return optn_ok;
+        }
+        while (op.get(0)) {
+            if ((nxt = $c.strchr(op, 32)) !== null) {
+                ($t1 = nxt, nxt = $t1.add(1), $t1).set(0, 0);
+            } else {
+                nxt = eos(op);
+            }
+            if ((err = $c.p2_mods_add(op)) !== null) {
+                await config_error_add($C`%s`, err);
+            }
+            while (nxt.get(0) === 32) {
+                nxt = nxt.add(1);
+            }
+            op = nxt;
+        }
+        return optn_ok;
+    }
+    if (req === get_val || req === get_cnf_val) {
+        $c.strcpy(op, $c.p2_mods_value());
+        return optn_ok;
+    }
+    return optn_ok;
+}
 
 export function $init() {
-    for (let $i0 = 0; $i0 < 219; $i0++) {
+    for (let $i0 = 0; $i0 < 220; $i0++) {
         allopt_init[$i0].$copyFrom(new $T.allopt_t());
     }
     $c.init(allopt_init, [
@@ -9576,6 +9630,9 @@ export function $init() {
           opt_in_out: opt_in, addr: null, optfn: optfn_o_message_types, setwhere: set_in_game, opttyp: OthrOpt,
           negateok: No, valok: Yes, dupeok: No, pfx: No, termpref: 0, alias: null, descr: $C`edit message types`, prefixgw: null, initval: On, has_handler: On,
           dupdetected: 0, disregarded: 0 },
+        { name: $C`mods`, section: OptS.Advanced, minmatch: 0, expectedbuf: BUFSZ, idx: opt_mods, setwhere: set_in_config, opttyp: CompOpt, negateok: Yes,
+          valok: Yes, dupeok: Yes, pfx: No, termpref: 0, opt_in_out: opt_in, addr: null, optfn: optfn_mods, alias: null, descr: $C`extension modules to enable`,
+          prefixgw: null, initval: Off, has_handler: No, dupdetected: 0, disregarded: 0 },
         { name: $C`mon_movement`, section: OptS.Advanced, minmatch: 0, expectedbuf: 0, idx: opt_mon_movement, setwhere: set_in_game, opttyp: BoolOpt,
           negateok: Yes, valok: No, dupeok: No, pfx: No, termpref: Term.False, opt_in_out: opt_in, addr: new $c.FieldRef(a11y, "mon_movement", "i8"),
           optfn: optfn_boolean, alias: null, descr: $C`message when hero sees monster movement`, prefixgw: null, initval: Off, has_handler: 0, dupdetected: 0,
@@ -9929,7 +9986,7 @@ export function $init() {
           optfn: null,
           alias: null, descr: null, prefixgw: null, initval: 0, has_handler: 0, dupdetected: 0, disregarded: 1 }
     ]);
-    for (let $i0 = 0; $i0 < 219; $i0++) {
+    for (let $i0 = 0; $i0 < 220; $i0++) {
         allopt[$i0].$copyFrom(new $T.allopt_t());
     }
     empty_optstr.fill(0);

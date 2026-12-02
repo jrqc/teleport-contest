@@ -104,5 +104,5 @@ export const cmdline_opt = environ_opt + 1;
 export const play_opt = cmdline_opt + 1;
 export const num_opt_phases = play_opt + 1;
 export const opt_prefix_only = -1;
-export const OPTCOUNT = 218;
+export const OPTCOUNT = 219;
 export const SFCTOOL_BIT = (1 << 30);
