@@ -1,0 +1,82 @@
+Phase 2: tell the host when the game waits for the first key of a command.
+
+parse() marks the start of a command read; readchar_core() calls p2_boundary()
+just before it waits for the player, so a key taken from the do-again or
+readchar queue is never a boundary.  The host reports phase 'command' for that
+read and every other read as a 'prompt' (phase2/README.md, observation).
+include/p2.h declares every host function the series calls; extern.h
+includes it.
+
+--- a/include/extern.h
++++ b/include/extern.h
+@@ -4094,6 +4094,9 @@
+ extern void get_nhuuid(void);
+ extern void free_nhuuid(void);
+ 
++/* Phase 2 host functions (transpiler/c-patches) */
++#include "p2.h"
++
+ #endif /* !MAKEDEFS_C && !MDLIB_C */
+ 
+ #endif /* EXTERN_H */
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -0,0 +1,14 @@
++/* p2.h: the Phase 2 host functions the patched C calls.  They are written
++ * in JavaScript (js/phase2/bridge.js) and reached through the transpiler's
++ * runtime ($c.<name>); the recorder never sees this header.
++ * Patch series: transpiler/c-patches/.  Patches keep the line numbers of a
++ * file unchanged above its last anonymous struct, whose generated name
++ * carries its line. */
++#ifndef P2_H
++#define P2_H
++
++/* The first key of a top-level command is about to be read from the
++   player: the game stands at a command boundary (phase2/README.md). */
++extern void p2_boundary(void);
++
++#endif /* P2_H */
+--- a/src/cmd.c
++++ b/src/cmd.c
+@@ -5154,6 +5154,10 @@
+ 
+     return key;
+ }
++
++/* Phase 2: set by parse(); the first read after it that waits for the
++   player (not the do-again or readchar queue) is a command boundary */
++static boolean p2_cmd_start = FALSE;
+ 
+ /* main command input routine when not repeating and not executing canned
+    commands; input comes via get_count() which collects repeat count if one
+@@ -5172,6 +5176,7 @@
+     /* affects readchar() behavior for ESC iff 'altmeta' option is On;
+        is always reset to otherInp by readchar() */
+     program_state.input_state = commandInp;
++    p2_cmd_start = TRUE;
+ 
+     if (!gc.Cmd.num_pad || (foo = readchar()) == gc.Cmd.spkeys[NHKF_COUNT]) {
+         /* if 'num_pad' is On then readchar() has just reset input_state;
+@@ -5279,7 +5284,9 @@
+ readchar_core(coordxy *x, coordxy *y, int *mod)
+ {
+     int sym;
++    boolean p2_at_cmd = p2_cmd_start;
+ 
++    p2_cmd_start = FALSE;
+     if (iflags.debug_fuzzer) {
+         sym = randomkey();
+         goto readchar_done;
+@@ -5288,8 +5295,11 @@
+         sym = *readchar_queue++;
+     else if (gi.in_doagain)
+         sym = pgetchar();
+-    else
++    else {
++        if (p2_at_cmd)
++            p2_boundary();
+         sym = nh_poskey(x, y, mod);
++    }
+ 
+ #ifdef NR_OF_EOFS
+     if (sym == EOF) {

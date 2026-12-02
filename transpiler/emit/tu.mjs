@@ -2811,7 +2811,7 @@ export class TUEmitter {
         if (!b || b.offset === undefined || !e) this.err(n, 'offsetof without a source range');
         const file = path.resolve(this.prog.root, b._f);
         let text = this.texts.get(file);
-        if (!text) { text = readFileSync(file, 'latin1'); this.texts.set(file, text); }
+        if (!text) { text = sourceText(file); this.texts.set(file, text); }   // through the overlay
         const src = text.slice(b.offset, e.offset + (e.tokLen || 1));
         let m = /offsetof\s*\(\s*(.+?)\s*,\s*([A-Za-z_][\w.[\]\s]*)\)\s*$/s.exec(src);
         if (!m) m = this.offsetofFromPreprocessed(n);   // inside a macro: the k-th __builtin_offsetof of the TU

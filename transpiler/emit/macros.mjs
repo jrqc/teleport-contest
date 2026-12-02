@@ -11,23 +11,11 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../frontend/ast.mjs';
+import { overlaid } from '../frontend/overlay.mjs';
 
 const texts = new Map();
-// A clang VFS overlay given through NH_CLANG_EXTRA_ARGS (tools/churn/bench.mjs) replaces
-// files for clang; the source text must be read the same way, or offsets would not match.
-let overlay = null;
-function overlaid(abs) {
-    if (overlay === null) {
-        overlay = new Map();
-        const args = process.env.NH_CLANG_EXTRA_ARGS ? JSON.parse(process.env.NH_CLANG_EXTRA_ARGS) : [];
-        for (let i = 0; i < args.length - 1; i++) {
-            if (args[i] !== '-ivfsoverlay') continue;
-            const o = JSON.parse(readFileSync(args[i + 1], 'utf8'));
-            for (const r of o.roots || []) if (r.type === 'file') overlay.set(path.resolve(r.name), r['external-contents']);
-        }
-    }
-    return overlay.get(path.resolve(abs)) || abs;
-}
+// The source text is read through the same overlay as clang's (the patch series and any
+// experiment's, frontend/overlay.mjs), or offsets would not match.
 /** Source text (latin1) of repo-relative or absolute `file`. */
 export function sourceText(file) {
     let t = texts.get(file);
