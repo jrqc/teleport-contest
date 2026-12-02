@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 13,
+   "datetime": "20001013090000",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Sneaky,role:Rogue,race:human,gender:female,align:chaotic\nOPTIONS=!tutorial\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\nOPTIONS=disclose:yi ya yv yg yc yo\n",
+   "moves": "   L\flKLLlJLLLKLhhhh,,da #chat\nhFhFhFhFh    nni\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

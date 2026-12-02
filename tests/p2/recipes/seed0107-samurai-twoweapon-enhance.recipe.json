@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 107,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Bushi,role:Samurai,race:human,gender:male,align:lawful\n",
+   "moves": "  ns#twoweapon\nbbbbbbbbbhHHHkhhbjbhhhhykk#enhance\n\u001b#twoweapon\n#twoweapon\n#chat\nl#sit\ni\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

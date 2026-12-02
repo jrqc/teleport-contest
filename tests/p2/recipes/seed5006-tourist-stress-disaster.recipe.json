@@ -1,0 +1,21 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 5006,
+   "datetime": "20260601120000",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Calamity,role:Tourist,race:human,gender:female,align:neutral,playmode:debug\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " \u00162\n\u0017cursed leather gloves\n\u0017ring of regeneration\n\u0017blindfold\n\u0017scroll of teleportation\n\u0017cursed bag of holding\nPnrWm  Tm  Po  To  \u0017cursed potion of confusion\nqr  rp  \n \u0017wand of death\nzs.  yy yyyy "
+  },
+  {
+   "seed": 5007,
+   "datetime": "20260601130000",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Galahad,role:Knight,race:human,gender:male,align:lawful,playmode:debug\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " \u00163\ny   #pray\nyy   wb  \u0017wand of death\nzi.  yy yyyy ny "
+  }
+ ]
+}

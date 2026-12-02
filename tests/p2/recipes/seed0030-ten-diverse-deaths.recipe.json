@@ -1,0 +1,85 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 31,
+   "datetime": "20260101120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Quincy,role:Tourist,race:human,gender:male,align:neutral\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " kjhhhhhjjjnnllllllllll  un>   hhhhybhhhhbnj> uuuu  uuuuuujjjjjjjjjjjjjy y  y "
+  },
+  {
+   "seed": 32,
+   "datetime": "20260108120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Brigid,role:Tourist,race:human,gender:female,align:neutral\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " kllnllullllllnllukkkukkukkkllllulllllllllllllllllluyy n n> nnlllkkkkkkkyyyyyyyykkkllllllllnnnn nnnnnnnnnnnnnnnnnnnny y  y "
+  },
+  {
+   "seed": 33,
+   "datetime": "20260115120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Aleric,role:Wizard,race:elf,gender:male,align:chaotic\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " kbhhhbbjbhhbbjnnjjllley   > yyyyhhhhhhhbbbbhhhhhyyhyhhbnFlFlFlFlFlFlFlFlFlFlFlFlFlFly y  y "
+  },
+  {
+   "seed": 34,
+   "datetime": "20260122120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Beatrix,role:Wizard,race:elf,gender:female,align:chaotic\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " klhhhhhhhhhhbbbhbbhhhhhhhhhkkkkulllullkkyyyhbbbhhyyyhhjjjjjjjjjbjjhh j>  uuunllllllllnllllllluullllullllssssssssssssssssssss.hhhhyullllssssssssssssssssssss.hhhyullllssssssssssssssssssss.hhybhhhhyhhhhhhhssssssssssssssssssss.yhhhhhhhyyhhhbbjjbhssssssssssssssssssss.ybbjjbhhhhhhhhFhFhy y  y  "
+  },
+  {
+   "seed": 35,
+   "datetime": "20260129120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Caspar,role:Wizard,race:elf,gender:male,align:chaotic\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " kllllllllllllll>  llllnllllllllllllllllllllqy hhhhhhhhhhhhhhhhhhhhyhhhyybssssssssssssssssssss.khhyybbhhjbhhbbhyyybbyhhhhhhhyhhyhhhhbbhyyhhhjjjjjjbjjjjjjjhhhhhb>  lllllllllllllllllllllllly ny  yy  "
+  },
+  {
+   "seed": 36,
+   "datetime": "20260205120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Daxter,role:Priest,race:human,gender:male,align:lawful\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " kll bbjhhhybbbbhbhbbhykkyhhhhhhhhhhhhhhhhbhhhhhhhh h h ssssssssssssssssssss.hhhhybhhhhhbjbyhykkkkkkkkhhyhhb>  bhhhhhhhhhhkkhhybhhyhhhykyssssssssssssssssssss.kkyhhssssssssssssssssssss.kyhhjjhbbhhkyyhhykyhhhyyhhhFj Fj Fj Fj Fj Fj Fj q  "
+  },
+  {
+   "seed": 37,
+   "datetime": "20260212120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Elara,role:Priest,race:human,gender:female,align:lawful\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " klkkllkullllnllllljj>  jj hhjbbjjjjbhhhhhhhhhhhhhhhyyh>  lllk\u0004k\u0004k\u0004k\u0004k\u0004k\u0004k\u0004k\u0004k\u0004k\u0004k\u0004kkkhykullukssssssssssssssssssss.hykullukkkullllllll>  uuuukkkkFy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy Fy a "
+  },
+  {
+   "seed": 38,
+   "datetime": "20260219120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Florian,role:Knight,race:human,gender:male,align:lawful\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " klbhyyhhjjjbnjjjjjhhhb>   hbbhhbhhhhbbbhhhhhhyhhhbbhhkkkulukkssssssssssssssssssss.bjhhkkkkulussssssssssssssssssss.llukkkkhhyhhhbhhhhbjbhhhhhjjjnllnjjFl Fl Fl Fl Fl Fl Fl "
+  },
+  {
+   "seed": 39,
+   "datetime": "20260226120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Galen,role:Samurai,race:human,gender:male,align:lawful\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " klTe \rwa \rda \rFy Fy Fy Fy Fy #quit\ny "
+  },
+  {
+   "seed": 40,
+   "datetime": "20260305120000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Hermione,role:Healer,race:human,gender:female,align:neutral\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " kllnlllljjnssssssssssssssssssss.bjnjnjnjjnllkuuuu>  unllllnnllluuuulnnnb>  jjqy hhhhbjbbjhhhhssssssssssssssssssss.j jhh hhkkybhhhhhhyhhhhhssssssssssssssssssss.hhhybhhhhhssssssssssssssssssss.hhhhhhhhhhhhhhhhhhhhhykkssssssssssssssssssss.hykkkkkkkkuuulllnnhhhhhh  hhyhbbhhhhhhhhssssssssssssssssssss.hhhhbhhbj>  llllllunullllllllnjjbnss >  uuuukkkk ;  kk.\"                # farlook -> \"Elara's ghost, asleep   zfk         k    k    k    k    k    k    k    k    yyyy ny "
+  }
+ ]
+}

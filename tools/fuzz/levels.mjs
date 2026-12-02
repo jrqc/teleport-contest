@@ -28,6 +28,7 @@ export async function levels(file) {
         const st = new Promise((res) => { starved = res; });
         const p = bootProcess({
             seed: seg.seed, datetime: seg.datetime, nethackrc: seg.nethackrc, storage,
+            tzOffset: seg.tzOffset, configfile_path: seg.configfile_path, unix_username: seg.unix_username,
             keys: (seg.moves ?? '').replace(/\r/g, '\n'), onStarve: () => starved(),
             onMarker: (m) => {
                 // skip key reads before the dungeon exists or while a restore has u.uz but not yet the special-level chain

@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 116,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:merlin,role:Wizard,race:human,gender:male,align:neutral\nOPTIONS=!autopickup,playmode:debug,showexp,time,color,lit_corridor\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": "     n.\u00162\n   WbTLjjl,y.pydah   \u0017ring of teleport control\nPor\u0017wand of digging\nzpj   ...FkyFkyFky#pray\ry y \u0016?\ne\u0016?\n Bi\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

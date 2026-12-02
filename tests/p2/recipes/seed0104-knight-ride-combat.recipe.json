@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 104,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Sir,role:Knight,race:human,gender:male,align:lawful\n",
+   "moves": "  ns#ride\nlLLnnnnljnll#ride\n  i\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

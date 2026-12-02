@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 2200,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:merlin,role:Wizard,race:human,gender:male,align:neutral\nOPTIONS=!autopickup\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": "  nqhzc.rjhlll.rjqg \u001bE- Elbereth\r//   . n\u001b// h. nkljj. nbnyul. nH. n\u001b/?fountain\r /ia /m /o /M /O /t/T/e /E ?a  ?b          ?c       ?d               ?e\u001b?f i?g ?h                 ?i  ?j   ?k      ?l ?m       ?n     ?o i\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

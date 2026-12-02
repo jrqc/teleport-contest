@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 60,
+   "datetime": "20000922140000",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Shade,role:Rogue,race:orc,gender:male,align:chaotic\nOPTIONS=autopickup,pickup_types:$\nOPTIONS=!tutorial\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " jL  LkHLLLLL\u0004j..\u0004j..sssss\u0004li\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

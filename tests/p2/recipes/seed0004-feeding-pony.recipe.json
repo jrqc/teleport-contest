@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 4,
+   "datetime": "20260414173108",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=symset:DECgraphics\n",
+   "moves": "Tetra\ryy  nkkklLuujjllnnJj  bbbbbbbbbbbbbbbb kkkkkykkkkkyhhhhjjJhhhbhhhhHhhhyhhykKhhhh,hhHjjjbBHjjJbBhbbb,hhhhHKyh,bjjlllljjjjjjjjjjjlluulluulukukhhhyhhhhhyykkkkkkyhyullL9s9s9shhhhyHjbnNluuulluulllukuuulllllllllnJyyuuluululkkkklukjkky #l\ro,cd\r,ab\rnnlLkkkkkkkkkkkllljnuulu,jj,uu ,@aa\rPqrr?o ln_>  >.\rllley_>.;yyh.lnlnjlull#hat\rl  i  aht*hl #chat\rl t?* *hj thj nthn yhbhyyyy ey ,nubyyhh.hju>   y  yi\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

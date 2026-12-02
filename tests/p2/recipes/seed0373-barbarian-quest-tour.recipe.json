@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 373,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Conan,role:Barbarian,race:human,gender:male,align:neutral,playmode:debug,suppress_alert:3.4.3,symset:DECgraphics\nOPTIONS=!autopickup\n",
+   "moves": "  n#levelchange\n20\n                   \u0016?\n y  \u0016?\n G\u0016?\n z  \u00162\n\u00164\n\u00165\n\u00161\n\u0016?\ne\u0016?\n B\u0016?\n C\u0016?\n D\u0016?\n E\u0016?\n  L      \u001b\u0016-2\n i\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

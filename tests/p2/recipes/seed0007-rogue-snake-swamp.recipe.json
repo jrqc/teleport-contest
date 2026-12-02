@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 7,
+   "datetime": "20260503025436",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=symset:DECgraphics\n",
+   "moves": "Septor\rynr\"moy   nmO g ijpu afp  n      $\"fh=/\rHYh yhhhhh> jNhyHull< bhHBhhhhhhykkkeykuKyyuulllhjh h yH#l\r y#l\r: a@\r@\r i ri nulLLlllllLklllnj#l\r y#l\ra@\rnnLLNLlui uYUJlkkkkkhhhhhhhhhJJlUlUlnlnJkkUkKlUHjKUjnNjNnnbhhhhhhlllll9slll9sl9su9skkhbhhheyy_  >.hhhey_.i  j9sh9sh9sul> HHhhHyYBulPphhqyn  y  y   y "
+  }
+ ]
+}

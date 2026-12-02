@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 9,
+   "datetime": "20260427215729",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=symset:DECgraphics\n",
+   "moves": "Swimmer\ryy  y   yH hhbJ\u001bj\u001bjjjjj\u001bNln \u0004j\u0004jjjbhh mh jjhmh jllllml y  y y   "
+  }
+ ]
+}

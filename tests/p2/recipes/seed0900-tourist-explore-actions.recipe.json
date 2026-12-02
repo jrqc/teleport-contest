@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 900,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Touristo,role:Tourist,race:human,gender:male,align:neutral\nOPTIONS=playmode:explore\nOPTIONS=!autopickup,!tutorial,pushweapon,showexp,time,color,lit_corridor\nOPTIONS=disclose:yi ya yv yg yc yo\nOPTIONS=suppress_alert:3.3.1\nOPTIONS=msg_window:reversed\nOPTIONS=symset:DECgraphics\n",
+   "moves": "  ni ea HK20sLJ20sgHgK20sgLgJHHKK20sHHJ20sHK20sHKHJ>HK>JH>......LJHK10si\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

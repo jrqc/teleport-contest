@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 108,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:wizard,role:Wizard,race:human,gender:male,align:neutral\nOPTIONS=playmode:debug\n",
+   "moves": "  ns#wizwish\nmagic lamp\n#rub\nn #wizwish\ncream pie\nto.ao #wipe\n#polyself\ngnome\n #monster\n#polyself\nred dragon\n  #monster\nk#wizwish\nMjollnir\n#invoke\np  #wizwish\nchest\ndq   #loot\n#force\n#untrap\n#polyself\nhuman\n#loot\nyyo\u001b\u001b#force\nwp#force\ny #loot\noA\u001b#tip\nqy#annotate\nTest\n#herecmdmenu\n\u001b\u0016?\ne\u0016?\n Bi\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

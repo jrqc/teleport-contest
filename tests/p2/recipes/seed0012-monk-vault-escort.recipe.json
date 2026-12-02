@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 12,
+   "datetime": "20260503045501",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=symset:DECgraphics\n",
+   "moves": "Dodeco\rn[l\"m/hmy   nH#l\rK  #l\r:\u001b\u001bnknlnLll ,b\rnNuuLLi ln,@Oo$\"!=/?\r f  ykkKkyhhhuulLNlnll> bhhll@@ly< uLlhBjbbhbhhjhhll> nlLllulLKKyyYkkqy  BHHHHYJlkkkll  nlLllnlllqy yyyKLbbHHbHhbNbhhhkkkjjhhkkkkkYhhhhjJKYhhHkkYykhhhulll9skk9s9ssssssssbkk kljhksssssl9sh9si aji$\r$\r9s Dodeco\r  a?jo$\rd$hhk.khkjnjlkyy.kh.khh.k"
+  }
+ ]
+}

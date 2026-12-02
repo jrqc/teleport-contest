@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 6,
+   "datetime": "20260503024327",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=symset:DECgraphics\n",
+   "moves": "Hextrum\rnwofaHextra\rn~abcrRHED\rwgf\r   nLlnLLllllOo$\"!=/?\r efef fe l p  K,lUUHyhllnbhhhyKKkuLkj@,k> kqyj <    y  y  y y y  "
+  }
+ ]
+}

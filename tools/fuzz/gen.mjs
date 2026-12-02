@@ -1,7 +1,11 @@
 // tools/fuzz/gen.mjs: random recipes (postmortem T3 option fuzzing + T2 random play).
-// A recipe is a v5 session without steps: segments[] of {seed, datetime, nethackrc,
-// moves}. tools/fuzz/run.mjs records it with the reference recorder and scores
-// the port on the recording.
+// A recipe is a v5 session without steps: segments[] of {seed, datetime, tzOffset,
+// configfile_path, nethackrc, moves}. tools/fuzz/run.mjs records it with the Phase 2
+// recorder (tools/p2/lib.mjs) and scores the port on the recording.
+//
+// Phase 2 launch config (phase2/README.md): each segment gets a whole-hour tzOffset (the
+// recorder accepts no other) and configfile_path, drawn from a stream of their own so a
+// case's keys and options are the same as before they existed (regress.json cases replay).
 //
 // Kinds (each aims at a postmortem area; any kind may hit any other):
 //   opts   random nethackrc (T3, F7, F2): booleans, compound options, MENUCOLOR,
@@ -21,6 +25,9 @@
 //          number_pad variants (F4)
 //   longopts one long game (1500-3000 keys) under random options (T3 + T6)
 // Everything is a function of the case seed: gen(kind, seed) is deterministic.
+
+// minutes to add to local time to get UTC: UTC, US zones (standard and daylight), Europe, Asia, Pacific
+const TZ_OFFSETS = [0, 0, 300, 240, 360, 420, 480, 600, -60, -120, -300, -540, -600, -720];
 
 export function rng(seed) {
     let s = (seed >>> 0) || 0x9e3779b9;
@@ -336,6 +343,11 @@ export function gen(kind, seed) {
         break;
     }
     default: throw new Error(`unknown kind ${kind}`);
+    }
+    const rz = rng(seed * 40503 + KINDS.indexOf(kind) + 7);
+    for (const g of segments) {
+        g.tzOffset = rz.pick(TZ_OFFSETS);
+        g.configfile_path = rz.chance(0.8) ? '/home/rodney/.nethackrc' : `/home/${rz.pick(NAMES).toLowerCase()}/.nethackrc`;
     }
     return { version: 5, source: `tools/fuzz/gen.mjs ${kind} ${seed}`, segments };
 }

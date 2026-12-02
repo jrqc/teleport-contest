@@ -1,0 +1,21 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 5002,
+   "datetime": "20260502120000",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Cleo,role:Wizard,race:human,gender:female,align:neutral,playmode:debug\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " \u00165\n\u0017wand of fire\n\u0017wand of cold\n\u0017wand of lightning\n\u0017wand of magic missile\n\u0007gas spore\nznlzolzplzql\u0017wand of death\nzr.yyyy ny "
+  },
+  {
+   "seed": 5003,
+   "datetime": "20260509120000",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Drake,role:Wizard,race:human,gender:male,align:neutral,playmode:debug\nOPTIONS=!autopickup,!legacy,!tutorial\nOPTIONS=disclose:-i -a -v -g -c -o\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\n",
+   "moves": " \u00165\ny :\u0017stethoscope\n\u0017magic marker\n\u0017mirror\n\u0017expensive camera\nan.anhanjankanlaphapjapkaplaql\u0017blank scroll\naorstinking cloud\nrr\u0017scroll of fire\n\u0017scroll of identify\nrsrt\n\u0007long worm\nFhFjFkFl\u0007Asmodeus\n   ms   ms   ms \u0017cockatrice corpse\ne,y   ms y   ms y   ms y   ms y   ms yy yyyy ny yyyy ny "
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 106,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Padre,role:Priest,race:human,gender:male,align:lawful\n",
+   "moves": "  ns#pray\ny   #chat\nlh#chat\nlh\u0004h hhhhhhhhhhhhhbhhhhjjjssssssssssssssssssss.hjj\u0004j\u0004j\u0004jjjjjjbjjhhhhb:#sit\n#dip\ndy#dip\ney#offer\n#enhance\n\u001b#annotate\nTest level\n#overview\n\u001b#version\n  #chronicle\n \u001b#conduct\n \u001b#vanquished\n \u001b#genocided\n\u001b#adjust\na\u001b#name\n\u001b#terrain\n\u001bi\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

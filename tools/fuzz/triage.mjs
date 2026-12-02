@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 globalThis.__nhQuiet = true;
 const { runSegment } = await import(path.join(ROOT, 'js/jsmain.js'));
+const { segmentInput } = await import(path.join(ROOT, 'tools/p2/lib.mjs'));
 const { decodeScreen, diffCell } = await import(path.join(ROOT, 'frozen/screen-decode.mjs'));
 const { normalizeSession } = await import(path.join(ROOT, 'frozen/session_loader.mjs'));
 
@@ -32,7 +33,7 @@ export async function triage(file) {
     let gi = 0;   // global RNG index
     for (let si = 0; si < s.segments.length; si++) {
         const seg = s.segments[si];
-        const input = { seed: seg.seed, datetime: seg.datetime, nethackrc: seg.nethackrc, moves: seg.moves, storage };
+        const input = segmentInput(seg, storage);
         let g;
         try { g = await runSegment(input); } catch (e) { out.error = `segment ${si}: ${e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : e}`; }
         const jr = g ? g.getRngLog().filter(isRng).map(strip) : [];

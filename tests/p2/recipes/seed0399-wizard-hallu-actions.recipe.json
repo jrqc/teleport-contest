@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 399,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Trippy,role:Wizard,race:human,gender:male,align:neutral,playmode:debug,suppress_alert:3.4.3,symset:DECgraphics\nOPTIONS=!autopickup\n",
+   "moves": "  n#levelchange\n20\n                   \u0016?\ne\u0017blessed amulet of life saving\n\u0017blessed +3 gray dragon scale mail\nT  Po Wn  \u0017blessed 20 daggers\n\u0017blessed 30 gold pieces\n\u0017blessed scroll of identify\n\u0017blessed scroll of mail\n\u00172 cursed fortune cookies\n\u0017blessed apple\n\u0017blessed magic lamp\n\u0017blessed bell of opening\n\u0017blessed magic harp\n\u0017blessed leash\n\u0017blessed wand of polymorph\n\u0017blessed spellbook of magic missile\n#wizintrinsic\nh\n   rq rs rt ru ev tph tpj tpk t$h\n:;\u001bZ\nh#invoke\nw awaym.mhmjhjklyubn  \u0016?\nchjklyubn  q\n#pray\ny  hjklyubn  i\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

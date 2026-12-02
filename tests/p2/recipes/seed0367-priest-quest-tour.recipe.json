@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 367,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Cardinal,role:Priest,race:human,gender:female,align:chaotic,playmode:debug,suppress_alert:3.4.3,symset:DECgraphics\nOPTIONS=!autopickup\n",
+   "moves": "  n#levelchange\n20\n                              .T\u0017 bles s ed +5 Sunswo r d \n\u0017blessed +5 blue dragon scale mail\n\u0017blessed amulet of ESP\nwh WiPj\u0016?\n y  \u0014   hhhhhhhhhhhhhhhhhhhhhhhkkkkkkk. .#chat\nl  y \u0016?\n z  \u001613\n  \u0016?\n A\u0016?\n wk s\u0016?\n xls\u0016?\nf    \u0016?\nh\u0016?\n y \u00162\nbs\u00163\n \u00164\nus\u00165\nus\u0016?\n y\u0016?\n G\u0016?\n z \u00162\n\u00164\n\u00165\n \u00161\n\u0016?\nehs\u0016?\n Bks i\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

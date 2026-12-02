@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 17,
+   "datetime": "20000801190000",
+   "tzOffset": 240,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=role:Samurai,race:human,gender:male,align:lawful\nOPTIONS=autopickup,pickup_types:%\nOPTIONS=!tutorial\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\nOPTIONS=runmode:walk\n",
+   "moves": "Akirq\ba\r LLlkLLHjjjLLLL......HHHHHkkkkkk#pray\ny    ...i\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // tools/fuzz/run.mjs: random differential testing (postmortem T2 + T3, and T6's
-// bones and save chains): generate recipes (gen.mjs), record each with the reference
-// C recorder, score the port on the recording with the frozen runner's worker,
-// and triage failures (triage.mjs).
+// bones and save chains): generate recipes (gen.mjs), record each with the Phase 2
+// recorder as the kit does (tools/p2/lib.mjs recordSession, each worker with its own copy
+// of the game directory), score the port on the recording with the Phase 2 scorer
+// (tools/p2/score.mjs --json, which passes every segment's launch config), and triage
+// failures (triage.mjs).
 //
 // Usage: node tools/fuzz/run.mjs [--kinds opts,play,deep,bones,saves] [--n 40]
 //                                [--seed 1] [--jobs 6] [--out DIR] [--keep]
@@ -17,6 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gen, KINDS } from './gen.mjs';
+import { NETHACKDIR, hostSetup, recordSession } from '../p2/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const opt = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : d; };
@@ -26,8 +29,8 @@ const keep = process.argv.includes('--keep');   // also keep passing recordings 
 const ts = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
 const OUT = path.resolve(opt('out', path.join(ROOT, 'results', 'fuzz', ts)));
 mkdirSync(path.join(OUT, 'fail'), { recursive: true });
-const INSTALL = path.join(ROOT, 'tools/recorder-env/build/nethack-c/recorder/install/games/lib/nethackdir');
-if (!existsSync(INSTALL)) { console.error('reference recorder missing: bash tools/recorder-env/build-reference.sh'); process.exit(2); }
+const INSTALL = NETHACKDIR;
+if (!existsSync(INSTALL)) { console.error('Phase 2 recorder missing: bash nethack-c/build-recorder.sh'); process.exit(2); }
 
 function sh(cmd, args, env = {}, timeout = 300_000) {
     return new Promise((resolve) => {
@@ -48,7 +51,8 @@ async function worker(w) {
     // a private copy of the game directory: bones, saves and the record file are per recording
     const dir = mkdtempSync(path.join(os.tmpdir(), `nhfz${w}-`));
     const inst = path.join(dir, 'nethackdir');
-    cpSync(INSTALL, inst, { recursive: true });
+    cpSync(INSTALL, inst, { recursive: true, filter: (f) => !/\/save\/./.test(f) });
+    const setup = hostSetup(dir);
     for (;;) {
         const c = cases.shift();
         if (!c) break;
@@ -56,17 +60,17 @@ async function worker(w) {
         const recipe = path.join(dir, `${name}.recipe.json`), rec = path.join(dir, `${name}.session.json`);
         writeFileSync(recipe, JSON.stringify(gen(c.kind, c.seed)));
         const t0 = performance.now();
-        const r = await sh('node', ['tools/recorder-env/record-session.mjs', recipe, rec], { NETHACK_INSTALL: inst, RERECORD_CANON_HOME: '1' });
+        const r = await recordSession(recipe, rec, { install: inst, setup });
         const recMs = performance.now() - t0;
         const row = { name, kind: c.kind, seed: c.seed, recMs: Math.round(recMs) };
-        if (r.code !== 0 || !existsSync(rec)) { row.recordError = r.err.trim().split('\n').slice(-3).join(' | '); results.push(row); log(row); continue; }
-        const s = await sh('node', ['frozen/ps_test_runner.mjs', `--worker-session=${rec}`], {}, 900_000);
-        const idx = s.out.lastIndexOf('__RESULT_ONE__');
-        if (idx < 0) { row.error = `runner: ${s.err.trim().split('\n').slice(-3).join(' | ')}`; }
-        else {
-            const m = JSON.parse(s.out.slice(idx + 14)).metrics;
-            Object.assign(row, { passed: m.screens.matched === m.screens.total && m.rngCalls.matched === m.rngCalls.total, screens: m.screens.matched, screensTotal: m.screens.total, rng: m.rngCalls.matched, rngTotal: m.rngCalls.total });
-        }
+        if (!r.ok) { row.recordError = r.error; results.push(row); log(row); continue; }
+        if (r.missing) row.recordShort = r.missing;
+        const s = await sh('node', ['tools/p2/score.mjs', '--json', rec], {}, 900_000);
+        const line = s.out.trim().split('\n').pop();
+        try {
+            const m = JSON.parse(line);
+            Object.assign(row, { passed: m.passed, screens: m.screens, screensTotal: m.screensTotal, rng: m.rng, rngTotal: m.rngTotal });
+        } catch { row.error = `scorer: ${s.err.trim().split('\n').slice(-3).join(' | ')}`; }
         if (!row.passed) {
             const t = await sh('node', ['tools/fuzz/triage.mjs', rec], {}, 900_000);
             try { row.triage = JSON.parse(t.out); } catch { row.triage = { error: t.err.trim().split('\n').slice(-3).join(' | ') }; }

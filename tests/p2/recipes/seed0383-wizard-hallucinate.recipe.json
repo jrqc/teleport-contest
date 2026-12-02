@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 383,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Dazz,role:Wizard,race:human,gender:male,align:neutral,playmode:debug,suppress_alert:3.4.3,symset:DECgraphics\nOPTIONS=!autopickup\n",
+   "moves": "  n#levelchange\n20\n                   \u0016?\ne\u0017blessed amulet of life saving\n\u0017blessed +3 gray dragon scale mail\n\u0017blessed +3 wand of fire\nT  Po      Wn  #wizintrinsic\nh\n    hjk l y  u    b   n    \u0016?\nchjklyubn   i\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}

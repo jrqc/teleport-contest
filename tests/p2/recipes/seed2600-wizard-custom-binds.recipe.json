@@ -1,0 +1,13 @@
+{
+ "version": 5,
+ "segments": [
+  {
+   "seed": 2600,
+   "datetime": "20000110090000",
+   "tzOffset": 300,
+   "configfile_path": "/home/rodney/.nethackrc",
+   "nethackrc": "OPTIONS=name:Binder,role:Wizard,race:human,gender:male,align:neutral\nOPTIONS=playmode:debug,showexp,time,color,lit_corridor\nOPTIONS=suppress_alert:3.4.3\nOPTIONS=symset:DECgraphics\nSYMBOLS=S_pool:~,S_fountain:{\nBIND=v:inventory\n",
+   "moves": "   ny v hjlhh...\u0016?\ne\u0016?\n Bi\u001b+\u001b\\\u001b\u0018 \u001bss:"
+  }
+ ]
+}
