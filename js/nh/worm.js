@@ -538,7 +538,7 @@ export async function see_wsegs(worm) {   // worm.c:487
  */
 export async function detect_wsegs(worm, use_detection_glyph) {   // worm.c:503
     let curr = wtails[worm.wormno];
-    const what_tail = u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : PM.LONG_WORM_TAIL;
+    const what_tail = u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : $c.p2_drawn_monster(PM.LONG_WORM_TAIL);
     while (curr !== wheads[worm.wormno]) {
         const num = use_detection_glyph ? detected_monnum_to_glyph(what_tail, worm.female ? FEMALE : MALE)
             : worm.mtame ? petnum_to_glyph(what_tail, worm.female ? FEMALE : MALE)

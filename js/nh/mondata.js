@@ -32,7 +32,7 @@ import { Is_dragon_armor, is_weptool, u_wield_art } from './obj.macros.js';
 import { objects } from './objects.js';
 import { ALCHEMY_SMOCK, AMULET_OF_MAGICAL_BREATHING, BLINDING_VENOM, CREAM_PIE, GRAY_DRAGON_SCALES, POT_BLINDNESS } from './objects.h.js';
 import { makesingular } from './objnam.js';
-import { LOW_PM, NATTK, NON_PM, NUMMONS } from './permonst.h.js';
+import { LOW_PM, NATTK, NON_PM } from './permonst.h.js';
 import { impossible } from './pline.js';
 import { ACID_RES, ANTIMAGIC, BLINDED, BLND_RES, COLD_RES, DISINT_RES, DRAIN_RES, FIRE_RES, INTRINSIC, POISON_RES, REFLECTING, SHOCK_RES, SLEEP_RES, STONE_RES, W, W_ACCESSORY, W_ARMOR } from './prop.h.js';
 import { res_to_mr } from './prop.macros.js';
@@ -1090,7 +1090,8 @@ export async function name_to_monplus(in_str, remainder_p, gender_name_var) {   
             }
         }
     }
-    for (len[0] = 0, i = LOW_PM; i < NUMMONS; i = i + 1) {
+    for (len[0] = 0, i = LOW_PM; i < $c.p2_nummons(); i = i + 1) {
+        /* Phase 2 */
         for (mgend = MALE; mgend < NUM_MGENDERS; mgend = mgend + 1) {
             if (!mons[i].pmnames[mgend]) {
                 continue;

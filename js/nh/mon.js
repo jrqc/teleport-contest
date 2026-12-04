@@ -1700,7 +1700,7 @@ export async function m_consume_obj(mtmp, otmp) {   // mon.c:1397
         const grow = mlevelgain(otmp);
         const heal = mhealup(otmp);
         const eyes = otmp.otyp === CARROT ? 1 : 0;
-        const mstone = (otmp.otyp === CORPSE || otmp.otyp === EGG || otmp.otyp === TIN) && (otmp.corpsenm >= LOW_PM && otmp.corpsenm < NUMMONS) && ($c.relem(mons, otmp.corpsenm) === mons[PM.COCKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.CHICKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.MEDUSA]) ? 1 : 0;
+        const mstone = (otmp.otyp === CORPSE || otmp.otyp === EGG || otmp.otyp === TIN) && (otmp.corpsenm >= LOW_PM && otmp.corpsenm < $c.p2_nummons()) && ($c.relem(mons, otmp.corpsenm) === mons[PM.COCKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.CHICKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.MEDUSA]) ? 1 : 0;
         await delobj(otmp);   /* munch */
         if (poly || slimer) {
             const ptr = slimer ? mons[PM.GREEN_SLIME] : null;
@@ -1879,7 +1879,7 @@ export async function meatobj(mtmp) {   // mon.c:1540
             || (otmp.otyp === AMULET_OF_STRANGULATION
             || otmp.otyp === RIN_SLOW_DIGESTION)
             || otmp.otrapped && !await resists_poison(mtmp)
-            || (otmp.otyp === CORPSE || otmp.otyp === EGG || otmp.otyp === TIN) && (otmp.corpsenm >= LOW_PM && otmp.corpsenm < NUMMONS) && ($c.relem(mons, otmp.corpsenm) === mons[PM.COCKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.CHICKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.MEDUSA]) && !await resists_ston(mtmp)
+            || (otmp.otyp === CORPSE || otmp.otyp === EGG || otmp.otyp === TIN) && (otmp.corpsenm >= LOW_PM && otmp.corpsenm < $c.p2_nummons()) && ($c.relem(mons, otmp.corpsenm) === mons[PM.COCKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.CHICKATRICE] || $c.relem(mons, otmp.corpsenm) === mons[PM.MEDUSA]) && !await resists_ston(mtmp)
             || otmp.otyp === GLOB_OF_GREEN_SLIME
             && !slimeproof(mtmp.data)) {
             /* redundant due to non-organic composition but
@@ -6598,7 +6598,7 @@ export async function flash_mon(mtmp) {   // mon.c:6155
         count = $c.div32(count, 2);
     }
     gv.viz_array.get(my).set(mx, $c.u8(gv.viz_array.get(my).get(mx) | (IN_SIGHT | COULD_SEE)));
-    await flash_glyph_at(mx, my, (u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : mtmp.data.pmidx) + (mtmp.female === 0 ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0, count);
+    await flash_glyph_at(mx, my, (u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : $c.p2_drawn_monster(mtmp.data.pmidx)) + (mtmp.female === 0 ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0, count);
     gv.viz_array.get(my).set(mx, $c.u8(saveviz));
     await newsym(mx, my);
 }

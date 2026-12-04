@@ -189,7 +189,7 @@ async function pick_familiar_pm(otmp, quietly) {   // dog.c:104
     if (otmp) {
         /* figurine; otherwise spell */
         const mndx = otmp.corpsenm;
-        (!(mndx >= LOW_PM && mndx < NUMMONS) ? 1 : 0) ? $c.__assert_rtn($C`pick_familiar_pm`, $C`dog.c`, 111, $C`ismnum(mndx)`) : 0;
+        (!(mndx >= LOW_PM && mndx < $c.p2_nummons()) ? 1 : 0) ? $c.__assert_rtn($C`pick_familiar_pm`, $C`dog.c`, 111, $C`ismnum(mndx)`) : 0;
         pm = $c.relem(mons, mndx);
         /* activating a figurine provides one way to exceed the
            maximum number of the target critter created--unless

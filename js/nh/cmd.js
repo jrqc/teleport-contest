@@ -4057,7 +4057,7 @@ async function there_cmd_menu_common(win, x, y, mod, act) {   // cmd.c:4695
         /* ignore iflags.clicklook here */
         /* for self, only include "look at map symbol" if it isn't the
            ordinary hero symbol (steed, invisible w/o see invisible, ?) */
-        if (!u_at(x, y) || Upolyd() || glyph_at(x, y) !== ((u.umonnum !== u.umonster || !flags.showrace ? u.umonnum : gu.urace.mnum) + (((u.umonnum !== u.umonster ? u.mfemale : flags.female) ? 1 : 0) === MALE ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0)) {
+        if (!u_at(x, y) || Upolyd() || glyph_at(x, y) !== ($c.p2_drawn_monster(u.umonnum !== u.umonster || !flags.showrace ? u.umonnum : gu.urace.mnum) + (((u.umonnum !== u.umonster ? u.mfemale : flags.female) ? 1 : 0) === MALE ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0)) {
             await mcmd_addmenu(win, MCMD.LOOK_AT, $C`Look at map symbol`), K = K + 1 | 0;
         }
     }

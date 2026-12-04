@@ -221,7 +221,7 @@ export async function do_statusline2() {   // botl.c:101
     if ((money = money_cnt(gi.invent)) < 0) {
         money = 0;   /* ought to issue impossible() and then discard gold */
     }
-    $c.sprintf(eos(new $c.Ptr(do_statusline2$dloc, 0)), $C`%s:%-2ld`, iflags.in_dumplog || iflags.invis_goldsym ? $C`$` : encglyph(GOLD_PIECE + GLYPH.OBJ_OFF), money < 999999 ? money : 999999);
+    $c.sprintf(eos(new $c.Ptr(do_statusline2$dloc, 0)), $C`%s:%-2ld`, iflags.in_dumplog || iflags.invis_goldsym ? $C`$` : encglyph($c.p2_drawn_object(GOLD_PIECE) + GLYPH.OBJ_OFF | 0), money < 999999 ? money : 999999);
     /* strongest hero can lift ~300000 gold */
     const dln = $c.strlen(new $c.Ptr(do_statusline2$dloc, 0));
     /* '$' encoded as \GXXXXNNNN is 9 chars longer than display will need */
@@ -817,7 +817,7 @@ async function bot_via_windowport() {   // botl.c:962
      * The currency prefix is encoded as ten character \GXXXXNNNN
      * sequence.
      */
-    $c.sprintf(gb.blstats[idx][BL.GOLD].val, $C`%s:%ld`, iflags.in_dumplog || iflags.invis_goldsym ? $C`$` : encglyph(GOLD_PIECE + GLYPH.OBJ_OFF), gb.blstats[idx][BL.GOLD].a.a_long);
+    $c.sprintf(gb.blstats[idx][BL.GOLD].val, $C`%s:%ld`, iflags.in_dumplog || iflags.invis_goldsym ? $C`$` : encglyph($c.p2_drawn_object(GOLD_PIECE) + GLYPH.OBJ_OFF | 0), gb.blstats[idx][BL.GOLD].a.a_long);
     gv.valset[BL.GOLD] = TRUE;   /* indicate val already set */
     /* Power (magical energy) */
     gb.blstats[idx][BL.ENE].rawval.a_int = u.uen;

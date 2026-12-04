@@ -14,7 +14,7 @@ import { cg, flags, gc, gg, gi, gs, gw, iflags, quitchars, svl, u } from './decl
 import { S } from './defsym.h.js';
 import { back_to_glyph, docrt_flags, flush_screen, glyph_at, nul_glyphinfo } from './display.js';
 import { GLYPH_NOTHING, GLYPH_UNEXPLORED, docrtRefresh } from './display.h.js';
-import { glyph_is_cmap, glyph_is_monster, glyph_is_nothing, glyph_is_object, glyph_is_unexplored, objnum_to_glyph } from './display.macros.js';
+import { glyph_is_cmap, glyph_is_monster, glyph_is_nothing, glyph_is_object, glyph_is_unexplored, monnum_to_glyph, objnum_to_glyph } from './display.macros.js';
 import { defsyms } from './drawing.js';
 import { GFILTER_AREA, GFILTER_VIEW, GLOC, NUM_GFILTER, NUM_GLOCS, TER } from './flag.h.js';
 import { COLNO, FALSE, ROWNO, TRUE } from './global.h.js';
@@ -22,6 +22,8 @@ import { glyph_to_cmap } from './glyphs.js';
 import { handle_tip, invocation_pos, is_valid_travelpt } from './hack.js';
 import { CMDQ, CQ_CANNED, CQ_REPEAT, LOOK, MV, NHKF, NO_CURS_ON_U, OVERRIDE_MSGTYPE, SUPPRESS_HISTORY } from './hack.h.js';
 import { eos, nh_snprintf, sgn, strsubst, visctrl } from './hacklib.js';
+import { FEMALE } from './monflag.h.js';
+import { PM } from './monsters.h.js';
 import { BOULDER, ROCK } from './objects.h.js';
 import { an } from './objnam.js';
 import { do_screen_description, what_is_a_location } from './pager.js';
@@ -415,8 +417,8 @@ export async function gather_locs_interesting(x, y, gloc) {   // getpos.c:438
             /* unlike '/M', this skips monsters revealed by
                warning glyphs and remembered unseen ones */
             return glyph_is_monster(glyph)
-                && glyph !== 330
-                && glyph !== 713 ? 1 : 0;
+                && glyph !== ($c.p2_drawn_monster(PM.LONG_WORM_TAIL) + 0)
+                && glyph !== monnum_to_glyph(PM.LONG_WORM_TAIL, FEMALE) ? 1 : 0;
         case GLOC.OBJS:
             return glyph_is_object(glyph)
                 && glyph !== objnum_to_glyph(BOULDER)

@@ -1179,7 +1179,7 @@ async function hmon_hitmon_potion(hmd, mon, obj) {   // uhitm.c:1097
  * @returns {Promise<void>}
  */
 async function hmon_hitmon_misc_obj(hmd, mon, obj) {   // uhitm.c:1121
-    let $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
+    let $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
     /* obj is not NULL */
     switch (obj.otyp) {
         case BOULDER:
@@ -1235,8 +1235,8 @@ async function hmon_hitmon_misc_obj(hmd, mon, obj) {   // uhitm.c:1121
                 /*return (boolean) !DEADMONSTER(mon);*/
                 /* maybe turn the corpse into a statue? */
             }
-            hmd.dmg = (ismnum(obj.corpsenm) ? mons[obj.corpsenm].msize
-                : 0) + 1;
+            $t2 = (ismnum(obj.corpsenm) ? mons[obj.corpsenm].msize
+                : 0) + 1, hmd.dmg = $t2;
             break;
         case EGG:
             /* now gone */
@@ -1304,8 +1304,8 @@ async function hmon_hitmon_misc_obj(hmd, mon, obj) {   // uhitm.c:1121
                         obj.oclass = GEM_CLASS;
                         obj.oartifact = 0;
                         obj.spe = 0;
-                        $t3 = ($t2 = obj.bknown = 0, obj.dknown = ($t2) & 1), obj.known = ($t3) & 1;
-                        $t4 = await weight(obj) >>> 0, obj.owt = $t4;
+                        $t4 = ($t3 = obj.bknown = 0, obj.dknown = ($t3) & 1), obj.known = ($t4) & 1;
+                        $t5 = await weight(obj) >>> 0, obj.owt = $t5;
                         if (hmd.thrown) {
                             await place_object(obj, mon.mx, mon.my);
                         }
@@ -1376,7 +1376,7 @@ async function hmon_hitmon_misc_obj(hmd, mon, obj) {   // uhitm.c:1121
                 }
                 await setmangry(mon, TRUE);
                 mon.mcansee = 0;
-                $t5 = await rn1(25, 21), hmd.dmg = $t5;
+                $t6 = await rn1(25, 21), hmd.dmg = $t6;
                 if ((mon.mblinded + hmd.dmg | 0) > 127) {
                     mon.mblinded = 127;
                 } else {
@@ -1409,7 +1409,7 @@ async function hmon_hitmon_misc_obj(hmd, mon, obj) {   // uhitm.c:1121
                 hmd.dmg = 0;
             } else {
                 await Your($C`venom burns %s!`, await mon_nam(mon));
-                $t6 = await dmgval(obj, mon), hmd.dmg = $t6;
+                $t7 = await dmgval(obj, mon), hmd.dmg = $t7;
             }
             {
                 const more_than_1$2 = obj.quan > 1 ? 1 : 0;
@@ -1440,7 +1440,7 @@ async function hmon_hitmon_misc_obj(hmd, mon, obj) {   // uhitm.c:1121
             /* non-weapons can damage because of their weight */
             /* (but not too much) */
             hmd.dmg = $c.divu32(obj.owt + 99 >>> 0, 100) | 0;
-            $t7 = hmd.dmg <= 1 ? 1 : await rnd(hmd.dmg), hmd.dmg = $t7;
+            $t8 = hmd.dmg <= 1 ? 1 : await rnd(hmd.dmg), hmd.dmg = $t8;
             if (hmd.dmg > 6) {
                 hmd.dmg = 6;
             }
@@ -1454,19 +1454,19 @@ async function hmon_hitmon_misc_obj(hmd, mon, obj) {   // uhitm.c:1121
                    due to low weight, tmp always starts at 1 here, and
                    due to wet towel's definition, obj->spe is 1..7 */
                 hmd.dmg = hmd.dmg + Math.imul(obj.spe, doubld ? 2 : 1) | 0;
-                $t8 = await rnd(hmd.dmg), hmd.dmg = $t8;   /* wet towel damage not capped at 6 */
+                $t9 = await rnd(hmd.dmg), hmd.dmg = $t9;   /* wet towel damage not capped at 6 */
                 /* usually lose some wetness but defer doing so
                    until after hit message */
-                $t9 = await rn2(obj.spe + 1) > 0 ? 1 : 0, hmd.dryit = $t9;
+                $t10 = await rn2(obj.spe + 1) > 0 ? 1 : 0, hmd.dryit = $t10;
             }
             /* things like silver wands can arrive here so we
                need another silver check; blessed check too */
             if (hmd.material === SILVER && mon_hates_silver(mon)) {
-                $t10 = await rnd(20), hmd.dmg = hmd.dmg + $t10 | 0;
-                $t11 = hmd.silverobj = TRUE, hmd.silvermsg = $t11;
+                $t11 = await rnd(20), hmd.dmg = hmd.dmg + $t11 | 0;
+                $t12 = hmd.silverobj = TRUE, hmd.silvermsg = $t12;
             }
             if (obj.blessed && mon_hates_blessings(mon)) {
-                $t12 = await rnd(4), hmd.dmg = hmd.dmg + $t12 | 0;
+                $t13 = await rnd(4), hmd.dmg = hmd.dmg + $t13 | 0;
             }
     }
 }
@@ -5367,7 +5367,7 @@ async function start_engulf(mdef) {   // uhitm.c:4947
     const u_enfold = dmgtype_fromattack(gy.youmonst.data, AD.WRAP, AT.ENGL) !== null ? 1 : 0;
     if (!Invisible()) {
         await map_location(u.ux, u.uy, TRUE);
-        await tmp_at(DISP_ALWAYS, $c.i16((u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : gy.youmonst.data.pmidx) + (gy.youmonst.female === 0 ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0));
+        await tmp_at(DISP_ALWAYS, $c.i16((u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : $c.p2_drawn_monster(gy.youmonst.data.pmidx)) + (gy.youmonst.female === 0 ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0));
         await tmp_at(mdef.mx, mdef.my);
     }
     await You($C`%s %s%s!`,

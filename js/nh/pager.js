@@ -721,7 +721,7 @@ async function lookat(x, y, buf, monbuf) {   // pager.c:657
     const glyph = glyph_at(x, y);
     if (u_at(x, y) && canspotself()
         && !(iflags.save_uswallow
-        && glyph === ((u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : u.ustuck.data.pmidx) + (u.ustuck.female === 0 ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0))
+        && glyph === ((u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : $c.p2_drawn_monster(u.ustuck.data.pmidx)) + (u.ustuck.female === 0 ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0))
         && (!iflags.terrainmode || (iflags.terrainmode & TER.MON) >>> 0 !== 0)) {
         /* fill in buf[] */
         await self_lookat(buf);

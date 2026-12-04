@@ -60,7 +60,7 @@ import { is_metallic, is_organic, is_rustprone } from './objclass.macros.js';
 import { objects } from './objects.js';
 import { AMULET_OF_CHANGE, AMULET_OF_FLYING, AMULET_OF_GUARDING, AMULET_OF_LIFE_SAVING, AMULET_OF_REFLECTION, AMULET_OF_RESTFUL_SLEEP, AMULET_OF_STRANGULATION, AMULET_OF_UNCHANGING, AMULET_OF_YENDOR, APPLE, ATHAME, AXE, BEARTRAP, CANDY_BAR, CARROT, CLOVE_OF_GARLIC, CORPSE, CRAM_RATION, CREAM_PIE, CRYSKNIFE, C_RATION, DAGGER, EGG, ELVEN_DAGGER, ENORMOUS_MEATBALL, EUCALYPTUS_LEAF, FAKE_AMULET_OF_YENDOR, FLINT, FOOD_RATION, FORTUNE_COOKIE, GLOB_OF_GREEN_SLIME, GOLD_PIECE, KNIFE, K_RATION, LEASH, LEMBAS_WAFER, LUMP_OF_ROYAL_JELLY, MEATBALL, MEAT_RING, MEAT_STICK, ORANGE, ORCISH_DAGGER, PANCAKE, PEAR, PICK_AXE, RIN_ADORNMENT, RIN_FREE_ACTION, RIN_GAIN_CONSTITUTION, RIN_GAIN_STRENGTH, RIN_INCREASE_ACCURACY, RIN_INCREASE_DAMAGE, RIN_INVISIBILITY, RIN_LEVITATION, RIN_PROTECTION, RIN_PROTECTION_FROM_SHAPE_CHAN, RIN_SEE_INVISIBLE, RIN_SLOW_DIGESTION, RIN_SUSTAIN_ABILITY, SCR_MAIL, SCR_SCARE_MONSTER, SILVER_DAGGER, SLIME_MOLD, SPRIG_OF_WOLFSBANE, STILETTO, TIN, TIN_OPENER, TRIDENT, TRIPE_RATION } from './objects.h.js';
 import { Tobjnam, an, ansimpleoname, corpse_xname, doname, killer_xname, makeplural, obj_is_pname, otense, safe_qbuf, singular, the, the_unique_pm, thesimpleoname, xname, yobjnam } from './objnam.js';
-import { LOW_PM, NON_PM, NUMMONS } from './permonst.h.js';
+import { LOW_PM, NON_PM } from './permonst.h.js';
 import { encumber_msg } from './pickup.js';
 import { You, You_cant, You_feel, You_hear, Your, impossible, livelog_printf, pline, pline_The, verbalize } from './pline.js';
 import { body_part, change_sex, polymon, polyself, rehumanize } from './polyself.js';
@@ -2146,7 +2146,7 @@ async function eatcorpse(otmp) {   // eat.c:1860
     const slimeable = mnum === PM.GREEN_SLIME && !Slimed() && !Unchanging()
         && !slimeproof(gy.youmonst.data) ? 1 : 0;
     const glob = otmp.globby ? TRUE : FALSE;
-    (!(mnum >= LOW_PM && mnum < NUMMONS) ? 1 : 0) ? $c.__assert_rtn($C`eatcorpse`, $C`eat.c`, 1870, $C`ismnum(mnum)`) : 0;
+    (!(mnum >= LOW_PM && mnum < $c.p2_nummons()) ? 1 : 0) ? $c.__assert_rtn($C`eatcorpse`, $C`eat.c`, 1870, $C`ismnum(mnum)`) : 0;
     const stoneable = flesh_petrifies($c.relem(mons, mnum)) && !Stone_resistance()
         && !poly_when_stoned(gy.youmonst.data) ? 1 : 0;
     /* KMH, conduct */

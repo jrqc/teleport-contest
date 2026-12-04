@@ -17,7 +17,7 @@ import { mons } from './monst.js';
 import { MON_OFF_MAP_BITS, M_AP } from './monst.h.js';
 import { PM } from './monsters.h.js';
 import { BOULDER } from './objects.h.js';
-import { LOW_PM, NUMMONS } from './permonst.h.js';
+import { LOW_PM } from './permonst.h.js';
 import { mon_aligntyp } from './priest.js';
 import { ACID_RES, COLD_RES, DISINT_RES, FIRE_RES, POISON_RES, SHOCK_RES, SLEEP_RES, STONE_RES } from './prop.h.js';
 
@@ -142,5 +142,5 @@ export function is_lminion(mon) {
     return $c.andu64(mon.data.mflags2, M2.MINION) !== 0 && mon_aligntyp(mon) === A.LAWFUL ? 1 : 0;
 }
 export function ismnum(x) {
-    return x >= LOW_PM && x < NUMMONS ? 1 : 0;
+    return x >= LOW_PM && x < $c.p2_nummons() ? 1 : 0;
 }

@@ -75,7 +75,7 @@ import { MAXOCLASSES, NUM_OBJECTS, RANDOM_CLASS } from './objclass.h.js';
 import { obj_descr, objects } from './objects.js';
 import { BOULDER, CORPSE, DWARVISH_MATTOCK, EGG, FIGURINE, PICK_AXE, RIN_TELEPORTATION, SADDLE, SCR_TELEPORTATION, SPE_NOVEL, STATUE, STRANGE_OBJECT, TIN, WAN_DIGGING, WAN_TELEPORTATION } from './objects.h.js';
 import { simpleonames } from './objnam.js';
-import { LOW_PM, NON_PM, NUMMONS } from './permonst.h.js';
+import { LOW_PM, NON_PM } from './permonst.h.js';
 import { impossible, pline } from './pline.js';
 import { mk_roamer, priestini } from './priest.js';
 import { W } from './prop.h.js';
@@ -3332,7 +3332,8 @@ async function find_montype(L, s, mgender) {   // sp_lev.c:3163
     let mgend = Int32Array.of(0);
     mgend[0] = NEUTRAL;
     const i = await name_to_monplus(s, null, new $c.Ptr(mgend, 0));
-    if (i >= LOW_PM && i < NUMMONS) {
+    if (ismnum(i)) {
+        /* Phase 2: module types too */
         if (is_male($c.relem(mons, i)) || is_female($c.relem(mons, i))) {
             mgend[0] = is_female($c.relem(mons, i)) ? FEMALE : MALE;
         } else {
@@ -3682,7 +3683,8 @@ async function find_objtype(L, s, oclass) {   // sp_lev.c:3488
             }
         }
         /* find by object name */
-        for (i = 0; i < NUM_OBJECTS; i = i + 1) {
+        for (i = 0; i < $c.p2_numobjects(); i = i + 1) {
+            /* Phase 2: module types too */
             objname = obj_descr[objects[i].oc_name_idx].oc_name;
             if ((!class_ || class_ === objects[i].oc_class)
                 && objname && !strcmpi(s, objname)) {
@@ -3839,7 +3841,7 @@ export async function lspo_object(L) {   // sp_lev.c:3577
                 pm = await mkclass($c.i8(def_char_to_monclass(montype.get(0))),
                     G_NOGEN | G_IGNORE);
             } else {
-                for (i = LOW_PM; i < NUMMONS; i = i + 1) {
+                for (i = LOW_PM; i < $c.p2_nummons(); i = i + 1) {   /* Phase 2 */
                     if (!strcmpi(mons[i].pmnames[NEUTRAL], montype)) {
                         pm = $c.relem(mons, i);
                         tmpobj.spe = 0;

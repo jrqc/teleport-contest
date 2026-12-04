@@ -532,7 +532,7 @@ async function ghostfruit(otmp) {   // restore.c:509
  * @returns {Promise<number>} boolean
  */
 async function restgamestate(nhfp) {   // restore.c:534
-    let i = 0, newgameflags = new $T.flag(), newgamecontext = new $T.context_info(), timebuf = new Int8Array(15), uid = [0], otmp = null, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
+    let i = 0, newgameflags = new $T.flag(), newgamecontext = new $T.context_info(), timebuf = new Int8Array(15), uid = [0], otmp = null, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
     /* all 0, but has some pointers */
     uid[0] = 0;
     await sfi_ulong(nhfp, new $c.Ptr(uid, 0), $C`gamestate-uid`);
@@ -559,9 +559,9 @@ async function restgamestate(nhfp) {   // restore.c:534
     await Sfi_context_info(nhfp, svc.context, $C`gamestate-context`);
     relative_time_to_moves(new $c.FieldRef(svc.context, "seer_turn", "i64"));
     relative_time_to_moves(new $c.FieldRef(svc.context.digging, "lastdigtime", "i64"));
-    svc.context.warntype.species = ismnum(svc.context.warntype.speciesidx)
+    $t1 = ismnum(svc.context.warntype.speciesidx)
         ? $c.relem(mons, svc.context.warntype.speciesidx)
-        : null;
+        : null, svc.context.warntype.species = $t1;
     /* context.victual.piece, .tin.tin, .spellbook.book, and .polearm.hitmon
        are pointers which get set to Null during save and will be recovered
        via corresponding o_id or m_id while objs or mons are being restored */
@@ -587,7 +587,7 @@ async function restgamestate(nhfp) {   // restore.c:534
     const restoring_special = wizard() || discover() ? 1 : 0;
     if (newgameflags.debug) {
         /* authorized by startup code; wizard mode exists and is allowed */
-        flags.debug = TRUE, ($t1 = iflags.deferred_X = FALSE, flags.explore = $t1);
+        flags.debug = TRUE, ($t2 = iflags.deferred_X = FALSE, flags.explore = $t2);
     } else if (restoring_special) {
         /* specified by save file; check authorization now. */
         set_playmode();
@@ -614,13 +614,13 @@ async function restgamestate(nhfp) {   // restore.c:534
     await sfi_long(nhfp, new $c.FieldRef(urealtime, "realtime", "i64"), $C`gamestate-realtime`);
     await sfi_char(nhfp, new $c.Ptr(timebuf, 0), $C`gamestate-start_timing`, NHDATELEN);
     timebuf[NHDATELEN] = 0;
-    $t2 = time_from_yyyymmddhhmmss(new $c.Ptr(timebuf, 0)), urealtime.start_timing = $t2;
+    $t3 = time_from_yyyymmddhhmmss(new $c.Ptr(timebuf, 0)), urealtime.start_timing = $t3;
     /* current time is the time to use for next urealtime.realtime update */
-    $t3 = getnow(), urealtime.start_timing = $t3;
+    $t4 = getnow(), urealtime.start_timing = $t4;
     await set_uasmon();
     await cliparound()(u.ux, u.uy);
     if (u.uhp <= 0 && (!Upolyd() || u.mh <= 0)) {
-        $t4 = u.uy = 0, u.ux = $t4;   /* affects pline() [hence You()] */
+        $t5 = u.uy = 0, u.ux = $t5;   /* affects pline() [hence You()] */
         await You($C`were not healthy enough to survive restoration.`);
         /* wiz1_level.dlevel is used by mklev.c to see if lots of stuff is
          * uninitialized, so we only have to set it and not the other stuff.
@@ -643,7 +643,7 @@ async function restgamestate(nhfp) {   // restore.c:534
     await restore_killers(nhfp);
     await restore_timers(nhfp, RANGE.GLOBAL, 0);
     await restore_light_sources(nhfp);
-    $t5 = await restobjchn(nhfp, FALSE), gi.invent = $t5;
+    $t6 = await restobjchn(nhfp, FALSE), gi.invent = $t6;
     /* restore dangling (not on floor or in inventory) ball and/or chain */
     let bc_obj = await restobjchn(nhfp, FALSE);
     while (bc_obj) {
@@ -654,8 +654,8 @@ async function restgamestate(nhfp) {   // restore.c:534
         }
         bc_obj = nobj;
     }
-    $t6 = await restobjchn(nhfp, FALSE), gm.migrating_objs = $t6;
-    $t7 = await restmonchn(nhfp), gm.migrating_mons = $t7;
+    $t7 = await restobjchn(nhfp, FALSE), gm.migrating_objs = $t7;
+    $t8 = await restmonchn(nhfp), gm.migrating_mons = $t8;
     for (i = 0; i < NUMMONS; i = i + 1) {
         await Sfi_mvitals(nhfp, $c.relem(svm.mvitals, i), $C`gamestate-mvitals`);
     }
@@ -704,7 +704,7 @@ async function restgamestate(nhfp) {   // restore.c:534
     }
     await Sfi_char(nhfp, new $c.Ptr(svp.pl_fruit, 0), $C`gamestate-pl_fruit`, 32);
     freefruitchn(gf.ffruit);   /* clean up fruit(s) made by initoptions() */
-    $t8 = await loadfruitchn(nhfp), gf.ffruit = $t8;
+    $t9 = await loadfruitchn(nhfp), gf.ffruit = $t9;
     await restnames(nhfp);
     await restore_msghistory(nhfp);
     await restore_gamelog(nhfp);
