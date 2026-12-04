@@ -28,3 +28,4 @@ step to revert is the one pushed last before that run.
 | 2026-11-24 04:47 | `8e69e35` | Readability (d): no `| 0` on loop steps that cannot overflow |
 | 2026-12-02 20:26 | `206f231` | Phase 2 M0: Base adapter (phase2-adapter.mjs -> js/phase2), C patch 001-p2-boundary, readability (e) reverted; carries main's 3 readability (e) commits and their revert |
 | 2026-12-02 21:20 | `07e7a4c` | Phase 2: the mods option (c-patches 002, js/phase2/mods.js) |
+| 2026-12-04 08:43 | `4a49961` | Phase 2 M1: undo and redo (js/phase2/history.js, state.js; c-patches 003), prefix phase (D36), undo gate |
