@@ -319,6 +319,15 @@ export function cstrLiteral(s) {
     return new Ptr(b, 0);
 }
 export const utf8 = (s) => enc.encode(s);
+/** A fresh NUL-terminated C string holding the UTF-8 bytes of `text` (any text a module gives). */
+export function cstrFromText(text) {
+    const bytes = utf8(text), b = new Uint8Array(bytes.length + 1);
+    b.set(bytes);
+    return new Ptr(b, 0);
+}
+const dec = new TextDecoder();
+/** The text of a NUL-terminated C string read as UTF-8 (cstrFromText's inverse). */
+export const cstrToText = (p) => dec.decode(p.buf.subarray(p.off, p.off + cstrlen(p)));
 
 /** strlen with C semantics (throws instead of reading past the buffer). */
 export function cstrlen(p) {

@@ -1,0 +1,95 @@
+// js/phase2/extensions/descriptions.js: the descriptions a module gives map squares
+// (phase2/extensions/API.md section 4, api.des.map_description; phase2/state/FIELDS.md,
+// ai.mazesofmenace.phase2.map-descriptions.v1).
+//
+// A description belongs to one level and one square, in absolute map coordinates, and leaves
+// the terrain as it is. NetHack asks for the descriptions of the hero's level (patch 010):
+// show_glyph draws a described square with its glyph and color while the square shows its own
+// background, and farlook (lookat) gives its text in place of the map symbol's explanation.
+// The descriptions are registered with the engine's statics, so the undo history rolls them
+// back with the rest of the game. None of it draws a random number.
+import { statics } from '../../crt/statics.js';
+import { CLR, NO_COLOR } from '../../nh/color.h.js';
+import { S } from '../../nh/defsym.h.js';
+import { u } from '../../nh/decl.js';
+import { ledger_no } from '../../nh/dungeon.js';
+import { COLNO, ROWNO } from '../../nh/global.h.js';
+import { MAXPCHARS } from '../../nh/sym.h.js';
+
+/**
+ * Level (its ledger number) -> Map(square -> description). A square is x + y * COLNO. A
+ * description is { text, glyph?, color? } as the module gave it (what a save keeps), with
+ * what NetHack draws: `symbol` (S_*) or `character`, and `colorIndex` (CLR_*), each -1 or 0
+ * when the module gave none.
+ */
+export const levelDescriptions = new Map();
+statics('extensions/descriptions', () => ({ levelDescriptions }), () => {});
+
+/** A new game: no square is described. */
+export function resetDescriptions() { levelDescriptions.clear(); }
+
+/** The color names of NetHack's color options (coloratt.c colornames, with its aliases). */
+const COLORS = new Map([
+    ['black', CLR.BLACK], ['red', CLR.RED], ['green', CLR.GREEN], ['brown', CLR.BROWN],
+    ['blue', CLR.BLUE], ['magenta', CLR.MAGENTA], ['cyan', CLR.CYAN], ['gray', CLR.GRAY],
+    ['orange', CLR.ORANGE], ['light green', CLR.BRIGHT_GREEN], ['yellow', CLR.YELLOW],
+    ['light blue', CLR.BRIGHT_BLUE], ['light magenta', CLR.BRIGHT_MAGENTA],
+    ['light cyan', CLR.BRIGHT_CYAN], ['white', CLR.WHITE], ['no color', NO_COLOR],
+    ['transparent', NO_COLOR], ['purple', CLR.MAGENTA], ['light purple', CLR.BRIGHT_MAGENTA],
+    ['bright purple', CLR.BRIGHT_MAGENTA], ['grey', CLR.GRAY], ['bright red', CLR.ORANGE],
+    ['bright green', CLR.BRIGHT_GREEN], ['bright blue', CLR.BRIGHT_BLUE],
+    ['bright magenta', CLR.BRIGHT_MAGENTA], ['bright cyan', CLR.BRIGHT_CYAN],
+]);
+
+/** The map symbol (S_*) a glyph name such as "S_tree" names, in defsyms order, or -1. */
+function mapSymbol(name) {
+    const symbol = /^S_[a-z0-9_]+$/.test(name) ? S[name.slice(2)] : undefined;
+    return symbol !== undefined && symbol < MAXPCHARS ? symbol : -1;
+}
+
+/** Why `text` cannot be a description's text, or null. */
+function badText(text) {
+    if (text.length < 1 || text.length > 160) return 'its text must have 1 to 160 characters';
+    if (/[\0\r\n]/.test(text)) return 'its text may not hold NUL or a line break';
+    return null;
+}
+
+/** The descriptions of the hero's level, made when `create` is true, or undefined. */
+function heroLevel(create = false) {
+    const level = ledger_no(u.uz);
+    if (create && !levelDescriptions.has(level)) levelDescriptions.set(level, new Map());
+    return levelDescriptions.get(level);
+}
+
+/**
+ * des.map_description at absolute <x, y> of the level being built (the hero's): keep it, or
+ * answer why it is refused. `glyph` and `color` are undefined when not given.
+ */
+export function describeSquare(x, y, { text, glyph, color }) {
+    const where = `map_description at (${x}, ${y})`;
+    if (x < 1 || x >= COLNO || y < 0 || y >= ROWNO) return `${where}: the square is off the map`;
+    const textRefusal = badText(text);
+    if (textRefusal) return `${where}: ${textRefusal}`;
+    const description = { text, symbol: -1, character: 0, colorIndex: -1 };
+    if (glyph !== undefined) {
+        description.glyph = glyph;
+        if (/^[!-~]$/.test(glyph)) description.character = glyph.charCodeAt(0);
+        else if ((description.symbol = mapSymbol(glyph)) < 0) {
+            return `${where}: its glyph must be one printable character other than space, or a map symbol name such as S_tree`;
+        }
+    }
+    if (color !== undefined) {
+        description.color = color;
+        if (!COLORS.has(color)) return `${where}: its color must be a color name of NetHack's color options`;
+        description.colorIndex = COLORS.get(color);
+    }
+    const squares = heroLevel(true);
+    if (squares.has(x + y * COLNO)) return `${where}: the square already has a description`;
+    squares.set(x + y * COLNO, description);
+    return null;
+}
+
+/** The description of <x, y> on the hero's level, or undefined. */
+export function descriptionAt(x, y) {
+    return levelDescriptions.size ? heroLevel()?.get(x + y * COLNO) : undefined;
+}

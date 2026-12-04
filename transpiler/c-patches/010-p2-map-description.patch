@@ -1,0 +1,147 @@
+Phase 2: des.map_description, a module's description of a map square.
+
+phase2/extensions/API.md section 4, "api.des.map_description": a module
+gives a square of the level it builds a text for farlook, and maybe a
+glyph and a color to draw it with, without changing its terrain.
+
+- sp_lev.c: the des function map_description({x, y, text, glyph, color}),
+  whose x and y are origin-relative as every des coordinate is; the host
+  checks the description and keeps it for the level, in absolute map
+  coordinates (js/phase2/extensions/descriptions.js).
+- display.c: show_glyph, which every map square's drawing passes through
+  (the screen is printed from its buffer), draws a described square with
+  the description's look while the glyph drawn is the square's own
+  background (described_look).
+- pager.c: farlook's lookat gives the text in place of the explanation of
+  the map symbol shown there.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -82,4 +82,17 @@
+    host refuses any other x), whose answer the module reads at once */
+ extern int p2_rn2(int);
+ 
++/* A module's descriptions of map squares (des.map_description, phase2/
++   extensions/API.md section 4), kept by the host per level; the others read
++   the hero's level.  p2_map_description keeps one at absolute <x,y> of the
++   level being built and answers NULL, or why it refuses it (glyph and color
++   may be NULL). */
++extern const char *p2_map_description(int, int, const char *, const char *,
++                                      const char *);
++extern int p2_described(int, int);        /* a glyph or color to draw there */
++extern int p2_described_symbol(int, int); /* its map symbol (S_*), or -1 */
++extern int p2_described_char(int, int);   /* its own character, or 0 */
++extern int p2_described_color(int, int);  /* its color (CLR_*), or -1 */
++extern const char *p2_described_text(int, int); /* farlook's words, or "" */
++
+ #endif /* P2_H */
+--- a/src/display.c
++++ b/src/display.c
+@@ -1911,6 +1911,37 @@
+         gg.gbuf_stop[y] = x;
+ }
+ 
++/* Phase 2: how a square a module has described (des.map_description) is
++   drawn, phase2/extensions/API.md section 4: with the description's map
++   symbol (of the player's symset) or character and its color, but only
++   while the glyph drawn is the square's own background (or dark floor where
++   that is lit floor); anything else there is drawn as it is. */
++staticfn void
++described_look(coordxy x, coordxy y, int glyph, glyph_info *glyphinfo)
++{
++    int background = back_to_glyph(x, y), symbol = p2_described_symbol(x, y),
++        character = p2_described_char(x, y), color = p2_described_color(x, y);
++
++    if (glyph != background
++        && !(background == cmap_to_glyph(S_room)
++             && glyph == cmap_to_glyph(S_darkroom)))
++        return;
++    if (symbol >= 0) {
++        int symbol_glyph = cmap_to_glyph(symbol);
++
++        glyphinfo->gm.sym.symidx = symbol + SYM_OFF_P;
++        glyphinfo->gm.u = glyphmap[symbol_glyph].u; /* for a UTF-8 symset */
++        glyphinfo->ttychar = gs.showsyms[symbol + SYM_OFF_P];
++    } else if (character) {
++        glyphinfo->gm.u = (struct unicode_representation *) 0;
++        glyphinfo->ttychar = character;
++    }
++    if (color >= 0) {
++        glyphinfo->gm.sym.color = color;
++        glyphinfo->gm.customcolor = 0;
++    }
++}
++
+ /*
+  * Store the glyph in the 3rd screen for later flushing.
+  */
+@@ -2045,6 +2076,8 @@
+        alongside the glyphs themselves for better performance, increased
+        buffer size */
+     map_glyphinfo(x, y, glyph, 0, &glyphinfo);
++    if (p2_described(x, y)) /* Phase 2: a module's map_description */
++        described_look(x, y, glyph, &glyphinfo);
+ #endif
+ 
+     oldglyph = gg.gbuf[y][x].glyphinfo.glyph;
+--- a/src/pager.c
++++ b/src/pager.c
+@@ -739,7 +739,11 @@
+         int amsk;
+         aligntyp algn;
+         short symidx = glyph_to_cmap(glyph);
++        const char *described = p2_described_text(x, y); /* Phase 2 */
+ 
++        if (*described) /* a module's map_description, extensions/API.md */
++            Strcpy(buf, described);
++        else
+         switch (symidx) {
+         case S_altar:
+             amsk = altarmask_at(x, y);
+--- a/src/sp_lev.c
++++ b/src/sp_lev.c
+@@ -6404,7 +6404,36 @@
+     return coder;
+ }
+ 
++/* Phase 2: des.map_description({ x, y, text, glyph, color }), a module's
++   description of a square (phase2/extensions/API.md section 4), its x and y
++   origin-relative as every des coordinate's; the host checks and keeps it.
++   x and y are required, so nothing is drawn at random. */
++staticfn int
++lspo_map_description(lua_State *L)
++{
++    lua_Integer x, y;
++    coordxy cx, cy;
++    char *text, *glyph, *color;
++    const char *refusal;
+ 
++    create_des_coder();
++    lcheck_param_table(L);
++    get_table_xy_or_coord(L, &x, &y);
++    text = get_table_str(L, "text");
++    glyph = get_table_str_opt(L, "glyph", (char *) 0);
++    color = get_table_str_opt(L, "color", (char *) 0);
++    cx = (coordxy) x, cy = (coordxy) y;
++    if (cx >= 0 && cy >= 0)
++        get_location(&cx, &cy, ANY_LOC, gc.coder->croom);
++    refusal = p2_map_description(cx, cy, text, glyph, color);
++    Free(text);
++    Free(glyph);
++    Free(color);
++    if (refusal)
++        nhl_error(L, refusal);
++    return 0;
++}
++
+ static const struct luaL_Reg nhl_functions[] = {
+     { "message", lspo_message },
+     { "monster", lspo_monster },
+@@ -6419,6 +6448,7 @@
+     { "grave", lspo_grave },
+     { "altar", lspo_altar },
+     { "map", lspo_map },
++    { "map_description", lspo_map_description }, /* Phase 2 */
+     { "feature", lspo_feature },
+     { "terrain", lspo_terrain },
+     { "replace_terrain", lspo_replace_terrain },

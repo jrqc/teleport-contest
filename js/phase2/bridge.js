@@ -4,11 +4,14 @@
 //
 // The engine is one process per session; the session that owns it installs its handlers
 // in `host` (js/phase2/game.js) and puts the defaults back when it ends.
-import { cstrToJs, lit } from '../crt/mem.js';
+import { cstrFromText, cstrToJs, cstrToText, lit } from '../crt/mem.js';
 import { branchName, dungeonName, levelName, rulesName } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './mods.js';
 
-const defaults = { boundary() {}, extcmd() {}, extcmdCancel() {}, undoCmd() {}, async modulesLoad() {}, async levelBuild() { return 0; } };
+const defaults = {
+    boundary() {}, extcmd() {}, extcmdCancel() {}, undoCmd() {}, async modulesLoad() {}, async levelBuild() { return 0; },
+    describeSquare() { return 'map_description: no module is building this level'; }, descriptionAt() { return undefined; },
+};
 export const host = { ...defaults };
 export function resetHost() { Object.assign(host, defaults); }
 
@@ -67,6 +70,30 @@ export function p2_level_name(proto) {
 export function p2_branch_name(beforeNoun) { return lit(branchName(!!beforeNoun)); }
 /** C: the branch's rules name, or "". */
 export function p2_rules_name() { return lit(rulesName()); }
+
+// A module's descriptions of map squares (patch 010; extensions/descriptions.js).
+/** C (des.map_description): describe absolute <x, y> of the level being built; why not (C string), or null. */
+export function p2_map_description(x, y, text, glyph, color) {
+    const given = (p) => (p === null ? undefined : cstrToText(p));
+    const refusal = host.describeSquare(x, y, { text: cstrToText(text), glyph: given(glyph), color: given(color) });
+    return refusal === null ? null : cstrFromText(refusal);
+}
+/** C: whether <x, y> of the hero's level is drawn with a description's symbol, character or color. */
+export function p2_described(x, y) {
+    const description = host.descriptionAt(x, y);
+    return description && (description.symbol >= 0 || description.character || description.colorIndex >= 0) ? 1 : 0;
+}
+/** C: its map symbol (S_*), or -1. */
+export function p2_described_symbol(x, y) { return host.descriptionAt(x, y)?.symbol ?? -1; }
+/** C: its own character, or 0. */
+export function p2_described_char(x, y) { return host.descriptionAt(x, y)?.character ?? 0; }
+/** C: its color (CLR_*), or -1. */
+export function p2_described_color(x, y) { return host.descriptionAt(x, y)?.colorIndex ?? -1; }
+/** C (farlook): the text of <x, y>'s description, or "" (C string). */
+export function p2_described_text(x, y) {
+    const description = host.descriptionAt(x, y);
+    return description ? cstrFromText(description.text) : lit('');
+}
 
 /** C: the # line just looked up, or the extmenu choice (cmd.c p2_extcmds_match, p2_extcmd_menu):
  *  #undo or #redo with count n; -1 for #? or #, which prompt again; 0 for any other command, a

@@ -14,7 +14,7 @@
 //   function          a Lua function: called with the Lua state, it returns how many results it
 //                     pushed (none when it returns nothing)
 //   LuaValue          whatever its push function leaves on the stack (a selection)
-import { Ptr, cstrToJs, lit, utf8 } from './mem.js';
+import { cstrFromText, cstrToJs, lit } from './mem.js';
 import { asRec } from './alloc.js';
 import { LUA_REGISTRYINDEX } from '../nh/lua.h.js';
 import * as T from '../nh/types.js';
@@ -23,13 +23,6 @@ import {
     lua_gettop, lua_pushboolean, lua_pushcclosure, lua_pushinteger, lua_pushnil, lua_pushnumber,
     lua_pushstring, lua_rotate, lua_setfield, lua_settable, lua_settop, lua_tointegerx,
 } from '../nh/luabridge.js';
-
-/** A string's UTF-8 bytes as a fresh C string. */
-function cString(text) {
-    const bytes = new Uint8Array(utf8(text).length + 1);
-    bytes.set(utf8(text));
-    return new Ptr(bytes, 0);
-}
 
 /** A Lua value made when it is pushed: push(L) leaves it on top of L's stack. */
 export class LuaValue {
@@ -52,7 +45,7 @@ async function push(L, value, keys) {
     if (value === undefined || value === null) await lua_pushnil(L);
     else if (typeof value === 'boolean') await lua_pushboolean(L, value ? 1 : 0);
     else if (typeof value === 'number') await (Number.isInteger(value) ? lua_pushinteger(L, value) : lua_pushnumber(L, value));
-    else if (typeof value === 'string') await lua_pushstring(L, cString(value));
+    else if (typeof value === 'string') await lua_pushstring(L, cstrFromText(value));
     else if (value instanceof LuaValue) await value.push(L);
     else if (typeof value === 'function') {
         const key = nextKey++;
@@ -109,7 +102,7 @@ export async function callLibrary(L, library, name, args, { keep = false, read =
  */
 let registryKeys = 0;
 export async function keepInRegistry(L) {
-    const key = cString(`p2 value ${++registryKeys}`);
+    const key = cstrFromText(`p2 value ${++registryKeys}`);
     await lua_setfield(L, LUA_REGISTRYINDEX, key);
     return new LuaValue((state) => lua_getfield(state, LUA_REGISTRYINDEX, key));
 }

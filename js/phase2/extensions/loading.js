@@ -12,6 +12,7 @@ import { hasDataFile } from '../../nhprocess.js';
 import { enabled } from '../mods.js';
 import { moduleApi } from './api.js';
 import { checkDeclarations } from './declarations.js';
+import { resetDescriptions } from './descriptions.js';
 import { resetListeners } from './events.js';
 import { serveLevelFiles } from './levels.js';
 import { loaded } from './loaded.js';
@@ -19,11 +20,12 @@ import { ModuleRefused } from './modules.js';
 import { resetStates } from './persistence.js';
 import { replaceSokoban } from './sokoban.js';
 
-/** A new game: nothing loaded, no listeners, no module state. */
+/** A new game: nothing loaded, no listeners, no module state, no described square. */
 export function resetExtensions() {
     loaded.length = 0;
     resetListeners();
     resetStates();
+    resetDescriptions();
 }
 
 /** NetHack has a special level of that name (its <name>.lua), which no module level may shadow. */

@@ -20,6 +20,7 @@ import { bootProcess, encodeScreen } from '../nhprocess.js';
 import { svm } from '../nh/decl.js';
 import { host, resetHost } from './bridge.js';
 import { buildLevel } from './extensions/levels.js';
+import { descriptionAt, describeSquare } from './extensions/descriptions.js';
 import { loadModules, resetExtensions } from './extensions/loading.js';
 import { History } from './history.js';
 import { resetMods } from './mods.js';
@@ -48,6 +49,8 @@ export class Game {
         host.undoCmd = (dir) => history.undoCmd(dir);
         host.modulesLoad = loadModules;
         host.levelBuild = buildLevel;
+        host.describeSquare = describeSquare;
+        host.descriptionAt = descriptionAt;
         resetMods(modules);
         resetExtensions();
         this.run = bootProcess({

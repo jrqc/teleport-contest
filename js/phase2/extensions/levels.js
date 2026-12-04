@@ -47,10 +47,13 @@ async function des(name, args, read = null) {
     return callLibrary(building.state, 'des', name, args, { read });
 }
 
-/** The des functions a module calls as NetHack's own (API.md section 4). */
+/**
+ * The des functions a module calls as a level script calls them (API.md section 4): NetHack's
+ * own, and map_description, which patch 010 adds to des (extensions/descriptions.js).
+ */
 const NATIVE = ['door', 'engraving', 'exclusion', 'feature', 'ladder', 'level_flags', 'level_init',
-    'levregion', 'map', 'non_diggable', 'non_passwall', 'region', 'stair', 'teleport_region',
-    'terrain', 'trap'];
+    'levregion', 'map', 'map_description', 'non_diggable', 'non_passwall', 'region', 'stair',
+    'teleport_region', 'terrain', 'trap'];
 
 /** api.des for a module. */
 export function desApi() {
