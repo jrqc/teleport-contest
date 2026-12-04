@@ -28,8 +28,8 @@ import { moduleMonsters, moduleObjects, typeIndex } from './types.js';
 import { monsterView, objectView } from './views.js';
 
 /** The objects of a monster's pack, top level, in minvent order. */
-function* pack(mtmp) {
-    for (let obj = mtmp.minvent; obj; obj = obj.nobj) yield obj;
+function* pack(monster) {
+    for (let obj = monster.minvent; obj; obj = obj.nobj) yield obj;
 }
 
 /** Whether <x, y> are integers on the map. */
@@ -37,13 +37,13 @@ const onMap = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 1 && 
 
 /** api.monster for module `module`. */
 export function monsterApi(module) {
-    /** Whether `mtmp` is of a type this module declared. */
-    const owned = (mtmp) => moduleMonsters.get(mtmp.data.pmidx)?.module === module;
+    /** Whether `monster` is of a type this module declared. */
+    const owned = (monster) => moduleMonsters.get(monster.data.pmidx)?.module === module;
 
     /** The module's live actor `mid` on the hero's level, or null. */
     function actor(mid) {
-        for (let mtmp = svl.level.monlist; mtmp; mtmp = mtmp.nmon) {
-            if (!DEADMONSTER(mtmp) && mtmp.m_id === mid) return owned(mtmp) ? mtmp : null;
+        for (let monster = svl.level.monlist; monster; monster = monster.nmon) {
+            if (!DEADMONSTER(monster) && monster.m_id === mid) return owned(monster) ? monster : null;
         }
         return null;
     }
@@ -51,16 +51,16 @@ export function monsterApi(module) {
     return {
         /** The actor with its hit points, or null. */
         current(mid) {
-            const mtmp = actor(mid);
-            return mtmp && { ...monsterView(mtmp), hp: mtmp.mhp, max_hp: mtmp.mhpmax };
+            const monster = actor(mid);
+            return monster && { ...monsterView(monster), hp: monster.mhp, max_hp: monster.mhpmax };
         },
 
         /** Name the actor (christen_monst) and redraw it. */
         async name(mid, text) {
-            const mtmp = actor(mid);
-            if (!mtmp || typeof text !== 'string' || text === '') return false;
-            await christen_monst(mtmp, cstrFromText(text));
-            await newsym(mtmp.mx, mtmp.my);
+            const monster = actor(mid);
+            if (!monster || typeof text !== 'string' || text === '') return false;
+            await christen_monst(monster, cstrFromText(text));
+            await newsym(monster.mx, monster.my);
             return true;
         },
 
@@ -77,73 +77,73 @@ export function monsterApi(module) {
             const probe = new T.monst();
             probe.data = mons[index];
             if (!await goodpos(x, y, probe, GP.AVOID_MONPOS)) return null;
-            const mtmp = await makemon(mons[index], x, y, NO.MINVENT | MM.NOMSG | (peaceful === false ? MM.ANGRY : 0));
-            if (!mtmp) return null;
+            const monster = await makemon(mons[index], x, y, NO.MINVENT | MM.NOMSG | (peaceful === false ? MM.ANGRY : 0));
+            if (!monster) return null;
             if (peaceful === true && tame !== true) {
-                mtmp.mpeaceful = 1;
-                set_malign(mtmp);
+                monster.mpeaceful = 1;
+                set_malign(monster);
             }
-            if (tame === true && !await tamedog(mtmp, null, 0)) {
-                await mongone(mtmp);
+            if (tame === true && !await tamedog(monster, null, 0)) {
+                await mongone(monster);
                 return null;
             }
-            for (const spec of inventory) await mpickobj(mtmp, await makeObject(spec));
-            return monsterView(mtmp);
+            for (const spec of inventory) await mpickobj(monster, await makeObject(spec));
+            return monsterView(monster);
         },
 
         /** Take the actor away (mongone), its pack dropped first (relobj) when `drop` is true. */
         async remove(mid, drop = false) {
-            const mtmp = actor(mid);
-            if (!mtmp) return false;
-            if (drop === true) await relobj(mtmp, 1, 0);
-            await mongone(mtmp);
+            const monster = actor(mid);
+            if (!monster) return false;
+            if (drop === true) await relobj(monster, 1, 0);
+            await mongone(monster);
             return true;
         },
 
         /** The actor's top-level items, or []. */
         inventory(mid) {
-            const mtmp = actor(mid);
-            return mtmp ? [...pack(mtmp)].map(objectView) : [];
+            const monster = actor(mid);
+            return monster ? [...pack(monster)].map(objectView) : [];
         },
 
         /** Put item `oid` of the actor's pack into its container `containerOid`. */
         async stow(mid, oid, containerOid) {
-            const mtmp = actor(mid);
-            if (!mtmp || oid === containerOid) return false;
-            const obj = [...pack(mtmp)].find((o) => o.o_id === oid);
-            const container = [...pack(mtmp)].find((o) => o.o_id === containerOid);
+            const monster = actor(mid);
+            if (!monster || oid === containerOid) return false;
+            const obj = [...pack(monster)].find((o) => o.o_id === oid);
+            const container = [...pack(monster)].find((o) => o.o_id === containerOid);
             if (!obj || !container || !Is_container(container) || container.otyp === BAG_OF_TRICKS
                 || moduleObjects.get(container.otyp)?.spec.holds === false || obj.owornmask) return false;
             await obj_extract_self(obj);
             await add_to_container(container, obj);
             container.owt = await weight(container);
-            await newsym(mtmp.mx, mtmp.my);
+            await newsym(monster.mx, monster.my);
             return true;
         },
 
         /** The actor takes object `oid` from the hero's pack or this level's floor, at any depth. */
         async take(mid, oid) {
-            const mtmp = actor(mid);
-            const obj = mtmp && await takeObject(oid, { hero: true, floor: true });
+            const monster = actor(mid);
+            const obj = monster && await takeObject(oid, { hero: true, floor: true });
             if (!obj) return false;
-            await mpickobj(mtmp, obj);
+            await mpickobj(monster, obj);
             return true;
         },
 
         /** A peaceful, untame actor turns hostile. */
         async anger(mid) {
-            const mtmp = actor(mid);
-            if (!mtmp || mtmp.mtame || !mtmp.mpeaceful) return false;
-            mtmp.mpeaceful = 0;
-            set_malign(mtmp);
+            const monster = actor(mid);
+            if (!monster || monster.mtame || !monster.mpeaceful) return false;
+            monster.mpeaceful = 0;
+            set_malign(monster);
             return true;
         },
 
         /** The actor flees for 1 to 127 turns (monflee). */
         async flee(mid, turns) {
-            const mtmp = actor(mid);
-            if (!mtmp || !(Number.isInteger(turns) && turns >= 1 && turns <= 127)) return false;
-            await monflee(mtmp, turns, 1, 0);
+            const monster = actor(mid);
+            if (!monster || !(Number.isInteger(turns) && turns >= 1 && turns <= 127)) return false;
+            await monflee(monster, turns, 1, 0);
             return true;
         },
 
@@ -154,11 +154,11 @@ export function monsterApi(module) {
         async transfer(mid, levelId, x, y) {
             const level = namedLevel('api.monster.transfer', levelId);
             if (!onMap(x, y)) return false;
-            const mtmp = actor(mid);
-            if (mtmp) {
+            const monster = actor(mid);
+            if (monster) {
                 const cc = new T.nhcoord();
                 cc.x = x, cc.y = y;
-                await migrate_to_level(mtmp, ledger_no(level), MIGR.EXACT_XY, cc);
+                await migrate_to_level(monster, ledger_no(level), MIGR.EXACT_XY, cc);
                 return true;
             }
             for (let migrant = gm.migrating_mons; migrant; migrant = migrant.nmon) {

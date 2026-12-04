@@ -121,7 +121,31 @@ export function setDescription(x, y, { text, glyph, color }) {
     return true;
 }
 
-/** The description of <x, y> on the hero's level, or undefined. */
+/**
+ * While a frame of api.map.permuteRectangles is painted (permute.js): square -> the landmark
+ * the cell painted there carries, or null for none. A painted landmark is drawn whatever the
+ * glyph (patch 010: p2_described answers 2), since it belongs to the square the cell came from.
+ */
+export const paintedLandmarks = new Map();
+
+/** The description of <x, y> on the hero's level (or painted there), or undefined. */
 export function descriptionAt(x, y) {
-    return levelDescriptions.size ? heroLevel()?.get(x + y * COLNO) : undefined;
+    const square = x + y * COLNO;
+    if (paintedLandmarks.has(square)) return paintedLandmarks.get(square) ?? undefined;
+    return levelDescriptions.size ? heroLevel()?.get(square) : undefined;
+}
+
+/**
+ * api.map.permuteRectangles' commit: each description of the hero's level whose square moves
+ * goes with it. `destination(x, y)` is the square's new [x, y], or null where it stays.
+ */
+export function moveDescriptions(destination) {
+    const squares = heroLevel();
+    if (!squares) return;
+    const kept = [...squares].map(([square, description]) => {
+        const to = destination(square % COLNO, Math.floor(square / COLNO));
+        return [to ? to[0] + to[1] * COLNO : square, description];
+    });
+    squares.clear();
+    for (const [square, description] of kept) squares.set(square, description);
 }

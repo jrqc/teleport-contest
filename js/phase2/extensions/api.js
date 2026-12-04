@@ -7,6 +7,7 @@ import { displayRn2, hero, message, monsterAt, monsters, objectsAt, yn } from '.
 import { onApi } from './events.js';
 import { mapApi } from './map.js';
 import { monsterApi } from './monsters.js';
+import { hurtle, shove, step, teleport } from './movement.js';
 import { consume, createObject, moveObject, setLock } from './objects.js';
 import { desApi, selectionApi } from './levels.js';
 import { stateApi } from './persistence.js';
@@ -39,5 +40,9 @@ export function moduleApi(listing) {
         setLock: (oid, lock, known) => setLock(listing.id, oid, lock, known),
         consume,
         moveObject,
+        step,
+        shove,
+        teleport,
+        hurtle,
     };
 }

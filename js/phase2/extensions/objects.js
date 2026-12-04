@@ -61,7 +61,7 @@ const PLACES = {
     buried: () => svl.level.buriedobjlist,
     monsters: () => {
         const packs = [];
-        for (let mtmp = svl.level.monlist; mtmp; mtmp = mtmp.nmon) if (mtmp.minvent) packs.push(mtmp.minvent);
+        for (let monster = svl.level.monlist; monster; monster = monster.nmon) if (monster.minvent) packs.push(monster.minvent);
         return packs;
     },
 };

@@ -69,8 +69,8 @@ export function hero(oid = null) {
 /** api.monsters(): the living monsters of the level the hero can spot, in fmon order. */
 export function monsters() {
     const seen = [];
-    for (let mtmp = svl.level.monlist; mtmp; mtmp = mtmp.nmon) {
-        if (!DEADMONSTER(mtmp) && canspotmon(mtmp)) seen.push(monsterView(mtmp));
+    for (let monster = svl.level.monlist; monster; monster = monster.nmon) {
+        if (!DEADMONSTER(monster) && canspotmon(monster)) seen.push(monsterView(monster));
     }
     return seen;
 }
@@ -80,8 +80,8 @@ const onMap = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 1 && 
 
 /** api.monsterAt(x, y): the live monster at <x, y>, or null. */
 export function monsterAt(x, y) {
-    const mtmp = onMap(x, y) ? m_at(x, y) : null;
-    return mtmp && !DEADMONSTER(mtmp) ? monsterView(mtmp) : null;
+    const monster = onMap(x, y) ? m_at(x, y) : null;
+    return monster && !DEADMONSTER(monster) ? monsterView(monster) : null;
 }
 
 /** api.objects_at(x, y): the floor objects at <x, y>, oldest placed first (fobj is newest first). */

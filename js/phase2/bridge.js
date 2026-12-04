@@ -10,13 +10,22 @@ import { NUMMONS } from '../nh/permonst.h.js';
 import { branchName, dungeonName, levelName, rulesName } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './mods.js';
 
+// The extension hooks' answers while no session is installed (the Phase 1 runSegment path,
+// tools): as when no module listens. RUN is P2_RUN of enum p2_answer (include/p2.h), which this
+// module may not import (see the hooks below).
+const RUN = 0;
+const noModuleHooks = {
+    p2_cmd_before: () => RUN, p2_hero_step: () => RUN, p2_hero_bump() {}, p2_hero_kick: () => RUN,
+    p2_hero_climb: () => RUN, p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: () => RUN,
+};
+
 const defaults = {
     boundary() {}, extcmd() {}, extcmdCancel() {}, undoCmd() {}, async modulesLoad() {}, async levelBuild() { return 0; },
     describeSquare() { return 'map_description: no module is building this level'; }, descriptionAt() { return undefined; },
     drawnMonster(index) { return index; }, drawnObject(index) { return index; },
     monsterCount() { return NUMMONS; }, objectCount() { return NUM_OBJECTS; },
     reflectionSource() { return -1; }, reflectionTarget() { return -1; },
-    hooks: null,
+    hooks: noModuleHooks,
 };
 export const host = { ...defaults };
 export function resetHost() { Object.assign(host, defaults); }
@@ -84,10 +93,15 @@ export function p2_map_description(x, y, text, glyph, color) {
     const refusal = host.describeSquare(x, y, { text: cstrToText(text), glyph: given(glyph), color: given(color) });
     return refusal === null ? null : cstrFromText(refusal);
 }
-/** C: whether <x, y> of the hero's level is drawn with a description's symbol, character or color. */
+/**
+ * C: whether <x, y> of the hero's level is drawn with a description's symbol, character or
+ * color: 0 not, 1 while the square shows its own background, 2 whatever it shows (a landmark a
+ * permuteRectangles frame paints there).
+ */
 export function p2_described(x, y) {
     const description = host.descriptionAt(x, y);
-    return description && (description.symbol >= 0 || description.character || description.colorIndex >= 0) ? 1 : 0;
+    if (!description || !(description.symbol >= 0 || description.character || description.colorIndex >= 0)) return 0;
+    return description.painted ? 2 : 1;
 }
 /** C: its map symbol (S_*), or -1. */
 export function p2_described_symbol(x, y) { return host.descriptionAt(x, y)?.symbol ?? -1; }

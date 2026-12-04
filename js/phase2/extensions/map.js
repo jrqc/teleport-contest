@@ -30,6 +30,7 @@ import { TEMP_LIT } from '../../nh/vision.h.js';
 import { recalc_block_point, vision_recalc } from '../../nh/vision.js';
 import { cansee } from '../../nh/vision.macros.js';
 import { setDescription } from './descriptions.js';
+import { permuteRectangles } from './permute.js';
 import { floatingAt } from './water.js';
 
 /** A square of the map: x + y * COLNO. */
@@ -196,5 +197,5 @@ export async function unreflect(tx, ty) {
 
 /** api.map for a module. */
 export function mapApi() {
-    return { getmap, canSee, isLit, reveal, setDescription: describe, setStructure, reflect, unreflect };
+    return { getmap, canSee, isLit, reveal, setDescription: describe, setStructure, reflect, unreflect, permuteRectangles };
 }

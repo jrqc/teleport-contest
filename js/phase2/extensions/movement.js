@@ -17,12 +17,12 @@ const onMap = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 1 && 
 
 /** The live monster `mid` of the hero's level, or null. */
 function liveMonster(mid) {
-    for (let mtmp = svl.level.monlist; mtmp; mtmp = mtmp.nmon) if (!DEADMONSTER(mtmp) && mtmp.m_id === mid) return mtmp;
+    for (let monster = svl.level.monlist; monster; monster = monster.nmon) if (!DEADMONSTER(monster) && monster.m_id === mid) return monster;
     return null;
 }
 
-/** Whether NetHack would not let a module move `mtmp`: a long worm, trapped, ridden or holding the hero. */
-const held = (mtmp) => !!mtmp.wormno || !!mtmp.mtrapped || mtmp === u.usteed || mtmp === u.ustuck;
+/** Whether NetHack would not let a module move `monster`: a long worm, trapped, ridden or holding the hero. */
+const held = (monster) => !!monster.wormno || !!monster.mtrapped || monster === u.usteed || monster === u.ustuck;
 
 /** The square distance from <x1, y1> to <x2, y2> (dist2). */
 const dist2 = (x1, y1, x2, y2) => (x1 - x2) ** 2 + (y1 - y2) ** 2;
@@ -32,14 +32,14 @@ const dist2 = (x1, y1, x2, y2) => (x1 - x2) ** 2 + (y1 - y2) ** 2;
  * earlier wins a tie), no diagonal through a doorway. No trap, liquid or track effect.
  */
 export async function step(mid, x, y) {
-    const mtmp = liveMonster(mid);
-    if (!mtmp || held(mtmp)) return false;
-    const { mx, my } = mtmp;
+    const monster = liveMonster(mid);
+    if (!monster || held(monster)) return false;
+    const { mx, my } = monster;
     let best = dist2(mx, my, x, y), to = null;
     for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
             const nx = mx + dx, ny = my + dy;
-            if (!onMap(nx, ny) || !await goodpos(nx, ny, mtmp, 0)) continue;
+            if (!onMap(nx, ny) || !await goodpos(nx, ny, monster, 0)) continue;
             if (dx && dy && (IS_DOOR(svl.level.locations[mx][my].typ) || IS_DOOR(svl.level.locations[nx][ny].typ))) continue;
             const d = dist2(nx, ny, x, y);
             if (d < best) best = d, to = [nx, ny];
@@ -47,7 +47,7 @@ export async function step(mid, x, y) {
     }
     if (!to) return false;
     svl.level.monsters[mx][my] = null;   // remove_monster
-    await place_monster(mtmp, ...to);
+    await place_monster(monster, ...to);
     await newsym(mx, my);
     await newsym(...to);
     return true;
@@ -55,10 +55,10 @@ export async function step(mid, x, y) {
 
 /** api.shove(mid, x, y): the monster put at exactly <x, y> as rloc_to places a relocated one. */
 export async function shove(mid, x, y) {
-    const mtmp = liveMonster(mid);
-    if (!mtmp || held(mtmp) || !onMap(x, y) || (x === u.ux && y === u.uy) || (x === mtmp.mx && y === mtmp.my)
-        || !await goodpos(x, y, mtmp, 0)) return false;
-    await rloc_to(mtmp, x, y);
+    const monster = liveMonster(mid);
+    if (!monster || held(monster) || !onMap(x, y) || (x === u.ux && y === u.uy) || (x === monster.mx && y === monster.my)
+        || !await goodpos(x, y, monster, 0)) return false;
+    await rloc_to(monster, x, y);
     return true;
 }
 

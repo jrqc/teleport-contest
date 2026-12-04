@@ -1,0 +1,35 @@
+Phase 2: door i of the level's door list, for api.map.permuteRectangles.
+
+phase2/extensions/API.md section 5, "Map Operations": permuteRectangles
+moves the doors with their squares. svd.doors is an allocated array that
+the generated code reaches by pointer arithmetic; p2_door(i) gives door i
+to js/phase2/extensions/permute.js as a record. Added at the end of
+mklev.c, so no line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -139,4 +139,8 @@
+ extern boolean skip_premap_detect(coordxy, coordxy);
+ extern boolean obstructed(coordxy, coordxy, boolean);
+ 
++/* api.map.permuteRectangles moves the level's doors with their squares:
++   door i of the level's door list (mklev.c) */
++extern coord *p2_door(int);
++
+ #endif /* P2_H */
+--- a/src/mklev.c
++++ b/src/mklev.c
+@@ -2664,4 +2664,13 @@
+     place_branch(br, x, y);
+ }
+ 
++/* Phase 2: door i of the level's door list, svd.doors, which only C reaches
++   (by pointer).  api.map.permuteRectangles moves the doors with their
++   squares (js/phase2/extensions/permute.js). */
++coord *
++p2_door(int i)
++{
++    return &svd.doors[i];
++}
++
+ /*mklev.c*/

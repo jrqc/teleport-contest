@@ -34,17 +34,17 @@ export function objectView(obj) {
 /** A monster form's name: the male one where the species has gendered names ("dwarf lord"). */
 export const formName = (data) => cstrToText(data.pmnames[MALE] ?? data.pmnames[NEUTRAL]);
 
-/** The MonsterView of NetHack monster `mtmp`. */
-export function monsterView(mtmp) {
-    const name = formName(mtmp.data);
+/** The MonsterView of NetHack monster `monster`. */
+export function monsterView(monster) {
+    const name = formName(monster.data);
     return {
-        mid: mtmp.m_id,
+        mid: monster.m_id,
         name,
-        type: moduleMonsters.get(mtmp.data.pmidx)?.spec.id ?? name,
-        called: has_mgivenname(mtmp) ? cstrToText(MGIVENNAME(mtmp)) : null,
-        x: mtmp.mx,
-        y: mtmp.my,
-        peaceful: !!mtmp.mpeaceful,
-        tame: mtmp.mtame > 0,
+        type: moduleMonsters.get(monster.data.pmidx)?.spec.id ?? name,
+        called: has_mgivenname(monster) ? cstrToText(MGIVENNAME(monster)) : null,
+        x: monster.mx,
+        y: monster.my,
+        peaceful: !!monster.mpeaceful,
+        tame: monster.mtame > 0,
     };
 }
