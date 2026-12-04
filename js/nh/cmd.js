@@ -74,6 +74,7 @@ import { Is_container } from './obj.macros.js';
 import { BOULDER, CREDIT_CARD, LOCK_PICK, SADDLE, SKELETON_KEY } from './objects.h.js';
 import { an, doname } from './objnam.js';
 import { doset, doset_simple, dotogglepickup, show_menu_controls, toggle_bool_option } from './options.js';
+import { P2 } from './p2.h.js';
 import { do_screen_description, dohelp, dohistory, doidtrap, doquickwhatis, dowhatdoes, dowhatdoes_core, dowhatis } from './pager.js';
 import { doloot, dotip } from './pickup.js';
 import { Norep, There, You, You_cant, custompline, dumplogmsg, impossible, pline, pline_xy, raw_printf, set_msg_xy } from './pline.js';
@@ -195,6 +196,7 @@ let readchar_queue = null;
 export const unavailcmd = new Int8Array(26);
 /* for rejecting #if !SHELL, !SUSPEND */
 const cmdnotavail = new Int8Array(28);
+let p2_handled = 0;   /* Phase 2: a module did the command (cmd_before) */
 /* temporary? hack, since level type codes aren't the same as screen
    symbols and only the latter have easily accessible descriptions.
    Also used by wizcmds.c */
@@ -531,7 +533,8 @@ export function extcmd_initiator() {   // cmd.c:459
  * @returns {Promise<number>} boolean
  */
 async function can_do_extcmd(extcmd) {   // cmd.c:465
-    const ecflags = extcmd.flags | 0;
+    let answer = 0;
+    const ecflags = extcmd.flags | 0;   /* Phase 2: the modules' cmd_before */
     if (gl.luacore && nhcb_counts[NHCB.CMD_BEFORE]) {
         await lua_getglobal(gl.luacore, $C`nh_callback_run`);
         await lua_pushstring(gl.luacore, nhcb_name[NHCB.CMD_BEFORE]);
@@ -542,6 +545,10 @@ async function can_do_extcmd(extcmd) {   // cmd.c:465
             return FALSE;
         }
         await lua_settop(gl.luacore, 0);
+    }
+    p2_handled = (answer = await $c.p2_cmd_before(extcmd.ef_txt)) === P2.HANDLED ? 1 : 0;
+    if (answer !== P2.RUN) {
+        return p2_handled;   /* refused, or done by a module */
     }
     if (!wizard() && ecflags & WIZMODECMD) {
         await pline(new $c.Ptr(unavailcmd, 0), extcmd.ef_txt);
@@ -578,7 +585,7 @@ export async function doextcmd() {   // cmd.c:495
         }
         /* tell rhack() what command is actually executing */
         ge.ext_tlist = $c.relem(extcmdlist, idx);
-        retval = await func();
+        retval = p2_handled ? ECMD.TIME : await func();   /* Phase 2 */
     } while (func === doextlist);
     return retval;
 }
@@ -3241,7 +3248,7 @@ export async function rhack(key) {   // cmd.c:3670
                                 if ((tlist.flags & CMD_INSANE) >>> 0 !== 0) {
                                     iflags.sanity_no_check = iflags.sanity_check;
                                 }
-                                res = await func();   /* perform the command */
+                                res = p2_handled ? ECMD.TIME : await func();   /* perform it */
                                 /* if 'func' is doextcmd(), 'tlist' is for Cmd.commands['#']
                                    rather than for the command that doextcmd() just ran;
                                    doextcmd() notifies us what that was via ext_tlist;
@@ -5165,6 +5172,7 @@ export function $init() {
     unavailcmd.set([85, 110, 97, 118, 97, 105, 108, 97, 98, 108, 101, 32, 99, 111, 109, 109, 97, 110, 100, 32, 39, 37, 115, 39, 46]);   // "Unavailable command '%s'."
     cmdnotavail.fill(0);
     cmdnotavail.set([39, 37, 115, 39, 32, 99, 111, 109, 109, 97, 110, 100, 32, 110, 111, 116, 32, 97, 118, 97, 105, 108, 97, 98, 108, 101, 46]);   // "'%s' command not available."
+    p2_handled = 0;
     levltyp.fill(null);
     $c.init(levltyp, [
         $C`stone`,
@@ -5731,9 +5739,10 @@ $c.statics("cmd", () => ({
     doc_extcmd_flagstr$Abuf, extcmds_match$retmatchlist, key2extcmddesc$key2cmdbuf,
     cmd_from_ecname$cmdnamebuf, lock_mouse_buttons$mousebtn, reset_commands$back_dir_cmd,
     reset_commands$back_dir_key, reset_commands$backed_dir_cmd, update_rest_on_space$unrestonspace,
-    randomkey$i, randomkey$last_c, timed_occ_fn, readchar_queue, levltyp, extcmdlist, move_funcs,
-    extcmdlist_length, p2_cmd_start, p2_prefix
+    randomkey$i, randomkey$last_c, timed_occ_fn, readchar_queue, p2_handled, levltyp, extcmdlist,
+    move_funcs, extcmdlist_length, p2_cmd_start, p2_prefix
 }), (s) => ({
     reset_commands$backed_dir_cmd, update_rest_on_space$unrestonspace, randomkey$i,
-    randomkey$last_c, timed_occ_fn, readchar_queue, extcmdlist_length, p2_cmd_start, p2_prefix
+    randomkey$last_c, timed_occ_fn, readchar_queue, p2_handled, extcmdlist_length, p2_cmd_start,
+    p2_prefix
 } = s));

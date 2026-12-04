@@ -63,6 +63,7 @@ import { init_objects } from './o_init.js';
 import { objects_globals_init } from './objects.js';
 import { ask_do_tutorial, heed_this_option } from './options.js';
 import { opt_mention_decor } from './optlist.h.js';
+import { P2 } from './p2.h.js';
 import { LOW_PM, NON_PM, NORMAL_SPEED, NUMMONS } from './permonst.h.js';
 import { encumber_msg, pickup, reset_justpicked } from './pickup.js';
 import { Norep, You, impossible, livelog_printf, nhassert_failed, pline, urgent_pline } from './pline.js';
@@ -601,11 +602,16 @@ export async function moveloop_core() {   // allmain.c:173
         await nhl_pcall_handle(gl.luacore, 1, 0, $C`moveloop_core`, NHLpa.panic);
         await lua_settop(gl.luacore, 0);
     }
+    /* Phase 2: the modules' end_turn; after their listeners the screen is
+       brought up to date, the cursor on the hero */
+    if (await $c.p2_end_turn(svc.context.move !== 0 ? 1 : 0) === P2.REDRAW) {
+        await flush_screen(1);
+    }
 }
 /**
  * @returns {Promise<void>}
  */
-async function maybe_do_tutorial() {   // allmain.c:568
+async function maybe_do_tutorial() {   // allmain.c:572
     const sp = find_level($C`tut-1`);
     if (!sp) {
         return;
@@ -630,7 +636,7 @@ async function maybe_do_tutorial() {   // allmain.c:568
  * @param {number} resuming boolean
  * @returns {Promise<void>}
  */
-export async function moveloop(resuming) {   // allmain.c:593
+export async function moveloop(resuming) {   // allmain.c:597
     await moveloop_preamble(resuming);
     if (!resuming) {
         await maybe_do_tutorial();
@@ -645,7 +651,7 @@ export async function moveloop(resuming) {   // allmain.c:593
  * @param {number} wtcap int
  * @returns {Promise<void>}
  */
-async function regen_pw(wtcap) {   // allmain.c:609
+async function regen_pw(wtcap) {   // allmain.c:613
     let $t1;
     if (u.uen < u.uenmax
         && (wtcap < MOD_ENCUMBER
@@ -669,7 +675,7 @@ async function regen_pw(wtcap) {   // allmain.c:609
  * @param {number} wtcap int
  * @returns {Promise<void>}
  */
-async function regen_hp(wtcap) {   // allmain.c:634
+async function regen_hp(wtcap) {   // allmain.c:638
     let heal = 0;
     let reached_full = FALSE;
     const encumbrance_ok = wtcap < MOD_ENCUMBER || !u.umoved ? 1 : 0;
@@ -728,7 +734,7 @@ async function regen_hp(wtcap) {   // allmain.c:634
 /**
  * @returns {Promise<void>}
  */
-export async function stop_occupation() {   // allmain.c:693
+export async function stop_occupation() {   // allmain.c:697
     if (go.occupation) {
         if (!await maybe_finished_meal(TRUE)) {
             await You($C`stop %s.`, go.occtxt);
@@ -744,7 +750,7 @@ export async function stop_occupation() {   // allmain.c:693
 /**
  * @returns {Promise<void>}
  */
-export async function init_sound_disp_gamewindows() {   // allmain.c:708
+export async function init_sound_disp_gamewindows() {   // allmain.c:712
     const menu_behavior = MENU.BEHAVE_STANDARD;
     await activate_chosen_soundlib();
     if (iflags.wc_splash_screen && !flags.randomall) {
@@ -783,7 +789,7 @@ export async function init_sound_disp_gamewindows() {   // allmain.c:708
 /**
  * @returns {Promise<void>}
  */
-export async function newgame() {   // allmain.c:775
+export async function newgame() {   // allmain.c:779
     let i = 0, last_reroll_time = [0], cur_reroll_time = [0], rerolls_this_second = 0, $t1;
     rerolls_this_second = 0;
     /* defined(SYSCF) */
@@ -890,7 +896,7 @@ export async function newgame() {   // allmain.c:775
  * @param {number} new_game boolean
  * @returns {Promise<void>}
  */
-export async function welcome(new_game) {   // allmain.c:899
+export async function welcome(new_game) {   // allmain.c:903
     let buf = new Int8Array(256);
     /* false => restoring an old game */
     const currentgend = Upolyd() ? u.mfemale : flags.female;
@@ -968,7 +974,7 @@ export async function welcome(new_game) {   // allmain.c:899
  * @param {$c.Ptr | null} msg const char *
  * @returns {Promise<void>}
  */
-async function interrupt_multi(msg) {   // allmain.c:1021
+async function interrupt_multi(msg) {   // allmain.c:1025
     if (gm.multi > 0 && !svc.context.travel && !svc.context.run) {
         nomul(0);
         if (flags.verbose && msg) {
@@ -981,7 +987,7 @@ async function interrupt_multi(msg) {   // allmain.c:1021
  * @param {number | bigint} ttim time_t
  * @returns {number | bigint} long
  */
-export function timet_to_seconds(ttim) {   // allmain.c:1032
+export function timet_to_seconds(ttim) {   // allmain.c:1036
     /* for Unix-based and Posix-compliant systems, a cast to 'long' would
        suffice but the C Standard doesn't require time_t to be that simple */
     return timet_delta(ttim, 0);
@@ -992,7 +998,7 @@ export function timet_to_seconds(ttim) {   // allmain.c:1032
  * @param {number | bigint} stim time_t
  * @returns {number | bigint} long
  */
-export function timet_delta(etim, stim) {   // allmain.c:1041
+export function timet_delta(etim, stim) {   // allmain.c:1045
     /* end and start times */
     /* difftime() is a STDC routine which returns the number of seconds
        between two time_t values as a 'double' */

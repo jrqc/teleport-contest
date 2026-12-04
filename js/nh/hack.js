@@ -76,6 +76,7 @@ import { NUM_OBJECTS } from './objclass.h.js';
 import { obj_descr, objects } from './objects.js';
 import { BOULDER, CANDELABRUM_OF_INVOCATION, CORPSE, DWARVISH_MATTOCK, FIRST_OBJECT, HEAVY_IRON_BALL, LEVITATION_BOOTS, PICK_AXE, RIN_LEVITATION, SLIME_MOLD, STATUE, WAN_DIGGING, WATER_WALKING_BOOTS } from './objects.h.js';
 import { The, Tobjnam, an, ansimpleoname, bare_artifactname, doname, helm_simple_name, just_an, makeplural, otense, simple_typename, the, xname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { waterbody_name } from './pager.js';
 import { NUMMONS } from './permonst.h.js';
 import { autopick_testobj, loot_mon, pickup } from './pickup.js';
@@ -2948,11 +2949,24 @@ async function domove_core() {   // hack.c:2712
             }
         }
         if (!await test_move(u.ux, u.uy, $c.i16(x[0] - u.ux), $c.i16(y[0] - u.uy), DO_MOVE)) {
-            if (!svc.context.door_opened) {
+            await $c.p2_hero_bump(u.ux, u.uy, x[0], y[0]);   /* Phase 2: the modules see it */
+            /* free, unless autoopen tried the door or a module scheduled a
+               level change */
+            if (!svc.context.door_opened && !u.utotype) {
                 svc.context.move = 0;
                 nomul(0);
             }
             return;
+        }
+        /* Phase 2: the modules' hero_step may refuse the step, or move the
+           hero elsewhere themselves (then the turn counts) */
+        switch (await $c.p2_hero_step(u.ux, u.uy, x[0], y[0])) {
+            case P2.VETO:
+                svc.context.move = 0;
+                nomul(0);
+                return;
+            case P2.MOVED:
+                return;
         }
         /* Is it dangerous to swim in water or lava? */
         if (await swim_move_danger(x[0], y[0])) {
@@ -3096,7 +3110,7 @@ async function domove_core() {   // hack.c:2712
 /**
  * @returns {Promise<void>}
  */
-export async function runmode_delay_output() {   // hack.c:2997
+export async function runmode_delay_output() {   // hack.c:3010
     if ((svc.context.run || gm.multi) && flags.runmode !== RUN.TPORT) {
         /* for tport mode, don't display anything until we've stopped;
            for normal (leap) mode, update display every 7th step
@@ -3124,7 +3138,7 @@ export async function runmode_delay_output() {   // hack.c:2997
  * @param {number} y2 coordxy
  * @returns {Promise<void>}
  */
-async function maybe_smudge_engr(x1, y1, x2, y2) {   // hack.c:3021
+async function maybe_smudge_engr(x1, y1, x2, y2) {   // hack.c:3034
     let ep = null;
     if (can_reach_floor(TRUE)) {
         if ((ep = engr_at(x1, y1)) && ep.engr_type !== HEADSTONE) {
@@ -3140,7 +3154,7 @@ async function maybe_smudge_engr(x1, y1, x2, y2) {   // hack.c:3021
 /**
  * @returns {Promise<void>}
  */
-export async function overexert_hp() {   // hack.c:3036
+export async function overexert_hp() {   // hack.c:3049
     const hp = !Upolyd() ? new $c.FieldRef(u, "uhp", "i32") : new $c.FieldRef(u, "mh", "i32");
     if (hp.get(0) > 1) {
         hp.set(0, hp.get(0) - 1 | 0);
@@ -3155,7 +3169,7 @@ export async function overexert_hp() {   // hack.c:3036
 /**
  * @returns {Promise<number>} boolean
  */
-export async function overexertion() {   // hack.c:3052
+export async function overexertion() {   // hack.c:3065
     /* this used to be part of domove() when moving to a monster's
        position, but is now called by do_attack() so that it doesn't
        execute if you decline to attack a peaceful monster */
@@ -3168,7 +3182,7 @@ export async function overexertion() {   // hack.c:3052
 /**
  * @returns {Promise<void>}
  */
-export async function invocation_message() {   // hack.c:3065
+export async function invocation_message() {   // hack.c:3078
     let buf = new Int8Array(256);
     /* a special clue-msg when on the Invocation position */
     if (invocation_pos(u.ux, u.uy) && !On_stairs(u.ux, u.uy)) {
@@ -3191,7 +3205,7 @@ export async function invocation_message() {   // hack.c:3065
 }
 /* for status: set up iflags.terrain_typ, an index into terrain_descrp[];
    some types need fixing up  */
-export function classify_terrain() {   // hack.c:3091
+export function classify_terrain() {   // hack.c:3104
     const lev = $c.relem(svl.level.locations[u.ux], u.uy);
     let typ = svl.lastseentyp[u.ux][u.uy];   /* lev->typ */
     /*
@@ -3268,7 +3282,7 @@ export function classify_terrain() {   // hack.c:3091
 /**
  * @returns {Promise<void>}
  */
-export async function switch_terrain() {   // hack.c:3179
+export async function switch_terrain() {   // hack.c:3192
     const lev = $c.relem(svl.level.locations[u.ux], u.uy);
     const blocklev = IS_OBSTRUCTED(lev.typ) || closed_door(u.ux, u.uy)
         || IS_WATERWALL(lev.typ)
@@ -3317,7 +3331,7 @@ export async function switch_terrain() {   // hack.c:3179
  * @param {number} in_out int
  * @returns {Promise<void>}
  */
-export async function set_uinwater(in_out) {   // hack.c:3222
+export async function set_uinwater(in_out) {   // hack.c:3235
     if (in_out !== u.uinwater) {
         u.uinwater = (in_out ? 1 : 0) & 1;
         await switch_terrain();
@@ -3330,7 +3344,7 @@ export async function set_uinwater(in_out) {   // hack.c:3222
  * @param {number} newspot boolean
  * @returns {Promise<number>} boolean
  */
-export async function pooleffects(newspot) {   // hack.c:3234
+export async function pooleffects(newspot) {   // hack.c:3247
     /* true if called by spoteffects */
     /* check for leaving water */
     if (u.uinwater) {
@@ -3411,7 +3425,7 @@ export async function pooleffects(newspot) {   // hack.c:3234
  * @param {number} pick boolean
  * @returns {Promise<void>}
  */
-export async function spoteffects(pick) {   // hack.c:3313
+export async function spoteffects(pick) {   // hack.c:3326
     let mtmp = null, trap = null, trapflag = 0, pit = 0, time_left = 0, dmg = 0, $t1, $t2;
     trap = t_at(u.ux, u.uy);
     trapflag = iflags.failing_untrap ? FAILEDUNTRAP : 0;
@@ -3559,7 +3573,7 @@ export async function spoteffects(pick) {   // hack.c:3313
  * @param {number} roomno int
  * @returns {$T.monst | null} struct monst *
  */
-function monstinroom(mdat, roomno) {   // hack.c:3467
+function monstinroom(mdat, roomno) {   // hack.c:3480
     let mtmp = null;
     for (mtmp = svl.level.monlist; mtmp; mtmp = mtmp.nmon) {
         if (DEADMONSTER(mtmp)) {
@@ -3578,7 +3592,7 @@ function monstinroom(mdat, roomno) {   // hack.c:3467
  * @param {number} roomno int
  * @returns {number} boolean
  */
-function furniture_present(furniture, roomno) {   // hack.c:3483
+function furniture_present(furniture, roomno) {   // hack.c:3496
     let x = 0, y = 0, ly = 0, hy = 0;
     const sroom = $c.relem(svr.rooms, roomno);
     ly = sroom.ly, hy = sroom.hy;
@@ -3600,7 +3614,7 @@ function furniture_present(furniture, roomno) {   // hack.c:3483
  * @param {number} typewanted int
  * @returns {$c.Ptr | null} char *
  */
-export function in_rooms(x, y, typewanted) {   // hack.c:3499
+export function in_rooms(x, y, typewanted) {   // hack.c:3512
     let typefound = 0, step = 0;
     let rno = 0;
     let ptr = new $c.Ptr(in_rooms$buf, 4);
@@ -3667,7 +3681,7 @@ export function in_rooms(x, y, typewanted) {   // hack.c:3499
  * @param {number} y coordxy
  * @returns {number} boolean
  */
-export function in_town(x, y) {   // hack.c:3565
+export function in_town(x, y) {   // hack.c:3578
     let sroom = null;
     let has_subrooms = FALSE;
     if (!svl.level.flags.has_town) {
@@ -3690,7 +3704,7 @@ export function in_town(x, y) {   // hack.c:3565
 /**
  * @param {number} newlev boolean
  */
-function move_update(newlev) {   // hack.c:3589
+function move_update(newlev) {   // hack.c:3602
     let ptr1 = null, ptr2 = null, ptr3 = null, ptr4 = null, $t1, $t2, $t3, $t4;
     $c.strcpy(new $c.Ptr(u.urooms0, 0), new $c.Ptr(u.urooms, 0));
     $c.strcpy(new $c.Ptr(u.ushops0, 0), new $c.Ptr(u.ushops, 0));
@@ -3729,7 +3743,7 @@ function move_update(newlev) {   // hack.c:3589
  * @param {number} newlev boolean
  * @returns {Promise<void>}
  */
-export async function check_special_room(newlev) {   // hack.c:3627
+export async function check_special_room(newlev) {   // hack.c:3640
     let mtmp = null, ptr = null;
     move_update(newlev);
     if (new $c.Ptr(u.ushops0, 0).get(0)) {
@@ -3891,7 +3905,7 @@ export async function check_special_room(newlev) {   // hack.c:3627
 /**
  * @returns {Promise<number>} int
  */
-async function pickup_checks() {   // hack.c:3789
+async function pickup_checks() {   // hack.c:3802
     /* uswallow case added by GAN 01/29/87 */
     if (u.uswallow) {
         if (!u.ustuck.minvent) {
@@ -3978,7 +3992,7 @@ async function pickup_checks() {   // hack.c:3789
 /**
  * @returns {Promise<number>} int
  */
-export async function dopickup() {   // hack.c:3877
+export async function dopickup() {   // hack.c:3890
     let tmpcount = Int32Array.of(0), ret = 0;
     const count = $c.i32(gc.command_count);
     gm.multi = 0;   /* always reset */
@@ -3997,7 +4011,7 @@ export async function dopickup() {   // hack.c:3877
 /**
  * @returns {Promise<void>}
  */
-export async function lookaround() {   // hack.c:3899
+export async function lookaround() {   // hack.c:3912
     let x = 0, y = 0, i = 0, x0 = 0, y0 = 0, m0 = 0, i0 = 0, corrct = 0, noturn = 0, mtmp = null, infront = 0, $goto = null;
     D1: for (;;) {
         switch ($goto) {
@@ -4197,7 +4211,7 @@ export async function lookaround() {   // hack.c:3899
  * @param {number} y coordxy
  * @returns {number} boolean
  */
-export function doorless_door(x, y) {   // hack.c:4064
+export function doorless_door(x, y) {   // hack.c:4077
     const lev_p = $c.relem(svl.level.locations[x], y);
     if (!IS_DOOR(lev_p.typ)) {
         return FALSE;
@@ -4216,7 +4230,7 @@ export function doorless_door(x, y) {   // hack.c:4064
  * @param {number} y coordxy
  * @returns {Promise<number>} boolean
  */
-export async function crawl_destination(x, y) {   // hack.c:4080
+export async function crawl_destination(x, y) {   // hack.c:4093
     /* is location ok in general? */
     if (!await goodpos(x, y, gy.youmonst, 0)) {
         return FALSE;
@@ -4246,7 +4260,7 @@ export async function crawl_destination(x, y) {   // hack.c:4080
 /**
  * @returns {number} int
  */
-export function monster_nearby() {   // hack.c:4107
+export function monster_nearby() {   // hack.c:4120
     let x = 0, y = 0, mtmp = null;
     /* Also see the similar check in dochugw() in monmove.c */
     for (x = $c.i16(u.ux - 1); x <= u.ux + 1; x = $c.i16(x + 1)) {
@@ -4271,7 +4285,7 @@ export function monster_nearby() {   // hack.c:4107
 /**
  * @param {number} and_travel boolean
  */
-export function end_running(and_travel) {   // hack.c:4131
+export function end_running(and_travel) {   // hack.c:4144
     let $t1, $t2;
     /* moveloop() suppresses time_botl when context.run is non-zero; when
        running stops, update 'time' even if other botl status is unchanged */
@@ -4305,7 +4319,7 @@ export function end_running(and_travel) {   // hack.c:4131
 /**
  * @param {number} nval int
  */
-export function nomul(nval) {   // hack.c:4162
+export function nomul(nval) {   // hack.c:4175
     if (gm.multi < nval) {
         return;   /* This is a bug fix by ab@unido */
     }
@@ -4324,7 +4338,7 @@ export function nomul(nval) {   // hack.c:4162
  * @param {$c.Ptr | null} msg_override const char *
  * @returns {Promise<void>}
  */
-export async function unmul(msg_override) {   // hack.c:4178
+export async function unmul(msg_override) {   // hack.c:4191
     disp.botl = TRUE;
     gm.multi = 0;   /* caller will usually have done this already */
     if (msg_override) {
@@ -4358,7 +4372,7 @@ export async function unmul(msg_override) {   // hack.c:4178
 /**
  * @returns {Promise<void>}
  */
-async function maybe_wail() {   // hack.c:4212
+async function maybe_wail() {   // hack.c:4225
     let i = 0, powercnt = 0;
     if (svm.moves <= $c.add64(gw.wailmsg, 50)) {
         return;
@@ -4389,7 +4403,7 @@ async function maybe_wail() {   // hack.c:4212
  * @param {number} dmg int
  * @returns {Promise<void>}
  */
-export async function showdamage(dmg) {   // hack.c:4248
+export async function showdamage(dmg) {   // hack.c:4261
     if (!iflags.showdamage || !dmg) {
         return;
     }
@@ -4401,7 +4415,7 @@ export async function showdamage(dmg) {   // hack.c:4248
  * @param {number} k_format schar
  * @returns {Promise<void>}
  */
-export async function losehp(n, knam, k_format) {   // hack.c:4257
+export async function losehp(n, knam, k_format) {   // hack.c:4270
     /* code below is prepared to handle negative 'loss' so don't add this
      * until we've verified that no callers intentionally rely on that */
     disp.botl = TRUE;   /* u.uhp or u.mh is changing */
@@ -4438,7 +4452,7 @@ export async function losehp(n, knam, k_format) {   // hack.c:4257
 /**
  * @returns {number} int
  */
-export function weight_cap() {   // hack.c:4296
+export function weight_cap() {   // hack.c:4309
     const save_ELev = u.uprops[LEVITATION].extrinsic;
     const save_BLev = u.uprops[LEVITATION].blocked;
     /* boots take multiple turns to wear but any properties they
@@ -4494,7 +4508,7 @@ export function weight_cap() {   // hack.c:4296
 /**
  * @returns {number} int
  */
-export function inv_weight() {   // hack.c:4352
+export function inv_weight() {   // hack.c:4365
     let $t1;
     let otmp = gi.invent;
     let wt = 0;
@@ -4517,7 +4531,7 @@ export function inv_weight() {   // hack.c:4352
  * @param {number} xtra_wt int
  * @returns {number} int
  */
-export function calc_capacity(xtra_wt) {   // hack.c:4373
+export function calc_capacity(xtra_wt) {   // hack.c:4386
     const wt = inv_weight() + xtra_wt | 0;
     if (wt <= 0) {
         return UNENCUMBERED;
@@ -4531,13 +4545,13 @@ export function calc_capacity(xtra_wt) {   // hack.c:4373
 /**
  * @returns {number} int
  */
-export function near_capacity() {   // hack.c:4386
+export function near_capacity() {   // hack.c:4399
     return calc_capacity(0);
 }
 /**
  * @returns {number} int
  */
-export function max_capacity() {   // hack.c:4392
+export function max_capacity() {   // hack.c:4405
     const wt = inv_weight();
     return wt - Math.imul(2, gw.wc) | 0;
 }
@@ -4545,7 +4559,7 @@ export function max_capacity() {   // hack.c:4392
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<number>} boolean
  */
-export async function check_capacity(str) {   // hack.c:4400
+export async function check_capacity(str) {   // hack.c:4413
     if (near_capacity() >= EXT_ENCUMBER) {
         if (str) {
             await pline1(str);
@@ -4559,7 +4573,7 @@ export async function check_capacity(str) {   // hack.c:4400
 /**
  * @returns {Promise<void>}
  */
-export async function dump_weights() {   // hack.c:4422
+export async function dump_weights() {   // hack.c:4435
     let i = 0, nmbuf = new Int8Array(256), nmbufbase = new Int8Array(256), $t1, $t2;
     let cnt = 0;
     const nmwidth = 49;
@@ -4575,9 +4589,9 @@ export async function dump_weights() {   // hack.c:4422
             $c.radd(weightlist, cnt).idx = i;
             $c.radd(weightlist, cnt).wtyp = 1;
             $c.radd(weightlist, cnt).unique = (mons[i].geno & G_UNIQ) !== 0 ? 1 : 0;
-            nh_snprintf($C`dump_weights`, 4440, new $c.Ptr(nmbuf, 0), 256, $C`%07u`, $c.radd(weightlist, cnt).wt);
+            nh_snprintf($C`dump_weights`, 4453, new $c.Ptr(nmbuf, 0), 256, $C`%07u`, $c.radd(weightlist, cnt).wt);
             const cm = await CapitalMon(mons[i].pmnames[NEUTRAL]);
-            nh_snprintf($C`dump_weights`, 4445, new $c.Ptr(nmbuf, 7), 249, $C`%s%s`, $C`the body of `, cm ? await the(mons[i].pmnames[NEUTRAL]) : $c.radd(weightlist, cnt).unique ? mons[i].pmnames[NEUTRAL] : await an(mons[i].pmnames[NEUTRAL]));
+            nh_snprintf($C`dump_weights`, 4458, new $c.Ptr(nmbuf, 7), 249, $C`%s%s`, $C`the body of `, cm ? await the(mons[i].pmnames[NEUTRAL]) : $c.radd(weightlist, cnt).unique ? mons[i].pmnames[NEUTRAL] : await an(mons[i].pmnames[NEUTRAL]));
             $t1 = await dupstr(new $c.Ptr(nmbuf, 0)), $c.radd(weightlist, cnt).nm = $t1;
             cnt = cnt + 1 | 0;
         }
@@ -4593,7 +4607,7 @@ export async function dump_weights() {   // hack.c:4422
             $c.radd(weightlist, cnt).unique = objects[i].oc_unique !== 0 ? 1 : 0;
             objects[i].oc_name_known = 1;
             $c.strcpy(new $c.Ptr(nmbufbase, 0), await simple_typename(i));
-            nh_snprintf($C`dump_weights`, 4464, new $c.Ptr(nmbuf, 0), 256, $C`%07u%s`, wt, $c.radd(weightlist, cnt).unique ? await the(new $c.Ptr(nmbufbase, 0)) : await an(new $c.Ptr(nmbufbase, 0)));
+            nh_snprintf($C`dump_weights`, 4477, new $c.Ptr(nmbuf, 0), 256, $C`%07u%s`, wt, $c.radd(weightlist, cnt).unique ? await the(new $c.Ptr(nmbufbase, 0)) : await an(new $c.Ptr(nmbufbase, 0)));
             $t2 = await dupstr(new $c.Ptr(nmbuf, 0)), $c.radd(weightlist, cnt).nm = $t2;
             cnt = cnt + 1 | 0;
         }
@@ -4618,7 +4632,7 @@ export async function dump_weights() {   // hack.c:4422
  * @param {*} p2 const void *
  * @returns {number} int
  */
-function cmp_weights(p1, p2) {   // hack.c:4487
+function cmp_weights(p1, p2) {   // hack.c:4500
     const i1 = $c.asRec(p1, $T.weight_table_entry, 32);
     const i2 = $c.asRec(p2, $T.weight_table_entry, 32);
     /* return (i1->wt - i2->wt); */
@@ -4628,7 +4642,7 @@ function cmp_weights(p1, p2) {   // hack.c:4487
  * @param {number} incl_gold boolean
  * @returns {number} int
  */
-export function inv_cnt(incl_gold) {   // hack.c:4497
+export function inv_cnt(incl_gold) {   // hack.c:4510
     let otmp = gi.invent;
     let ct = 0;
     while (otmp) {
@@ -4647,7 +4661,7 @@ export function inv_cnt(incl_gold) {   // hack.c:4497
  * @param {$T.obj | null} otmp struct obj *
  * @returns {number | bigint} long
  */
-export function money_cnt(otmp) {   // hack.c:4515
+export function money_cnt(otmp) {   // hack.c:4528
     while (otmp) {
         if (otmp.oclass === COIN_CLASS) {
             return otmp.quan;
@@ -4662,7 +4676,7 @@ export function money_cnt(otmp) {   // hack.c:4515
  * @param {number} old_typ schar
  * @returns {Promise<void>}
  */
-export async function spot_checks(x, y, old_typ) {   // hack.c:4526
+export async function spot_checks(x, y, old_typ) {   // hack.c:4539
     const new_typ = svl.level.locations[x][y].typ;
     let db_ice_now = FALSE;
     switch (old_typ) {
@@ -4688,7 +4702,7 @@ export async function spot_checks(x, y, old_typ) {   // hack.c:4526
  * @param {number} y int
  * @returns {Promise<number>} int
  */
-export async function rounddiv(x, y) {   // hack.c:4552
+export async function rounddiv(x, y) {   // hack.c:4565
     let divsgn = 1;
     if (y === 0) {
         await panic($C`division by zero in rounddiv`);

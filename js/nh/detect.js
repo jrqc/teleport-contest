@@ -2204,7 +2204,8 @@ export async function warnreveal() {   // detect.c:2107
  * @param {number} y coordxy
  * @returns {number} boolean
  */
-function skip_premap_detect(x, y) {   // detect.c:2124
+export function skip_premap_detect(x, y) {   // detect.c:2124
+    /* Phase 2: extern, for api.map.reveal */
     if (svl.level.locations[x][y].typ === STONE
         && (svl.level.locations[x][y].flags & (W.NONDIGGABLE | W.NONPASSWALL)) !== 0) {
         return TRUE;

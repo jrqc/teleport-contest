@@ -135,7 +135,7 @@ import { is_ice, is_pool, is_pool_or_lava } from './dbridge.js';
 import { a11y, cg, disp, flags, gc, gd, gf, gg, gi, go, gs, gu, gv, gw, iflags, program_state, shield_static, svc, svd, svl, svm, u } from './decl.js';
 import { COIN_CLASS, FOOD_CLASS, POTION_CLASS, S } from './defsym.h.js';
 import { BACKTRACK, DISP_ALL, DISP_ALWAYS, DISP_BEAM, DISP_CHANGE, DISP_END, DISP_FLASH, DISP_FREEMEM, DISP_TETHER, GLYPH, GLYPH_INVISIBLE, GLYPH_NOTHING, GLYPH_UNEXPLORED, MAX_GLYPH, MG, MG_BW_LAVA, MG_BW_SINK, NO_GLYPH, NUM_ZAP, SHIELD_COUNT, altar_chaotic, altar_color_chaotic, altar_color_lawful, altar_color_neutral, altar_color_other, altar_color_unaligned, altar_lawful, altar_neutral, altar_other, altar_unaligned, docrtMapOnly, docrtNocls, docrtRecalc, docrtRefresh, expl_dark, expl_fiery, expl_frosty, expl_magical, expl_muddy, expl_noxious, expl_wet, explode_color_dark, explode_color_fiery, explode_color_frosty, explode_color_magical, explode_color_muddy, explode_color_noxious, explode_color_wet, gehennom_walls, gm_levelchange, knox_walls, main_walls, mines_walls, sokoban_walls, zap_color_acid, zap_color_death, zap_color_fire, zap_color_frost, zap_color_lightning, zap_color_missile, zap_color_poison_gas, zap_color_sleep } from './display.h.js';
-import { _knowninvisible, _mon_visible, _mon_warning, canspotself, cmap_to_glyph, display_self, glyph_is_cmap, glyph_is_generic_object, glyph_is_invisible, glyph_is_monster, glyph_is_normal_generic_obj, glyph_is_nothing, glyph_is_pet, glyph_is_piletop_generic_obj, glyph_is_trap, glyph_is_unexplored, glyph_to_mon, monnum_to_glyph, objnum_to_glyph, petnum_to_glyph, warning_to_glyph } from './display.macros.js';
+import { _knowninvisible, _mon_visible, _mon_warning, canspotself, cmap_to_glyph, display_self, glyph_is_cmap, glyph_is_generic_object, glyph_is_invisible, glyph_is_monster, glyph_is_normal_generic_obj, glyph_is_nothing, glyph_is_pet, glyph_is_piletop_generic_obj, glyph_is_trap, glyph_is_unexplored, glyph_to_mon, monnum_to_glyph, objnum_to_glyph, petnum_to_glyph, vobj_at, warning_to_glyph } from './display.macros.js';
 import { def_warnsyms, defsyms } from './drawing.js';
 import { In_hell, In_mines, on_level, update_lastseentyp } from './dungeon.js';
 import { Is_rogue_level, Is_waterlevel } from './dungeon.macros.js';
@@ -2065,6 +2065,50 @@ async function described_look(x, y, glyph, glyphinfo) {   // display.c:1920
         glyphinfo.gm.customcolor = 0;
     }
 }
+/* Phase 2: the glyph a square that a module's mirror shows is drawn with
+   (api.map.reflect, phase2/extensions/API.md): what stands at the mirror's
+   source square now, the hero, else any monster there (seen or not), else
+   the top object there, hallucinated from the display PRNG; else `glyph`. */
+/**
+ * @param {number} x coordxy
+ * @param {number} y coordxy
+ * @param {number} glyph int
+ * @returns {Promise<number>} int
+ */
+async function reflected_glyph(x, y, glyph) {   // display.c:1950
+    let mtmp = null, $t1;
+    const source = $c.p2_reflection_source(x, y);
+    const sx = $c.i16($c.rem32(source, COLNO));
+    const sy = $c.i16($c.div32(source, COLNO));
+    if (source < 0) {
+        return glyph;
+    }
+    if (u_at(sx, sy)) {
+        return Hallucination()
+            ? $c.p2_drawn_monster(await rn2_on_display_rng(NUMMONS)) + (((u.umonnum !== u.umonster ? u.mfemale : flags.female) ? 1 : 0) === MALE ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0
+            : $c.p2_drawn_monster(u.umonnum !== u.umonster || !flags.showrace ? u.umonnum : gu.urace.mnum) + (((u.umonnum !== u.umonster ? u.mfemale : flags.female) ? 1 : 0) === MALE ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0;
+    }
+    if ((mtmp = svl.level.monsters[sx][sy]) !== null) {
+        return (u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : $c.p2_drawn_monster(mtmp.data.pmidx)) + (mtmp.female === 0 ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0;
+    }
+    if (vobj_at(sx, sy)) {
+        return svl.level.objects[sx][sy].otyp === STATUE ? u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) + (!rn2_on_display_rng(2) ? GLYPH.MON_MALE_OFF : GLYPH.MON_FEM_OFF) | 0 : $c.p2_drawn_monster(svl.level.objects[sx][sy].corpsenm) + ((svl.level.objects[sx][sy].spe & CORPSTAT.GENDER) === CORPSTAT.FEMALE ? svl.level.objects[sx][sy].where === OBJ.FLOOR && (go.otg_otmp = svl.level.objects[svl.level.objects[sx][sy].ox][svl.level.objects[sx][sy].oy].v.v_nexthere) !== null && (svl.level.objects[sx][sy].otyp !== BOULDER || go.otg_otmp.otyp === BOULDER) ? GLYPH.STATUE_FEM_PILETOP_OFF : GLYPH.STATUE_FEM_OFF : svl.level.objects[sx][sy].where === OBJ.FLOOR && (go.otg_otmp = svl.level.objects[svl.level.objects[sx][sy].ox][svl.level.objects[sx][sy].oy].v.v_nexthere) !== null && (svl.level.objects[sx][sy].otyp !== BOULDER || go.otg_otmp.otyp === BOULDER) ? GLYPH.STATUE_MALE_PILETOP_OFF : GLYPH.STATUE_MALE_OFF) | 0 : u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? ($t1 = await rn2_on_display_rng(NUM_OBJECTS - FIRST_OBJECT) + FIRST_OBJECT | 0, go.otg_temp = $t1) === CORPSE ? await rn2_on_display_rng(NUMMONS) + GLYPH.BODY_OFF | 0 : go.otg_temp + GLYPH.OBJ_OFF | 0 : svl.level.objects[sx][sy].otyp === CORPSE ? $c.p2_drawn_monster(svl.level.objects[sx][sy].corpsenm) + (svl.level.objects[sx][sy].where === OBJ.FLOOR && (go.otg_otmp = svl.level.objects[svl.level.objects[sx][sy].ox][svl.level.objects[sx][sy].oy].v.v_nexthere) !== null && (svl.level.objects[sx][sy].otyp !== BOULDER || go.otg_otmp.otyp === BOULDER) ? GLYPH.BODY_PILETOP_OFF : GLYPH.BODY_OFF) | 0 : !svl.level.objects[sx][sy].dknown && (svl.level.objects[sx][sy].oclass === POTION_CLASS || svl.level.objects[sx][sy].otyp >= FIRST_REAL_GEM && svl.level.objects[sx][sy].otyp <= LAST_GLASS_GEM || svl.level.objects[sx][sy].otyp >= FIRST_SPELL && svl.level.objects[sx][sy].otyp <= LAST_SPELL) ? svl.level.objects[sx][sy].oclass + (svl.level.objects[sx][sy].where === OBJ.FLOOR && (go.otg_otmp = svl.level.objects[svl.level.objects[sx][sy].ox][svl.level.objects[sx][sy].oy].v.v_nexthere) !== null && (svl.level.objects[sx][sy].otyp !== BOULDER || go.otg_otmp.otyp === BOULDER) ? GLYPH.OBJ_PILETOP_OFF : GLYPH.OBJ_OFF) : $c.p2_drawn_object(svl.level.objects[sx][sy].otyp) + (svl.level.objects[sx][sy].where === OBJ.FLOOR && (go.otg_otmp = svl.level.objects[svl.level.objects[sx][sy].ox][svl.level.objects[sx][sy].oy].v.v_nexthere) !== null && (svl.level.objects[sx][sy].otyp !== BOULDER || go.otg_otmp.otyp === BOULDER) ? GLYPH.OBJ_PILETOP_OFF : GLYPH.OBJ_OFF) | 0;
+    }
+    return glyph;
+}
+/* Phase 2: draw the squares the modules' mirrors show again, at every
+   flush, since what stands at their sources may have moved; a source that
+   holds nothing now shows the square as remembered */
+/**
+ * @returns {Promise<void>}
+ */
+async function show_reflections() {   // display.c:1974
+    let i = 0, target = 0;
+    for (i = 0; (target = $c.p2_reflection_target(i)) >= 0; i = i + 1 | 0) {
+        await show_glyph($c.i16($c.rem32(target, COLNO)), $c.i16($c.div32(target, COLNO)),
+            svl.level.locations[$c.rem32(target, COLNO)][$c.div32(target, COLNO)].glyph);
+    }
+}
 /*
  * Store the glyph in the 3rd screen for later flushing.
  */
@@ -2074,13 +2118,14 @@ async function described_look(x, y, glyph, glyphinfo) {   // display.c:1920
  * @param {number} glyph int
  * @returns {Promise<void>}
  */
-export async function show_glyph(x, y, glyph) {   // display.c:1949
+export async function show_glyph(x, y, glyph) {   // display.c:1987
     let glyphinfo = new $T.glyphinfo(), buf = new Int8Array(256), cc = new $T.nhcoord(), firstmatch = [null];
     let show_glyph_change = FALSE;
     /* don't process map glyphs when saving, restoring, or in_mklev */
     if (_suppress_map_output()) {
         return;
     }
+    glyph = await reflected_glyph(x, y, glyph);   /* Phase 2: a module's mirror */
     //if (glyph == 3972 || glyph == 3988)
     //    __debugbreak();
     /*
@@ -2258,7 +2303,7 @@ export async function show_glyph(x, y, glyph) {   // display.c:1949
 /*
  * Turn the 3rd screen into UNEXPLORED that needs to be refreshed.
  */
-export function clear_glyph_buffer() {   // display.c:2181
+export function clear_glyph_buffer() {   // display.c:2220
     let x = 0, y = 0, $t1;
     let gptr = gg.gbuf[0][0];
     const giptr = gptr.glyphinfo;
@@ -2287,7 +2332,7 @@ export function clear_glyph_buffer() {   // display.c:2181
  * @param {number} y coordxy
  * @returns {Promise<void>}
  */
-export async function row_refresh(start, stop, y) {   // display.c:2221
+export async function row_refresh(start, stop, y) {   // display.c:2260
     let x = 0, bkglyphinfo = new $T.glyphinfo();
     let gptr = gg.gbuf[0][0];
     bkglyphinfo.$copyFrom(nul_glyphinfo);
@@ -2313,7 +2358,7 @@ export async function row_refresh(start, stop, y) {   // display.c:2221
 /**
  * @returns {Promise<void>}
  */
-export async function cls() {   // display.c:2263
+export async function cls() {   // display.c:2302
     if (cls$in_cls) {
         return;
     }
@@ -2331,7 +2376,7 @@ export async function cls() {   // display.c:2263
  * @param {number} cursor_on_u int
  * @returns {Promise<void>}
  */
-export async function flush_screen(cursor_on_u) {   // display.c:2282
+export async function flush_screen(cursor_on_u) {   // display.c:2321
     let x = 0, y = 0, bkglyphinfo = new $T.glyphinfo(), bkglyph = Int32Array.of(0), i = 0;
     /* Prevent infinite loops on errors:
      *      flush_screen->print_glyph->impossible->pline->flush_screen
@@ -2360,6 +2405,7 @@ export async function flush_screen(cursor_on_u) {   // display.c:2282
     } else if (disp.time_botl) {
         await timebot();
     }
+    await show_reflections();   /* Phase 2 */
     for (y = 0; y < ROWNO; y = $c.i16(y + 1)) {
         let gptr = $c.relem(gg.gbuf[y], x = gg.gbuf_start[y]);
         for (; x <= gg.gbuf_stop[y]; gptr = $c.radd(gptr, 1), x = $c.i16(x + 1)) {
@@ -2411,7 +2457,7 @@ export async function flush_screen(cursor_on_u) {   // display.c:2282
  * @param {number} y coordxy
  * @returns {Promise<number>} int
  */
-export async function back_to_glyph(x, y) {   // display.c:2361
+export async function back_to_glyph(x, y) {   // display.c:2401
     let idx = 0, sway = null;
     let bypass_glyph = NO_GLYPH;
     const ptr = $c.relem(svl.level.locations[x], y);
@@ -2565,7 +2611,7 @@ export async function back_to_glyph(x, y) {   // display.c:2361
  * @param {number} loc int
  * @returns {Promise<number>} int
  */
-async function swallow_to_glyph(mnum, loc) {   // display.c:2511
+async function swallow_to_glyph(mnum, loc) {   // display.c:2551
     const m_3 = (u.uprops[HALLUC].intrinsic && !(u.uprops[HALLUC_RES].intrinsic || u.uprops[HALLUC_RES].extrinsic) ? await rn2_on_display_rng(NUMMONS) : $c.p2_drawn_monster(mnum)) << 3;
     if (loc < S.sw_tl || S.sw_br < loc) {
         await impossible($C`swallow_to_glyph: bad swallow location`);
@@ -2591,7 +2637,7 @@ async function swallow_to_glyph(mnum, loc) {   // display.c:2511
  * @param {number} beam_type int
  * @returns {Promise<number>} int
  */
-export async function zapdir_to_glyph(dx, dy, beam_type) {   // display.c:2535
+export async function zapdir_to_glyph(dx, dy, beam_type) {   // display.c:2575
     if (beam_type >= NUM_ZAP) {
         await impossible($C`zapdir_to_glyph:  illegal beam type`);
         beam_type = 0;
@@ -2609,7 +2655,7 @@ export async function zapdir_to_glyph(dx, dy, beam_type) {   // display.c:2535
  * @param {number} y coordxy
  * @returns {number} int
  */
-export function glyph_at(x, y) {   // display.c:2552
+export function glyph_at(x, y) {   // display.c:2592
     if (x < 0 || y < 0 || x >= COLNO || y >= ROWNO) {
         return cmap_to_glyph(S.room);   /* XXX */
     }
@@ -2634,7 +2680,7 @@ export function glyph_at(x, y) {   // display.c:2552
  * @param {*} framecolor uint32 *
  * @returns {Promise<void>}
  */
-async function get_bkglyph_and_framecolor(x, y, bkglyph, framecolor) {   // display.c:2581
+async function get_bkglyph_and_framecolor(x, y, bkglyph, framecolor) {   // display.c:2621
     let idx = 0;
     let tmp_bkglyph = GLYPH_UNEXPLORED;
     const lev = $c.relem(svl.level.locations[x], y);
@@ -2707,7 +2753,7 @@ async function get_bkglyph_and_framecolor(x, y, bkglyph, framecolor) {   // disp
  * @param {number} mgflags unsigned int
  * @param {$T.glyphinfo | null} glyphinfo glyph_info *
  */
-export function map_glyphinfo(x, y, glyph, mgflags, glyphinfo) {   // display.c:2668
+export function map_glyphinfo(x, y, glyph, mgflags, glyphinfo) {   // display.c:2708
     /* verify hero or steed (not something underneath
        when hero is invisible without see invisible,
        or a temporary display effect like an explosion);
@@ -2767,7 +2813,7 @@ export function map_glyphinfo(x, y, glyph, mgflags, glyphinfo) {   // display.c:
  * @param {number} cmap int
  * @returns {number} int
  */
-function cmap_to_roguecolor(cmap) {   // display.c:2773
+function cmap_to_roguecolor(cmap) {   // display.c:2813
     let color = NO_COLOR;
     if (gs.symset[gc.currentgraphics].nocolor) {
         return NO_COLOR;
@@ -2805,7 +2851,7 @@ function cmap_to_roguecolor(cmap) {   // display.c:2773
 /**
  * @param {number} trigger enum glyphmap_change_triggers
  */
-export function reset_glyphmap(trigger) {   // display.c:2813
+export function reset_glyphmap(trigger) {   // display.c:2853
     let glyph = 0, offset = 0;
     let color = NO_COLOR;
     /* condense multiple tests in macro version down to single */
@@ -3188,7 +3234,7 @@ export function reset_glyphmap(trigger) {   // display.c:2813
  * @param {number} which int
  * @returns {number} int
  */
-function check_pos(x, y, which) {   // display.c:3204
+function check_pos(x, y, which) {   // display.c:3244
     if (!isok(x, y)) {
         return which;
     }
@@ -3213,7 +3259,7 @@ function check_pos(x, y, which) {   // display.c:3204
  * @param {number} y3 coordxy
  * @returns {number} int
  */
-function set_twall(x0, y0, x1, y1, x2, y2, x3, y3) {   // display.c:3236
+function set_twall(x0, y0, x1, y1, x2, y2, x3, y3) {   // display.c:3276
     let wmode = 0;
     /* used #if WA_VERBOSE */
     const is_1 = check_pos(x1, y1, WM.T_LONG);
@@ -3233,7 +3279,7 @@ function set_twall(x0, y0, x1, y1, x2, y2, x3, y3) {   // display.c:3236
  * @param {number} horiz int
  * @returns {number} int
  */
-function set_wall(x, y, horiz) {   // display.c:3261
+function set_wall(x, y, horiz) {   // display.c:3301
     let wmode = 0, is_1 = 0, is_2 = 0;
     if (horiz) {
         is_1 = check_pos(x, $c.i16(y - 1), WM.W_LEFT);
@@ -3261,7 +3307,7 @@ function set_wall(x, y, horiz) {   // display.c:3261
  * @param {number} y4 coordxy
  * @returns {number} int
  */
-function set_corn(x1, y1, x2, y2, x3, y3, x4, y4) {   // display.c:3282
+function set_corn(x1, y1, x2, y2, x3, y3, x4, y4) {   // display.c:3322
     let wmode = 0;
     const is_1 = $c.i16(check_pos(x1, y1, 1));
     const is_2 = $c.i16(check_pos(x2, y2, 1));
@@ -3289,7 +3335,7 @@ function set_corn(x1, y1, x2, y2, x3, y3, x4, y4) {   // display.c:3282
  * @param {number} y coordxy
  * @returns {number} int
  */
-function set_crosswall(x, y) {   // display.c:3314
+function set_crosswall(x, y) {   // display.c:3354
     const is_1 = $c.i16(check_pos($c.i16(x - 1), $c.i16(y - 1), 1));
     const is_2 = $c.i16(check_pos($c.i16(x + 1), $c.i16(y - 1), 1));
     const is_3 = $c.i16(check_pos($c.i16(x + 1), $c.i16(y + 1), 1));
@@ -3320,7 +3366,7 @@ function set_crosswall(x, y) {   // display.c:3314
  * @param {number} x coordxy
  * @param {number} y coordxy
  */
-export function xy_set_wall_state(x, y) {   // display.c:3350
+export function xy_set_wall_state(x, y) {   // display.c:3390
     let wmode = 0;
     const lev = $c.relem(svl.level.locations[x], y);
     switch (lev.typ) {
@@ -3369,7 +3415,7 @@ export function xy_set_wall_state(x, y) {   // display.c:3350
     }
 }
 /* Called from mklev.  Scan the level and set the wall modes. */
-export function set_wall_state() {   // display.c:3404
+export function set_wall_state() {   // display.c:3444
     let x = 0, y = 0;
     for (x = 0; x < COLNO; x = $c.i16(x + 1)) {
         for (y = 0; y < ROWNO; y = $c.i16(y + 1)) {
@@ -3389,7 +3435,7 @@ export function set_wall_state() {   // display.c:3404
  * @param {number} x coordxy
  * @param {number} y coordxy
  */
-function set_seenv(lev, x0, y0, x, y) {   // display.c:3443
+function set_seenv(lev, x0, y0, x, y) {   // display.c:3483
     /* from */
     /*  to  */
     const dx = $c.i16(x - x0);
@@ -3405,7 +3451,7 @@ function set_seenv(lev, x0, y0, x, y) {   // display.c:3443
  * @param {number} x1 coordxy
  * @param {number} y1 coordxy
  */
-export function unset_seenv(lev, x0, y0, x1, y1) {   // display.c:3458
+export function unset_seenv(lev, x0, y0, x1, y1) {   // display.c:3498
     /* &levl[x1][y1] */
     /* from */
     /*  to; abs(x1-x0)==1 && abs(y0-y1)==1 */
@@ -3418,7 +3464,7 @@ export function unset_seenv(lev, x0, y0, x1, y1) {   // display.c:3458
  * @param {$T.rm | null} lev struct rm *
  * @returns {Promise<void>}
  */
-async function t_warn(lev) {   // display.c:3527
+async function t_warn(lev) {   // display.c:3567
     let wname = null;
     /* 5.0: non-T_wall cases added after shop repair (via breaching a wall,
        using locking magic to put a door there, then unlocking the door;
@@ -3477,7 +3523,7 @@ async function t_warn(lev) {   // display.c:3527
  * @param {$T.rm | null} lev struct rm *
  * @returns {Promise<number>} int
  */
-async function wall_angle(lev) {   // display.c:3587
+async function wall_angle(lev) {   // display.c:3627
     let seenv = 0, row = null, col = 0, idx = 0, $goto = null;
     seenv = lev.seenv & 255;
     S1: for (;;) {
@@ -3803,7 +3849,7 @@ async function wall_angle(lev) {   // display.c:3587
  * @param {number} cmap int
  * @returns {number} int
  */
-export function fn_cmap_to_glyph(cmap) {   // display.c:3871
+export function fn_cmap_to_glyph(cmap) {   // display.c:3911
     return (cmap === S.stone ? GLYPH.CMAP_STONE_OFF : cmap <= S.trwall ? (cmap - S.vwall | 0) + (In_mines(u.uz) ? GLYPH.CMAP_MINES_OFF : In_hell(u.uz) ? GLYPH.CMAP_GEH_OFF : (svd.dungeon_topology.d_knox_level.dlevel || svd.dungeon_topology.d_knox_level.dnum) && on_level(u.uz, svd.dungeon_topology.d_knox_level) ? GLYPH.CMAP_KNOX_OFF : u.uz.dnum === svd.dungeon_topology.d_sokoban_dnum ? GLYPH.CMAP_SOKO_OFF : GLYPH.CMAP_MAIN_OFF) | 0 : cmap < S.altar ? (cmap - S.ndoor | 0) + GLYPH.CMAP_A_OFF | 0 : cmap === S.altar ? 4008 : cmap < S.arrow_trap + MAXTCHARS ? (cmap - S.grave | 0) + GLYPH.CMAP_B_OFF | 0 : cmap <= S.goodpos ? (cmap - S.digbeam | 0) + GLYPH.CMAP_C_OFF | 0 : NO_GLYPH);
 }
 function _suppress_map_output() {

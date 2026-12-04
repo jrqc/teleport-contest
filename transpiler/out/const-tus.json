@@ -30,6 +30,7 @@
  "nethack-c/recorder/include/objclass.h": "nethack-c/recorder/src/apply.c",
  "nethack-c/recorder/include/objects.h": "nethack-c/recorder/src/apply.c",
  "nethack-c/recorder/include/optlist.h": "nethack-c/recorder/src/allmain.c",
+ "nethack-c/recorder/include/p2.h": "nethack-c/recorder/src/allmain.c",
  "nethack-c/recorder/include/patchlevel.h": "nethack-c/recorder/src/mdlib.c",
  "nethack-c/recorder/include/permonst.h": "nethack-c/recorder/src/allmain.c",
  "nethack-c/recorder/include/prop.h": "nethack-c/recorder/src/allmain.c",
