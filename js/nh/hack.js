@@ -2968,8 +2968,8 @@ async function domove_core() {   // hack.c:2712
             case P2.MOVED:
                 return;
         }
-        /* Is it dangerous to swim in water or lava? */
-        if (await swim_move_danger(x[0], y[0])) {
+        /* Is it dangerous to swim in water or lava? (Phase 2: not onto a raft) */
+        if (!$c.p2_floating_support(x[0], y[0]) && await swim_move_danger(x[0], y[0])) {
             svc.context.move = 0;
             nomul(0);
             return;
@@ -3366,7 +3366,8 @@ export async function pooleffects(newspot) {   // hack.c:3247
             await You($C`fly out of the %s.`, hliquid($C`water`));
         } else if (Wwalking()) {
             await You($C`slowly rise above the surface.`);
-        } else {
+        } else if (!$c.p2_floating_support(u.ux, u.uy)) {
+            /* Phase 2: a raft */
             still_inwater = TRUE;
         }
         if (!still_inwater) {
@@ -3380,7 +3381,7 @@ export async function pooleffects(newspot) {   // hack.c:3247
         }
     }
     /* check for entering water or lava */
-    if (!u.ustuck && !Levitation() && !Flying() && is_pool_or_lava(u.ux, u.uy)) {
+    if (!u.ustuck && !Levitation() && !Flying() && is_pool_or_lava(u.ux, u.uy) && !$c.p2_floating_support(u.ux, u.uy)) {
         if (u.usteed && !(!($c.andu64(u.usteed.data.mflags1, M1.FLY) !== 0) && !(u.usteed.data.mlet === S.EYE || u.usteed.data.mlet === S.LIGHT) && (!($c.andu64(u.usteed.data.mflags1, M1.CLING) !== 0) || !has_ceiling(u.uz)))) {
             /* floating or clinging steed keeps hero safe (is_flyer() test
                is redundant; it can't be true since Flying yielded false) */

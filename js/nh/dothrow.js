@@ -979,7 +979,8 @@ export async function hurtle_step(arg, x, y) {   // dothrow.c:773
     /* might be entering a special room (treasure zoo, thrown room, &c) that
        has a first-time entry message, or leaving shop with unpaid goods */
     await check_special_room(FALSE);
-    if (is_pool(x, y) && !u.uinwater) {
+    if (is_pool(x, y) && !u.uinwater && !$c.p2_floating_support(x, y)) {
+        /* Phase 2: a raft holds */
         if (is_waterwall(x, y) || !(Levitation() || Flying() || Wwalking())) {
             /* couldn't move while hurtling; allow movement now so that
                drown() will give a chance to crawl out of pool and survive */
