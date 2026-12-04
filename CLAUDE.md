@@ -162,7 +162,8 @@ and `derivations.json`). In short:
   - 008: portable argument order.
   - 009: port name "Teleport".
   - 010: `fmt_ptr` placeholder.
-- **Build:** `bash nethack-c/build-recorder.sh`.
+- **Build:** `bash nethack-c/build-recorder.sh`, then on macOS `bash tools/p2/recorder-linux-parity.sh`
+  (D37: the judge's recorder is built on Linux, whose `DEV_RANDOM` the options text names).
   - The patched tree is `nethack-c/recorder/`. The binary and data are in
     `nethack-c/recorder/install/games/lib/nethackdir/`.
   - Lua now lives in the tree at `nhlua/lua` (Phase 1 used `lib/lua-5.4.8`).
