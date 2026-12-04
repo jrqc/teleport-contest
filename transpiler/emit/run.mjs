@@ -3,7 +3,7 @@
 // compile database (facts, then emit), one AST in memory at a time.
 // Usage: node transpiler/emit/run.mjs [--out DIR] [tu-basename ...]
 // Writes DIR/<tu>.js, types.js, globals.js, index.js (and luabridge.js); the report goes to transpiler/build/emit-report.md.
-import { readFileSync, writeFileSync, mkdirSync, symlinkSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, symlinkSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { loadAst, ROOT } from '../frontend/ast.mjs';
@@ -82,6 +82,11 @@ const fin = prog.finish();
 // JSDoc record types name the classes types.js defines (program.mjs resolveDocTypes)
 perTu.forEach((t, i) => { const code = prog.resolveDocTypes(finalCode.get(results[i].path), fin.get('types.js')); writeFileSync(path.join(out, results[i].path), code); t.lines = code.split('\n').length; });
 for (const [f, text] of fin) writeFileSync(path.join(out, f), text);
+// a full run drops output files it no longer writes (a header module whose last constant went)
+if (!only.size) {
+    const written = new Set([...results.map((r) => r.path), ...fin.keys()]);
+    for (const f of readdirSync(out)) if (f.endsWith('.js') && !written.has(f)) unlinkSync(path.join(out, f));
+}
 if (prog.macroStats) process.stderr.write(`P3 macro sites: ${prog.macroStats.calls} calls, ${prog.macroStats.kept} expansions kept (another site's body text chosen)\n`);
 if (process.env.NH_MACRO_WHY) writeFileSync(path.join(ROOT, 'transpiler/out/macro-why.json'), JSON.stringify(prog.macroWhyTally || {}, null, 1) + '\n');
 process.stderr.write(` emit ${((Date.now() - t0) / 1000).toFixed(0)}s\n`);

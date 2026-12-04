@@ -114,6 +114,11 @@ export function jsTemplate(s) {
     return o + '`';
 }
 /** A JS string literal for byte text (one char per byte). */
+/** A C object declared const (its elements, for an array): `static const struct x t[]`, `const char *const v[]`. */
+function readOnly(d) {
+    const q = ((d && d.type && d.type.qualType) || '').replace(/(\s*\[[^\]]*\])+$/, '').trim();
+    return /\bconst$/.test(q) || (/^const\b/.test(q) && !q.includes('*'));
+}
 export function jsStr(s) {
     let o = '"';
     for (let i = 0; i < s.length; i++) {
@@ -311,7 +316,38 @@ export class TUEmitter {
         for (const s of init) lines.push('    ' + s);
         for (const s of statics) for (const x of s.init) lines.push('    ' + x);
         lines.push('}');
+        lines.push(...this.staticsRegistration(statics));
         return lines.join('\n') + '\n';
+    }
+    /**
+     * Phase 2 undo: the module's mutable state, registered with the runtime
+     * (js/crt/statics.js) so that the undo history can save and restore it: its statics and
+     * its records and arrays, exported or not (exported scalars live on $G). A getter of all
+     * of them by name and a setter of the reassignable ones (records, arrays and boxed
+     * scalars are const bindings, changed in place). Heap-world statics live in the heap.
+     */
+    staticsRegistration(statics) {
+        if (this.heap) return [];
+        // C const objects never change: left out
+        const vars = [...statics, ...(this.fileStatics || [])].filter((s) => s.name && !readOnly(s.decl0));
+        if (!vars.length) return [];
+        const all = vars.map((s) => s.name);
+        const lets = vars.filter((s) => s.let).map((s) => s.name);
+        const wrap = (names) => {
+            const out = [];
+            let line = '';
+            for (const n of names) {
+                if (line && line.length + n.length + 2 > 96) { out.push('    ' + line.trimEnd()); line = ''; }
+                line += n + ', ';
+            }
+            out.push('    ' + line.replace(/, $/, ''));
+            return out;
+        };
+        const out = ['', '// the undo history (js/phase2/state.js) saves and restores these statics and records'];
+        out.push(`$c.statics(${jsStr(this.tu.module)}, () => ({`, ...wrap(all));
+        if (lets.length) out.push('}), (s) => ({', ...wrap(lets), '} = s));');
+        else out.push('}), null);');
+        return out;
     }
     fail(e, n, body, init) {
         if (!(e instanceof EmitError) && !/^ctypes:/.test(e.message)) throw e;
@@ -342,6 +378,7 @@ export class TUEmitter {
         const initExpr = g.init ? kids(g)[0] : null;
         if (t.k === 'rec' || t.k === 'arr') {
             const tt = t.k === 'arr' && t.n === null && initExpr ? this.T(initExpr) : t;
+            (this.fileStatics ||= []).push({ name, let: false, decl0: g });   // exported ones too (scalars are on $G)
             body.push(`${isStatic ? '' : 'export '}const ${name} = ${this.zero(tt)};`);
             init.push(...this.zeroStmts(name, tt, ''));   // $init runs once per segment: a fresh C process each time
             if (initExpr) this.emitInitTable(name, tt, initExpr, init);
@@ -349,9 +386,11 @@ export class TUEmitter {
             // external scalar: lives on $G (globals.js declares it with its zero value)
             if (initExpr) init.push(`${name} = ${this.rv(initExpr).c};`);
         } else if (this.prog.isBoxedGlobal(this, g.name)) {
+            (this.fileStatics ||= []).push({ name, let: false, decl0: g });
             body.push(`const ${name} = ${this.box(t, this.zero(t))};   // address taken`);
             init.push(`${name}[0] = ${initExpr ? this.rv(initExpr).c : this.zero(t)};`);
         } else {
+            (this.fileStatics ||= []).push({ name, let: true, decl0: g });
             body.push(`let ${name} = ${this.zero(t)};`);
             init.push(`${name} = ${initExpr ? this.rv(initExpr).c : this.zero(t)};`);
         }
@@ -902,16 +941,16 @@ export class TUEmitter {
             const tt = t.k === 'arr' && t.n === null && d.init ? this.T(kids(d)[0]) : t;
             init.push(...this.zeroStmts(nm, tt, ''));
             if (d.init) this.emitInitTable(nm, tt, kids(d)[0], init);
-            this.staticLocals.push({ decl: `const ${nm} = ${this.zero(tt)};   // static in ${this.fn.name}()`, init });
+            this.staticLocals.push({ name: nm, decl0: d, decl: `const ${nm} = ${this.zero(tt)};   // static in ${this.fn.name}()`, init });
         } else {
             const addr = this.addressTaken(saveFn.decl).has(d.id);
             if (addr) {
                 info.boxed = true;
                 init.push(`${nm}[0] = ${d.init ? this.rv(kids(d)[0]).c : this.zero(t)};`);
-                this.staticLocals.push({ decl: `const ${nm} = ${this.box(t, this.zero(t))};   // static in ${this.fn.name}()`, init });
+                this.staticLocals.push({ name: nm, decl0: d, decl: `const ${nm} = ${this.box(t, this.zero(t))};   // static in ${this.fn.name}()`, init });
             } else {
                 init.push(`${nm} = ${d.init ? this.rv(kids(d)[0]).c : this.zero(t)};`);
-                this.staticLocals.push({ decl: `let ${nm} = ${this.zero(t)};   // static in ${this.fn.name}()`, init });
+                this.staticLocals.push({ name: nm, let: true, decl0: d, decl: `let ${nm} = ${this.zero(t)};   // static in ${this.fn.name}()`, init });
             }
         }
     }

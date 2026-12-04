@@ -31,23 +31,38 @@ test('each patch says why before its first diff', () => {
 
 test('no patch moves a line above an anonymous struct (its generated name carries the line)', () => {
     for (const p of series()) {
-        // the hunks of each file, in order: an added or removed line before the file's last
-        // anonymous struct (struct/union/enum with no tag, or a typedef of one) renames it
+        // walk each file's hunks keeping the shift (lines added less lines removed so far):
+        // an anonymous struct (struct/union/enum with no tag, or a typedef of one) must stay
+        // on its line, so the shift must be 0 wherever one stands, and none may be removed.
+        // A line-neutral edit above one (as many lines in as out) moves nothing.
         for (const part of readFileSync(p, 'latin1').split(/^--- /m).slice(1)) {
             const file = (part.match(/^\+\+\+ b\/(\S+)/m) || [])[1];
             if (!file || !existsSync(path.join(TREE, file))) continue;
             const src = readFileSync(path.join(TREE, file), 'latin1').split('\n');
-            let lastAnon = 0;
-            src.forEach((l, i) => { if (/\b(struct|union|enum)\s*\{/.test(l)) lastAnon = i + 1; });
-            let firstChange = Infinity;
+            const anon = [];
+            src.forEach((l, i) => { if (/\b(struct|union|enum)\s*\{/.test(l)) anon.push(i + 1); });
+            const where = `${path.basename(p)} ${file}`;
+            let shift = 0, next = 1;   // next: the first original line not yet passed
+            const between = (from, to) => {   // original lines [from, to) outside the hunks
+                for (const a of anon) assert.ok(a < from || a >= to || shift === 0, `${where}: the anonymous struct at line ${a} moves by ${shift}`);
+            };
             for (const h of part.matchAll(/^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@[^\n]*\n((?:[ +\-\\][^\n]*\n?)*)/gm)) {
                 let line = Number(h[1]);
+                between(next, line);
                 for (const l of h[2].split('\n')) {
-                    if (l.startsWith('+') || l.startsWith('-')) { firstChange = Math.min(firstChange, line); }
-                    if (!l.startsWith('+')) line++;
+                    if (l.startsWith('+')) { shift++; continue; }
+                    if (l.startsWith('-')) {
+                        assert.ok(!anon.includes(line), `${where}: removes the anonymous struct at line ${line}`);
+                        shift--; line++; continue;
+                    }
+                    if (l.startsWith(' ')) {
+                        assert.ok(!anon.includes(line) || shift === 0, `${where}: the anonymous struct at line ${line} moves by ${shift}`);
+                        line++;
+                    }
                 }
+                next = line;
             }
-            assert.ok(firstChange > lastAnon, `${path.basename(p)} ${file}: first change at line ${firstChange}, last anonymous struct at ${lastAnon}`);
+            between(next, Infinity);
         }
     }
 });

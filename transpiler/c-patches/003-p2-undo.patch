@@ -1,0 +1,164 @@
+Phase 2: undo and redo (phase2/UNDO.md): #undo N and #redo N, the cancelled #
+line, and the undo conduct.
+
+The host (js/phase2/history.js) keeps the history and its states.
+
+tty_get_ext_cmd's lookup becomes p2_extcmds_match (cmd.c), which also takes
+"undo N" and "redo N" (one space, digits worth at least 1, only while the
+undo option is on) and tells the host what the line was; an empty or
+escaped line reports p2_extcmd_cancel instead.  With the extmenu option,
+p2_extcmd_menu tells the same from the menu's choice (a cancelled menu is no
+move).  The getline.c edits keep the file's lines.  #undo and #redo call
+the host (p2_undo_cmd).  #conduct and the end-of-game disclosure list
+"You have used undo N times" (past tense at the end) from
+u.uconduct.reserved1, after the Sokoban line and before the achievements.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -18,4 +18,19 @@
+ extern const char *p2_mods_add(const char *);
+ extern const char *p2_mods_value(void);
+ 
++/* Undo and redo (phase2/UNDO.md, js/phase2/history.js).  The
++   extended-command lookup (p2_extcmds_match) takes #undo N and #redo N and
++   tells the host what the line was: p2_extcmd(N) for #undo or #redo with
++   count N, p2_extcmd(-1) for #? or # (the prompt again, after the list for
++   #?), p2_extcmd(0) for any other line (a move: its command runs next), and
++   p2_extcmd_cancel() for an empty or escaped line (no move; it returns the
++   lookup's -1).  With the extmenu option, p2_extcmd_menu tells the same
++   from the command chosen in the menu, or from a cancelled menu.  #undo and
++   #redo call p2_undo_cmd(-1 or +1). */
++extern int p2_extcmds_match(char *, int, int **);
++extern int p2_extcmd_menu(int);
++extern void p2_extcmd(long);
++extern int p2_extcmd_cancel(void);
++extern int p2_undo_cmd(int);
++
+ #endif /* P2_H */
+--- a/src/cmd.c
++++ b/src/cmd.c
+@@ -1101,19 +1101,19 @@
+     return NULL;
+ }
+ 
+-/* #undo and #redo: listed so that the extended-command table matches a
+-   port that implements undo; this build keeps no history, so here they do
+-   nothing.  Not autocompleted, so #u is still #untrap and #r #ride. */
++/* #undo and #redo (phase2/UNDO.md): the host takes moves back or replays
++   them once the command has ended (p2_undo_cmd, include/p2.h).  Not
++   autocompleted, so #u is still #untrap and #r #ride. */
+ staticfn int
+ doundo(void)
+ {
+-    return ECMD_OK;
++    return p2_undo_cmd(-1);
+ }
+ 
+ staticfn int
+ doredo(void)
+ {
+-    return ECMD_OK;
++    return p2_undo_cmd(1);
+ }
+ 
+ /* #terrain command -- show known map, inspired by crawl's '|' command */
+@@ -5778,6 +5778,62 @@
+ dummyfunction(void)
+ {
+     return ECMD_CANCEL;
++}
++
++/* what extended command idx tells the undo history: 1 for #undo and #redo
++   (a count of one), -1 for #? and # (each only prompts again: a nested
++   extmenu menu cancelled also comes back as #), 0 for any other (a move) */
++staticfn long
++p2_extcmd_kind(int idx)
++{
++    int (*f)(void) = extcmdlist[idx].ef_funct;
++
++    return (f == doundo || f == doredo) ? 1L
++           : (f == doextlist || f == doextcmd) ? -1L : 0L;
++}
++
++/* Phase 2: the extended-command lookup of tty_get_ext_cmd() (getline.c),
++   which also takes the count of #undo N and #redo N (phase2/UNDO.md): one
++   space, then decimal digits worth at least 1, recognized only while the
++   undo option is on.  The line's spaces are already collapsed
++   (mungspaces).  Any other line is looked up as typed, so #undo 0 is an
++   unknown command.  The host learns what the line was (p2_extcmd). */
++int
++p2_extcmds_match(char *buf, int ecmflags, int **matchlist)
++{
++    char name[5];
++    size_t len = strlen(buf);
++    const char *p;
++    long n = 0L;
++    int res;
++
++    if (iflags.undo && len > 5 && buf[4] == ' '
++        && strspn(buf + 5, "0123456789") == len - 5
++        && (!strncmpi(buf, "undo", 4) || !strncmpi(buf, "redo", 4))) {
++        for (p = buf + 5; *p; ++p)
++            n = min(n * 10L + (*p - '0'), 1000000L);
++    }
++    if (n >= 1L) {
++        Sprintf(name, "%.4s", buf);
++        res = extcmds_match(name, ecmflags, matchlist);
++    } else {
++        res = extcmds_match(buf, ecmflags, matchlist);
++        if (res == 1)
++            n = p2_extcmd_kind((*matchlist)[0]);
++    }
++    p2_extcmd(n);
++    return res;
+ }
+ 
++/* the extmenu form of the lookup (tty_get_ext_cmd): the command chosen in
++   the menu, or -1 for a cancelled menu (no move) */
++int
++p2_extcmd_menu(int idx)
++{
++    if (idx < 0)
++        return p2_extcmd_cancel();
++    p2_extcmd(p2_extcmd_kind(idx));
++    return idx;
++}
++
+ /*cmd.c*/
+--- a/src/insight.c
++++ b/src/insight.c
+@@ -2226,6 +2226,12 @@
+             Strcat(buf, N_times(u.uconduct.sokocheat, bufN));
+         }
+         enl_msg(You_, presentverb, pastverb, buf, "");
++    }
++
++    /* Phase 2: the undo conduct, kept in reserved1 (phase2/UNDO.md) */
++    if (u.uconduct.reserved1) {
++        Sprintf(buf, " undo %s", N_times(u.uconduct.reserved1, bufN));
++        enl_msg(You_, "have used", "used", buf, "");
+     }
+ 
+     show_achievements(final);
+--- a/win/tty/getline.c
++++ b/win/tty/getline.c
+@@ -298,7 +298,7 @@
+     char extcmd_char[2];
+ 
+     if (iflags.extmenu)
+-        return extcmd_via_menu();
++        return p2_extcmd_menu(extcmd_via_menu());
+ 
+     suppress_history = TRUE;
+     /* maybe a runtime option?
+@@ -313,8 +313,8 @@
+                       !gi.in_doagain ? ext_cmd_getlin_hook : no_hook);
+     (void) mungspaces(buf);
+ 
+-    nmatches = (buf[0] == '\0' || buf[0] == '\033') ? -1
+-              : extcmds_match(buf, ECM_IGNOREAC | ECM_EXACTMATCH, &ecmatches);
++    nmatches = (buf[0] == '\0' || buf[0] == '\033') ? p2_extcmd_cancel()
++              : p2_extcmds_match(buf, ECM_IGNOREAC | ECM_EXACTMATCH, &ecmatches);
+     if (nmatches != 1) {
+         if (nmatches != -1)
+             pline("%s%.60s: unknown extended command.",

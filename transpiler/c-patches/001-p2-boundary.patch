@@ -1,8 +1,9 @@
 Phase 2: tell the host when the game waits for the first key of a command.
 
-parse() marks the start of a command read; readchar_core() calls p2_boundary()
-just before it waits for the player, so a key taken from the do-again or
-readchar queue is never a boundary.  The host reports phase 'command' for that
+parse() marks the start of a top-level command read (not the rest of a command
+after a prefix such as F, which rhack() reads with parse() again);
+readchar_core() calls p2_boundary() just before it waits for the player, so a
+key taken from the do-again or readchar queue is never a boundary.  The host reports phase 'command' for that
 read and every other read as a 'prompt' (phase2/README.md, observation).
 include/p2.h declares every host function the series calls; extern.h
 includes it.
@@ -38,26 +39,36 @@ includes it.
 +#endif /* P2_H */
 --- a/src/cmd.c
 +++ b/src/cmd.c
-@@ -5154,6 +5154,10 @@
- 
-     return key;
+@@ -3660,6 +3660,12 @@
+     }
  }
-+
-+/* Phase 2: set by parse(); the first read after it that waits for the
-+   player (not the do-again or readchar queue) is a command boundary */
-+static boolean p2_cmd_start = FALSE;
  
- /* main command input routine when not repeating and not executing canned
-    commands; input comes via get_count() which collects repeat count if one
-@@ -5172,6 +5176,7 @@
++/* Phase 2: set by parse() at the start of a top-level command, whose first
++   read that waits for the player (not the do-again or readchar queue) is a
++   command boundary; after a prefix (F, m, g, G...) rhack() calls parse()
++   again for the rest of the same command, which is no boundary */
++static boolean p2_cmd_start = FALSE, p2_prefix = FALSE;
++
+ void
+ rhack(int key)
+ {
+@@ -3687,6 +3693,7 @@
+            to the !*cmd handling which clears out the command-queue */
+         key = (cq.typ == CMDQ_KEY) ? cq.key : 0;
+     } else if (firsttime) {
++        p2_prefix = (prefix_seen != 0);
+         key = parse();
+         /* parse() pushed a cmd but didn't return any key */
+         if (!key && cmdq_peek(CQ_CANNED))
+@@ -5172,6 +5179,7 @@
      /* affects readchar() behavior for ESC iff 'altmeta' option is On;
         is always reset to otherInp by readchar() */
      program_state.input_state = commandInp;
-+    p2_cmd_start = TRUE;
++    p2_cmd_start = !p2_prefix;
  
      if (!gc.Cmd.num_pad || (foo = readchar()) == gc.Cmd.spkeys[NHKF_COUNT]) {
          /* if 'num_pad' is On then readchar() has just reset input_state;
-@@ -5279,7 +5284,9 @@
+@@ -5279,7 +5287,9 @@
  readchar_core(coordxy *x, coordxy *y, int *mod)
  {
      int sym;
@@ -67,7 +78,7 @@ includes it.
      if (iflags.debug_fuzzer) {
          sym = randomkey();
          goto readchar_done;
-@@ -5288,8 +5295,11 @@
+@@ -5288,8 +5298,11 @@
          sym = *readchar_queue++;
      else if (gi.in_doagain)
          sym = pgetchar();
