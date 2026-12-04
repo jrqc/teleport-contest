@@ -107,7 +107,7 @@ export const what_is_a_location = new Int8Array(30);
 const suptext1 = $c.nulls(9);
 const suptext2 = $c.nulls(7);
 /* data for dohelp() */
-const help_menu_items = $c.recArray($T.anon_pager_2845, 17);
+const help_menu_items = $c.recArray($T.anon_pager_2841, 17);
 /* Returns "true" for characters that could represent a monster's stomach. */
 /**
  * @param {number} c int
@@ -788,9 +788,9 @@ async function lookat(x, y, buf, monbuf) {   // pager.c:657
         }
     } else if (glyph_is_cmap(glyph)) {
         const symidx = $c.i16(glyph_to_cmap(glyph));
-        const described = $c.p2_described_text(x, y);   /* Phase 2 */
-        if (described.get(0)) {   /* a module's map_description, extensions/API.md */
-            $c.strcpy(buf, described);
+        const described = $c.p2_described_text(x, y);
+        if (described.get(0)) {
+            $c.strcpy(buf, described);   /* Phase 2: a module's map_description */
         } else {
             switch (symidx) {
                 case S.altar:
@@ -856,7 +856,7 @@ async function lookat(x, y, buf, monbuf) {   // pager.c:657
  * @param {$T.obj | null} otmp struct obj *
  * @returns {Promise<number>} boolean
  */
-export async function ia_checkfile(otmp) {   // pager.c:811
+export async function ia_checkfile(otmp) {   // pager.c:807
     let itemnam = new Int8Array(256);
     /* singular() of xname() of otmp is what "/i" looks up */
     $c.strcpy(new $c.Ptr(itemnam, 0), await singular(otmp, xname));
@@ -882,7 +882,7 @@ export async function ia_checkfile(otmp) {   // pager.c:811
  * @param {$c.Ptr | null} supplemental_name char *
  * @returns {Promise<number>} boolean
  */
-async function checkfile(inp, pm, chkflags, supplemental_name) {   // pager.c:834
+async function checkfile(inp, pm, chkflags, supplemental_name) {   // pager.c:830
     let fp = null, buf = new Int8Array(256), newstr = new Int8Array(256), givenname = new Int8Array(256), ep = null, dbase_str = null, user_typed_name = 0, without_asking = 0, ia_checking = 0, txt_offset = [0], datawin = 0, res = 0, pass1offset = 0, chk_skip = 0, pass = 0, yes_to_moreinfo = 0, found_in_file = 0, pass1found_in_file = 0, skipping_entry = 0, sp = null, ap = null, alt = null, entry_offset = [0], fseekoffset = 0, entry_count = Int32Array.of(0), i = 0, entrytext = null, question = new Int8Array(128), tabbuf = new Int8Array(264), tp = null;
     /* string to look up */
     /* monster type to look up (overrides 'inp') */
@@ -1206,7 +1206,7 @@ async function checkfile(inp, pm, chkflags, supplemental_name) {   // pager.c:83
  * @param {$c.Ptr | null} out_str char *
  * @returns {Promise<number>} int
  */
-async function add_cmap_descr(found, idx, glyph, article, cc$in, x_str, prefix, hit_trap, firstmatch, out_str) {   // pager.c:1137
+async function add_cmap_descr(found, idx, glyph, article, cc$in, x_str, prefix, hit_trap, firstmatch, out_str) {   // pager.c:1133
     const cc = cc$in;   // passed by value: the caller copies
     let p = null;
     /* number of matching descriptions so far */
@@ -1323,7 +1323,7 @@ async function add_cmap_descr(found, idx, glyph, article, cc$in, x_str, prefix, 
  * @param {*} for_supplement struct permonst **
  * @returns {Promise<number>} int
  */
-export async function do_screen_description(cc$in, looked, sym, out_str, firstmatch, for_supplement) {   // pager.c:1251
+export async function do_screen_description(cc$in, looked, sym, out_str, firstmatch, for_supplement) {   // pager.c:1247
     const cc = cc$in;   // passed by value: the caller copies
     let prefix = new Int8Array(256), i = 0, j = 0, alt_i = 0, glyph = 0, skipped_venom = 0, found = 0, hit_trap = Int8Array.of(0), need_to_look = 0, submerged = 0, hallucinate = 0, x_str = null, tmpsym = 0, glyphinfo = new $T.glyphinfo(), oc_ptr = null, bouldersym = 0, usealt = 0, unseen_explain = null, article = 0, pm = null, monbuf = new Int8Array(256), temp_buf = new Int8Array(256), room = 0;
     glyph = NO_GLYPH;
@@ -1661,7 +1661,7 @@ export async function do_screen_description(cc$in, looked, sym, out_str, firstma
                 firstmatch.set(0, new $c.Ptr(do_screen_description$look_buf, 0));
             }
             if (firstmatch.get(0).get(0)) {
-                nh_snprintf($C`do_screen_description`, 1615, new $c.Ptr(temp_buf, 0), 256, $C` (%s`, firstmatch.get(0));
+                nh_snprintf($C`do_screen_description`, 1611, new $c.Ptr(temp_buf, 0), 256, $C` (%s`, firstmatch.get(0));
                 add_quoted_engraving(cc.x, cc.y, new $c.Ptr(temp_buf, 0), FALSE);
                 {
                     /* a long engraving can fill temp_buf; leave room for
@@ -1676,7 +1676,7 @@ export async function do_screen_description(cc$in, looked, sym, out_str, firstma
                 found = 1;   /* we have something to look up */
             }
             if (monbuf[0]) {
-                nh_snprintf($C`do_screen_description`, 1631, new $c.Ptr(temp_buf, 0), 256, $C` [seen: %s]`, new $c.Ptr(monbuf, 0));
+                nh_snprintf($C`do_screen_description`, 1627, new $c.Ptr(temp_buf, 0), 256, $C` [seen: %s]`, new $c.Ptr(monbuf, 0));
                 $c.strncat(out_str, new $c.Ptr(temp_buf, 0), $c.subu64($c.subu64(BUFSZ, $c.strlen(out_str)), 1));
             }
         }
@@ -1691,7 +1691,7 @@ export async function do_screen_description(cc$in, looked, sym, out_str, firstma
  * @param {number} force boolean
  * @returns {number} boolean
  */
-function add_quoted_engraving(x, y, buf, force) {   // pager.c:1643
+function add_quoted_engraving(x, y, buf, force) {   // pager.c:1639
     let temp_buf = new Int8Array(256);
     /* True: '/e' or '/E', False: '//' or ';' */
     const ep = engr_at(x, y);
@@ -1714,9 +1714,9 @@ function add_quoted_engraving(x, y, buf, force) {   // pager.c:1643
         return FALSE;
     }
     if (ep.eread) {
-        nh_snprintf($C`add_quoted_engraving`, 1672, new $c.Ptr(temp_buf, 0), 256, $C` with %s: "%s"`, headstone ? $C`headstone reading` : $C`remembered text`, ep.engr_txt[remembered_text]);
+        nh_snprintf($C`add_quoted_engraving`, 1668, new $c.Ptr(temp_buf, 0), 256, $C` with %s: "%s"`, headstone ? $C`headstone reading` : $C`remembered text`, ep.engr_txt[remembered_text]);
     } else {
-        nh_snprintf($C`add_quoted_engraving`, 1675, new $c.Ptr(temp_buf, 0), 256, $C` %s you haven't read`, headstone ? $C`whose headstone` : $C`that`);
+        nh_snprintf($C`add_quoted_engraving`, 1671, new $c.Ptr(temp_buf, 0), 256, $C` %s you haven't read`, headstone ? $C`whose headstone` : $C`that`);
     }
     $c.strncat(buf, new $c.Ptr(temp_buf, 0), $c.subu64($c.subu64(BUFSZ, $c.strlen(buf)), 1));
     return TRUE;
@@ -1726,7 +1726,7 @@ function add_quoted_engraving(x, y, buf, force) {   // pager.c:1643
  * @param {$T.nhcoord | null} click_cc coord *
  * @returns {Promise<number>} int
  */
-export async function do_look(mode, click_cc) {   // pager.c:1685
+export async function do_look(mode, click_cc) {   // pager.c:1681
     let quick = 0, clicklook = 0, out_str = new Int8Array(256), cq = new $T._cmd_queue(), cmdq = null, firstmatch = [null], pm = null, supplemental_pm = [null], i = 0, ans = 0, sym = 0, found = 0, cc = new $T.nhcoord(), save_verbose = 0, from_screen = 0, clr = 0, pick_list = [null], win = 0, any = new $T.any(), invlet = 0, invobj = null, dmpbuf = new Int8Array(256), temp_buf = new Int8Array(256), supplemental_name = new Int8Array(256), $goto = null;
     D1: for (;;) {
         switch ($goto) {
@@ -2027,7 +2027,7 @@ export async function do_look(mode, click_cc) {   // pager.c:1685
  * @param {*} hi_y coordxy *
  * @param {number} nearby boolean
  */
-function look_region_nearby(lo_x, lo_y, hi_x, hi_y, nearby) {   // pager.c:1978
+function look_region_nearby(lo_x, lo_y, hi_x, hi_y, nearby) {   // pager.c:1974
     lo_y.set(0, $c.i16(nearby ? u.uy - BOLT_LIM > 0 ? u.uy - BOLT_LIM : 0 : 0));
     lo_x.set(0, $c.i16(nearby ? u.ux - BOLT_LIM > 1 ? u.ux - BOLT_LIM : 1 : 1));
     hi_y.set(0, $c.i16(nearby ? u.uy + BOLT_LIM < ROWNO - 1 ? u.uy + BOLT_LIM : ROWNO - 1 : ROWNO - 1));
@@ -2039,7 +2039,7 @@ function look_region_nearby(lo_x, lo_y, hi_x, hi_y, nearby) {   // pager.c:1978
  * @param {number} do_mons boolean
  * @returns {Promise<void>}
  */
-async function look_all(nearby, do_mons) {   // pager.c:1991
+async function look_all(nearby, do_mons) {   // pager.c:1987
     let x = 0, y = 0, lo_x = Int16Array.of(0), lo_y = Int16Array.of(0), hi_x = Int16Array.of(0), hi_y = Int16Array.of(0), lookbuf = new Int8Array(256), outbuf = new Int8Array(256), mtmp = null, coordbuf = new Int8Array(20), which = new Int8Array(12);
     /* True => within BOLTLIM, False => entire map */
     /* True => monsters, False => objects */
@@ -2127,7 +2127,7 @@ async function look_all(nearby, do_mons) {   // pager.c:1991
  * @param {number} nearby boolean
  * @returns {Promise<void>}
  */
-async function look_traps(nearby) {   // pager.c:2090
+async function look_traps(nearby) {   // pager.c:2086
     let t = null, x = 0, y = 0, lo_x = Int16Array.of(0), lo_y = Int16Array.of(0), hi_x = Int16Array.of(0), hi_y = Int16Array.of(0), lookbuf = new Int8Array(256), outbuf = new Int8Array(256), coordbuf = new Int8Array(20);
     let count = 0;
     const win = await create_nhwindow()(NHW.TEXT);
@@ -2184,7 +2184,7 @@ async function look_traps(nearby) {   // pager.c:2090
  * @param {number} nearby boolean
  * @returns {Promise<void>}
  */
-async function look_engrs(nearby) {   // pager.c:2156
+async function look_engrs(nearby) {   // pager.c:2152
     let lookbuf = new Int8Array(256), outbuf = new Int8Array(256), obscbuf = new Int8Array(128), x = 0, y = 0, lo_x = Int16Array.of(0), lo_y = Int16Array.of(0), hi_x = Int16Array.of(0), hi_y = Int16Array.of(0), coordbuf = new Int8Array(20), $t1;
     let count = 0;
     const win = await create_nhwindow()(NHW.TEXT);
@@ -2266,7 +2266,7 @@ async function look_engrs(nearby) {   // pager.c:2156
  * @param {number} without_asking boolean
  * @returns {Promise<void>}
  */
-async function do_supplemental_info(name, pm, without_asking) {   // pager.c:2268
+async function do_supplemental_info(name, pm, without_asking) {   // pager.c:2264
     let textp = null, question = new Int8Array(128), fullname = new Int8Array(256), i = 0, buf = new Int8Array(256), txt = null, $t1;
     let datawin = WIN_ERR;
     const entrytext = name;
@@ -2325,21 +2325,21 @@ async function do_supplemental_info(name, pm, without_asking) {   // pager.c:226
 /**
  * @returns {Promise<number>} int
  */
-export async function dowhatis() {   // pager.c:2337
+export async function dowhatis() {   // pager.c:2333
     return await do_look(0, null);
 }
 /* the #glance command */
 /**
  * @returns {Promise<number>} int
  */
-export async function doquickwhatis() {   // pager.c:2344
+export async function doquickwhatis() {   // pager.c:2340
     return await do_look(1, null);
 }
 /* the #showtrap command */
 /**
  * @returns {Promise<number>} int
  */
-export async function doidtrap() {   // pager.c:2351
+export async function doidtrap() {   // pager.c:2347
     let trap = null, tt = 0;
     if (!await getdir($C`^`)) {
         return ECMD.CANCEL;
@@ -2421,7 +2421,7 @@ export async function doidtrap() {   // pager.c:2351
 /**
  * @returns {Promise<void>}
  */
-async function whatdoes_help() {   // pager.c:2436
+async function whatdoes_help() {   // pager.c:2432
     let p = null, buf = new Int8Array(256);
     const fp = $c.fopen($C`keyhelp`, $C`r`);
     if (!fp) {
@@ -2470,7 +2470,7 @@ async function whatdoes_help() {   // pager.c:2436
  * @param {$c.Ptr | null} cbuf char *
  * @returns {$c.Ptr | null} char *
  */
-export function dowhatdoes_core(q, cbuf) {   // pager.c:2592
+export function dowhatdoes_core(q, cbuf) {   // pager.c:2588
     let buf = new Int8Array(256), ec_desc = null, keybuf = new Int8Array(128);
     /* 0 */
     if (!$c.peq(ec_desc = key2extcmddesc($c.u8(q)), $c.asArr(null, Int8Array))) {
@@ -2488,7 +2488,7 @@ export function dowhatdoes_core(q, cbuf) {   // pager.c:2592
 /**
  * @returns {Promise<number>} int
  */
-export async function dowhatdoes() {   // pager.c:2674
+export async function dowhatdoes() {   // pager.c:2670
     let bufr = new Int8Array(256);
     if (!dowhatdoes$once) {
         await pline($C`Ask about '&' or '?' to get more info.%s`,
@@ -2538,7 +2538,7 @@ export async function dowhatdoes() {   // pager.c:2674
 /**
  * @returns {Promise<void>}
  */
-async function docontact() {   // pager.c:2733
+async function docontact() {   // pager.c:2729
     let buf = new Int8Array(256);
     const cwin = await create_nhwindow()(NHW.TEXT);
     if (sysopt.support) {
@@ -2566,79 +2566,79 @@ async function docontact() {   // pager.c:2733
 /**
  * @returns {Promise<void>}
  */
-async function dispfile_help() {   // pager.c:2763
+async function dispfile_help() {   // pager.c:2759
     await display_file()($C`help`, TRUE);
 }
 /**
  * @returns {Promise<void>}
  */
-async function dispfile_shelp() {   // pager.c:2769
+async function dispfile_shelp() {   // pager.c:2765
     await display_file()($C`hh`, TRUE);
 }
 /**
  * @returns {Promise<void>}
  */
-async function dispfile_optionfile() {   // pager.c:2775
+async function dispfile_optionfile() {   // pager.c:2771
     await display_file()($C`opthelp`, TRUE);
 }
 /**
  * @returns {Promise<void>}
  */
-async function dispfile_optmenu() {   // pager.c:2781
+async function dispfile_optmenu() {   // pager.c:2777
     await display_file()($C`optmenu`, TRUE);
 }
 /**
  * @returns {Promise<void>}
  */
-async function dispfile_license() {   // pager.c:2787
+async function dispfile_license() {   // pager.c:2783
     await display_file()($C`license`, TRUE);
 }
 /**
  * @returns {Promise<void>}
  */
-async function dispfile_debughelp() {   // pager.c:2793
+async function dispfile_debughelp() {   // pager.c:2789
     await display_file()($C`wizhelp`, TRUE);
 }
 /**
  * @returns {Promise<void>}
  */
-async function dispfile_usagehelp() {   // pager.c:2799
+async function dispfile_usagehelp() {   // pager.c:2795
     await display_file()($C`usagehlp`, TRUE);
 }
 /**
  * @returns {Promise<void>}
  */
-async function hmenu_doextversion() {   // pager.c:2805
+async function hmenu_doextversion() {   // pager.c:2801
     await doextversion();
 }
 /**
  * @returns {Promise<void>}
  */
-async function hmenu_dohistory() {   // pager.c:2811
+async function hmenu_dohistory() {   // pager.c:2807
     await dohistory();
 }
 /**
  * @returns {Promise<void>}
  */
-async function hmenu_dowhatis() {   // pager.c:2817
+async function hmenu_dowhatis() {   // pager.c:2813
     await dowhatis();
 }
 /**
  * @returns {Promise<void>}
  */
-async function hmenu_dowhatdoes() {   // pager.c:2823
+async function hmenu_dowhatdoes() {   // pager.c:2819
     await dowhatdoes();
 }
 /**
  * @returns {Promise<void>}
  */
-async function hmenu_doextlist() {   // pager.c:2829
+async function hmenu_doextlist() {   // pager.c:2825
     await doextlist();
 }
 /**
  * @returns {Promise<void>}
  */
-async function domenucontrols() {   // pager.c:2835
+async function domenucontrols() {   // pager.c:2831
     const cwin = await create_nhwindow()(NHW.TEXT);
     await show_menu_controls(cwin, FALSE);
     await display_nhwindow()(cwin, FALSE);
@@ -2648,7 +2648,7 @@ async function domenucontrols() {   // pager.c:2835
 /**
  * @returns {Promise<number>} int
  */
-export async function dohelp() {   // pager.c:2875
+export async function dohelp() {   // pager.c:2871
     let helpbuf = new Int8Array(128), tmpbuf = new Int8Array(128), i = 0, selected = [null], any = new $T.any();
     const tmpwin = await create_nhwindow()(NHW.MENU);
     const clr = NO_COLOR;
@@ -2690,7 +2690,7 @@ export async function dohelp() {   // pager.c:2875
  * @param {$c.Ptr | null} outbuf char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-async function setopt_cmd(outbuf) {   // pager.c:2923
+async function setopt_cmd(outbuf) {   // pager.c:2919
     let cmdbuf = new Int8Array(128);
     $c.strcpy(outbuf, $C`'`);
     /* #optionsfull */
@@ -2742,7 +2742,7 @@ async function setopt_cmd(outbuf) {   // pager.c:2923
 /**
  * @returns {Promise<number>} int
  */
-export async function dohistory() {   // pager.c:2976
+export async function dohistory() {   // pager.c:2972
     await display_file()($C`history`, TRUE);
     return ECMD.OK;
 }
@@ -2777,7 +2777,7 @@ export function $init() {
         null
     ]);
     for (let $i0 = 0; $i0 < 17; $i0++) {
-        help_menu_items[$i0].$copyFrom(new $T.anon_pager_2845());
+        help_menu_items[$i0].$copyFrom(new $T.anon_pager_2841());
     }
     $c.init(help_menu_items, [
         { f: hmenu_doextversion, text: $C`About NetHack (version information).` },

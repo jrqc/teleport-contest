@@ -2700,6 +2700,16 @@ async function mk_knox_portal(x, y) {   // mklev.c:2630
     } while (0);
     await place_branch(br, x, y);
 }
+/* Phase 2: door i of the level's door list, svd.doors, which only C reaches
+   (by pointer).  api.map.permuteRectangles moves the doors with their
+   squares (js/phase2/extensions/permute.js). */
+/**
+ * @param {number} i int
+ * @returns {$T.nhcoord | null} coord *
+ */
+export function p2_door(i) {   // mklev.c:2671
+    return $c.radd(svd.doors, i);
+}
 async function create_vault() {
     return await create_room(-1, -1, 2, 2, -1, -1, VAULT, TRUE);
 }

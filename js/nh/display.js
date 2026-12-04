@@ -2046,7 +2046,8 @@ async function described_look(x, y, glyph, glyphinfo) {   // display.c:1920
     const symbol = $c.p2_described_symbol(x, y);
     const character = $c.p2_described_char(x, y);
     const color = $c.p2_described_color(x, y);
-    if (glyph !== background
+    /* 2: a permuteRectangles frame */
+    if (glyph !== background && $c.p2_described(x, y) < 2
         && !(background === cmap_to_glyph(S.room)
         && glyph === cmap_to_glyph(S.darkroom))) {
         return;
