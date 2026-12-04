@@ -6,6 +6,11 @@
 // in `host` (js/phase2/game.js) and puts the defaults back when it ends.
 import { cstrFromText, cstrToJs, cstrToText, lit } from '../crt/mem.js';
 import { NUM_OBJECTS } from '../nh/objclass.h.js';
+import { POT_POLYMORPH, SPE_CANCELLATION, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE_FORCE_BOLT, SPE_HEALING, SPE_KNOCK,
+    SPE_LIGHT, SPE_POLYMORPH, SPE_SLEEP, SPE_SLOW_MONSTER, SPE_STONE_TO_FLESH, SPE_TELEPORT_AWAY, SPE_TURN_UNDEAD,
+    SPE_WIZARD_LOCK, WAN_CANCELLATION, WAN_LIGHT, WAN_LOCKING, WAN_MAKE_INVISIBLE, WAN_OPENING, WAN_POLYMORPH,
+    WAN_PROBING, WAN_SLEEP, WAN_SLOW_MONSTER, WAN_SPEED_MONSTER, WAN_STRIKING, WAN_TELEPORTATION,
+    WAN_UNDEAD_TURNING } from '../nh/objects.h.js';
 import { NUMMONS } from '../nh/permonst.h.js';
 import { branchName, dungeonName, levelName, rulesName } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './mods.js';
@@ -17,6 +22,7 @@ const RUN = 0;
 const noModuleHooks = {
     p2_cmd_before: () => RUN, p2_hero_step: () => RUN, p2_hero_bump() {}, p2_hero_kick: () => RUN,
     p2_hero_climb: () => RUN, p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: () => RUN,
+    p2_attack_monster: () => RUN, p2_monster_lifesave: () => RUN,
 };
 
 const defaults = {
@@ -147,4 +153,24 @@ export function p2_reflection_target(i) { return host.reflectionTarget(i); }
 const hook = (name) => async (...args) => host.hooks[name](...args);
 export const p2_cmd_before = hook('p2_cmd_before'), p2_hero_step = hook('p2_hero_step'),
     p2_hero_bump = hook('p2_hero_bump'), p2_hero_kick = hook('p2_hero_kick'), p2_hero_climb = hook('p2_hero_climb'),
-    p2_level_leave = hook('p2_level_leave'), p2_level_travel = hook('p2_level_travel'), p2_end_turn = hook('p2_end_turn');
+    p2_level_leave = hook('p2_level_leave'), p2_level_travel = hook('p2_level_travel'), p2_end_turn = hook('p2_end_turn'),
+    p2_attack_monster = hook('p2_attack_monster'), p2_monster_lifesave = hook('p2_monster_lifesave');
+
+// The kinds of attack in the payloads of attack_monster and hero_attack_monster (patch 015).
+/** The effects bhitm (zap.c) gives a monster, by the wand, spell or potion that has it. */
+const ZAP_KINDS = new Map([
+    [[WAN_STRIKING, SPE_FORCE_BOLT], 'striking'], [[WAN_SLOW_MONSTER, SPE_SLOW_MONSTER], 'slow'],
+    [[WAN_SPEED_MONSTER], 'speed'], [[WAN_UNDEAD_TURNING, SPE_TURN_UNDEAD], 'turn-undead'],
+    [[WAN_POLYMORPH, SPE_POLYMORPH, POT_POLYMORPH], 'polymorph'], [[WAN_CANCELLATION, SPE_CANCELLATION], 'cancellation'],
+    [[WAN_TELEPORTATION, SPE_TELEPORT_AWAY], 'teleportation'], [[WAN_MAKE_INVISIBLE], 'invisibility'],
+    [[WAN_LOCKING, SPE_WIZARD_LOCK], 'locking'], [[WAN_PROBING], 'probing'], [[WAN_OPENING, SPE_KNOCK], 'opening'],
+    [[SPE_HEALING, SPE_EXTRA_HEALING], 'healing'], [[WAN_LIGHT, SPE_LIGHT], 'light'], [[WAN_SLEEP, SPE_SLEEP], 'sleep'],
+    [[SPE_STONE_TO_FLESH], 'stone-to-flesh'], [[SPE_DRAIN_LIFE], 'drain-life'],
+].flatMap(([types, name]) => types.map((type) => [type, `magic:${name}`])));
+/** C (bhitm): the kind of the effect of object type `otyp` on a monster (C string). */
+export function p2_zap_kind(otyp) { return lit(ZAP_KINDS.get(otyp) ?? 'magic:nothing'); }
+
+/** The rays, by their damage type (zap.c: ZT_MAGIC_MISSILE ... ZT_ACID). */
+const RAY_KINDS = ['magic-missile', 'fire', 'cold', 'sleep', 'death', 'lightning', 'poison-gas', 'acid'];
+/** C (dobuzz): the kind of a ray of damage type `damageType` (C string). */
+export function p2_ray_kind(damageType) { return lit(`magic:${RAY_KINDS[damageType]}`); }

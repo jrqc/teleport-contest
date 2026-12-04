@@ -1,0 +1,214 @@
+Phase 2: the extension hooks, part 2: attacks on monsters, and life saving.
+
+phase2/extensions/API.md section 3, "Event Hooks".  p2_attack_monster asks
+attack_monster when the target is a module's monster, then (third argument
+TRUE) hero_attack_monster for any target; P2_VETO: the target evades.
+
+- uhitm.c: melee, in do_attack() before override_confirmation is reset (a
+  refused blow spends the turn); thrown and kicked objects at the top of
+  hmon() (a refused one does no damage, and thitmonst() goes on).
+- zap.c: bhitm() at its top (a refused beam goes on); a ray at buzzmonst:,
+  before zap_hit(), unless it was turned onto the steed (a refused ray
+  passes on through the square).  The hero's rays (type >= 0) also ask
+  hero_attack_monster.
+- attack_monster only: an applied polearm's hit and a potion the hero
+  throws (dothrow.c), a monster's missile in ohitmon() (it drops there or
+  flies on, as on a miss), a monster's wand in mbhitm(), each square of an
+  explosion (the floor is still affected), the charm monster spell in
+  maybe_tame(), cause fear in seffect_scare_monster(), chain lightning.
+- mon.c: monster_lifesave in lifesaved_monster(), when no amulet saves the
+  monster: P2_HANDLED restores it as the amulet would, with no genocide
+  check and no message.
+
+uhitm.c, dothrow.c, muse.c, read.c and spell.c keep their line numbers
+(uhitm.c's generated code carries many).
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -143,4 +143,16 @@
+    door i of the level's door list (mklev.c) */
+ extern coord *p2_door(int);
+ 
++/* The attack hooks: attack_monster, asked when the target is a module's
++   monster, and then, when the third argument is TRUE, hero_attack_monster,
++   for any target.  P2_VETO: the target evades the effect.  The kind is
++   "melee", "projectile" or "magic:<name>": p2_zap_kind names the effect of
++   a wand, spell or potion (bhitm), p2_ray_kind a ray's damage type. */
++extern int p2_attack_monster(struct monst *, const char *, boolean);
++extern const char *p2_zap_kind(int);
++extern const char *p2_ray_kind(int);
++/* monster_lifesave, for a dying monster no amulet saves: P2_HANDLED, a
++   module saves it. */
++extern int p2_monster_lifesave(struct monst *);
++
+ #endif /* P2_H */
+--- a/src/mon.c
++++ b/src/mon.c
+@@ -2893,6 +2893,13 @@
+                       mon_nam(mtmp));
+             mtmp->mhp = 0;
+         }
++    } else if (p2_monster_lifesave(mtmp) == P2_HANDLED) {
++        /* Phase 2: a module saves it, as the amulet would but with no
++           genocide check and no message */
++        mtmp->mcanmove = 1;
++        mtmp->mfrozen = 0;
++        set_mon_min_mhpmax(mtmp, 10);
++        mtmp->mhp = mtmp->mhpmax;
+     }
+ }
+ 
+--- a/src/uhitm.c	2026-12-04 23:58:43
++++ b/src/uhitm.c	2026-12-05 00:19:20
+@@ -509,7 +509,7 @@
+                 return FALSE;
+         }
+     }
+-
++    if (p2_attack_monster(mtmp, "melee", TRUE) == P2_VETO) return TRUE; /* Phase 2: the turn is spent */
+     /* possibly set in attack_checks;
+        examined in known_hitum, called via hitum or hmonas below */
+     go.override_confirmation = FALSE;
+@@ -822,7 +822,7 @@
+      int dieroll)
+ {
+     boolean result, anger_guards;
+-
++    if ((thrown == HMON_THROWN || thrown == HMON_KICKED) && p2_attack_monster(mon, "projectile", TRUE) == P2_VETO) return TRUE; /* Phase 2: no damage */
+     anger_guards = (mon->mpeaceful
+                     && (mon->ispriest || mon->isshk || is_watch(mon->data)));
+     result = hmon_hitmon(mon, obj, thrown, dieroll);
+--- a/src/zap.c
++++ b/src/zap.c
+@@ -180,7 +180,7 @@
+          /* is_cmap_door() tests S_symbol values, and            */     \
+          /* mon->mappearance for furniture contains one of those */     \
+          && is_cmap_door((monst)->mappearance)))
+-
++    if (p2_attack_monster(mtmp, p2_zap_kind(otyp), TRUE) == P2_VETO) return 0; /* Phase 2: the beam goes on */
+     if (engulfing_u(mtmp))
+         reveal_invis = FALSE;
+ 
+@@ -4913,9 +4913,9 @@
+             if (type >= 0)
+                 mon->mstrategy &= ~STRAT_WAITMASK;
+  buzzmonst:
+-            gn.notonhead = (mon->mx != gb.bhitpos.x
+-                            || mon->my != gb.bhitpos.y);
+-            if (!forcemiss && zap_hit(find_mac(mon), spell_type)) {
++            gn.notonhead = (mon->mx != gb.bhitpos.x || mon->my != gb.bhitpos.y);
++            if (mon != u.usteed && p2_attack_monster(mon, p2_ray_kind(damgtype), type >= 0) == P2_VETO) { /* Phase 2: evaded, the ray passes on */
++            } else if (!forcemiss && zap_hit(find_mac(mon), spell_type)) {
+                 if (mon_reflects(mon, (char *) 0)) {
+                     if (cansee(mon->mx, mon->my)) {
+                         hit(flash_str(fltyp, FALSE), mon, exclam(0));
+--- a/src/dothrow.c	2026-12-04 23:58:43
++++ b/src/dothrow.c	2026-12-05 00:19:20
+@@ -2253,14 +2253,14 @@
+                     /* remember weapon attribute; hmon() might destroy obj */
+                     chopper = is_axe(obj);
+ 
+-            /* attack hits mon */
+-            if (hmode == HMON_APPLIED) { /* ranged hit with wielded polearm */
++            boolean evaded = hmode == HMON_APPLIED && p2_attack_monster(mon, "projectile", FALSE) == P2_VETO; /* Phase 2: no hit */
++            if (hmode == HMON_APPLIED && !evaded) { /* ranged hit with wielded polearm */
+                 /* hmon()'s caller is expected to do this; however, hmon()
+                    delivers the "hit with wielded weapon for first time"
+                    gamelog message when applicable */
+                 u.uconduct.weaphit++;
+             }
+-            if (hmon(mon, obj, hmode, dieroll)) { /* mon still alive */
++            if (evaded || hmon(mon, obj, hmode, dieroll)) { /* mon still alive */
+                 if (mon->wormno)
+                     cutworm(mon, gb.bhitpos.x, gb.bhitpos.y, chopper);
+             }
+@@ -2318,7 +2318,7 @@
+         return 1; /* hmon used it up */
+ 
+     } else if (obj->oclass == POTION_CLASS
+-               && (guaranteed_hit || ACURR(A_DEX) > rnd(25))) {
++               && (guaranteed_hit || ACURR(A_DEX) > rnd(25)) && p2_attack_monster(mon, "projectile", FALSE) != P2_VETO) {
+         potionhit(mon, obj, POTHIT_HERO_THROW);
+         return 1;
+ 
+--- a/src/mthrowu.c	2026-12-04 23:58:43
++++ b/src/mthrowu.c	2026-12-05 00:19:20
+@@ -336,7 +336,13 @@
+     vis = cansee(gb.bhitpos.x, gb.bhitpos.y);
+     if (vis)
+         observe_object(otmp);
+-
++    /* Phase 2: a module's monster evades the missile, which drops there or
++       flies on, as on a miss */
++    if (p2_attack_monster(mtmp, "projectile", FALSE) == P2_VETO) {
++        if (!range)
++            (void) drop_throw(otmp, 0, mtmp->mx, mtmp->my);
++        return !range;
++    }
+     tmp = 5 + find_mac(mtmp) + omon_adj(mtmp, otmp, FALSE);
+     /* High level monsters will be more likely to hit */
+     /* This check applies only if this monster is the target
+--- a/src/muse.c
++++ b/src/muse.c
+@@ -1599,7 +1599,7 @@
+     int tmp;
+     boolean reveal_invis = FALSE, learnit = FALSE,
+             hits_you = (mtmp == &gy.youmonst);
+-
++    if (!hits_you && p2_attack_monster(mtmp, "magic:wand", FALSE) == P2_VETO) return 0; /* Phase 2 */
+     if (!hits_you && otmp->otyp != WAN_UNDEAD_TURNING) {
+         mtmp->msleeping = 0;
+         if (mtmp->m_ap_type)
+--- a/src/explode.c
++++ b/src/explode.c
+@@ -490,7 +490,9 @@
+                     /* for inside_engulfer, only <u.ux,u.uy> is affected */
+                     continue;
+                 }
+-
++                /* Phase 2: a module's monster here may evade the blast */
++                struct monst *evader = m_at(xx, yy) ? m_at(xx, yy) : u_at(xx, yy) ? u.usteed : 0;
++                boolean evaded = evader && p2_attack_monster(evader, "magic:blast", FALSE) == P2_VETO;
+                 /* Affect the floor unless the player caused the explosion
+                  * from inside their engulfer. */
+                 if (!(u.uswallow && !svc.context.mon_moving))
+@@ -501,7 +503,7 @@
+                 mtmp = m_at(xx, yy);
+                 if (!mtmp && u_at(xx, yy))
+                     mtmp = u.usteed;
+-                if (!mtmp)
++                if (!mtmp || (evaded && mtmp == evader))
+                     continue;
+                 if (do_hallu) {
+                     int tryct = 0;
+--- a/src/read.c
++++ b/src/read.c
+@@ -1046,7 +1046,7 @@
+ {
+     int was_tame = mtmp->mtame;
+     unsigned was_peaceful = mtmp->mpeaceful;
+-
++    if (sobj->otyp == SPE_CHARM_MONSTER && p2_attack_monster(mtmp, "magic:charm", FALSE) == P2_VETO) return 0; /* Phase 2 */
+     if (sobj->cursed) {
+         setmangry(mtmp, FALSE);
+         if (was_peaceful && !mtmp->mpeaceful)
+@@ -1464,7 +1464,7 @@
+     for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
+         if (DEADMONSTER(mtmp))
+             continue;
+-        if (cansee(mtmp->mx, mtmp->my)) {
++        if (cansee(mtmp->mx, mtmp->my) && !(otyp == SPE_CAUSE_FEAR && p2_attack_monster(mtmp, "magic:fear", FALSE) == P2_VETO)) {
+             if (confused || scursed) {
+                 mtmp->mflee = mtmp->mfrozen = mtmp->msleeping = 0;
+                 mtmp->mcanmove = 1;
+--- a/src/spell.c
++++ b/src/spell.c
+@@ -1044,7 +1044,7 @@
+             /* damage any monster that was hit */
+             struct monst *mon = m_at(zap.x, zap.y);
+ 
+-            if (mon) {
++            if (mon && p2_attack_monster(mon, "magic:lightning", FALSE) != P2_VETO) { /* Phase 2 */
+                 struct obj *unused = 0; /* AD_ELEC can't destroy armor */
+                 int dmg;
+ 

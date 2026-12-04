@@ -12,6 +12,8 @@ import { P2 } from '../../nh/p2.h.js';
 import { dispatch, hasListeners } from './events.js';
 import { heroLevelId } from './levels.js';
 import { endReflections } from './map.js';
+import { moduleMonsters } from './types.js';
+import { monsterView } from './views.js';
 
 /** A step's payload: from <x0, y0> to <x, y> on the hero's level. */
 const step = (x0, y0, x, y) => ({ from: { x: x0, y: y0 }, to: { x, y }, level: heroLevelId() });
@@ -76,4 +78,27 @@ export async function p2_end_turn(timeSpent) {
     if (!hasListeners('end_turn')) return P2.RUN;
     await dispatch('end_turn', { timeSpent: !!timeSpent });
     return P2.REDRAW;
+}
+
+/**
+ * C (the attack sites, c-patch 015): attack_monster when `monster` is of a module's type, then
+ * hero_attack_monster when `heroHook` is set, the attack being of `kind` ("melee",
+ * "projectile" or "magic:<name>"). P2.VETO: the monster evades the effect.
+ */
+export async function p2_attack_monster(monster, kind, heroHook) {
+    const moduleTarget = moduleMonsters.has(monster.data.pmidx) && hasListeners('attack_monster');
+    if (!moduleTarget && !(heroHook && hasListeners('hero_attack_monster'))) return P2.RUN;
+    const attack = { ...monsterView(monster), kind: cstrToJs(kind) };
+    if (moduleTarget && await dispatch('attack_monster', attack) === false) return P2.VETO;
+    if (heroHook && await dispatch('hero_attack_monster', attack) === false) return P2.VETO;
+    return P2.RUN;
+}
+
+/**
+ * C (lifesaved_monster): monster_lifesave, for a dying monster no amulet saves. P2.HANDLED:
+ * a listener saves it, and NetHack restores it as the amulet would.
+ */
+export async function p2_monster_lifesave(monster) {
+    if (!hasListeners('monster_lifesave')) return P2.RUN;
+    return await dispatch('monster_lifesave', monsterView(monster)) === true ? P2.HANDLED : P2.RUN;
 }
