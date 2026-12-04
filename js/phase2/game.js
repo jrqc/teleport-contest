@@ -19,6 +19,8 @@
 import { bootProcess, encodeScreen } from '../nhprocess.js';
 import { svm } from '../nh/decl.js';
 import { host, resetHost } from './bridge.js';
+import { buildLevel } from './extensions/levels.js';
+import { loadModules, resetExtensions } from './extensions/loading.js';
 import { History } from './history.js';
 import { resetMods } from './mods.js';
 import { decodeScreen } from './screen.js';
@@ -26,8 +28,8 @@ import { decodeScreen } from './screen.js';
 let live = null;
 
 export class Game {
-    /** Boot the engine for `config` (phase2/README.md "Launch config"); then await observe(). */
-    constructor(config, storage) {
+    /** Boot the engine for `config` (phase2/README.md "Launch config") with the listed modules; then await observe(). */
+    constructor(config, modules, storage) {
         if (live) live.close();
         live = this;
         this.rng = [];
@@ -44,7 +46,10 @@ export class Game {
         host.extcmd = (n) => history.extcmd(n);
         host.extcmdCancel = () => history.extcmdCancel();
         host.undoCmd = (dir) => history.undoCmd(dir);
-        resetMods();   // no modules installed yet (the extension host comes later)
+        host.modulesLoad = loadModules;
+        host.levelBuild = buildLevel;
+        resetMods(modules);
+        resetExtensions();
         this.run = bootProcess({
             seed: config.seed, datetime: config.datetime, tzOffset: config.tzOffset, nethackrc: config.nethackrc,
             configfile_path: config.configfile_path, unix_username: config.unix_username, storage,
@@ -122,7 +127,7 @@ export class Game {
 
     /** End the run: the engine stays suspended at its key wait and is dropped. */
     close() {
-        if (live === this) { live = null; resetHost(); }
+        if (live === this) { live = null; resetHost(); resetExtensions(); }
         this.ended = true;
         this.giveKey = null;
     }

@@ -2,9 +2,12 @@
 // phase2-adapter.mjs at the repository root.
 //
 // createSession boots a new game; a session steps it one key at a time (js/phase2/game.js),
-// with undo and redo (js/phase2/history.js). Not yet here: exportLivesnap and importLivesnap
-// (Livesnap) and extension modules. They refuse with an error rather than return a wrong state.
+// with undo and redo (js/phase2/history.js). The configured extension modules are listed
+// first (extensions/modules.js): a module that breaks a rule refuses the launch; the game
+// loads the enabled ones (extensions/loading.js). Not yet here: exportLivesnap and
+// importLivesnap (Livesnap). They refuse with an error rather than return a wrong state.
 import { InMemoryStorage } from '../storage.js';
+import { listModules } from './extensions/modules.js';
 import { Game } from './game.js';
 
 class Session {
@@ -15,9 +18,9 @@ class Session {
 }
 
 export async function createSession(config, context = {}) {
-    if (config.jsModules?.length) throw new Error('createSession: extension modules are not supported yet');
+    const modules = listModules(config.jsModules);
     // no storage given: a fresh one, never the host's global localStorage
-    const game = new Game(config, context.storage ?? new InMemoryStorage());
+    const game = new Game(config, modules, context.storage ?? new InMemoryStorage());
     return { session: new Session(game), observation: await game.observe() };
 }
 

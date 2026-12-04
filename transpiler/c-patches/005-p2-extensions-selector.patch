@@ -1,0 +1,130 @@
+Phase 2: the Game extensions selector.
+
+phase2/extensions/API.md, "Module identity and loading": before character
+generation is complete, '?' typed as the first key at "Who are you?" or at
+"Shall I pick ..." opens a page that lists every configured module
+(js/phase2/mods.js) by name, enabled ones selected, each with its
+description indented four spaces below it, under two header rows, with the
+prompt "Enable which game extensions?".  Enter enables the selected
+modules, Escape changes nothing; then the screen is put back exactly as it
+was when '?' was typed (the capture's shadow buffer and the cursor), and
+the prompt is asked again.  No turn passes, no random number is drawn, and
+at "Who are you?" it is not one of the ten tries.  With no module
+configured the selector does nothing, and '?' keeps its native meaning
+(genl_player_setup asks again; askname takes it as part of the name).
+
+The selector is tty code (wintty.c), since it saves and restores the
+screen; role.c calls it in place of its "TODO? handle response of '?'".
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -38,4 +38,19 @@
+    module the game enables and installs it (js/phase2/extensions/). */
+ extern void p2_modules_load(void);
+ 
++/* The Game extensions selector (phase2/extensions/API.md, "Module identity
++   and loading"), opened by '?' as the first key at "Who are you?" or
++   "Shall I pick ..." (win/tty/wintty.c p2_extensions_selector; FALSE when
++   no module is configured).  The host lists the configured modules and
++   whether each is enabled; after Enter it gets each selected one
++   (p2_extension_pick, by its index in the list), then
++   p2_extensions_accept. */
++extern boolean p2_extensions_selector(void);
++extern int p2_extensions_count(void);
++extern const char *p2_extension_name(int);
++extern const char *p2_extension_description(int);
++extern boolean p2_extension_enabled(int);
++extern void p2_extension_pick(int);
++extern void p2_extensions_accept(void);
++
+ #endif /* P2_H */
+--- a/src/role.c
++++ b/src/role.c
+@@ -2266,7 +2266,8 @@
+                 pick4u = 'y'; /* default */
+             else if (pick4u == '@' || pick4u == '*')
+                 pick4u = 'a'; /* similar to '-@' on command line */
+-            /* TODO? handle response of '?' */
++            if (pick4u == '?') /* Phase 2: the extensions selector */
++                (void) p2_extensions_selector();
+         } while (pick4u != 'y' && pick4u != 'n' && pick4u != 'a'); /* [yna] */
+ 
+ #else /* slightly simpler but more likely to end up being wrapped */
+--- a/win/tty/wintty.c
++++ b/win/tty/wintty.c
+@@ -694,6 +694,8 @@
+                 ct = 0;
+                 break;
+             } /* continue outer loop */
++            if (c == '?' && !ct && p2_extensions_selector())
++                continue; /* Phase 2: the extensions selector, not a try */
+ #if defined(WIN32CON)
+             if (c == '\003')
+                 bail("^C abort.\n");
+@@ -5403,6 +5405,66 @@
+ #ifdef AVTC_SOUND_PLAY /* TTY_SOUND_ESCCODES */
+ #undef AVTC_SOUND_PLAY
+ #endif
++
++/* Phase 2: the Game extensions selector (phase2/extensions/API.md, "Module
++   identity and loading"), for '?' typed as the first key at "Who are you?"
++   (tty_askname) or at "Shall I pick ..." (role.c genl_player_setup).  On a
++   page of its own it lists every configured module by name, enabled ones
++   selected, each with its description indented below it.  Enter enables
++   the selected modules (the host settles two that replace one branch);
++   Escape changes nothing.  Then the screen is put back as it was when the
++   key was typed: its cells (the capture's shadow) and the cursor.  No turn
++   passes and no random number is drawn.  FALSE, with nothing shown, when no
++   module is configured: the key then keeps its native meaning. */
++boolean
++p2_extensions_selector(void)
++{
++    static nomux_cell under[24][80]; /* the screen beneath the page */
++    winid win;
++    anything any;
++    menu_item *picked = (menu_item *) 0;
++    char line[BUFSZ];
++    int i, n, row, col, count = p2_extensions_count();
++    int curx = ttyDisplay->curx, cury = ttyDisplay->cury;
++
++    if (!count)
++        return FALSE;
++    for (row = 0; row < 24; row++)
++        for (col = 0; col < 80; col++)
++            under[row][col] = nomux_buf[row][col];
++    term_clear_screen();
++    win = create_nhwindow(NHW_MENU);
++    start_menu(win, MENU_BEHAVE_STANDARD);
++    add_menu_str(win, "Selected extensions are enabled for this game.");
++    add_menu_str(win, "");
++    for (i = 0; i < count; i++) {
++        any = cg.zeroany;
++        any.a_int = i + 1;
++        add_menu(win, &nul_glyphinfo, &any, i < 26 ? 'a' + i : 0, 0,
++                 ATR_NONE, NO_COLOR, p2_extension_name(i),
++                 p2_extension_enabled(i) ? MENU_ITEMFLAGS_SELECTED
++                                         : MENU_ITEMFLAGS_NONE);
++        if (*p2_extension_description(i)) {
++            Sprintf(line, "    %s", p2_extension_description(i));
++            add_menu_str(win, line);
++        }
++    }
++    end_menu(win, "Enable which game extensions?");
++    n = select_menu(win, PICK_ANY, &picked);
++    destroy_nhwindow(win);
++    if (n >= 0) {
++        for (i = 0; i < n; i++)
++            p2_extension_pick(picked[i].item.a_int - 1);
++        p2_extensions_accept();
++    }
++    if (picked)
++        free((genericptr_t) picked);
++    for (row = 0; row < 24; row++)
++        for (col = 0; col < 80; col++)
++            nomux_buf[row][col] = under[row][col];
++    tty_curs(BASE_WINDOW, curx + 1, cury);
++    return TRUE;
++}
+ 
+ #ifdef print_vt_code
+ #undef print_vt_code

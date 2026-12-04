@@ -1,0 +1,47 @@
+Phase 2: rn2's draw as p2_rn2(), which never stops for a key.
+
+phase2/extensions/API.md, "api.rn2(n) -> number": a module draws from the
+gameplay PRNG and reads the number at once (Quendor: api.rn2(4) + 1).
+rn2() first checks x and calls impossible() for x <= 0, which can wait at
+--More--, so the transpiled rn2 is asynchronous.  The draw and its log line
+move to p2_rn2(), which rn2() calls after its check; the host calls it
+directly, after refusing any x below 1 itself.  The draws are the same.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -78,4 +78,8 @@
+ struct lua_State;
+ extern int p2_level_build(struct lua_State *);
+ 
++/* rn2(x) for x > 0, which never stops for a key: api.rn2 of a module (the
++   host refuses any other x), whose answer the module reads at once */
++extern int p2_rn2(int);
++
+ #endif /* P2_H */
+--- a/src/rnd.c
++++ b/src/rnd.c
+@@ -198,14 +198,22 @@
+ int
+ rn2(int x)
+ {
+-    int result;
+ #if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
+     if (x <= 0) {
+         impossible("rn2(%d) attempted", x);
+         return 0;
+     }
+ #endif
+-    result = RND(x);
++    return p2_rn2(x);
++}
++
++/* Phase 2: rn2's draw, split from its check of x so a module's api.rn2 can
++   draw without the impossible() that may wait for a key */
++int
++p2_rn2(int x)
++{
++    int result = RND(x);
++
+     if (rng_logfile) {
+         char buf[32];
+         snprintf(buf, sizeof buf, "%d", x);

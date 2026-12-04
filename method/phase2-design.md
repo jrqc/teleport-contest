@@ -442,8 +442,8 @@ ties our play to the C.
 | Approval | Dec 3 | this document | owner |
 | **M0 Base adapter** | Dec 3–5 | `adapter.js`, `game.js`, observation from `nomux_buf` (cells, DEC → Unicode, colours, attrs, cursor), phases via `p2_boundary`, rng/turn/animation frames | `run-example.mjs` Base parts; 44/44 kit sessions through `step`; sandbox. **Ask to merge to `main`** so the judge scores Base |
 | M1 Undo | Dec 6–11 | history ring, `p2_*_hist`, restore, keys, commands, conduct, undo fuzzer, performance | §e criteria |
-| M2 Livesnap | Dec 12–19 | import first (12.5 points, independent of export), then export | kit saves imported and continued; round trips 100% |
-| M3 Extension | Dec 20–28 | loader, hooks C patch, api, des/selection, types, Sokoban, mods, selector, `#version` | example game 2; worked example |
+| M2 Extension | Dec 4–17 | loader, hooks C patch, api, des/selection, types, Sokoban, mods, selector, `#version` (order per D27; plan below) | the kit example's segment 3 (its Quendor game); worked example |
+| M3 Livesnap | Dec 18–28 | import first (12.5 points, independent of export), then export | kit saves imported and continued; round trips 100% |
 | M4 Freeze | Dec 29–30 | `REFLECTION.md`, final measurements, last revision before Dec 30 12:00 UTC (4+ judge cycles of margin) | owner |
 
 - **Order by points per effort:** Base (25, nearly free), Undo (25), Livesnap import (12.5), the
@@ -451,6 +451,58 @@ ties our play to the C.
 - **If time runs short,** Livesnap export exactness is cut first: its credit needs every one of
   ≈1,300 fields equal.
 - Each milestone ends with a report in numbers and a merge request to the owner.
+
+## g) M2 plan: the extension host (2026-12-04)
+
+Owner's rules for this code: hook results have names, js/phase2/ holds no runtime mechanics,
+and names are whole words.
+
+- **Where the code goes.**
+  - `js/phase2/extensions/`: what a reader asks about. The module listing and its rules, the
+    hooks with their named results, the operations, the types, the Sokoban replacement, the
+    selector and the `mods` choice.
+  - `js/crt/`: the mechanics. Importing a module tree from `data:` URLs, pushing JavaScript
+    values onto the transpiled Lua stack for `des.*`, and copying payloads.
+  - The C patches call `p2_*` functions as today (`js/phase2/bridge.js`).
+- **Named results.** A hook's answer to the C is a named constant, never a bare `true`,
+  `false` or number. For example `CommandAnswer.run` / `.veto` / `.handled` for
+  `cmd_before`, and `Admission.allow` / `.refuse` for the first-`false` hooks. The C patch
+  compares with the same names (`P2_RUN`, `P2_VETO`, ...).
+- **Increments**, each checked before the next:
+  1. **Listing.** `config.jsModules` and `module.json` validated by API.md's rules. A broken
+     module is refused before the game starts, naming the module and the rule. The `mods`
+     option then knows the installed modules.
+  2. **Loading.** After character creation and before the dungeon is set up, each enabled
+     module is imported in order. Then its content, definition and levels are registered,
+     `install(api)` runs and its notices are registered. `api.state` and `api.on` work from
+     here on.
+  3. **Sokoban replacement.** The Lua table rewritten before `init_dungeons()`. Check: the
+     startup RNG of the kit example's segment 3, its Quendor game (nine `rn2(1)` before Ludios's `rn2(4)=0`).
+  4. **The `?` selector, `#version`, the help notices and the branch names.** Check: the
+     screens of segment 3 up to its first command. *Built 2026-12-04* (c-patches 005 to 007):
+     segment 3 matches the reference for its first 22 screens and its RNG up to the level
+     build (key 22, `F`: colossal-cave). The branch and level names (`displayName`,
+     `rulesName`) are shown at every site API.md lists; the internal names stay.
+  5. **Level building.** `load_special()` calls the module's `build(api)`, and `des.*` /
+     `selection.*` run through the Lua VM's own `lspo_*`: the level's file is a one-line
+     stub calling `nh.p2_build(id)`, a C function added to the `nh` table, and the host
+     calls the `des` library in that same Lua state (a JavaScript function passed to
+     `lua_pushcclosure` is a Lua C function through the existing bridge). Check: the
+     example's level screens and RNG. Colossal-cave also needs module types
+     (`quendor:visitor_guide`, `quendor:stone_guardian`) and `map_description`, so those
+     come with it.
+  6. **The 19 hook events.** A C patch at each site API.md names.
+  7. **The operations**, in the order Quendor's levels need them. Then module types and
+     artifacts.
+- **Found on the way (Base).** The judge's recorder is built on Linux; ours on macOS named
+  another seed device in the options text (`#version`). D37: `tools/p2/recorder-linux-parity.sh`.
+- **Tests.**
+  - The kit example's segment 3, screen by screen and call by call.
+  - API.md's worked example (the Mirror Box lever).
+  - A Quendor fuzzer: random play with `mods:quendor`, checked for determinism and no
+    errors (no C reference exists).
+  - The undo fuzzer with Quendor games, since module state must roll back too.
+  - Base must stay 44/44, with `mods:none` as well.
 
 ## Open questions for the owner
 

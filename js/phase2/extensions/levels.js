@@ -1,0 +1,79 @@
+// js/phase2/extensions/levels.js: the levels a module builds (phase2/extensions/API.md, "The
+// first visit to a level", and section 4, "Level Construction").
+//
+// NetHack makes a module level as it makes a special level: makemaz() finds the level's id in
+// the rewritten dungeon (sokoban.js) and loads the file <id>.lua, which the host serves as the
+// one line nh.p2_build("<id>") (patch 008). That call runs the level's build(api) where a level
+// script would run. Its api.des.* and api.selection.* calls run NetHack's own des and selection
+// functions in the same Lua state with the arguments a script would give them, so sp_lev reads
+// the coordinates, origins and random numbers as it reads a script's.
+import { LuaValue, callLibrary, keepInRegistry, objectArgument, stringArgument } from '../../crt/lua.js';
+import { replaceDataFile } from '../../nhprocess.js';
+import { loaded } from './loaded.js';
+
+/** While a builder runs: the Lua state of its level, and the selections not yet made. */
+const building = { state: null, selections: [] };
+
+/** Serve each level of `definition` as the file NetHack loads for it. */
+export function serveLevelFiles(definition) {
+    for (const { id } of definition.levels) replaceDataFile(`${id}.lua`, `nh.p2_build("${id}")\n`);
+}
+
+/** C (nh.p2_build, a Lua C function): run the builder of the level whose id is the argument. */
+export async function buildLevel(state) {
+    const id = await stringArgument(state, 1);
+    for (const { exports, api } of loaded) {
+        const level = exports.definition?.levels.find((candidate) => candidate.id === id);
+        if (!level) continue;
+        building.state = state;
+        try {
+            await level.build(api);
+        } finally {
+            building.state = null;
+            building.selections.length = 0;
+        }
+    }
+    return 0;
+}
+
+/**
+ * Run des.<name>(...args) in the level being built. First the selections the builder has
+ * asked for are made, in order: a selection takes the map origin current when
+ * api.selection.area was called, and only des calls move the origin.
+ */
+async function des(name, args, read = null) {
+    if (!building.state) throw new Error(`api.des.${name} outside build(api) is not supported by this host yet`);
+    for (const make of building.selections.splice(0)) await make(building.state);
+    return callLibrary(building.state, 'des', name, args, { read });
+}
+
+/** The des functions a module calls as NetHack's own (API.md section 4). */
+const NATIVE = ['door', 'engraving', 'exclusion', 'feature', 'ladder', 'level_flags', 'level_init',
+    'levregion', 'map', 'non_diggable', 'non_passwall', 'region', 'stair', 'teleport_region',
+    'terrain', 'trap'];
+
+/** api.des for a module. */
+export function desApi() {
+    const api = Object.fromEntries(NATIVE.map((name) => [name, (...args) => des(name, args)]));
+    api.object = (spec) => des('object', [spec], objectArgument);
+    api.monster = (spec) => des('monster', [spec]);
+    return api;
+}
+
+/**
+ * A selection of the level being built, as an opaque value for des calls. It is made by the
+ * next des call (see des) and kept in the Lua state's registry, from which each use pushes it.
+ */
+function selection(library, name, args) {
+    let made = null;
+    building.selections.push(async (state) => {
+        await callLibrary(state, library, name, args, { keep: true });
+        made = await keepInRegistry(state);
+    });
+    return new LuaValue((state) => made.push(state));
+}
+
+/** api.selection for a module. */
+export function selectionApi() {
+    return { area: (x1, y1, x2, y2) => selection('selection', 'area', [x1, y1, x2, y2]) };
+}

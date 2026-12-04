@@ -1,0 +1,37 @@
+Phase 2: nh.p2_build, the entry of a level an extension module builds.
+
+phase2/extensions/API.md, "The first visit to a level": a module level is
+made as a special level is.  makemaz() finds it by its id in the rewritten
+dungeon (no variant roll), load_special() makes the level coder and
+nhl_init() runs nhlib.lua, and then the module's build(api) runs where the
+level's script would.  The host serves each module level's file <id>.lua as
+the one line nh.p2_build("<id>"); this entry of the nh table is that call.
+Its api.des.* calls run the des library in the same Lua state, so their
+arguments, origins and random draws are sp_lev's own.  The entry replaces a
+blank line, so no later line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -71,4 +71,11 @@
+ /* The name of the branch's boulder rules, or "" for NetHack's wording */
+ extern const char *p2_rules_name(void);
+ 
++/* nh.p2_build(id), a Lua C function: a level a module builds.  The level's
++   file <id>.lua is the one line nh.p2_build("<id>"), so the module's
++   build(api) runs where a level script runs, in that level's Lua state,
++   after nhlib.lua (phase2/extensions/API.md, "The first visit to a level"). */
++struct lua_State;
++extern int p2_level_build(struct lua_State *);
++
+ #endif /* P2_H */
+--- a/src/nhlua.c
++++ b/src/nhlua.c
+@@ -2019,7 +2019,7 @@
+     { "eckey", nhl_get_cmd_key },
+     { "callback", nhl_callback },
+     { "gamestate", nhl_gamestate },
+-
++    { "p2_build", p2_level_build }, /* Phase 2: a module's level */
+     { "makeplural", nhl_makeplural },
+     { "makesingular", nhl_makesingular },
+     { "s_suffix", nhl_s_suffix },

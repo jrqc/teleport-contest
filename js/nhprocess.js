@@ -128,6 +128,26 @@ function utf8Bytes(text) {
     return out;
 }
 
+/** A game data file's text as the build installs it, one character per byte. */
+export function dataFile(name) {
+    const entry = dataFiles.find(([file]) => file === name);
+    const bytes = typeof entry[1] === 'function' ? entry[1]() : entry[1];
+    let text = '';
+    for (const b of bytes) text += String.fromCharCode(b);
+    return text;
+}
+
+/** Whether the build installs a game data file of that name. */
+export const hasDataFile = (name) => dataFiles.some(([file]) => file === name);
+
+/**
+ * Replaces or adds a game data file (text of one character per byte) for the current game:
+ * the next bootProcess mounts the build's files again. (An extension module's dungeon.lua.)
+ */
+export function replaceDataFile(name, text) {
+    $c.mountData(HACKDIR, [[name, Uint8Array.from(text, (c) => c.charCodeAt(0))]]);
+}
+
 /** The recorder's TZ for tzOffset (record-session.mjs segmentTimezone). */
 function zoneName(tzOffset) {
     const h = tzOffset / 60;

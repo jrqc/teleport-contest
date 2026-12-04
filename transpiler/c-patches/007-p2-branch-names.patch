@@ -1,0 +1,245 @@
+Phase 2: the names a module gives the branch it replaces, and its levels.
+
+phase2/extensions/API.md, "level.displayName", "definition.displayName",
+"Branch name in game text" and "definition.rulesName": a module that
+replaces Sokoban names it (definition.displayName, "Quendor") and may name
+its levels (level.displayName, "house" for the level white-house).  The
+names are only shown: the dungeon keeps its internal name "Sokoban" and the
+levels their ids, so every lookup by name stays NetHack's.
+
+Every place the game prints a dungeon's name asks p2_dungeon_name(): the
+wizard dungeon listing and level-teleport menu, #overview, ^X, the death
+line, the high-score list, a stair's description, the annotation prompt
+(describe_level), the portal menu of an artifact.  The
+wizard's level names ask p2_level_name().  Text that spells "Sokoban" asks
+p2_branch_name(): the achievements in the disclosure and #chronicle, the
+passwall refusal and the gamelog's "completed 2nd ... level" (before a
+noun, a leading "The " dropped).  The conduct line names the rules by
+p2_rules_name() when the module gives one.  Each site is changed in place,
+so no line moves (a later Snprintf keeps its __LINE__).
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -59,4 +59,16 @@
+    window has no such line. */
+ extern const char *p2_extensions_line(void);
+ 
++/* The names a module gives the branch it replaces (Sokoban) and its levels,
++   shown wherever NetHack shows the native ones; the dungeon keeps its
++   internal name and the levels their ids.  Without a replacement each
++   returns the native name. */
++extern const char *p2_dungeon_name(const char *); /* a dungeon's name */
++extern const char *p2_level_name(const char *);   /* a special level's */
++/* Sokoban's name in a sentence of game text: a leading "The " lowered, or
++   dropped when the name stands before a noun ("the Foo walls") */
++extern const char *p2_branch_name(boolean before_noun);
++/* The name of the branch's boulder rules, or "" for NetHack's wording */
++extern const char *p2_rules_name(void);
++
+ #endif /* P2_H */
+--- a/src/artifact.c
++++ b/src/artifact.c
+@@ -1883,7 +1883,7 @@
+         any.a_int = i + 1;
+         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0,
+                  ATR_NONE, clr,
+-                 svd.dungeons[i].dname, MENU_ITEMFLAGS_NONE);
++                 p2_dungeon_name(svd.dungeons[i].dname), MENU_ITEMFLAGS_NONE);
+         num_ok_dungeons++;
+         last_ok_dungeon = i;
+     }
+--- a/src/botl.c
++++ b/src/botl.c
+@@ -467,7 +467,7 @@
+         ret = 0;
+     }
+     if (addbranch) {
+-        Sprintf(eos(buf), ", %s", svd.dungeons[u.uz.dnum].dname);
++        Sprintf(eos(buf), ", %s", p2_dungeon_name(svd.dungeons[u.uz.dnum].dname));
+         (void) strsubst(buf, "The ", "the ");
+     }
+     if (addspace)
+--- a/src/dungeon.c
++++ b/src/dungeon.c
+@@ -2310,7 +2310,7 @@
+             Sprintf(buf, "%c %s to %s: %d",
+                     bymenu ? chr_u_on_lvl(&br->end1) : ' ',
+                     br_string(br->type),
+-                    svd.dungeons[br->end2.dnum].dname, depth(&br->end1));
++                    p2_dungeon_name(svd.dungeons[br->end2.dnum].dname), depth(&br->end1));
+             if (bymenu)
+                 tport_menu(win, buf, lchoices_p, &br->end1,
+                            unreachable_level(&br->end1, FALSE));
+@@ -2347,11 +2347,11 @@
+         descr = unplaced ? "depth" : "level";
+         nlev = dptr->num_dunlevs;
+         if (nlev > 1)
+-            Snprintf(buf, sizeof buf, "%s: %s %d to %d", dptr->dname,
++            Snprintf(buf, sizeof buf, "%s: %s %d to %d", p2_dungeon_name(dptr->dname),
+                      makeplural(descr), dptr->depth_start,
+                      dptr->depth_start + nlev - 1);
+         else
+-            Snprintf(buf, sizeof buf, "%s: %s %d", dptr->dname,
++            Snprintf(buf, sizeof buf, "%s: %s %d", p2_dungeon_name(dptr->dname),
+                      descr, dptr->depth_start);
+ 
+         /* Most entrances are uninteresting. */
+@@ -2381,7 +2381,7 @@
+ 
+             Sprintf(buf, "%c %s: %d",
+                     chr_u_on_lvl(&slev->dlevel),
+-                    slev->proto, depth(&slev->dlevel));
++                    p2_level_name(slev->proto), depth(&slev->dlevel));
+             if (Is_stronghold(&slev->dlevel))
+                 Sprintf(eos(buf), " (tune %s)", svt.tune);
+             if (bymenu)
+@@ -2425,7 +2425,7 @@
+                 first = FALSE;
+             }
+             Sprintf(buf, "   %s to %s", br_string(br->type),
+-                    svd.dungeons[br->end2.dnum].dname);
++                    p2_dungeon_name(svd.dungeons[br->end2.dnum].dname));
+             putstr(win, 0, buf);
+         }
+     }
+@@ -3592,15 +3592,15 @@
+         if (svd.dungeons[dnum].dunlev_ureached == svd.dungeons[dnum].entry_lev
+             /* suppress the negative numbers in the endgame */
+             || In_endgame(&mptr->lev))
+-            Sprintf(buf, "%s:", svd.dungeons[dnum].dname);
++            Sprintf(buf, "%s:", p2_dungeon_name(svd.dungeons[dnum].dname));
+         else if (builds_up(&mptr->lev))
+             Sprintf(buf, "%s: levels %d up to %d",
+-                    svd.dungeons[dnum].dname,
++                    p2_dungeon_name(svd.dungeons[dnum].dname),
+                     depthstart + svd.dungeons[dnum].entry_lev - 1,
+                     depthstart + svd.dungeons[dnum].dunlev_ureached - 1);
+         else
+             Sprintf(buf, "%s: levels %d to %d",
+-                    svd.dungeons[dnum].dname, depthstart,
++                    p2_dungeon_name(svd.dungeons[dnum].dname), depthstart,
+                     depthstart + svd.dungeons[dnum].dunlev_ureached - 1);
+ 
+         add_menu_heading(win, buf);
+@@ -3619,7 +3619,7 @@
+         s_level *slev;
+ 
+         if ((slev = Is_special(&mptr->lev)) != 0)
+-            Sprintf(eos(buf), " [%s]", slev->proto);
++            Sprintf(eos(buf), " [%s]", p2_level_name(slev->proto));
+     }
+     /* [perhaps print custom annotation on its own line when it's long] */
+     if (mptr->custom)
+@@ -3733,7 +3733,7 @@
+     /* print out branches */
+     if (mptr->br) {
+         Sprintf(buf, "%s%s to %s", PREFIX, br_string2(mptr->br),
+-                svd.dungeons[mptr->br->end2.dnum].dname);
++                p2_dungeon_name(svd.dungeons[mptr->br->end2.dnum].dname));
+ 
+         /* Since mapseen objects are printed out in increasing order
+          * of dlevel, clarify which level this branch is going to
+--- a/src/end.c
++++ b/src/end.c
+@@ -1532,7 +1532,7 @@
+                     (u.uz.dlevel < 0) ? "passed away" : ends[how]);
+         } else {
+             /* more conventional demise */
+-            const char *where = svd.dungeons[u.uz.dnum].dname;
++            const char *where = p2_dungeon_name(svd.dungeons[u.uz.dnum].dname);
+ 
+             if (Is_astralevel(&u.uz))
+                 where = "The Astral Plane";
+--- a/src/hack.c
++++ b/src/hack.c
+@@ -1052,7 +1052,7 @@
+                 } else if (Passes_walls && !may_passwall(x, y)
+                            && In_sokoban(&u.uz)) {
+                     /* soko restriction stays even after puzzle is solved */
+-                    pline_The("Sokoban walls resist your ability.");
++                    pline_The("%s walls resist your ability.", p2_branch_name(TRUE));
+                 } else if (flags.mention_walls) {
+                     char buf[BUFSZ];
+                     int glyph = back_to_glyph(x, y),
+--- a/src/insight.c
++++ b/src/insight.c
+@@ -616,7 +616,7 @@
+     } else {
+         char dgnbuf[QBUFSZ];
+ 
+-        Strcpy(dgnbuf, svd.dungeons[u.uz.dnum].dname);
++        Strcpy(dgnbuf, p2_dungeon_name(svd.dungeons[u.uz.dnum].dname));
+         if (!strncmpi(dgnbuf, "The ", 4))
+             *dgnbuf = lowc(*dgnbuf);
+         Sprintf(tmpbuf, "level %d",
+@@ -2220,9 +2220,9 @@
+         if (!u.uconduct.sokocheat) {
+             presentverb = "have not violated";
+             pastverb = "did not violate";
+-            Strcpy(buf, " any of the special Sokoban rules");
++            Sprintf(buf, *p2_rules_name() ? " any %s rules" : " any of the special Sokoban rules", p2_rules_name());
+         } else {
+-            Strcpy(buf, " the special Sokoban rules ");
++            Sprintf(buf, *p2_rules_name() ? " the %s rules " : " the special Sokoban rules ", p2_rules_name());
+             Strcat(buf, N_times(u.uconduct.sokocheat, bufN));
+         }
+         enl_msg(You_, presentverb, pastverb, buf, "");
+@@ -2319,10 +2319,10 @@
+             you_have_X("read from a Discworld novel");
+             break;
+         case ACH_SOKO:
+-            you_have_X("entered Sokoban");
++            Sprintf(buf, "entered %s", p2_branch_name(FALSE)), you_have_X(buf);
+             break;
+         case ACH_SOKO_PRIZE: /* hard to reach guaranteed bag or amulet */
+-            you_have_X("completed Sokoban");
++            Sprintf(buf, "completed %s", p2_branch_name(FALSE)), you_have_X(buf);
+             break;
+         case ACH_MINE_PRIZE: /* hidden guaranteed luckstone */
+             you_have_X("completed the Gnomish Mines");
+@@ -2473,8 +2473,8 @@
+         livelog_printf(achieve_msg[achidx].llflag, "%s %s",
+                        achieve_msg[achidx].msg, OBJ_NAME(objects[otyp]));
+     } else {
+-        livelog_printf(achieve_msg[absidx].llflag, "%s",
+-                       achieve_msg[absidx].msg);
++        livelog_printf(achieve_msg[absidx].llflag, absidx == ACH_SOKO ? "entered %s" : "%s",
++                       absidx == ACH_SOKO ? p2_branch_name(FALSE) : achieve_msg[absidx].msg);
+     }
+ }
+ 
+--- a/src/stairs.c
++++ b/src/stairs.c
+@@ -227,7 +227,7 @@
+     } else {
+         /* known branch stairs; tacking on destination level is too verbose */
+         Sprintf(outbuf, "branch %s %s to %s",
+-                stairs, updown, svd.dungeons[tolev.dnum].dname);
++                stairs, updown, p2_dungeon_name(svd.dungeons[tolev.dnum].dname));
+         /* dungeons[].dname is capitalized; undo that for "The <Branch>" */
+         (void) strsubst(outbuf, "The ", "the ");
+     }
+--- a/src/topten.c
++++ b/src/topten.c
+@@ -1027,7 +1027,7 @@
+             }
+             Sprintf(eos(linebuf), fmt, arg);
+         } else {
+-            Sprintf(eos(linebuf), " in %s", svd.dungeons[t1->deathdnum].dname);
++            Sprintf(eos(linebuf), " in %s", p2_dungeon_name(svd.dungeons[t1->deathdnum].dname));
+             if (t1->deathdnum != knox_level.dnum)
+                 Sprintf(eos(linebuf), " on level %d", t1->deathlev);
+             if (t1->deathlev != t1->maxlvl)
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -7126,8 +7126,8 @@
+             /* log the completion event regardless of whether or not
+                any normal in-game feedback has just been given */
+             livelog_printf(LL_MINORAC | LL_DUMP,
+-                           "completed %d%s Sokoban level",
+-                           sokonum, ordin(sokonum));
++                           "completed %d%s %s level",
++                           sokonum, ordin(sokonum), p2_branch_name(TRUE));
+         }
+     }
+ }
