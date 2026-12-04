@@ -15,6 +15,8 @@ const defaults = {
     describeSquare() { return 'map_description: no module is building this level'; }, descriptionAt() { return undefined; },
     drawnMonster(index) { return index; }, drawnObject(index) { return index; },
     monsterCount() { return NUMMONS; }, objectCount() { return NUM_OBJECTS; },
+    reflectionSource() { return -1; }, reflectionTarget() { return -1; },
+    hooks: null,
 };
 export const host = { ...defaults };
 export function resetHost() { Object.assign(host, defaults); }
@@ -118,3 +120,17 @@ export function p2_extcmd(n) { host.extcmd(Number(n)); }
 export function p2_extcmd_cancel() { host.extcmdCancel(); return -1; }
 /** C: #undo (dir -1) or #redo (+1) ran; the host acts once the command has ended. ECMD_OK. */
 export function p2_undo_cmd(dir) { host.undoCmd(dir); return 0; }
+
+// A module's mirrors (patch 013; extensions/map.js).
+/** C (show_glyph): the square x + y * COLNO whose content <x, y> shows, or -1. */
+export function p2_reflection_source(x, y) { return host.reflectionSource(x, y); }
+/** C (flush_screen): the i-th square that shows a reflection, or -1 past the last. */
+export function p2_reflection_target(i) { return host.reflectionTarget(i); }
+
+// The extension hooks (patch 012). Each is the function of the same name in extensions/hooks.js,
+// which a session installs as host.hooks: that module reads the engine's records, and this one
+// may not import the engine (the transpiler loads it to learn the runtime's names).
+const hook = (name) => async (...args) => host.hooks[name](...args);
+export const p2_cmd_before = hook('p2_cmd_before'), p2_hero_step = hook('p2_hero_step'),
+    p2_hero_bump = hook('p2_hero_bump'), p2_hero_kick = hook('p2_hero_kick'), p2_hero_climb = hook('p2_hero_climb'),
+    p2_level_leave = hook('p2_level_leave'), p2_level_travel = hook('p2_level_travel'), p2_end_turn = hook('p2_end_turn');

@@ -1,0 +1,189 @@
+Phase 2: the extension hooks, part 1: commands, movement, levels, turns.
+
+phase2/extensions/API.md section 3, "Event Hooks".  At each hook's place
+NetHack asks the enabled modules' listeners (the host's p2_* functions,
+js/phase2/extensions/hooks.js) and gets their answer as a name of the new
+enum p2_answer in include/p2.h:
+
+- cmd_before, at the top of can_do_extcmd() after NetHack's own callbacks:
+  P2_VETO refuses the command as those callbacks can; P2_HANDLED skips the
+  native refusals and the command's function (rhack and doextcmd), which
+  then takes 1 turn (ECMD_TIME).  cmd.c keeps its line numbers (its
+  anonymous structs' generated names carry them).
+- hero_step, in domove_core() once test_move() has admitted the step and
+  before swim_move_danger(): P2_VETO cancels the step at no time; P2_MOVED
+  (a listener moved the hero) ends it where the hero is, the turn counting.
+- hero_bump, when test_move() refused the step: the listeners only look;
+  the bump is free unless autoopen tried the door or a listener scheduled a
+  level change (u.utotype).
+- hero_kick, in dokick() right after maploc is set: P2_VETO replaces the
+  kick and keeps its turn.
+- hero_climb, in doup() before "You can't go up here.": P2_VETO replaces
+  the free refusal with a turn.
+- level_leave, in goto_level() after NetHack's level-leave callbacks;
+  level_travel at its end, unless the game is over, with the level the
+  hero came from (kept at entry: u.uz0 is reset before the end).
+- end_turn, at the end of moveloop_core() after NetHack's end-turn
+  callbacks: P2_REDRAW when a module listens, and then flush_screen(1).
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -106,4 +106,24 @@
+ extern int p2_drawn_monster(int);
+ extern int p2_drawn_object(int);
+ 
++/* The extension hooks (phase2/extensions/API.md section 3).  At each hook's
++   place NetHack asks the enabled modules' listeners, and the host gives the
++   listeners' answer as one of these names. */
++enum p2_answer {
++    P2_RUN,     /* NetHack goes on as it would without the modules */
++    P2_VETO,    /* a listener refused: NetHack does not do it */
++    P2_HANDLED, /* a listener did it in NetHack's place */
++    P2_USED_UP, /* handled, and NetHack uses the object up */
++    P2_MOVED,   /* a listener moved the hero: the step ends there */
++    P2_REDRAW   /* listeners ran: bring the screen up to date */
++};
++extern int p2_cmd_before(const char *);       /* the command's name */
++extern int p2_hero_step(int, int, int, int);  /* from x, y; to x, y */
++extern void p2_hero_bump(int, int, int, int); /* from x, y; to x, y */
++extern int p2_hero_kick(int, int, int, int);  /* from x, y; to x, y */
++extern int p2_hero_climb(int, int);           /* at x, y */
++extern void p2_level_leave(void);
++extern void p2_level_travel(d_level *, boolean); /* from; a new level */
++extern int p2_end_turn(boolean);              /* time spent */
++
+ #endif /* P2_H */
+--- a/src/allmain.c
++++ b/src/allmain.c
+@@ -562,6 +562,10 @@
+         nhl_pcall_handle(gl.luacore, 1, 0, "moveloop_core", NHLpa_panic);
+         lua_settop(gl.luacore, 0);
+     }
++    /* Phase 2: the modules' end_turn; after their listeners the screen is
++       brought up to date, the cursor on the hero */
++    if (p2_end_turn(svc.context.move != 0) == P2_REDRAW)
++        flush_screen(1);
+ }
+ 
+ staticfn void
+--- a/src/cmd.c
++++ b/src/cmd.c
+@@ -460,12 +460,11 @@
+ {
+     return gc.Cmd.extcmd_char;
+ }
+-
++static boolean p2_handled; /* Phase 2: a module did the command (cmd_before) */
+ staticfn boolean
+ can_do_extcmd(const struct ext_func_tab *extcmd)
+ {
+-    int ecflags = extcmd->flags;
+-
++    int ecflags = extcmd->flags, answer; /* Phase 2: the modules' cmd_before */
+     if (gl.luacore && nhcb_counts[NHCB_CMD_BEFORE]) {
+         lua_getglobal(gl.luacore, "nh_callback_run");
+         lua_pushstring(gl.luacore, nhcb_name[NHCB_CMD_BEFORE]);
+@@ -477,7 +476,8 @@
+         }
+         lua_settop(gl.luacore, 0);
+     }
+-
++    p2_handled = ((answer = p2_cmd_before(extcmd->ef_txt)) == P2_HANDLED);
++    if (answer != P2_RUN) return p2_handled; /* refused, or done by a module */
+     if (!wizard && (ecflags & WIZMODECMD)) {
+         pline(unavailcmd, extcmd->ef_txt);
+         return FALSE;
+@@ -515,7 +515,7 @@
+         /* tell rhack() what command is actually executing */
+         ge.ext_tlist = &extcmdlist[idx];
+ 
+-        retval = (*func)();
++        retval = p2_handled ? ECMD_TIME : (*func)(); /* Phase 2 */
+     } while (func == doextlist);
+ 
+     return retval;
+@@ -3789,7 +3789,7 @@
+                 if ((tlist->flags & CMD_INSANE) != 0)
+                     iflags.sanity_no_check = iflags.sanity_check;
+ 
+-                res = (*func)(); /* perform the command */
++                res = p2_handled ? ECMD_TIME : (*func)(); /* perform it */
+                 /* if 'func' is doextcmd(), 'tlist' is for Cmd.commands['#']
+                    rather than for the command that doextcmd() just ran;
+                    doextcmd() notifies us what that was via ext_tlist;
+--- a/src/do.c
++++ b/src/do.c
+@@ -1311,6 +1311,9 @@
+     }
+ 
+     if (!stway || (stway && !stway->up)) {
++        /* Phase 2: the modules' hero_climb may replace the refusal (1 turn) */
++        if (p2_hero_climb(u.ux, u.uy) == P2_VETO)
++            return ECMD_TIME;
+         You_cant("go up here.");
+         return ECMD_OK;
+     }
+@@ -1515,6 +1518,7 @@
+     int dist = depth(newlevel) - depth(&u.uz);
+     boolean do_fall_dmg = FALSE;
+     schar prev_temperature = svl.level.flags.temperature;
++    d_level from = u.uz; /* Phase 2: for the modules' level_travel */
+ 
+     if (dunlev(newlevel) > dunlevs_in_dungeon(newlevel))
+         newlevel->dlevel = dunlevs_in_dungeon(newlevel);
+@@ -1607,6 +1611,7 @@
+         nhl_pcall_handle(gl.luacore, 1, 0, "goto_level", NHLpa_panic);
+         lua_settop(gl.luacore, 0);
+     }
++    p2_level_leave(); /* Phase 2: the modules' level_leave */
+ 
+     /* tethered movement makes level change while trapped feasible */
+     if (u.utrap && u.utraptype == TT_BURIEDBALL)
+@@ -2012,6 +2017,8 @@
+     }
+ 
+     (void) pickup(1);
++    if (!program_state.gameover) /* Phase 2: the modules' level_travel */
++        p2_level_travel(&from, new);
+     return;
+ }
+ 
+--- a/src/dokick.c
++++ b/src/dokick.c
+@@ -1391,6 +1391,9 @@
+         return ECMD_TIME;
+     }
+     gm.maploc = &levl[x][y];
++    /* Phase 2: the modules' hero_kick may do the kick in NetHack's place */
++    if (p2_hero_kick(u.ux, u.uy, x, y) == P2_VETO)
++        return ECMD_TIME;
+ 
+     /*
+      * The next five tests should stay in their present order:
+--- a/src/hack.c
++++ b/src/hack.c
+@@ -2841,10 +2841,23 @@
+         }
+ 
+         if (!test_move(u.ux, u.uy, x - u.ux, y - u.uy, DO_MOVE)) {
+-            if (!svc.context.door_opened) {
++            p2_hero_bump(u.ux, u.uy, x, y); /* Phase 2: the modules see it */
++            /* free, unless autoopen tried the door or a module scheduled a
++               level change */
++            if (!svc.context.door_opened && !u.utotype) {
+                 svc.context.move = 0;
+                 nomul(0);
+             }
++            return;
++        }
++        /* Phase 2: the modules' hero_step may refuse the step, or move the
++           hero elsewhere themselves (then the turn counts) */
++        switch (p2_hero_step(u.ux, u.uy, x, y)) {
++        case P2_VETO:
++            svc.context.move = 0;
++            nomul(0);
++            return;
++        case P2_MOVED:
+             return;
+         }
+ 

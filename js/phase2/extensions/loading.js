@@ -19,6 +19,7 @@ import { loaded } from './loaded.js';
 import { ModuleRefused } from './modules.js';
 import { resetStates } from './persistence.js';
 import { replaceSokoban } from './sokoban.js';
+import { endReflections } from './map.js';
 import { buildTypes, resetTypes } from './types.js';
 
 /** A new game: nothing loaded, no listeners, no module state or types, no described square. */
@@ -28,6 +29,7 @@ export function resetExtensions() {
     resetStates();
     resetDescriptions();
     resetTypes();
+    endReflections();
 }
 
 /** NetHack has a special level of that name (its <name>.lua), which no module level may shadow. */

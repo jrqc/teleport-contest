@@ -65,19 +65,18 @@ function heroLevel(create = false) {
 }
 
 /**
- * des.map_description at absolute <x, y> of the level being built (the hero's): keep it, or
- * answer why it is refused. `glyph` and `color` are undefined when not given.
+ * A description of absolute <x, y> from what a module gave ({ text, glyph?, color? }, each
+ * undefined when not given), or why it is refused (a string starting with `where`).
  */
-export function describeSquare(x, y, { text, glyph, color }) {
-    const where = `map_description at (${x}, ${y})`;
+function makeDescription(where, x, y, { text, glyph, color }) {
     if (x < 1 || x >= COLNO || y < 0 || y >= ROWNO) return `${where}: the square is off the map`;
-    const textRefusal = badText(text);
+    const textRefusal = typeof text === 'string' ? badText(text) : 'its text must be a string';
     if (textRefusal) return `${where}: ${textRefusal}`;
     const description = { text, symbol: -1, character: 0, colorIndex: -1 };
     if (glyph !== undefined) {
         description.glyph = glyph;
-        if (/^[!-~]$/.test(glyph)) description.character = glyph.charCodeAt(0);
-        else if ((description.symbol = mapSymbol(glyph)) < 0) {
+        if (typeof glyph === 'string' && /^[!-~]$/.test(glyph)) description.character = glyph.charCodeAt(0);
+        else if (typeof glyph !== 'string' || (description.symbol = mapSymbol(glyph)) < 0) {
             return `${where}: its glyph must be one printable character other than space, or a map symbol name such as S_tree`;
         }
     }
@@ -86,10 +85,40 @@ export function describeSquare(x, y, { text, glyph, color }) {
         description.colorIndex = colorIndex(color) ?? -1;
         if (description.colorIndex < 0) return `${where}: its color must be a color name of NetHack's color options`;
     }
+    return description;
+}
+
+/**
+ * des.map_description at absolute <x, y> of the level being built (the hero's): keep it, or
+ * answer why it is refused. `glyph` and `color` are undefined when not given.
+ */
+export function describeSquare(x, y, fields) {
+    const where = `map_description at (${x}, ${y})`;
+    const description = makeDescription(where, x, y, fields);
+    if (typeof description === 'string') return description;
     const squares = heroLevel(true);
     if (squares.has(x + y * COLNO)) return `${where}: the square already has a description`;
     squares.set(x + y * COLNO, description);
     return null;
+}
+
+/**
+ * api.map.setDescription's change of the hero's level: set or replace the description of
+ * <x, y>, or clear it when `text` is null. Whether anything changed; a TypeError for bad fields.
+ */
+export function setDescription(x, y, { text, glyph, color }) {
+    const where = `api.map.setDescription(${x}, ${y})`;
+    const square = x + y * COLNO;
+    if (text === null) {
+        if (glyph !== undefined || color !== undefined) throw new TypeError(`${where}: clearing takes no color or glyph`);
+        return heroLevel()?.delete(square) ?? false;
+    }
+    const description = makeDescription(where, x, y, { text, glyph, color });
+    if (typeof description === 'string') throw new TypeError(description);
+    const squares = heroLevel(true);
+    if (JSON.stringify(squares.get(square)) === JSON.stringify(description)) return false;
+    squares.set(square, description);
+    return true;
 }
 
 /** The description of <x, y> on the hero's level, or undefined. */

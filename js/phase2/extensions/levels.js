@@ -8,6 +8,10 @@
 // functions in the same Lua state with the arguments a script would give them, so sp_lev reads
 // the coordinates, origins and random numbers as it reads a script's.
 import { LuaValue, callLibrary, keepInRegistry, objectArgument, stringArgument } from '../../crt/lua.js';
+import { Ptr, cstrToText, lit } from '../../crt/mem.js';
+import * as T from '../../nh/types.js';
+import { svn, u } from '../../nh/decl.js';
+import { Is_special, dunlevs_in_dungeon, find_level } from '../../nh/dungeon.js';
 import { replaceDataFile } from '../../nhprocess.js';
 import { loaded } from './loaded.js';
 import { moduleTypeName } from './types.js';
@@ -18,6 +22,31 @@ const building = { state: null, selections: [] };
 /** Serve each level of `definition` as the file NetHack loads for it. */
 export function serveLevelFiles(definition) {
     for (const { id } of definition.levels) replaceDataFile(`${id}.lua`, `nh.p2_build("${id}")\n`);
+}
+
+/** The id of the module level the hero is on ("colossal-cave"), or null: api.hero().level, the hooks' `level`. */
+export function heroLevelId() {
+    const special = Is_special(u.uz);
+    const id = special ? cstrToText(new Ptr(special.proto, 0)) : null;
+    return loaded.some(({ exports }) => exports.definition?.levels.some((level) => level.id === id)) ? id : null;
+}
+
+/**
+ * The level an operation names (api.transfer, api.monster.transfer): a level id of the
+ * branch, or a place "dungeon:<dnum>:<dlevel>" as api.hero().place gives it. A d_level, or a
+ * TypeError naming `operation`.
+ */
+export function namedLevel(operation, name) {
+    const level = new T.d_level();
+    const place = typeof name === 'string' ? /^dungeon:(\d+):(\d+)$/.exec(name) : null;
+    if (place) {
+        level.dnum = Number(place[1]), level.dlevel = Number(place[2]);
+        if (level.dnum < svn.n_dgns && level.dlevel >= 1 && level.dlevel <= dunlevs_in_dungeon(level)) return level;
+    } else if (loaded.some(({ exports }) => exports.definition?.levels.some((candidate) => candidate.id === name))) {
+        const special = find_level(lit(name));
+        if (special) return level.$copyFrom(special.dlevel);
+    }
+    throw new TypeError(`${operation}: no level ${JSON.stringify(name)}`);
 }
 
 /** C (nh.p2_build, a Lua C function): run the builder of the level whose id is the argument. */
