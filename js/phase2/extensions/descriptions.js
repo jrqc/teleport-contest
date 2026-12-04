@@ -41,6 +41,9 @@ const COLORS = new Map([
     ['bright magenta', CLR.BRIGHT_MAGENTA], ['bright cyan', CLR.BRIGHT_CYAN],
 ]);
 
+/** The CLR_* of a color name of NetHack's color options, or undefined. */
+export const colorIndex = (name) => COLORS.get(name);
+
 /** The map symbol (S_*) a glyph name such as "S_tree" names, in defsyms order, or -1. */
 function mapSymbol(name) {
     const symbol = /^S_[a-z0-9_]+$/.test(name) ? S[name.slice(2)] : undefined;
@@ -80,8 +83,8 @@ export function describeSquare(x, y, { text, glyph, color }) {
     }
     if (color !== undefined) {
         description.color = color;
-        if (!COLORS.has(color)) return `${where}: its color must be a color name of NetHack's color options`;
-        description.colorIndex = COLORS.get(color);
+        description.colorIndex = colorIndex(color) ?? -1;
+        if (description.colorIndex < 0) return `${where}: its color must be a color name of NetHack's color options`;
     }
     const squares = heroLevel(true);
     if (squares.has(x + y * COLNO)) return `${where}: the square already has a description`;

@@ -103,6 +103,7 @@ export class Program {
         this.bridgeFns = new Map();   // heap function name -> { decl type, scope } used from the object world
         this.objKeys = new Set();     // record keys object-world code instantiates (classes): copied across the bridge
         this.heapCrt = opts.heapCrtNames || new Set();
+        this.pure = new Set(opts.pure || []);   // runtime functions with no effect (annotations runtime[].pure)
         this.tails = new Set(opts.tails || []);   // record keys with a trailing area (annotations types[].tail)
         this.cells = new Set(opts.cells || []);   // union keys kept as union cells (union-pun verdict, D1)
         this.isHeapFile = opts.isHeapFile || null;   // tests: put every TU in the heap world

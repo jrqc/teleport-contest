@@ -4,7 +4,7 @@
 //
 // checkAnnotations(ann, facts) is pure (tests feed it synthetic facts); the CLI
 // loads the facts from transpiler/out/. Failures exit 1.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ import { parseJsonc } from './jsonc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 import { TREE } from '../tree.mjs';
-const TOP_KEYS = ['groups', 'types', 'functions', 'pointers', 'edges'];
+const TOP_KEYS = ['groups', 'types', 'functions', 'runtime', 'pointers', 'edges'];
 const GROUP_REPRS = ['heap', 'extern'];
 const TYPE_REPRS = ['object', 'heap', 'union-cell'];
 const RAW_EVIDENCE = ['mem-raw', 'cast', 'offsetof'];   // union, save-io: decided by rules (3.4, 3.6)
@@ -31,7 +31,8 @@ export function functionHash(lines) {
  *   macros: Set<name>,
  *   unresolvedIndirect: {desc: count},                          // async.json
  *   icallDescs: Set<desc>,                                      // every indirect call desc
- *   asyncSize, sourceLines(file, line, endLine) -> string[], fileExists(rel) -> bool
+ *   asyncSize, sourceLines(file, line, endLine) -> string[], fileExists(rel) -> bool,
+ *   runtimeExports: Set<name>,                                  // the hand-written runtime's functions
  * }
  * Returns { errors[], warnings[], summary }.
  */
@@ -101,6 +102,13 @@ export function checkAnnotations(ann, facts) {
         }
     }
 
+    // runtime functions the generated code calls ($c.<name>): what the emitter may assume of them
+    for (const [name, r] of Object.entries(ann.runtime || {})) {
+        needWhy(`runtime["${name}"]`, r);
+        if (!facts.runtimeExports || !facts.runtimeExports.has(name)) err(`runtime["${name}"]: stale, the runtime exports no such function`);
+        if (Object.keys(r).some((k) => k !== 'pure' && k !== 'why')) err(`runtime["${name}"]: only "pure" and "why" are known`);
+    }
+
     // indirect calls
     for (const desc of Object.keys(facts.unresolvedIndirect)) if (!Object.hasOwn(ptrs, desc)) err(`indirect call ${desc}: unresolved, needs pointers["${desc}"].targets`);
     for (const [desc, p] of Object.entries(ptrs)) {
@@ -128,6 +136,14 @@ export function checkAnnotations(ann, facts) {
     return { errors, warnings, summary: { unionRows, recordRows, heapGroupRecords, asyncSize: facts.asyncSize, handLines } };
 }
 
+/** The functions the hand-written runtime exports (js/crt/*.js, and the Phase 2 host's js/phase2/bridge.js). */
+function runtimeExports() {
+    const files = readdirSync(path.join(ROOT, 'js/crt')).filter((f) => f.endsWith('.js')).map((f) => `js/crt/${f}`).concat('js/phase2/bridge.js');
+    const names = new Set();
+    for (const f of files) for (const m of readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^export (?:async )?function (\w+)/gm)) names.add(m[1]);
+    return names;
+}
+
 export function loadFacts() {
     const out = (p) => JSON.parse(readFileSync(path.join(ROOT, 'transpiler/out', p), 'utf8'));
     const cg = out('inventory/callgraph.json');
@@ -146,6 +162,7 @@ export function loadFacts() {
         icallDescs,
         asyncSize: asy.input.size,
         fileExists: (rel) => existsSync(path.join(ROOT, rel)),
+        runtimeExports: runtimeExports(),
         countLines: (rel) => readFileSync(path.join(ROOT, rel), 'utf8').split('\n').length,
         sourceLines: (file, line, endLine) => {
             if (!srcCache.has(file)) srcCache.set(file, readFileSync(path.join(TREE, file), 'utf8').split('\n'));

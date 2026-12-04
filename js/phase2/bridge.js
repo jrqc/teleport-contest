@@ -5,12 +5,16 @@
 // The engine is one process per session; the session that owns it installs its handlers
 // in `host` (js/phase2/game.js) and puts the defaults back when it ends.
 import { cstrFromText, cstrToJs, cstrToText, lit } from '../crt/mem.js';
+import { NUM_OBJECTS } from '../nh/objclass.h.js';
+import { NUMMONS } from '../nh/permonst.h.js';
 import { branchName, dungeonName, levelName, rulesName } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './mods.js';
 
 const defaults = {
     boundary() {}, extcmd() {}, extcmdCancel() {}, undoCmd() {}, async modulesLoad() {}, async levelBuild() { return 0; },
     describeSquare() { return 'map_description: no module is building this level'; }, descriptionAt() { return undefined; },
+    drawnMonster(index) { return index; }, drawnObject(index) { return index; },
+    monsterCount() { return NUMMONS; }, objectCount() { return NUM_OBJECTS; },
 };
 export const host = { ...defaults };
 export function resetHost() { Object.assign(host, defaults); }
@@ -94,6 +98,17 @@ export function p2_described_text(x, y) {
     const description = host.descriptionAt(x, y);
     return description ? cstrFromText(description.text) : lit('');
 }
+
+// The types modules declare (extensions/types.js): after NetHack's own, and drawn with the glyph
+// of the type they are made like.
+/** C: how many monster types there are, module types included (patch 011: ismnum, name lookups). */
+export function p2_nummons() { return host.monsterCount(); }
+/** C: how many object types there are, module types included. */
+export function p2_numobjects() { return host.objectCount(); }
+/** C (display.h glyph macros): the monster type whose glyph draws monster type `index`. */
+export function p2_drawn_monster(index) { return index < NUMMONS ? index : host.drawnMonster(index); }
+/** C: the object type whose glyph draws object type `index`. */
+export function p2_drawn_object(index) { return index < NUM_OBJECTS ? index : host.drawnObject(index); }
 
 /** C: the # line just looked up, or the extmenu choice (cmd.c p2_extcmds_match, p2_extcmd_menu):
  *  #undo or #redo with count n; -1 for #? or #, which prompt again; 0 for any other command, a

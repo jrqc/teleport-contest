@@ -5,7 +5,7 @@
 // final) and before the game is made (allmain.c newgame(), before the first level). Each
 // enabled module, in config.jsModules order, is imported from its files; its declarations are
 // checked; its content, definition and levels are registered; its install(api) runs; and its
-// notices are registered. None of it draws a random number. A module that breaks a rule
+// notices are registered. Then the types the modules declare are built (types.js). None of it draws a random number. A module that breaks a rule
 // refuses the game, naming the module and the rule.
 import { importTree, TreeRefused } from '../../crt/loader.js';
 import { hasDataFile } from '../../nhprocess.js';
@@ -19,13 +19,15 @@ import { loaded } from './loaded.js';
 import { ModuleRefused } from './modules.js';
 import { resetStates } from './persistence.js';
 import { replaceSokoban } from './sokoban.js';
+import { buildTypes, resetTypes } from './types.js';
 
-/** A new game: nothing loaded, no listeners, no module state, no described square. */
+/** A new game: nothing loaded, no listeners, no module state or types, no described square. */
 export function resetExtensions() {
     loaded.length = 0;
     resetListeners();
     resetStates();
     resetDescriptions();
+    resetTypes();
 }
 
 /** NetHack has a special level of that name (its <name>.lua), which no module level may shadow. */
@@ -50,4 +52,5 @@ export async function loadModules() {
         }
         exports.install(api);
     }
+    buildTypes(loaded);
 }

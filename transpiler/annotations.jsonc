@@ -50,6 +50,15 @@
     // Phase 1 also overrode src/files.c::docompress_file (fork/exec of /usr/bin/compress,
     // js/hand/files.js); the Phase 2 recorder build disables COMPRESS, so it is compiled out
   },
+  "runtime": {
+    // Phase 2, patch 011: the number of monster and object types and the type a module type
+    // is drawn as only read the host's tables. A macro whose body calls one of them (monst.h
+    // ismnum, display.h's glyph macros) has no effect for it, so P3 keeps the macro a function.
+    "p2_nummons": { "pure": true, "why": "reads mons[].length: no effect" },
+    "p2_numobjects": { "pure": true, "why": "reads objects[].length: no effect" },
+    "p2_drawn_monster": { "pure": true, "why": "reads the module types' table: no effect" },
+    "p2_drawn_object": { "pure": true, "why": "reads the module types' table: no effect" }
+  },
   "pointers": {},
   "edges": { "cut": [] }
 }

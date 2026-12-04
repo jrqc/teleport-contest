@@ -25,6 +25,7 @@ export { p2_boundary, p2_mods_clear, p2_mods_add, p2_mods_value, p2_extcmd, p2_e
     p2_extensions_count, p2_extension_name, p2_extension_description, p2_extension_enabled, p2_extension_pick,
     p2_extensions_accept, p2_extensions_line, p2_dungeon_name, p2_level_name, p2_branch_name,
     p2_rules_name, p2_level_build, p2_map_description, p2_described, p2_described_symbol, p2_described_char,
-    p2_described_color, p2_described_text } from '../phase2/bridge.js';
+    p2_described_color, p2_described_text, p2_drawn_monster, p2_drawn_object,
+    p2_nummons, p2_numobjects } from '../phase2/bridge.js';
 // every module's file-scope and function statics, for the undo history (js/phase2/state.js)
 export { statics } from './statics.js';

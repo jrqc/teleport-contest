@@ -10,6 +10,7 @@
 import { LuaValue, callLibrary, keepInRegistry, objectArgument, stringArgument } from '../../crt/lua.js';
 import { replaceDataFile } from '../../nhprocess.js';
 import { loaded } from './loaded.js';
+import { moduleTypeName } from './types.js';
 
 /** While a builder runs: the Lua state of its level, and the selections not yet made. */
 const building = { state: null, selections: [] };
@@ -55,11 +56,20 @@ const NATIVE = ['door', 'engraving', 'exclusion', 'feature', 'ladder', 'level_fl
     'levregion', 'map', 'map_description', 'non_diggable', 'non_passwall', 'region', 'stair',
     'teleport_region', 'terrain', 'trap'];
 
+/**
+ * A des.object or des.monster spec as NetHack reads it: an `id` naming a module type
+ * ("quendor:grue") becomes the type's name, which sp_lev looks up as it looks up a native one.
+ */
+function nativeSpec(spec) {
+    const name = typeof spec?.id === 'string' ? moduleTypeName(spec.id) : undefined;
+    return name === undefined ? spec : { ...spec, id: name };
+}
+
 /** api.des for a module. */
 export function desApi() {
     const api = Object.fromEntries(NATIVE.map((name) => [name, (...args) => des(name, args)]));
-    api.object = (spec) => des('object', [spec], objectArgument);
-    api.monster = (spec) => des('monster', [spec]);
+    api.object = (spec) => des('object', [nativeSpec(spec)], objectArgument);
+    api.monster = (spec) => des('monster', [nativeSpec(spec)]);
     return api;
 }
 

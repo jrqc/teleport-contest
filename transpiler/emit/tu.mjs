@@ -1874,10 +1874,16 @@ export class TUEmitter {
         if (!ok || argNodes.some((a) => a.length === 0)) return this.macroWhy('13: an argument not found as AST nodes');
         // the body's own effects (outside the arguments)
         const argSet = new Set(argNodes.flat().map((a) => a.node));
+        // a call of a runtime function annotated pure (annotations.jsonc runtime[]) has no effect
+        const pureCall = (x) => {
+            if (x.kind !== 'CallExpr') return false;
+            const f = this.stripCasts(kids(x)[0]);
+            return !!(f && f.kind === 'DeclRefExpr' && f.referencedDecl && f.referencedDecl.kind === 'FunctionDecl' && this.prog.pure.has(f.referencedDecl.name));
+        };
         let bodyEffects = false;
         const eff = (x) => {
             if (!x || typeof x !== 'object' || argSet.has(x)) return;
-            if (x.kind === 'CallExpr' || x.kind === 'CompoundAssignOperator' || (x.kind === 'BinaryOperator' && x.opcode === '=') || (x.kind === 'UnaryOperator' && (x.opcode === '++' || x.opcode === '--'))) bodyEffects = true;
+            if ((x.kind === 'CallExpr' && !pureCall(x)) || x.kind === 'CompoundAssignOperator' || (x.kind === 'BinaryOperator' && x.opcode === '=') || (x.kind === 'UnaryOperator' && (x.opcode === '++' || x.opcode === '--'))) bodyEffects = true;
             for (const c of kids(x)) eff(c);
         };
         eff(n);
@@ -1893,7 +1899,7 @@ export class TUEmitter {
             let other = false;
             const eff2 = (x) => {
                 if (!x || typeof x !== 'object' || argSet.has(x)) return;
-                if (x.kind === 'CallExpr' || x.kind === 'CompoundAssignOperator' || (x.kind === 'BinaryOperator' && x.opcode === '=') || (x.kind === 'UnaryOperator' && (x.opcode === '++' || x.opcode === '--'))) other = true;
+                if ((x.kind === 'CallExpr' && !pureCall(x)) || x.kind === 'CompoundAssignOperator' || (x.kind === 'BinaryOperator' && x.opcode === '=') || (x.kind === 'UnaryOperator' && (x.opcode === '++' || x.opcode === '--'))) other = true;
                 for (const c of kids(x)) eff2(c);
             };
             for (const c of [kids(top)[0], ...callArgs]) eff2(c);

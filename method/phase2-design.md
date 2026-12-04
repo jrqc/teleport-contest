@@ -490,7 +490,19 @@ and names are whole words.
      `lua_pushcclosure` is a Lua C function through the existing bridge). Check: the
      example's level screens and RNG. Colossal-cave also needs module types
      (`quendor:visitor_guide`, `quendor:stone_guardian`) and `map_description`, so those
-     come with it.
+     come with it. *Built 2026-12-04* (c-patches 008 to 011): `map_description` (010: a
+     `des` function; `show_glyph` draws the description's look over the square's own
+     background; `lookat` gives its text); module objects and monsters (`extensions/
+     types.js`, 011): copies of their `like` type with API.md's overrides, appended after
+     NetHack's own, drawn with the `like` type's glyph by every glyph macro, found by
+     `ismnum()` and the des / wish name lookups; a des spec's module id becomes the type's
+     name. Segment 3 matches the reference for 58 of its 67 screens and 2,511 RNG calls,
+     through colossal-cave's build and the moves after it, up to the first thing a hook
+     changes (the Mirror Box's walls, then the lever prompt at `.`).
+     Cost: the glyph macros are expanded inline at about 60 sites (P3 cannot make them
+     functions: their `rng` argument is a macro and their bodies draw display RNG), so
+     patch 011 rewrites those long lines (+46.7 KB). A P3 rule that lets these macros
+     be functions would replace the lines with short calls (left for the delta pass).
   6. **The 19 hook events.** A C patch at each site API.md names.
   7. **The operations**, in the order Quendor's levels need them. Then module types and
      artifacts.

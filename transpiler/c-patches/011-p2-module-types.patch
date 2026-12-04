@@ -1,0 +1,144 @@
+Phase 2: the types modules declare, after NetHack's own.
+
+phase2/extensions/API.md, "Types made like a native one": a module's object
+and monster types are numbered from NUM_OBJECTS and NUMMONS (the host appends
+them to objects[], obj_descr[] and mons[]; js/phase2/extensions/types.js).
+NetHack's loops over types keep stopping at NUM_OBJECTS and NUMMONS, so a
+module type is never random, genocided, shuffled or listed as a discovery.
+
+- display.h: every glyph macro that turns a monster or object type into a
+  glyph draws a module type with the glyph of the native type it is made
+  like (p2_drawn_monster, p2_drawn_object); hallucination's random types
+  are native already.
+- monst.h ismnum() and the name lookups that must find module types
+  (mondata.c name_to_monplus; sp_lev.c find_objtype, find_montype and a
+  des.object's montype) count every type (p2_nummons, p2_numobjects).
+
+--- a/include/display.h
++++ b/include/display.h
+@@ -194,7 +194,7 @@
+  * given. Use the given rng to handle hallucination.
+  */
+ #define what_obj(obj, rng) (Hallucination ? random_object(rng) : obj)
+-#define what_mon(mon, rng) (Hallucination ? random_monster(rng) : mon)
++#define what_mon(mon, rng) (Hallucination ? random_monster(rng) : p2_drawn_monster(mon))
+ 
+ /*
+  * newsym_rn2
+@@ -635,18 +635,18 @@
+ 
+ /* Not affected by hallucination.  Gives a generic body for CORPSE */
+ /* MRKR: ...and the generic statue */
+-#define objnum_to_glyph(onum) ((int) (onum) + GLYPH_OBJ_OFF)
++#define objnum_to_glyph(onum) ((int) p2_drawn_object(onum) + GLYPH_OBJ_OFF)
+ #define monnum_to_glyph(mnum,gnd) \
+-    ((int) (mnum) + (((gnd) == MALE) ? GLYPH_MON_MALE_OFF       \
++    ((int) p2_drawn_monster(mnum) + (((gnd) == MALE) ? GLYPH_MON_MALE_OFF       \
+                                      : GLYPH_MON_FEM_OFF))
+ #define detected_monnum_to_glyph(mnum,gnd) \
+-    ((int) (mnum) + (((gnd) == MALE) ? GLYPH_DETECT_MALE_OFF    \
++    ((int) p2_drawn_monster(mnum) + (((gnd) == MALE) ? GLYPH_DETECT_MALE_OFF    \
+                                      : GLYPH_DETECT_FEM_OFF))
+ #define ridden_monnum_to_glyph(mnum,gnd) \
+-    ((int) (mnum) + (((gnd) == MALE) ? GLYPH_RIDDEN_MALE_OFF    \
++    ((int) p2_drawn_monster(mnum) + (((gnd) == MALE) ? GLYPH_RIDDEN_MALE_OFF    \
+                                      : GLYPH_RIDDEN_FEM_OFF))
+ #define petnum_to_glyph(mnum,gnd) \
+-    ((int) (mnum) + (((gnd) == MALE) ? GLYPH_PET_MALE_OFF       \
++    ((int) p2_drawn_monster(mnum) + (((gnd) == MALE) ? GLYPH_PET_MALE_OFF       \
+                                      : GLYPH_PET_FEM_OFF))
+ 
+ /* The hero's glyph when seen as a monster.
+@@ -935,13 +935,13 @@
+          ? (random_monster(rng) + GLYPH_BODY_OFF)       \
+          : (go.otg_temp + GLYPH_OBJ_OFF))
+ #define corpse_to_glyph(obj) \
+-    ((int) ((obj)->corpsenm                             \
++    ((int) (p2_drawn_monster((obj)->corpsenm)           \
+           + (obj_is_piletop(obj) ? GLYPH_BODY_PILETOP_OFF : GLYPH_BODY_OFF)))
+ #define generic_obj_to_glyph(obj) \
+     ((int) ((obj)->oclass                               \
+             + (obj_is_piletop(obj) ? GLYPH_OBJ_PILETOP_OFF : GLYPH_OBJ_OFF)))
+ #define normal_obj_to_glyph(obj) \
+-    ((int) ((obj)->otyp                                 \
++    ((int) (p2_drawn_object((obj)->otyp)                \
+             + (obj_is_piletop(obj) ? GLYPH_OBJ_PILETOP_OFF : GLYPH_OBJ_OFF)))
+ 
+ /* MRKR: Statues now have glyphs corresponding to the monster they    */
+@@ -951,7 +951,7 @@
+     ((Hallucination)                                                \
+      ? ((random_monster(rng))                                       \
+         + ((!(rng)(2)) ? GLYPH_MON_MALE_OFF : GLYPH_MON_FEM_OFF))   \
+-     : ((int) (obj)->corpsenm                                       \
++     : ((int) p2_drawn_monster((obj)->corpsenm)                     \
+         + ((((obj)->spe & CORPSTAT_GENDER) == CORPSTAT_FEMALE)      \
+            ? (obj_is_piletop(obj)                                   \
+               ? GLYPH_STATUE_FEM_PILETOP_OFF                        \
+--- a/include/monst.h
++++ b/include/monst.h
+@@ -296,6 +296,6 @@
+     (is_minion((mon)->data) && mon_aligntyp(mon) == A_LAWFUL)
+ 
+ /* x is a valid index into mons[] array */
+-#define ismnum(x) ((x) >= LOW_PM && (x) < NUMMONS)
++#define ismnum(x) ((x) >= LOW_PM && (x) < p2_nummons()) /* Phase 2 */
+ 
+ #endif /* MONST_H */
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -95,4 +95,15 @@
+ extern int p2_described_color(int, int);  /* its color (CLR_*), or -1 */
+ extern const char *p2_described_text(int, int); /* farlook's words, or "" */
+ 
++/* The types modules declare (extensions/API.md, "Types made like a native
++   one"), numbered after NetHack's own from NUMMONS and NUM_OBJECTS.  Loops
++   over types stop at NUMMONS and NUM_OBJECTS, so a module type is never
++   random; the sites that must reach module types (ismnum, the name lookups)
++   count them all, and the glyph macros of display.h draw a module type with
++   the glyph of the native type it is made like. */
++extern int p2_nummons(void);
++extern int p2_numobjects(void);
++extern int p2_drawn_monster(int);
++extern int p2_drawn_object(int);
++
+ #endif /* P2_H */
+--- a/src/mondata.c
++++ b/src/mondata.c
+@@ -1035,7 +1035,7 @@
+         }
+     }
+ 
+-    for (len = 0, i = LOW_PM; i < NUMMONS; i++) {
++    for (len = 0, i = LOW_PM; i < p2_nummons(); i++) { /* Phase 2 */
+       for (mgend = MALE; mgend < NUM_MGENDERS; mgend++) {
+         size_t m_i_len;
+ 
+--- a/src/sp_lev.c
++++ b/src/sp_lev.c
+@@ -3168,7 +3168,7 @@
+     int i, mgend = NEUTRAL;
+ 
+     i = name_to_monplus(s, (const char **) 0, &mgend);
+-    if (i >= LOW_PM && i < NUMMONS) {
++    if (ismnum(i)) { /* Phase 2: module types too */
+         if (is_male(&mons[i]) || is_female(&mons[i]))
+             mgend = is_female(&mons[i]) ? FEMALE : MALE;
+         else
+@@ -3524,7 +3524,7 @@
+         }
+ 
+         /* find by object name */
+-        for (i = 0; i < NUM_OBJECTS; i++) {
++        for (i = 0; i < p2_numobjects(); i++) { /* Phase 2: module types too */
+             objname = OBJ_NAME(objects[i]);
+             if ((!class || class == objects[i].oc_class)
+                 && objname && !strcmpi(s, objname))
+@@ -3708,7 +3708,7 @@
+                 pm = mkclass(def_char_to_monclass(*montype),
+                              G_NOGEN | G_IGNORE);
+             } else {
+-                for (i = LOW_PM; i < NUMMONS; i++)
++                for (i = LOW_PM; i < p2_nummons(); i++) /* Phase 2 */
+                     if (!strcmpi(mons[i].pmnames[NEUTRAL], montype)) {
+                         pm = &mons[i];
+                         tmpobj.spe = 0;

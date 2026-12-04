@@ -21,6 +21,7 @@ import { svm } from '../nh/decl.js';
 import { host, resetHost } from './bridge.js';
 import { buildLevel } from './extensions/levels.js';
 import { descriptionAt, describeSquare } from './extensions/descriptions.js';
+import { drawnMonster, drawnObject, monsterCount, objectCount } from './extensions/types.js';
 import { loadModules, resetExtensions } from './extensions/loading.js';
 import { History } from './history.js';
 import { resetMods } from './mods.js';
@@ -51,6 +52,7 @@ export class Game {
         host.levelBuild = buildLevel;
         host.describeSquare = describeSquare;
         host.descriptionAt = descriptionAt;
+        Object.assign(host, { drawnMonster, drawnObject, monsterCount, objectCount });
         resetMods(modules);
         resetExtensions();
         this.run = bootProcess({
