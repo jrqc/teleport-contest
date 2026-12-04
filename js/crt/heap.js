@@ -87,6 +87,7 @@ const stackBottom = STATIC_MAX, stackTop = STATIC_MAX + STACK;
 export const st = { sp: stackTop };
 /** Enter a frame of n bytes (16-aligned): its base address. */
 export function enter(n) {
+    changed();
     const sp = (st.sp - n) & ~15;
     if (sp < stackBottom) throw new CTrap('heap stack overflow');
     u8.fill(0, sp, st.sp);   // fresh frames are zero (uninitialized C locals: any value)
@@ -111,6 +112,7 @@ function grow(end) {
     buf.resize(Math.min(n, MAX));
 }
 export function malloc(n) {
+    changed();
     n = Number(n);
     const sz = Math.max(16, Math.ceil(n / 16) * 16);
     const fl = freeLists.get(sz);
@@ -128,6 +130,7 @@ export function malloc(n) {
 export function calloc(n, s) { const k = Number(n) * Number(s); const a = malloc(k); u8.fill(0, a, a + k); return a; }
 export function free(a) {
     if (!a) return;
+    changed();
     const sz = u32[(a - 16) >>> 2];
     if (!freeLists.has(sz)) freeLists.set(sz, []);
     freeLists.get(sz).push(a);
@@ -234,11 +237,43 @@ export function reset() {
     allocStats.live = 0; allocStats.bytes = 0;
     handles.length = 0; handleIndex.clear();
     retNext = 0;
+    version = 0; versions = 0; last = null;
     for (const f of resetHooks) f();
 }
 const resetHooks = [];
 /** f runs after every reset (runtime state that lives in the heap: libc cells). */
 export function onReset(f) { resetHooks.push(f); }
+
+// ---------- the undo history (js/phase2/state.js) ----------
+// The heap is in a state named by `version`. Heap-world code running (a frame entered) or an
+// allocation may change it, which gives it a new name; a state put back takes its old name.
+// So a history point whose heap state has the current name shares the last copy.
+let version = 0, versions = 0, last = null;
+function changed() { if (version === last?.version) version = ++versions; }
+/** The heap's contents and allocator (the static data and the malloc heap; not the stack). */
+export function heapState() {
+    if (last && last.version === version) return last;
+    if (version === 0) version = ++versions;
+    last = {
+        version, data: u8.slice(dataStart, dataEnd), heap: u8.slice(heapStart, brk), brk,
+        freeLists: new Map([...freeLists].map(([k, v]) => [k, v.slice()])),
+        live: allocStats.live, bytes: allocStats.bytes, handles: handles.length, retNext,
+    };
+    return last;
+}
+export function setHeapState(s) {
+    if (version === s.version) return;
+    u8.set(s.data, dataStart);
+    if (brk > heapStart + s.heap.length) u8.fill(0, heapStart + s.heap.length, brk);
+    u8.set(s.heap, heapStart);
+    brk = s.brk;
+    freeLists = new Map([...s.freeLists].map(([k, v]) => [k, v.slice()]));
+    allocStats.live = s.live; allocStats.bytes = s.bytes;
+    for (const o of handles.splice(s.handles)) handleIndex.delete(o);
+    retNext = s.retNext;
+    version = s.version;
+    last = s;
+}
 
 // ---------- setjmp / longjmp (LUAI_TRY / LUAI_THROW: heap.mjs) ----------
 export class LongJmp extends Error {

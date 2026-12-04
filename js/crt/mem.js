@@ -289,9 +289,13 @@ export function lit(s) {
         for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
         p = new Ptr(b, 0);
         LITS.set(s, p);
+        LIT_BUFS.add(b);
     }
     return p;
 }
+const LIT_BUFS = new WeakSet();
+/** Whether b is a string literal's array (read-only: the undo history skips it). */
+export const isLiteral = (b) => LIT_BUFS.has(b);
 
 /**
  * A string literal as a tagged template: $C`text` is lit(text), the same shared array (so

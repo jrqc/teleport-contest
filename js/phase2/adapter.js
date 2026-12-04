@@ -1,9 +1,9 @@
 // js/phase2/adapter.js: the Phase 2 adapter contract (phase2/README.md), re-exported by
 // phase2-adapter.mjs at the repository root.
 //
-// createSession boots a new game; a session steps it one key at a time (js/phase2/game.js).
-// Not yet here: exportLivesnap and importLivesnap (Livesnap), undo and redo, extension
-// modules. They refuse with an error rather than return a wrong state.
+// createSession boots a new game; a session steps it one key at a time (js/phase2/game.js),
+// with undo and redo (js/phase2/history.js). Not yet here: exportLivesnap and importLivesnap
+// (Livesnap) and extension modules. They refuse with an error rather than return a wrong state.
 import { InMemoryStorage } from '../storage.js';
 import { Game } from './game.js';
 

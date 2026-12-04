@@ -21,4 +21,6 @@ import { setFs } from './stdio.js';
 setFs(fsModule);
 export * from './isaac64-glue.js';
 // the host functions the Phase 2 patch series calls (include/p2.h)
-export { p2_boundary, p2_mods_clear, p2_mods_add, p2_mods_value } from '../phase2/bridge.js';
+export { p2_boundary, p2_mods_clear, p2_mods_add, p2_mods_value, p2_extcmd, p2_extcmd_cancel, p2_undo_cmd } from '../phase2/bridge.js';
+// every module's file-scope and function statics, for the undo history (js/phase2/state.js)
+export { statics } from './statics.js';

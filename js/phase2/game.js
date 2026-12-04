@@ -11,11 +11,15 @@
 //                    'prompt' for any other wait, 'terminal' once the process has ended;
 //   turn             the turn counter, svm.moves.
 //
+// Every key goes to the undo history first (history.js), which may answer it itself (undo)
+// and which records each command boundary.
+//
 // The engine keeps its state in module variables, so a process holds one live Game: a new
 // one ends the old (close), and every boot resets all modules.
 import { bootProcess, encodeScreen } from '../nhprocess.js';
 import { svm } from '../nh/decl.js';
 import { host, resetHost } from './bridge.js';
+import { History } from './history.js';
 import { resetMods } from './mods.js';
 import { decodeScreen } from './screen.js';
 
@@ -34,7 +38,12 @@ export class Game {
         this.error = null;
         this.giveKey = null;         // resolves the engine's pending readKey
         this.wake = null;            // resolves observe() when the engine waits or ends
+        this.atBoundary = false;     // the last observation was at a command boundary
+        const history = this.history = new History(config.historyLimit ?? 100, { check: !!config.$undoCheck });
         host.boundary = () => { this.atCommand = true; };
+        host.extcmd = (n) => history.extcmd(n);
+        host.extcmdCancel = () => history.extcmdCancel();
+        host.undoCmd = (dir) => history.undoCmd(dir);
         resetMods();   // no modules installed yet (the extension host comes later)
         this.run = bootProcess({
             seed: config.seed, datetime: config.datetime, tzOffset: config.tzOffset, nethackrc: config.nethackrc,
@@ -47,7 +56,7 @@ export class Game {
                 if (m.kind === 'anim') this.frames.push(s);
                 else if (m.kind === 'input') this.screen = s;
             },
-            onRng: (call) => this.rng.push(call),
+            onRng: config.$rngTags ? (call, full) => this.rng.push(full) : (call) => this.rng.push(call),   // $rngTags: tools only
             readKey: () => new Promise((resolve) => { this.giveKey = resolve; this.settle(); }),
         });
         this.run.done.then((r) => {
@@ -61,11 +70,11 @@ export class Game {
 
     settle() { const w = this.wake; this.wake = null; if (w) w(); }
 
-    /** The observation once the engine waits for a key or has ended. */
-    async observe() {
+    /** The observation once the engine waits for a key or has ended; a boundary goes to the history. */
+    async observe(record = true) {
         await this.settled;
         if (this.error) throw this.error;
-        const obs = {
+        let obs = {
             phase: this.ended ? 'terminal' : this.atCommand ? 'command' : 'prompt',
             turn: Number(svm.moves),
             screen: this.screen ?? decodeScreen('', 0, 0),
@@ -74,18 +83,41 @@ export class Game {
         };
         this.rng = [];
         this.frames = [];
+        if (obs.phase === 'command' && record) obs = await this.history.boundary(obs);
+        this.atBoundary = obs.phase === 'command';
+        this.dropHistoryLog();
         return obs;
     }
 
     /** One key (a one-character string, 8-bit) in; the observation after it. */
     async step(key) {
         if (this.ended) return this.observe();
+        const r = this.history.route(key, this.atBoundary);
+        if (r.undo) {
+            // a count typed at the boundary is still being read: Esc ends it, back at the boundary
+            // (with altmeta, Esc waits for a key to make Meta+key, and Esc Esc reads as Esc)
+            for (let i = 0; r.counting && !this.atCommand && i < 2; i++) await this.feed('\x1b', false);
+            if (r.counting && !this.atCommand) throw new Error('undo: Esc did not end the count');
+            const obs = await this.history.go(-r.undo, r.counting);
+            this.atBoundary = true;
+            this.dropHistoryLog();
+            return obs;
+        }
+        return this.feed(key, true);
+    }
+
+    // The history's own saving and restoring is no key's: the PRNG calls it logs (the
+    // restore's role_init() draws the quest leader's gender, and the PRNG state is put back
+    // after) and any frames are dropped.
+    dropHistoryLog() { this.rng = []; this.frames = []; }
+
+    async feed(key, record) {
         this.settled = new Promise((resolve) => { this.wake = resolve; });
         this.atCommand = false;
         const give = this.giveKey;
         this.giveKey = null;
         give(key === '\r' ? 10 : key.charCodeAt(0) & 0xff);   // the recorder's tty maps CR to LF
-        return this.observe();
+        return this.observe(record);
     }
 
     /** End the run: the engine stays suspended at its key wait and is dropped. */

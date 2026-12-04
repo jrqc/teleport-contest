@@ -47,6 +47,32 @@ export const fsState = { nodes: new Map(), devices: new Map(), data: new Map(), 
 export function resetFs() {
     fsState.nodes = new Map(); fsState.devices = new Map(); fsState.data = new Map(); fsState.dataDirs = new Set();
     fsState.fds = [{ std: 0 }, { std: 1 }, { std: 2 }];
+    fsState.ino = 1000;
+    journal.entries = []; journal.pos = 0;
+}
+
+/**
+ * The run's writes to storage, in order, as [path, before, after] (file text, or null for
+ * no file), so that the undo history (js/phase2/history.js) can move storage back to the
+ * moment of a history point and forward again (journalSeek). A write after a seek back
+ * drops the entries after it, as a new move drops the moves waiting to be redone.
+ */
+export const journal = { entries: [], pos: 0 };
+function storagePut(path, text) {
+    if (text === null) vfsDeleteFile(path); else vfsWriteFile(path, text);
+}
+function storageWrite(path, text) {
+    const before = vfsReadFile(path) ?? null;
+    journal.entries.length = journal.pos;
+    journal.entries.push([path, before, text]);
+    journal.pos++;
+    storagePut(path, text);
+}
+/** Storage as it was after the first pos journal entries; file nodes are read again from it. */
+export function journalSeek(pos) {
+    while (journal.pos > pos) { const [p, before] = journal.entries[--journal.pos]; storagePut(p, before); }
+    while (journal.pos < pos) { const [p, , after] = journal.entries[journal.pos++]; storagePut(p, after); }
+    for (const [p, n] of fsState.nodes) if (n.persist) fsState.nodes.delete(p);
 }
 /** Read-only data files: dir (absolute) and name -> Uint8Array or () => Uint8Array. */
 export function mountData(dir, files) {
@@ -103,7 +129,7 @@ function create(path) {
 }
 export function flushNode(path, n) {
     if (!n.persist || !n.dirty || n.sink) return;
-    vfsWriteFile(path, bytesToLatin1(n.bytes()));
+    storageWrite(path, bytesToLatin1(n.bytes()));
     n.dirty = false;
 }
 const err = (e) => { $libc.errno = e; return -1; };
@@ -193,7 +219,7 @@ export function unlink(path) {
     const n = lookup(p);
     if (!n) return err(ENOENT);
     fsState.nodes.delete(p);
-    vfsDeleteFile(p);
+    if (vfsReadFile(p) != null) storageWrite(p, null);
     if (fsState.data.has(p)) fsState.data.delete(p);
     return 0;
 }
@@ -202,7 +228,7 @@ export function rename(from, to) {
     const n = lookup(a);
     if (!n) return err(ENOENT);
     fsState.nodes.delete(a);
-    vfsDeleteFile(a);
+    if (vfsReadFile(a) != null) storageWrite(a, null);
     fsState.data.delete(a);
     n.persist = true; n.dirty = true;
     fsState.nodes.set(b, n);
