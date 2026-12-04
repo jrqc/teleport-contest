@@ -228,6 +228,7 @@ run (`ts`) and every team's composite. Add a row when our scored commit or score
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-03 02:10 | `07e7a4c` | 24.47 (102/116) | 0 (0/161) | 0.04 (0/64) | 0 (0/60) | 641,808 B, 39.97 | 15.93 | 9 of 9 | Base 80–116/116 (22.29–25 points); composite 25.14–80.59 (run of 12:53) | M0: Base adapter and the `mods` option; first scored revision; unchanged at the 08:38 and 12:53 runs |
 | 2026-12-04 14:26 | `4a49961` | 24.47 (102/116) | 0 (0/161) | 4.85 (30/64) | 0 (0/60) | 677,213 B, 39.44 | 18.90 | 9 of 9 | Base 80–116/116 (22.29–25 points); Undo 25–64/64 (2.02–25 points); composite 27.26–80.62 | M1: undo and redo. The judge publishes no split of Undo into branches, probes and performance. Base unchanged: the mods fix was already in `07e7a4c` |
+| 2026-12-04 20:46 | `4a49961` | 24.47 (102/116) | 0 (0/161) | 4.22 (29/64) | 0 (0/60) | 677,213 B, 39.44 | 18.49 | 9 of 9 | Base 80–116/116 (22.29–25 points); Undo 22–63/64 (1.63–24.98 points); composite 33.97–68.50 | Same commit as 14:26, Undo 30→29 cases and 4.85→4.22 with no change of ours: judge variance or a changed case set (serteal's unchanged `3029d70` also went 63→61). `fa59d74`, pushed 20:07, not scored yet |
 
 ---
 
