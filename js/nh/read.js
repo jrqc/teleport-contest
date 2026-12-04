@@ -66,6 +66,7 @@ import { NODIR } from './objclass.h.js';
 import { objects } from './objects.js';
 import { ALCHEMY_SMOCK, BAG_OF_TRICKS, BELL_OF_OPENING, BLACK_DRAGON_SCALES, BLACK_DRAGON_SCALE_MAIL, BOULDER, BRASS_LANTERN, CANDY_BAR, CAN_OF_GREASE, CORNUTHAUM, CREDIT_CARD, CRYSTAL_BALL, DRUM_OF_EARTHQUAKE, DUNCE_CAP, EXPENSIVE_CAMERA, FIRE_HORN, FORTUNE_COOKIE, FROST_HORN, GRAY_DRAGON_SCALES, GRAY_DRAGON_SCALE_MAIL, HAWAIIAN_SHIRT, HEAVY_IRON_BALL, HORN_OF_PLENTY, LEASH, LOADSTONE, MAGIC_FLUTE, MAGIC_HARP, MAGIC_LAMP, MAGIC_MARKER, OIL_LAMP, POT_WATER, ROCK, SCR_AMNESIA, SCR_BLANK_PAPER, SCR_CHARGING, SCR_CONFUSE_MONSTER, SCR_CREATE_MONSTER, SCR_DESTROY_ARMOR, SCR_EARTH, SCR_ENCHANT_ARMOR, SCR_ENCHANT_WEAPON, SCR_FIRE, SCR_FOOD_DETECTION, SCR_GENOCIDE, SCR_GOLD_DETECTION, SCR_IDENTIFY, SCR_LIGHT, SCR_MAGIC_MAPPING, SCR_MAIL, SCR_PUNISHMENT, SCR_REMOVE_CURSE, SCR_SCARE_MONSTER, SCR_STINKING_CLOUD, SCR_TAMING, SCR_TELEPORTATION, SHIELD_OF_REFLECTION, SILVER_DRAGON_SCALES, SILVER_DRAGON_SCALE_MAIL, SPE_BLANK_PAPER, SPE_BOOK_OF_THE_DEAD, SPE_CAUSE_FEAR, SPE_CHARM_MONSTER, SPE_CONFUSE_MONSTER, SPE_CREATE_MONSTER, SPE_DETECT_FOOD, SPE_IDENTIFY, SPE_MAGIC_MAPPING, SPE_NOVEL, SPE_REMOVE_CURSE, TINNING_KIT, T_SHIRT, WAN_CANCELLATION, WAN_COLD, WAN_DEATH, WAN_FIRE, WAN_LIGHTNING, WAN_MAGIC_MISSILE, WAN_NOTHING, WAN_POLYMORPH, WAN_UNDEAD_TURNING, WAN_WISHING } from './objects.h.js';
 import { Tobjnam, Yname2, Yobjnam2, actualoname, an, doname, erosion_matters, makeplural, otense, simpleonames, singular, suit_simple_name, vtense, xname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { LOW_PM, NON_PM, NUMMONS } from './permonst.h.js';
 import { You, You_cant, You_feel, You_hear, Your, impossible, livelog_printf, pline, pline_The, urgent_pline, verbalize } from './pline.js';
 import { body_part, mbodypart, polyself, rehumanize, udeadinside } from './polyself.js';
@@ -967,6 +968,9 @@ async function forget(howmuch) {   // read.c:1021
 async function maybe_tame(mtmp, sobj) {   // read.c:1045
     const was_tame = mtmp.mtame;
     const was_peaceful = mtmp.mpeaceful;
+    if (sobj.otyp === SPE_CHARM_MONSTER && await $c.p2_attack_monster(mtmp, $C`magic:charm`, FALSE) === P2.VETO) {
+        return 0;   /* Phase 2 */
+    }
     if (sobj.cursed) {
         await setmangry(mtmp, FALSE);
         if (was_peaceful && !mtmp.mpeaceful) {
@@ -1411,7 +1415,7 @@ async function seffect_scare_monster(sobjp) {   // read.c:1455
         if (DEADMONSTER(mtmp)) {
             continue;
         }
-        if (cansee(mtmp.mx, mtmp.my)) {
+        if (cansee(mtmp.mx, mtmp.my) && !(otyp === SPE_CAUSE_FEAR && await $c.p2_attack_monster(mtmp, $C`magic:fear`, FALSE) === P2.VETO)) {
             if (confused || scursed) {
                 $t2 = ($t1 = mtmp.msleeping = 0, mtmp.mfrozen = ($t1) & 127), mtmp.mflee = ($t2) & 1;
                 mtmp.mcanmove = 1;

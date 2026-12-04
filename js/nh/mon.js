@@ -78,6 +78,7 @@ import { is_metallic, is_organic, is_rustprone } from './objclass.macros.js';
 import { objects } from './objects.js';
 import { AMULET_OF_LIFE_SAVING, AMULET_OF_STRANGULATION, AXE, BATTLE_AXE, BELL_OF_OPENING, BOOMERANG, BOULDER, BULLWHIP, CARROT, CLOVE_OF_GARLIC, CLUB, CORPSE, DWARVISH_MATTOCK, EGG, ELVEN_SPEAR, FIGURINE, FIRST_GLASS_GEM, GLOB_OF_BLACK_PUDDING, GLOB_OF_GREEN_SLIME, GRAPPLING_HOOK, GRAY_DRAGON_SCALES, ICE_BOX, IRON_CHAIN, LEASH, LEATHER_ARMOR, LEATHER_CLOAK, PICK_AXE, QUARTERSTAFF, RIN_SLOW_DIGESTION, ROCK, SADDLE, SCR_BLANK_PAPER, SCR_MAIL, SCR_SCARE_MONSTER, SMALL_SHIELD, SPE_EXTRA_HEALING, SPE_HEALING, STATUE, TIN, UNICORN_HORN, WORM_TOOTH } from './objects.h.js';
 import { The, an, ansimpleoname, distant_name, doname, makeplural, simple_typename, vtense, xname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { HIGH_PM, LEAVESTATUE, LOW_PM, NATTK, NON_PM, NORMAL_SPEED, NUMMONS, SPECIAL_PM } from './permonst.h.js';
 import { removed_from_icebox } from './pickup.js';
 import { There, You, You_feel, You_hear, You_see, impossible, livelog_printf, pline, pline_The, pline_mon, set_msg_xy, verbalize } from './pline.js';
@@ -3256,6 +3257,13 @@ async function lifesaved_monster(mtmp) {   // mon.c:2852
             }
             mtmp.mhp = 0;
         }
+    } else if (await $c.p2_monster_lifesave(mtmp) === P2.HANDLED) {
+        /* Phase 2: a module saves it, as the amulet would but with no
+           genocide check and no message */
+        mtmp.mcanmove = 1;
+        mtmp.mfrozen = 0;
+        set_mon_min_mhpmax(mtmp, 10);
+        mtmp.mhp = mtmp.mhpmax;
     }
 }
 /* when a shape-shifted vampire is killed, it reverts to base form instead
@@ -3265,7 +3273,7 @@ async function lifesaved_monster(mtmp) {   // mon.c:2852
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<number>} boolean
  */
-async function vamprises(mtmp) {   // mon.c:2903
+async function vamprises(mtmp) {   // mon.c:2910
     let action = new Int8Array(256);
     const mndx = mtmp.cham;
     /*
@@ -3287,7 +3295,7 @@ async function vamprises(mtmp) {   // mon.c:2903
         const y = mtmp.my;
         /* construct a 'before' argument to pass to pline(); this used
            to construct a dynamic format string but that's overkill */
-        nh_snprintf($C`vamprises`, 2932, new $c.Ptr(action, 0), 256, $C`%s%s %s%s and rises as`, gm.multi < 0 && (unconscious() || is_fainted()) ? $C`you dream that ` : $C``, await x_monnam(mtmp, ARTICLE.THE, spec_mon ? null : $C`seemingly dead`, SUPPRESS.INVISIBLE | AUGMENT_IT, FALSE), gm.multi < 0 && (unconscious() || is_fainted()) ? $C`` : $C`suddenly `, spec_death ? $C`reconstitutes` : $C`transforms`);
+        nh_snprintf($C`vamprises`, 2939, new $c.Ptr(action, 0), 256, $C`%s%s %s%s and rises as`, gm.multi < 0 && (unconscious() || is_fainted()) ? $C`you dream that ` : $C``, await x_monnam(mtmp, ARTICLE.THE, spec_mon ? null : $C`seemingly dead`, SUPPRESS.INVISIBLE | AUGMENT_IT, FALSE), gm.multi < 0 && (unconscious() || is_fainted()) ? $C`` : $C`suddenly `, spec_death ? $C`reconstitutes` : $C`transforms`);
         mtmp.mcanmove = 1;
         mtmp.mfrozen = 0;
         set_mon_min_mhpmax(mtmp, 10);   /* mtmp->mhpmax=max(m_lev+1,10) */
@@ -3362,7 +3370,7 @@ async function vamprises(mtmp) {   // mon.c:2903
  * @param {number} mndx int
  * @returns {Promise<void>}
  */
-async function logdeadmon(mtmp, mndx) {   // mon.c:3010
+async function logdeadmon(mtmp, mndx) {   // mon.c:3017
     let shkdetail = new Int8Array(128), xtra = new Int8Array(40);
     let howmany = svm.mvitals[mndx].died;
     if (mndx === PM.MEDUSA && howmany === 1) {
@@ -3386,7 +3394,7 @@ async function logdeadmon(mtmp, mndx) {   // mon.c:3010
             /* ", the <shoptype> proprietor" needs a trailing comma for
                the alternate phrasing "<shk>, shkdetails, has been killed"
                when hero isn't directly responsible */
-            nh_snprintf($C`logdeadmon`, 3042, new $c.Ptr(shkdetail, 0), 128, $C`, the %s %s%s`, shtypes[mtmp.mextra.eshk.shoptype - SHOPBASE | 0].name, mtmp.female ? $C`proprietrix` : $C`proprietor`, herodidit ? $C`` : $C`,`);
+            nh_snprintf($C`logdeadmon`, 3049, new $c.Ptr(shkdetail, 0), 128, $C`, the %s %s%s`, shtypes[mtmp.mextra.eshk.shoptype - SHOPBASE | 0].name, mtmp.female ? $C`proprietrix` : $C`proprietor`, herodidit ? $C`` : $C`,`);
             /* in case shk name doesn't include Mr or Ms honorific */
         } else if (mndx === PM.HIGH_CLERIC) {
             /* the high priest[ess] monster is not unique; we know that
@@ -3434,7 +3442,7 @@ async function logdeadmon(mtmp, mndx) {   // mon.c:3010
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-async function anger_quest_guardians(mtmp) {   // mon.c:3085
+async function anger_quest_guardians(mtmp) {   // mon.c:3092
     if (mtmp.data === $c.relem(mons, gu.urole.guardnum)) {
         await setmangry(mtmp, TRUE);
     }
@@ -3445,7 +3453,7 @@ async function anger_quest_guardians(mtmp) {   // mon.c:3085
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function mondead(mtmp) {   // mon.c:3094
+export async function mondead(mtmp) {   // mon.c:3101
     /* potential pet message; always clear global flag */
     const be_sad = iflags.sad_feeling;
     iflags.sad_feeling = FALSE;
@@ -3540,7 +3548,7 @@ export async function mondead(mtmp) {   // mon.c:3094
  * @param {number} was_swallowed boolean
  * @returns {Promise<number>} boolean
  */
-export async function corpse_chance(mon, magr, was_swallowed) {   // mon.c:3194
+export async function corpse_chance(mon, magr, was_swallowed) {   // mon.c:3201
     let i = 0, tmp = 0;
     /* killer, if swallowed */
     /* digestion */
@@ -3613,7 +3621,7 @@ export async function corpse_chance(mon, magr, was_swallowed) {   // mon.c:3194
  * @param {$T.monst | null} mdef struct monst *
  * @returns {Promise<void>}
  */
-export async function mondied(mdef) {   // mon.c:3266
+export async function mondied(mdef) {   // mon.c:3273
     await mondead(mdef);
     if (!DEADMONSTER(mdef)) {
         return;   /* lifesaved */
@@ -3629,7 +3637,7 @@ export async function mondied(mdef) {   // mon.c:3266
  * @param {$T.monst | null} mdef struct monst *
  * @returns {Promise<void>}
  */
-export async function mongone(mdef) {   // mon.c:3280
+export async function mongone(mdef) {   // mon.c:3287
     mdef.mhp = 0;   /* can skip some inventory bookkeeping */
     /* dead vault guard is actually kept at coordinate <0,0> until
        his temporary corridor to/from the vault has been removed */
@@ -3650,7 +3658,7 @@ export async function mongone(mdef) {   // mon.c:3280
  * @param {$T.monst | null} mdef struct monst *
  * @returns {Promise<void>}
  */
-export async function monstone(mdef) {   // mon.c:3300
+export async function monstone(mdef) {   // mon.c:3307
     let otmp = null, obj = null, $t1;
     const x = mdef.mx;
     const y = mdef.my;
@@ -3747,7 +3755,7 @@ export async function monstone(mdef) {   // mon.c:3300
  * @param {number} how int
  * @returns {Promise<void>}
  */
-export async function monkilled(mdef, fltxt, how) {   // mon.c:3390
+export async function monkilled(mdef, fltxt, how) {   // mon.c:3397
     const mptr = mdef.data;
     if (fltxt && (mdef.wormno ? worm_known(mdef)
         : cansee(mdef.mx, mdef.my))) {
@@ -3790,7 +3798,7 @@ export async function monkilled(mdef, fltxt, how) {   // mon.c:3390
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function set_ustuck(mtmp) {   // mon.c:3434
+export async function set_ustuck(mtmp) {   // mon.c:3441
     if (iflags.sanity_check || iflags.debug_fuzzer) {
         if (mtmp && !m_next2u(mtmp)) {
             await impossible($C`Sticking to %s at distu %d?`,
@@ -3811,7 +3819,7 @@ export async function set_ustuck(mtmp) {   // mon.c:3434
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function unstuck(mtmp) {   // mon.c:3453
+export async function unstuck(mtmp) {   // mon.c:3460
     let $t1;
     if (u.ustuck === mtmp) {
         const ptr = mtmp.data;
@@ -3844,7 +3852,7 @@ export async function unstuck(mtmp) {   // mon.c:3453
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function killed(mtmp) {   // mon.c:3485
+export async function killed(mtmp) {   // mon.c:3492
     await xkilled(mtmp, XKILL.GIVEMSG);
 }
 /* the player has killed the monster mtmp */
@@ -3853,7 +3861,7 @@ export async function killed(mtmp) {   // mon.c:3485
  * @param {number} xkill_flags int
  * @returns {Promise<void>}
  */
-export async function xkilled(mtmp, xkill_flags) {   // mon.c:3492
+export async function xkilled(mtmp, xkill_flags) {   // mon.c:3499
     let tmp = 0, mndx = 0, x = 0, y = 0, museum = new $T.monst(), mdat = null, otmp = null, t = null, be_sad = 0, wasinside = 0, burycorpse = 0, nomsg = 0, nocorpse = 0, noconduct = 0, namedpet = 0, cadaver = null, otyp = 0, mname = 0, $t1, $t2;
     /* 1: suppress mesg, 2: suppress corpse, 4: pacifist */
     x = mtmp.mx;
@@ -4105,7 +4113,7 @@ export async function xkilled(mtmp, xkill_flags) {   // mon.c:3492
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function mon_to_stone(mtmp) {   // mon.c:3763
+export async function mon_to_stone(mtmp) {   // mon.c:3770
     if (mtmp.data.mlet === S.GOLEM) {
         /* it's a golem, and not a stone golem */
         if (canseemon(mtmp)) {
@@ -4128,7 +4136,7 @@ export async function mon_to_stone(mtmp) {   // mon.c:3763
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<number>} boolean
  */
-export async function vamp_stone(mtmp) {   // mon.c:3781
+export async function vamp_stone(mtmp) {   // mon.c:3788
     let buf = new Int8Array(256), new_xy = new $T.nhcoord();
     if (is_vampshifter(mtmp)) {
         const mndx = mtmp.cham;
@@ -4189,7 +4197,7 @@ export async function vamp_stone(mtmp) {   // mon.c:3781
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function m_into_limbo(mtmp) {   // mon.c:3849
+export async function m_into_limbo(mtmp) {   // mon.c:3856
     const target_lev = ledger_no(u.uz);
     const xyloc = MIGR.APPROX_XY;
     mtmp.mstate = $c.or64(mtmp.mstate, MON.LIMBO);
@@ -4201,7 +4209,7 @@ export async function m_into_limbo(mtmp) {   // mon.c:3849
  * @param {number} xyloc xint16
  * @returns {Promise<void>}
  */
-export async function migrate_mon(mtmp, target_lev, xyloc) {   // mon.c:3858
+export async function migrate_mon(mtmp, target_lev, xyloc) {   // mon.c:3865
     /* destination level */
     /* MIGR_xxx flag for location within destination */
     /*
@@ -4222,7 +4230,7 @@ export async function migrate_mon(mtmp, target_lev, xyloc) {   // mon.c:3858
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {number} boolean
  */
-function ok_to_obliterate(mtmp) {   // mon.c:3879
+function ok_to_obliterate(mtmp) {   // mon.c:3886
     /*
      * Add checks for monsters that should not be obliterated
      * here (return FALSE).
@@ -4238,7 +4246,7 @@ function ok_to_obliterate(mtmp) {   // mon.c:3879
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<void>}
  */
-export async function elemental_clog(mon) {   // mon.c:3893
+export async function elemental_clog(mon) {   // mon.c:3900
     let mtmp = null, m2 = null, m3 = null, m4 = null, m5 = null, zm = null, dest = new $T.d_level();
     let m_lev = 0;
     if (In_endgame(u.uz)) {
@@ -4319,7 +4327,7 @@ export async function elemental_clog(mon) {   // mon.c:3893
  * @param {number} rlocflags unsigned int
  * @returns {Promise<void>}
  */
-export async function mnexto(mtmp, rlocflags) {   // mon.c:3971
+export async function mnexto(mtmp, rlocflags) {   // mon.c:3978
     let mm = new $T.nhcoord(), savemm = new $T.nhcoord();
     if (mtmp === u.usteed) {
         /* Keep your steed in sync with you instead */
@@ -4348,7 +4356,7 @@ export async function mnexto(mtmp, rlocflags) {   // mon.c:3971
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function deal_with_overcrowding(mtmp) {   // mon.c:4002
+export async function deal_with_overcrowding(mtmp) {   // mon.c:4009
     if (In_endgame(u.uz)) {
         do {
             if (debugcore($C`mon.c`, TRUE)) {
@@ -4374,7 +4382,7 @@ export async function deal_with_overcrowding(mtmp) {   // mon.c:4002
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function maybe_mnexto(mtmp) {   // mon.c:4015
+export async function maybe_mnexto(mtmp) {   // mon.c:4022
     let mm = new $T.nhcoord();
     const ptr = mtmp.data;
     const diagok = !NODIAG($c.rdiff(ptr, mons[0])) ? 1 : 0;
@@ -4411,7 +4419,7 @@ export async function maybe_mnexto(mtmp) {   // mon.c:4015
  * @param {number} rlocflags unsigned int
  * @returns {Promise<number>} int
  */
-export async function mnearto(mtmp, x, y, move_other, rlocflags) {   // mon.c:4047
+export async function mnearto(mtmp, x, y, move_other, rlocflags) {   // mon.c:4054
     let mm = new $T.nhcoord(), $t1;
     /* make sure mtmp gets to x, y! so move m_at(x, y) */
     let othermon = null;
@@ -4463,7 +4471,7 @@ export async function mnearto(mtmp, x, y, move_other, rlocflags) {   // mon.c:40
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-async function m_respond_shrieker(mtmp) {   // mon.c:4106
+async function m_respond_shrieker(mtmp) {   // mon.c:4113
     if (!Deaf()) {
         await pline($C`%s shrieks.`, await Monnam(mtmp));
         await stop_occupation();
@@ -4484,7 +4492,7 @@ async function m_respond_shrieker(mtmp) {   // mon.c:4106
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-async function m_respond_medusa(mtmp) {   // mon.c:4126
+async function m_respond_medusa(mtmp) {   // mon.c:4133
     let i = 0;
     for (i = 0; i < NATTK; i = i + 1) {
         if (mtmp.data.mattk[i].aatyp === AT.GAZE) {
@@ -4498,7 +4506,7 @@ async function m_respond_medusa(mtmp) {   // mon.c:4126
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function m_respond(mtmp) {   // mon.c:4139
+export async function m_respond(mtmp) {   // mon.c:4146
     if (mtmp.data.msound === MS.SHRIEK && !um_dist(mtmp.mx, mtmp.my, 1)) {
         await m_respond_shrieker(mtmp);
     }
@@ -4514,7 +4522,7 @@ export async function m_respond(mtmp) {   // mon.c:4139
 /**
  * @returns {Promise<void>}
  */
-async function qst_guardians_respond() {   // mon.c:4152
+async function qst_guardians_respond() {   // mon.c:4159
     let mon = null;
     const q_guardian = $c.relem(mons, await quest_info(MS.GUARDIAN));
     let got_mad = 0;
@@ -4544,7 +4552,7 @@ async function qst_guardians_respond() {   // mon.c:4152
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-async function peacefuls_respond(mtmp) {   // mon.c:4180
+async function peacefuls_respond(mtmp) {   // mon.c:4187
     let mon = null, buf = new Int8Array(256), alreadyfleeing = 0;
     const mndx = mtmp.data.pmidx;
     for (mon = svl.level.monlist; mon; mon = mon.nmon) {
@@ -4648,7 +4656,7 @@ async function peacefuls_respond(mtmp) {   // mon.c:4180
  * @param {number} via_attack boolean
  * @returns {Promise<void>}
  */
-export async function setmangry(mtmp, via_attack) {   // mon.c:4282
+export async function setmangry(mtmp, via_attack) {   // mon.c:4289
     /* only hypocritical if monster is vulnerable to Elbereth (or
        peaceful--not vulnerable but attacking it is hypocritical) */
     if (via_attack && sengr_at($C`Elbereth`, u.ux, u.uy, TRUE)
@@ -4711,7 +4719,7 @@ export async function setmangry(mtmp, via_attack) {   // mon.c:4282
  * @param {number} interesting boolean
  * @returns {Promise<void>}
  */
-export async function wake_msg(mtmp, interesting) {   // mon.c:4339
+export async function wake_msg(mtmp, interesting) {   // mon.c:4346
     if (mtmp.msleeping && canseemon(mtmp)) {
         await pline_mon(mtmp, $C`%s wakes up%s%s`,
             await Monnam(mtmp), interesting ? $C`!` : $C`.`,
@@ -4724,7 +4732,7 @@ export async function wake_msg(mtmp, interesting) {   // mon.c:4339
  * @param {number} via_attack boolean
  * @returns {Promise<void>}
  */
-export async function wakeup(mtmp, via_attack) {   // mon.c:4350
+export async function wakeup(mtmp, via_attack) {   // mon.c:4357
     const was_sleeping = mtmp.msleeping;
     await wake_msg(mtmp, via_attack);
     mtmp.msleeping = 0;
@@ -4761,7 +4769,7 @@ export async function wakeup(mtmp, via_attack) {   // mon.c:4350
  * @param {number} petcall boolean
  * @returns {Promise<void>}
  */
-export async function wake_nearby(petcall) {   // mon.c:4384
+export async function wake_nearby(petcall) {   // mon.c:4391
     await wake_nearto_core(u.ux, u.uy, Math.imul(u.ulevel, 20), petcall);
 }
 /* Wake up monsters near some particular location. */
@@ -4772,7 +4780,7 @@ export async function wake_nearby(petcall) {   // mon.c:4384
  * @param {number} petcall boolean
  * @returns {Promise<void>}
  */
-async function wake_nearto_core(x, y, distance, petcall) {   // mon.c:4391
+async function wake_nearto_core(x, y, distance, petcall) {   // mon.c:4398
     let mtmp = null;
     for (mtmp = svl.level.monlist; mtmp; mtmp = mtmp.nmon) {
         if (DEADMONSTER(mtmp)) {
@@ -4806,7 +4814,7 @@ async function wake_nearto_core(x, y, distance, petcall) {   // mon.c:4391
  * @param {number} distance int
  * @returns {Promise<void>}
  */
-export async function wake_nearto(x, y, distance) {   // mon.c:4419
+export async function wake_nearto(x, y, distance) {   // mon.c:4426
     await wake_nearto_core(x, y, distance, FALSE);
 }
 /* NOTE: we must check for mimicry before calling this routine */
@@ -4814,7 +4822,7 @@ export async function wake_nearto(x, y, distance) {   // mon.c:4419
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function seemimic(mtmp) {   // mon.c:4426
+export async function seemimic(mtmp) {   // mon.c:4433
     const is_blocker_appear = is_lightblocker_mappear(mtmp);
     if (has_mcorpsenm(mtmp)) {
         freemcorpsenm(mtmp);
@@ -4835,7 +4843,7 @@ export async function seemimic(mtmp) {   // mon.c:4426
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<void>}
  */
-export async function normal_shape(mon) {   // mon.c:4448
+export async function normal_shape(mon) {   // mon.c:4455
     const mcham = mon.cham;
     if (ismnum(mcham)) {
         const mcan = mon.mcan;
@@ -4876,7 +4884,7 @@ export async function normal_shape(mon) {   // mon.c:4448
  * @param {number} count unsigned int
  * @returns {Promise<void>}
  */
-export async function alloc_itermonarr(count) {   // mon.c:4491
+export async function alloc_itermonarr(count) {   // mon.c:4498
     /* if count is 0 or bigger than itermonsiz or much smaller than
        itermonsiz, release itermonarr (and reset itermonsiz to 0) */
     if (!count || count > itermonsiz || count + 40 >>> 0 < itermonsiz) {
@@ -4907,7 +4915,7 @@ export async function alloc_itermonarr(count) {   // mon.c:4491
  * @param {Function | null} bfunc boolean (*)(struct monst *)
  * @returns {Promise<void>}
  */
-export async function iter_mons_safe(bfunc) {   // mon.c:4520
+export async function iter_mons_safe(bfunc) {   // mon.c:4527
     let mtmp = null, i = 0, nmons = 0, $t1;
     for (nmons = 0, mtmp = svl.level.monlist; mtmp; mtmp = mtmp.nmon) {
         nmons = nmons + 1 >>> 0;
@@ -4932,7 +4940,7 @@ export async function iter_mons_safe(bfunc) {   // mon.c:4520
  * @param {Function | null} vfunc void (*)(struct monst *)
  * @returns {Promise<void>}
  */
-export async function iter_mons(vfunc) {   // mon.c:4547
+export async function iter_mons(vfunc) {   // mon.c:4554
     let mtmp = null, mtmp2 = null;
     for (mtmp = svl.level.monlist; mtmp; mtmp = mtmp2) {
         mtmp2 = mtmp.nmon;
@@ -4949,7 +4957,7 @@ export async function iter_mons(vfunc) {   // mon.c:4547
  * @param {Function | null} bfunc boolean (*)(struct monst *)
  * @returns {Promise<$T.monst | null>} struct monst *
  */
-export async function get_iter_mons(bfunc) {   // mon.c:4564
+export async function get_iter_mons(bfunc) {   // mon.c:4571
     let mtmp = null, mtmp2 = null;
     for (mtmp = svl.level.monlist; mtmp; mtmp = mtmp2) {
         mtmp2 = mtmp.nmon;
@@ -4971,7 +4979,7 @@ export async function get_iter_mons(bfunc) {   // mon.c:4564
  * @param {number} y coordxy
  * @returns {Promise<$T.monst | null>} struct monst *
  */
-export async function get_iter_mons_xy(bfunc, x, y) {   // mon.c:4582
+export async function get_iter_mons_xy(bfunc, x, y) {   // mon.c:4589
     let mtmp = null, mtmp2 = null;
     for (mtmp = svl.level.monlist; mtmp; mtmp = mtmp2) {
         mtmp2 = mtmp.nmon;
@@ -5006,7 +5014,7 @@ export async function get_iter_mons_xy(bfunc, x, y) {   // mon.c:4582
  * @param {number} overheal int
  * @returns {Promise<number>} int
  */
-export async function healmon(mtmp, amt, overheal) {   // mon.c:4616
+export async function healmon(mtmp, amt, overheal) {   // mon.c:4623
     if (mtmp === gy.youmonst) {
         const oldhp = Upolyd() ? u.mh : u.uhp;
         await healup(amt, 0, 0, 0);
@@ -5031,14 +5039,14 @@ export async function healmon(mtmp, amt, overheal) {   // mon.c:4616
 /**
  * @returns {Promise<void>}
  */
-export async function rescham() {   // mon.c:4641
+export async function rescham() {   // mon.c:4648
     await iter_mons(normal_shape);
 }
 /**
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-async function m_restartcham(mtmp) {   // mon.c:4647
+async function m_restartcham(mtmp) {   // mon.c:4654
     let $t1;
     if (!mtmp.mcan) {
         $t1 = $c.i16(pm_to_cham(mtmp.data.pmidx)), mtmp.cham = $t1;
@@ -5053,7 +5061,7 @@ async function m_restartcham(mtmp) {   // mon.c:4647
 /**
  * @returns {Promise<void>}
  */
-export async function restartcham() {   // mon.c:4660
+export async function restartcham() {   // mon.c:4667
     await iter_mons(m_restartcham);
 }
 /* called when restoring a monster from a saved level; protection
@@ -5063,7 +5071,7 @@ export async function restartcham() {   // mon.c:4660
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<void>}
  */
-export async function restore_cham(mon) {   // mon.c:4669
+export async function restore_cham(mon) {   // mon.c:4676
     let $t1;
     if (Protection_from_shape_changers() || mon.mcan) {
         /* force chameleon or mimic to revert to its natural shape */
@@ -5078,7 +5086,7 @@ export async function restore_cham(mon) {   // mon.c:4669
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<number>} boolean
  */
-async function restrap(mtmp) {   // mon.c:4682
+async function restrap(mtmp) {   // mon.c:4689
     let t = null;
     /* can't hide while trapped except in pits */
     /* can't hide on ceiling if there isn't one */
@@ -5114,7 +5122,7 @@ async function restrap(mtmp) {   // mon.c:4682
  * @param {number} y coordxy
  * @returns {Promise<void>}
  */
-export async function maybe_unhide_at(x, y) {   // mon.c:4718
+export async function maybe_unhide_at(x, y) {   // mon.c:4725
     let mtmp = null;
     let undetected = FALSE;
     let trapped = FALSE;
@@ -5143,7 +5151,7 @@ export async function maybe_unhide_at(x, y) {   // mon.c:4718
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<number>} boolean
  */
-export async function hideunder(mtmp) {   // mon.c:4746
+export async function hideunder(mtmp) {   // mon.c:4753
     let t = null, otmp = null, oldundetctd = 0;
     let seenmon = null;
     let seenobj = null;
@@ -5228,7 +5236,7 @@ export async function hideunder(mtmp) {   // mon.c:4746
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<void>}
  */
-export async function hide_monst(mon) {   // mon.c:4826
+export async function hide_monst(mon) {   // mon.c:4833
     const hider_under = hides_under(mon.data) || mon.data.mlet === S.EEL ? 1 : 0;
     if ((is_hider(mon.data) || hider_under)
         && !(mon.mundetected || M_AP_TYPE(mon))) {
@@ -5254,7 +5262,7 @@ export async function hide_monst(mon) {   // mon.c:4826
  * @param {number} construct boolean
  * @returns {Promise<void>}
  */
-export async function mon_animal_list(construct) {   // mon.c:4849
+export async function mon_animal_list(construct) {   // mon.c:4856
     let animal_temp = new Int16Array(330), i = 0, n = 0, $t1, $t2;
     if (construct) {
         /* if (animal_list) impossible("animal_list already exists"); */
@@ -5278,11 +5286,11 @@ export async function mon_animal_list(construct) {   // mon.c:4849
 /**
  * @returns {Promise<number>} int
  */
-async function pick_animal() {   // mon.c:4875
+async function pick_animal() {   // mon.c:4882
     if (!ga.animal_list) {
         await mon_animal_list(TRUE);
     }
-    (!(ga.animal_list !== null) ? 1 : 0) ? $c.__assert_rtn($C`pick_animal`, $C`mon.c`, 4881, $C`ga.animal_list != 0`) : 0;
+    (!(ga.animal_list !== null) ? 1 : 0) ? $c.__assert_rtn($C`pick_animal`, $C`mon.c`, 4888, $C`ga.animal_list != 0`) : 0;
     let res = ga.animal_list.get(await rn2(ga.animal_list_count));
     /* rogue level should use monsters represented by uppercase letters
        only, but since chameleons aren't generated there (not uppercase!)
@@ -5296,7 +5304,7 @@ async function pick_animal() {   // mon.c:4875
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<void>}
  */
-export async function decide_to_shapeshift(mon) {   // mon.c:4892
+export async function decide_to_shapeshift(mon) {   // mon.c:4899
     let new_xy = new $T.nhcoord(), $t1;
     let ptr = null;
     const was_female = mon.female;
@@ -5365,7 +5373,7 @@ export async function decide_to_shapeshift(mon) {   // mon.c:4892
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<number>} int
  */
-async function pickvampshape(mon) {   // mon.c:4961
+async function pickvampshape(mon) {   // mon.c:4968
     let mndx = mon.cham;
     let wolfchance = 10;
     /* avoid picking monsters with lowercase display symbols ('d' for wolf
@@ -5408,7 +5416,7 @@ async function pickvampshape(mon) {   // mon.c:4961
  * @param {$T.monst | null} mon struct monst *
  * @returns {number} boolean
  */
-function isspecmon(mon) {   // mon.c:5003
+function isspecmon(mon) {   // mon.c:5010
     return mon.isshk || mon.ispriest || mon.isgd
         || mon.m_id === svq.quest_status.leader_m_id ? 1 : 0;
 }
@@ -5420,7 +5428,7 @@ function isspecmon(mon) {   // mon.c:5003
  * @param {number} mndx int
  * @returns {number} boolean
  */
-function validspecmon(mon, mndx) {   // mon.c:5013
+function validspecmon(mon, mndx) {   // mon.c:5020
     if (mndx === NON_PM) {
         return TRUE;   /* caller wants random */
     }
@@ -5444,7 +5452,7 @@ function validspecmon(mon, mndx) {   // mon.c:5013
  * @param {number} form int
  * @returns {number} boolean
  */
-export function valid_vampshiftform(base, form) {   // mon.c:5035
+export function valid_vampshiftform(base, form) {   // mon.c:5042
     if (base >= LOW_PM && is_vampire($c.relem(mons, base))) {
         if (form === PM.VAMPIRE_BAT || form === PM.FOG_CLOUD
             || form === PM.WOLF && base !== PM.VAMPIRE) {
@@ -5461,7 +5469,7 @@ export function valid_vampshiftform(base, form) {   // mon.c:5035
  * @param {number} monclass int
  * @returns {number} boolean
  */
-export function validvamp(mon, mndx_p, monclass) {   // mon.c:5048
+export function validvamp(mon, mndx_p, monclass) {   // mon.c:5055
     /* simplify caller's usage */
     if (!is_vampshifter(mon)) {
         return validspecmon(mon, mndx_p.get(0));
@@ -5512,7 +5520,7 @@ export function validvamp(mon, mndx_p, monclass) {   // mon.c:5048
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<number>} int
  */
-async function wiz_force_cham_form(mon) {   // mon.c:5098
+async function wiz_force_cham_form(mon) {   // mon.c:5105
     let pprompt = new Int8Array(256), parttwo = new Int8Array(128), buf = new Int8Array(256), prevbuf = new Int8Array(256), monclass = 0, len = 0, mndx = Int32Array.of(0), $t1;
     mndx[0] = NON_PM;
     /* construct prompt in pieces */
@@ -5585,7 +5593,7 @@ async function wiz_force_cham_form(mon) {   // mon.c:5098
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<number>} int
  */
-export async function select_newcham_form(mon) {   // mon.c:5177
+export async function select_newcham_form(mon) {   // mon.c:5184
     let tryct = 0;
     let mndx = NON_PM;
     switch (mon.cham) {
@@ -5667,7 +5675,7 @@ export async function select_newcham_form(mon) {   // mon.c:5177
  * @param {number} mndx int
  * @returns {$T.permonst | null} struct permonst *
  */
-function accept_newcham_form(mon, mndx) {   // mon.c:5249
+function accept_newcham_form(mon, mndx) {   // mon.c:5256
     if (mndx === NON_PM) {
         return null;
     }
@@ -5699,7 +5707,7 @@ function accept_newcham_form(mon, mndx) {   // mon.c:5249
  * @param {$T.permonst | null} mdat struct permonst *
  * @returns {Promise<void>}
  */
-export async function mgender_from_permonst(mtmp, mdat) {   // mon.c:5276
+export async function mgender_from_permonst(mtmp, mdat) {   // mon.c:5283
     if (is_male(mdat)) {
         mtmp.female = (FALSE) & 1;
     } else if (is_female(mdat)) {
@@ -5723,7 +5731,7 @@ export async function mgender_from_permonst(mtmp, mdat) {   // mon.c:5276
  * @param {number} ncflags unsigned int
  * @returns {Promise<number>} int
  */
-export async function newcham(mtmp, mdat, ncflags) {   // mon.c:5298
+export async function newcham(mtmp, mdat, ncflags) {   // mon.c:5305
     let p = null, oldname = new Int8Array(256), l_oldname = new Int8Array(256), msgtrail = new Int8Array(256), otmp = null, otmp2 = null, $t1, $t2, $t3, $t4;
     /* "The oldmon turns into a newmon!" */
     const polyspot = (ncflags & NC.VIA_WAND_OR_SPELL) >>> 0 !== 0 ? 1 : 0;
@@ -5989,7 +5997,7 @@ export async function newcham(mtmp, mdat, ncflags) {   // mon.c:5298
  * @param {$T.permonst | null} oldmdat struct permonst *
  * @returns {number} boolean
  */
-export function maybe_set_terrain_effects(mtmp, oldmdat) {   // mon.c:5562
+export function maybe_set_terrain_effects(mtmp, oldmdat) {   // mon.c:5569
     const mdat = mtmp.data;
     let changed = FALSE;
     /* mtmp is in liquid */
@@ -6028,7 +6036,7 @@ export function maybe_set_terrain_effects(mtmp, oldmdat) {   // mon.c:5562
 /**
  * @returns {Promise<void>}
  */
-export async function terrain_effects() {   // mon.c:5606
+export async function terrain_effects() {   // mon.c:5613
     let mtmp = null, mtmp2 = null;
     for (mtmp = svl.level.monlist; mtmp; mtmp = mtmp2) {
         mtmp2 = mtmp.nmon;
@@ -6053,7 +6061,7 @@ export async function terrain_effects() {   // mon.c:5606
  * @param {number} mnum int
  * @returns {Promise<number>} int
  */
-export async function can_be_hatched(mnum) {   // mon.c:5633
+export async function can_be_hatched(mnum) {   // mon.c:5640
     /* ranger quest nemesis has the oviparous bit set, making it
        be possible to wish for eggs of that unique monster; turn
        such into ordinary eggs rather than forbidding them outright */
@@ -6079,7 +6087,7 @@ export async function can_be_hatched(mnum) {   // mon.c:5633
  * @param {number} force_ordinary boolean
  * @returns {Promise<number>} int
  */
-export async function egg_type_from_parent(mnum, force_ordinary) {   // mon.c:5656
+export async function egg_type_from_parent(mnum, force_ordinary) {   // mon.c:5663
     /* parent monster; caller must handle lays_eggs() check */
     if (force_ordinary || !await BREEDER_EGG()) {
         if (mnum === PM.QUEEN_BEE) {
@@ -6097,7 +6105,7 @@ export async function egg_type_from_parent(mnum, force_ordinary) {   // mon.c:56
  * @param {number} egg boolean
  * @returns {number} boolean
  */
-export function dead_species(m_idx, egg) {   // mon.c:5674
+export function dead_species(m_idx, egg) {   // mon.c:5681
     /* generic eggs are unhatchable and have corpsenm of NON_PM */
     if (m_idx < LOW_PM) {
         return TRUE;
@@ -6119,7 +6127,7 @@ export function dead_species(m_idx, egg) {   // mon.c:5674
  * @param {$T.obj | null} obj_list struct obj *
  * @returns {Promise<void>}
  */
-async function kill_eggs(obj_list) {   // mon.c:5696
+async function kill_eggs(obj_list) {   // mon.c:5703
     let otmp = null;
     for (otmp = obj_list; otmp; otmp = otmp.nobj) {
         if (otmp.otyp === EGG) {
@@ -6144,7 +6152,7 @@ async function kill_eggs(obj_list) {   // mon.c:5696
 /**
  * @returns {Promise<void>}
  */
-export async function kill_genocided_monsters() {   // mon.c:5726
+export async function kill_genocided_monsters() {   // mon.c:5733
     let mtmp = null, mtmp2 = null;
     /*
      * Called during genocide, and again upon level change.  The latter
@@ -6187,7 +6195,7 @@ export async function kill_genocided_monsters() {   // mon.c:5726
  * @param {number} dam int
  * @returns {Promise<void>}
  */
-export async function golemeffects(mon, damtype, dam) {   // mon.c:5767
+export async function golemeffects(mon, damtype, dam) {   // mon.c:5774
     let heal = 0;
     let slow = 0;
     if (mon.data === mons[PM.FLESH_GOLEM]) {
@@ -6223,7 +6231,7 @@ export async function golemeffects(mon, damtype, dam) {   // mon.c:5767
  * @param {number} silent boolean
  * @returns {Promise<number>} boolean
  */
-export async function angry_guards(silent) {   // mon.c:5798
+export async function angry_guards(silent) {   // mon.c:5805
     let mtmp = null, buf = new Int8Array(256), $t1;
     let ct = 0;
     let nct = 0;
@@ -6279,7 +6287,7 @@ export async function angry_guards(silent) {   // mon.c:5798
 /**
  * @param {$T.monst | null} mtmp struct monst *
  */
-function pacify_guard(mtmp) {   // mon.c:5850
+function pacify_guard(mtmp) {   // mon.c:5857
     if (is_watch(mtmp.data)) {
         mtmp.mpeaceful = 1;
     }
@@ -6287,7 +6295,7 @@ function pacify_guard(mtmp) {   // mon.c:5850
 /**
  * @returns {Promise<void>}
  */
-export async function pacify_guards() {   // mon.c:5857
+export async function pacify_guards() {   // mon.c:5864
     await iter_mons(pacify_guard);
 }
 /**
@@ -6295,7 +6303,7 @@ export async function pacify_guards() {   // mon.c:5857
  * @param {number} otyp short
  * @returns {Promise<void>}
  */
-export async function mimic_hit_msg(mtmp, otyp) {   // mon.c:5863
+export async function mimic_hit_msg(mtmp, otyp) {   // mon.c:5870
     const ap = $c.i16(mtmp.mappearance);
     switch (M_AP_TYPE(mtmp)) {
         case M_AP.NOTHING:
@@ -6315,7 +6323,7 @@ export async function mimic_hit_msg(mtmp, otyp) {   // mon.c:5863
  * @param {$T.permonst | null} mdat struct permonst *
  * @returns {Promise<number>} boolean
  */
-export async function usmellmon(mdat) {   // mon.c:5883
+export async function usmellmon(mdat) {   // mon.c:5890
     let nonspecific = FALSE;
     let msg_given = FALSE;
     if (mdat) {
@@ -6434,14 +6442,14 @@ export async function usmellmon(mdat) {   // mon.c:5883
 /**
  * @param {$T.monst | null} mon struct monst *
  */
-export function check_gear_next_turn(mon) {   // mon.c:6002
+export function check_gear_next_turn(mon) {   // mon.c:6009
     mon.misc_worn_check = $c.or64(mon.misc_worn_check, I_SPECIAL);
 }
 /* make erinyes more dangerous based on your alignment abuse */
 /**
  * @param {number} abuse unsigned int
  */
-export function adj_erinys(abuse) {   // mon.c:6009
+export function adj_erinys(abuse) {   // mon.c:6016
     const pm = mons[PM.ERINYS];
     if (abuse > 5) {
         pm.mflags1 = $c.oru64(pm.mflags1, M1.SEE_INVIS);
@@ -6491,7 +6499,7 @@ export function adj_erinys(abuse) {   // mon.c:6009
  * @param {number} photo boolean
  * @returns {Promise<void>}
  */
-export async function see_monster_closeup(mtmp, photo) {   // mon.c:6059
+export async function see_monster_closeup(mtmp, photo) {   // mon.c:6066
     if (Hallucination() || Blind() && !Blind_telepat()) {
         return;
     }
@@ -6542,7 +6550,7 @@ export async function see_monster_closeup(mtmp, photo) {   // mon.c:6059
 /**
  * @returns {Promise<void>}
  */
-export async function see_nearby_monsters() {   // mon.c:6113
+export async function see_nearby_monsters() {   // mon.c:6120
     let mtmp = null, x = 0, y = 0;
     if (Hallucination() || Blind() && !Blind_telepat()) {
         return;
@@ -6578,7 +6586,7 @@ export async function see_nearby_monsters() {   // mon.c:6113
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function shieldeff_mon(mtmp) {   // mon.c:6146
+export async function shieldeff_mon(mtmp) {   // mon.c:6153
     await shieldeff(mtmp.mx, mtmp.my);
     /* does not depend on seeing the monster; the shield effect is visible */
     if (cansee(mtmp.mx, mtmp.my)) {
@@ -6589,7 +6597,7 @@ export async function shieldeff_mon(mtmp) {   // mon.c:6146
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function flash_mon(mtmp) {   // mon.c:6155
+export async function flash_mon(mtmp) {   // mon.c:6162
     const mx = mtmp.mx;
     const my = mtmp.my;
     let count = couldsee(mx, my) ? 8 : 4;

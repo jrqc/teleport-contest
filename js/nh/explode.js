@@ -45,12 +45,13 @@ import { BURNING_OIL, GLASS, MON_EXPLODE, RAY, TRAP_EXPLODE } from './objclass.h
 import { objects } from './objects.js';
 import { BOULDER, EGG, GOLD_PIECE, POT_OIL, SCR_FIRE, STATUE, WAN_DIGGING, WAN_MAGIC_MISSILE, WAN_SLEEP } from './objects.h.js';
 import { Tobjnam, an } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { NON_PM } from './permonst.h.js';
 import { You, You_hear, impossible, pline, pline_The } from './pline.js';
 import { rehumanize, ugolemeffects } from './polyself.js';
 import { unpunish } from './read.js';
 import { SINK, STONE } from './rm.h.js';
-import { ZAP_POS } from './rm.macros.js';
+import { ZAP_POS, m_at } from './rm.macros.js';
 import { d, rn2, rnd } from './rnd.js';
 import { genders } from './role.js';
 import { addtobill, costly_spot, credit_report, pay_for_damage, shop_keeper } from './shk.js';
@@ -570,6 +571,9 @@ export async function explode(x, y, type, dam, olet, expltype) {   // explode.c:
                     /* for inside_engulfer, only <u.ux,u.uy> is affected */
                     continue;
                 }
+                /* Phase 2: a module's monster here may evade the blast */
+                const evader = m_at(xx, yy) ? svl.level.monsters[xx][yy] : u_at(xx, yy) ? u.usteed : null;
+                const evaded = evader && await $c.p2_attack_monster(evader, $C`magic:blast`, FALSE) === P2.VETO ? 1 : 0;
                 /* Affect the floor unless the player caused the explosion
                  * from inside their engulfer. */
                 if (!(u.uswallow && !svc.context.mon_moving)) {
@@ -581,7 +585,7 @@ export async function explode(x, y, type, dam, olet, expltype) {   // explode.c:
                 if (!mtmp && u_at(xx, yy)) {
                     mtmp = u.usteed;
                 }
-                if (!mtmp) {
+                if (!mtmp || evaded && mtmp === evader) {
                     continue;
                 }
                 if (do_hallu) {
@@ -759,10 +763,10 @@ export async function explode(x, y, type, dam, olet, expltype) {   // explode.c:
                     svk.killer.format = KILLED.BY_AN;
                 } else if (olet === TRAP_EXPLODE) {
                     svk.killer.format = NO_KILLER_PREFIX;
-                    nh_snprintf($C`explode`, 681, new $c.Ptr(svk.killer.name, 0), 256, $C`caught %sself in a %s`, genders[flags.female ? 1 : 0].him, str);
+                    nh_snprintf($C`explode`, 683, new $c.Ptr(svk.killer.name, 0), 256, $C`caught %sself in a %s`, genders[flags.female ? 1 : 0].him, str);
                 } else if (type >= 0 && olet !== SCROLL_CLASS) {
                     svk.killer.format = NO_KILLER_PREFIX;
-                    nh_snprintf($C`explode`, 686, new $c.Ptr(svk.killer.name, 0), 256, $C`caught %sself in %s own %s`, genders[flags.female ? 1 : 0].him, genders[flags.female ? 1 : 0].his, str);
+                    nh_snprintf($C`explode`, 688, new $c.Ptr(svk.killer.name, 0), 256, $C`caught %sself in %s own %s`, genders[flags.female ? 1 : 0].him, genders[flags.female ? 1 : 0].his, str);
                 } else {
                     $t4 = !strcmpi(str, $C`tower of flame`)
                         || !strcmpi(str, $C`fireball`)
@@ -818,7 +822,7 @@ export async function explode(x, y, type, dam, olet, expltype) {   // explode.c:
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number | bigint>} long
  */
-export async function scatter(sx, sy, blastforce, scflags, obj) {   // explode.c:747
+export async function scatter(sx, sy, blastforce, scflags, obj) {   // explode.c:749
     let otmp = null, typ = 0, mtmp = null, stmp = null, trap = null, $t1, $t2, $t3;
     /* location of objects to scatter */
     /* force behind the scattering */
@@ -1057,7 +1061,7 @@ export async function scatter(sx, sy, blastforce, scflags, obj) {   // explode.c
  * @param {number} diluted_oil boolean
  * @returns {Promise<void>}
  */
-export async function splatter_burning_oil(x, y, diluted_oil) {   // explode.c:988
+export async function splatter_burning_oil(x, y, diluted_oil) {   // explode.c:990
     const dmg = await d(diluted_oil ? 3 : 4, 4);
     /* ZT_SPELL(ZT_FIRE) = ZT_SPELL(AD_FIRE-1) = 10+(2-1) = 11 */
     /* value kludge, see zap.c */
@@ -1071,7 +1075,7 @@ export async function splatter_burning_oil(x, y, diluted_oil) {   // explode.c:9
  * @param {number} y coordxy
  * @returns {Promise<void>}
  */
-export async function explode_oil(obj, x, y) {   // explode.c:1000
+export async function explode_oil(obj, x, y) {   // explode.c:1002
     const diluted_oil = obj.oeroded;
     if (!obj.lamplit) {
         await impossible($C`exploding unlit oil`);
@@ -1085,7 +1089,7 @@ export async function explode_oil(obj, x, y) {   // explode.c:1000
  * @param {number} adtyp const int
  * @returns {Promise<number>} int
  */
-export async function adtyp_to_expltype(adtyp) {   // explode.c:1013
+export async function adtyp_to_expltype(adtyp) {   // explode.c:1015
     switch (adtyp) {
         case AD.ELEC:
         case AD.SPEL:
@@ -1120,7 +1124,7 @@ export async function adtyp_to_expltype(adtyp) {   // explode.c:1013
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<void>}
  */
-export async function mon_explodes(mon, mattk) {   // explode.c:1045
+export async function mon_explodes(mon, mattk) {   // explode.c:1047
     let dmg = 0, type = 0;
     let recent_altform = NON_PM;
     if (mattk.damn) {

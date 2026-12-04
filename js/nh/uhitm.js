@@ -70,6 +70,7 @@ import { IRON, METAL, MON_EXPLODE, NO_MATERIAL, PAPER, SILVER, VEGGY } from './o
 import { objects } from './objects.js';
 import { ACID_VENOM, AMULET_OF_LIFE_SAVING, BLINDING_VENOM, BOOMERANG, BOULDER, CLOVE_OF_GARLIC, CORPSE, CREAM_PIE, DUNCE_CAP, EGG, ELVEN_ARROW, ELVEN_BOW, EXPENSIVE_CAMERA, GAUNTLETS_OF_POWER, HEAVY_IRON_BALL, IRON_CHAIN, IRON_SHOES, KATANA, LOADSTONE, LOW_BOOTS, MIRROR, OILSKIN_CLOAK, ROCK, STRANGE_OBJECT, WAN_LIGHT, YA, YUMI } from './objects.h.js';
 import { An, The, Yname2, Yobjnam2, an, bare_artifactname, cloak_simple_name, corpse_xname, cxname, doname, helm_simple_name, makeplural, mshot_xname, obj_is_pname, otense, simpleonames, singular, the, vtense, xname, yname, ysimple_name } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { mhidden_description, object_from_map } from './pager.js';
 import { HIGH_PM, LOW_PM, NATTK, NON_PM, NUMMONS } from './permonst.h.js';
 import { You, You_feel, You_hear, Your, impossible, livelog_printf, pline, pline_The, pline_mon, urgent_pline, verbalize } from './pline.js';
@@ -544,6 +545,9 @@ export async function do_attack(mtmp) {   // uhitm.c:448
             }
         }
     }
+    if (await $c.p2_attack_monster(mtmp, $C`melee`, TRUE) === P2.VETO) {
+        return TRUE;   /* Phase 2: the turn is spent */
+    }
     /* possibly set in attack_checks;
        examined in known_hitum, called via hitum or hmonas below */
     go.override_confirmation = FALSE;
@@ -863,6 +867,9 @@ async function hitum(mon, uattk) {   // uhitm.c:758
  */
 export async function hmon(mon, obj, thrown, dieroll) {   // uhitm.c:819
     /* HMON_xxx (0 => hand-to-hand, other => ranged) */
+    if ((thrown === HMON.THROWN || thrown === HMON.KICKED) && await $c.p2_attack_monster(mon, $C`projectile`, TRUE) === P2.VETO) {
+        return TRUE;   /* Phase 2: no damage */
+    }
     const anger_guards = mon.mpeaceful
         && (mon.ispriest || mon.isshk || is_watch(mon.data)) ? 1 : 0;
     const result = await hmon_hitmon(mon, obj, thrown, dieroll);

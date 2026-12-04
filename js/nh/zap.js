@@ -82,6 +82,7 @@ import { is_corrodeable, is_crackable, is_damageable, is_metallic, is_rustprone 
 import { objects } from './objects.js';
 import { AMULET_OF_YENDOR, BAG_OF_HOLDING, BELL_OF_OPENING, BOULDER, CANDELABRUM_OF_INVOCATION, CHEST, CORPSE, CRYSTAL_BALL, DWARVISH_CLOAK, EGG, ENORMOUS_MEATBALL, EXPENSIVE_CAMERA, FIGURINE, FIRE_HORN, FIRST_OBJECT, FIRST_REAL_GEM, FIRST_SPELL, FROST_HORN, GAUNTLETS_OF_DEXTERITY, GLOB_OF_GREEN_SLIME, HEAVY_IRON_BALL, HELM_OF_BRILLIANCE, LARGE_BOX, LAST_GLASS_GEM, LAST_SPELL, LEASH, LOW_BOOTS, MAGIC_LAMP, MAGIC_MARKER, MEATBALL, MEAT_RING, MEAT_STICK, MUMMY_WRAPPING, OIL_LAMP, POT_ACID, POT_FRUIT_JUICE, POT_GAIN_ABILITY, POT_OIL, POT_POLYMORPH, POT_SEE_INVISIBLE, POT_SICKNESS, POT_WATER, RIN_ADORNMENT, RIN_GAIN_CONSTITUTION, RIN_GAIN_STRENGTH, RIN_INCREASE_ACCURACY, RIN_INCREASE_DAMAGE, RIN_PROTECTION, RIN_SHOCK_RESISTANCE, ROCK, SCR_BLANK_PAPER, SCR_FIRE, SCR_MAIL, SPE_BLANK_PAPER, SPE_BOOK_OF_THE_DEAD, SPE_CANCELLATION, SPE_CONE_OF_COLD, SPE_CURE_SICKNESS, SPE_DETECT_UNSEEN, SPE_DIG, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE_FINGER_OF_DEATH, SPE_FIREBALL, SPE_FORCE_BOLT, SPE_HEALING, SPE_KNOCK, SPE_LIGHT, SPE_MAGIC_MISSILE, SPE_NOVEL, SPE_POLYMORPH, SPE_SLEEP, SPE_SLOW_MONSTER, SPE_STONE_TO_FLESH, SPE_TELEPORT_AWAY, SPE_TURN_UNDEAD, SPE_WIZARD_LOCK, STATUE, STRANGE_OBJECT, TIN, UNICORN_HORN, WAN_CANCELLATION, WAN_COLD, WAN_CREATE_MONSTER, WAN_DEATH, WAN_DIGGING, WAN_ENLIGHTENMENT, WAN_FIRE, WAN_LIGHT, WAN_LIGHTNING, WAN_LOCKING, WAN_MAGIC_MISSILE, WAN_MAKE_INVISIBLE, WAN_NOTHING, WAN_OPENING, WAN_POLYMORPH, WAN_PROBING, WAN_SECRET_DOOR_DETECTION, WAN_SLEEP, WAN_SLOW_MONSTER, WAN_SPEED_MONSTER, WAN_STASIS, WAN_STRIKING, WAN_TELEPORTATION, WAN_UNDEAD_TURNING, WAN_WISHING } from './objects.h.js';
 import { An, The, Tobjnam, Yname2, an, ansimpleoname, aobjnam, bare_artifactname, boots_simple_name, cloak_simple_name, corpse_xname, cxname_singular, distant_name, doname, erosion_matters, gloves_simple_name, helm_simple_name, killer_xname, makeplural, otense, readobjnam, rnd_class, shield_simple_name, shirt_simple_name, simpleonames, suit_simple_name, the, vtense, xname, yname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { waterbody_name } from './pager.js';
 import { NON_PM, NUMMONS } from './permonst.h.js';
 import { encumber_msg, force_decor, u_safe_from_fatal_corpse } from './pickup.js';
@@ -277,6 +278,9 @@ export async function bhitm(mtmp, otmp) {   // zap.c:160
     /* box_or_door(): mimic appearances that have locks */
     /* is_cmap_door() tests S_symbol values, and            */
     /* mon->mappearance for furniture contains one of those */
+    if (await $c.p2_attack_monster(mtmp, $c.p2_zap_kind(otyp), TRUE) === P2.VETO) {
+        return 0;   /* Phase 2: the beam goes on */
+    }
     if (engulfing_u(mtmp)) {
         reveal_invis = FALSE;
     }
@@ -5172,9 +5176,10 @@ export async function dobuzz(type, nd, sx, sy, dx$in, dy$in, sayhit, saymiss, fo
                             }
                         case "buzzmonst":
                             $goto = null;   // buzzmonst:
-                            gn.notonhead = mon.mx !== gb.bhitpos.x
-                                || mon.my !== gb.bhitpos.y ? 1 : 0;
-                            if (!forcemiss && await zap_hit(find_mac(mon), spell_type)) {
+                            gn.notonhead = mon.mx !== gb.bhitpos.x || mon.my !== gb.bhitpos.y ? 1 : 0;
+                            if (mon !== u.usteed && await $c.p2_attack_monster(mon, $c.p2_ray_kind(damgtype), type >= 0 ? 1 : 0) === P2.VETO) {
+                                /* Phase 2: evaded, the ray passes on */
+                            } else if (!forcemiss && await zap_hit(find_mac(mon), spell_type)) {
                                 if (await mon_reflects(mon, null)) {
                                     if (cansee(mon.mx, mon.my)) {
                                         await hit(await flash_str(fltyp, FALSE), mon, exclam(0));

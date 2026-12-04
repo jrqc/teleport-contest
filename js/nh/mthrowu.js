@@ -55,6 +55,7 @@ import { ARM_GLOVES, GOLD, NUM_OBJECTS, SILVER } from './objclass.h.js';
 import { objects } from './objects.js';
 import { ACID_VENOM, BLINDING_VENOM, BOULDER, CORPSE, CREAM_PIE, CREDIT_CARD, CROSSBOW, CROSSBOW_BOLT, EGG, ELVEN_ARROW, ELVEN_BOW, ENORMOUS_MEATBALL, FIRST_GLASS_GEM, FIRST_OBJECT, FIRST_REAL_GEM, FIRST_SPELL, HEAVY_IRON_BALL, LAST_GLASS_GEM, LAST_SPELL, LENSES, LOCK_PICK, MAGIC_WHISTLE, MEAT_STICK, ORCISH_ARROW, ORCISH_BOW, POT_ACID, SKELETON_KEY, STATUE, STRANGE_OBJECT, TALLOW_CANDLE, TIN_WHISTLE, WAN_STRIKING, WAR_HAMMER, WAX_CANDLE } from './objects.h.js';
 import { The, Tobjnam, an, distant_name, doname, killer_xname, makeplural, mshot_xname, obj_is_pname, otense, simpleonames, singular, the, vtense, xname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { NUMMONS } from './permonst.h.js';
 import { You, You_hear, Your, impossible, pline, pline_The, pline_mon, set_msg_xy } from './pline.js';
 import { body_part, mbodypart, polymon } from './polyself.js';
@@ -391,6 +392,14 @@ export async function ohitmon(mtmp, otmp, range, verbose) {   // mthrowu.c:321
     if (vis) {
         await observe_object(otmp);
     }
+    /* Phase 2: a module's monster evades the missile, which drops there or
+       flies on, as on a miss */
+    if (await $c.p2_attack_monster(mtmp, $C`projectile`, FALSE) === P2.VETO) {
+        if (!range) {
+            await drop_throw(otmp, 0, mtmp.mx, mtmp.my);
+        }
+        return !range ? 1 : 0;
+    }
     let tmp = (5 + find_mac(mtmp) | 0) + await omon_adj(mtmp, otmp, FALSE) | 0;
     /* High level monsters will be more likely to hit */
     /* This check applies only if this monster is the target
@@ -567,7 +576,7 @@ export async function ohitmon(mtmp, otmp, range, verbose) {   // mthrowu.c:321
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<number>} boolean
  */
-async function ucatchgem(gem, mon) {   // mthrowu.c:506
+async function ucatchgem(gem, mon) {   // mthrowu.c:512
     /* caller has verified gem->oclass */
     /* won't catch rock or gray stone; catch (then drop) worthless glass */
     if (gem.otyp <= LAST_GLASS_GEM && is_unicorn(gy.youmonst.data)) {
@@ -593,14 +602,14 @@ async function ucatchgem(gem, mon) {   // mthrowu.c:506
  * @param {$T.obj | null} otmp struct obj *
  * @returns {Promise<number>} boolean
  */
-async function u_catch_thrown_obj(otmp) {   // mthrowu.c:533
+async function u_catch_thrown_obj(otmp) {   // mthrowu.c:539
     let buf = new Int8Array(256);
     const catch_chance = 100 - ACURR(A.DEX) - (Role_if(PM.MONK) || Role_if(PM.ROGUE) ? 20 : 0);
     if (!Blind() && !u.uprops[CONFUSION].intrinsic && !u.uprops[STUNNED].intrinsic && !Fumbling() && !Unaware()
         && otmp.oclass !== VENOM_CLASS
         && !nohands(gy.youmonst.data) && await freehand()
         && calc_capacity(otmp.owt | 0) <= SLT_ENCUMBER && !await rn2(catch_chance)) {
-        nh_snprintf($C`u_catch_thrown_obj`, 544, new $c.Ptr(buf, 0), BUFSZ, $C`You catch the %s!`, await simpleonames(otmp));
+        nh_snprintf($C`u_catch_thrown_obj`, 550, new $c.Ptr(buf, 0), BUFSZ, $C`You catch the %s!`, await simpleonames(otmp));
         await hold_another_object(otmp, $C`You catch, but drop, the %s.`,
             await simpleonames(otmp), new $c.Ptr(buf, 0));
         return TRUE;
@@ -624,7 +633,7 @@ async function u_catch_thrown_obj(otmp) {   // mthrowu.c:533
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-export async function m_throw(mon, x, y, dx, dy, range, obj) {   // mthrowu.c:572
+export async function m_throw(mon, x, y, dx, dy, range, obj) {   // mthrowu.c:578
     let singleobj = [null], onmbuf = new Int8Array(256), knmbuf = new Int8Array(256), $t1, $t2, $t3, $t4, $t5;
     /* launching monster */
     /* launch point */
@@ -903,7 +912,7 @@ export async function m_throw(mon, x, y, dx, dy, range, obj) {   // mthrowu.c:57
  * @param {number} tethered_weapon boolean
  * @returns {Promise<void>}
  */
-async function return_from_mtoss(magr, otmp, tethered_weapon) {   // mthrowu.c:850
+async function return_from_mtoss(magr, otmp, tethered_weapon) {   // mthrowu.c:856
     let dmg = Int32Array.of(0), $t1;
     const impaired = magr.mconf || magr.mstun || magr.mblinded ? 1 : 0;
     let notcaught = FALSE;
@@ -1026,7 +1035,7 @@ async function return_from_mtoss(magr, otmp, tethered_weapon) {   // mthrowu.c:8
  * @param {$T.monst | null} mtarg struct monst *
  * @returns {Promise<number>} int
  */
-export async function thrwmm(mtmp, mtarg) {   // mthrowu.c:969
+export async function thrwmm(mtmp, mtarg) {   // mthrowu.c:975
     let $t1;
     /* Polearms won't be applied by monsters against other monsters */
     if (mtmp.weapon_check === NEED.WEAPON || !MON_WEP(mtmp)) {
@@ -1071,7 +1080,7 @@ export async function thrwmm(mtmp, mtarg) {   // mthrowu.c:969
  * @param {$T.monst | null} mtarg struct monst *
  * @returns {Promise<number>} int
  */
-export async function spitmm(mtmp, mattk, mtarg) {   // mthrowu.c:1016
+export async function spitmm(mtmp, mattk, mtarg) {   // mthrowu.c:1022
     let otmp = null;
     if (mtmp.mcan) {
         if (!Deaf() && dist2(mtmp.mx, mtmp.my, u.ux, u.uy) < BOLT_LIM * BOLT_LIM) {
@@ -1135,7 +1144,7 @@ export async function spitmm(mtmp, mattk, mtarg) {   // mthrowu.c:1016
  * @param {number} typ int
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-async function breathwep_name(typ) {   // mthrowu.c:1083
+async function breathwep_name(typ) {   // mthrowu.c:1089
     if (Hallucination()) {
         return await rnd_hallublast();
     }
@@ -1148,7 +1157,7 @@ async function breathwep_name(typ) {   // mthrowu.c:1083
  * @param {$T.monst | null} mtarg struct monst *
  * @returns {Promise<number>} int
  */
-export async function breamm(mtmp, mattk, mtarg) {   // mthrowu.c:1093
+export async function breamm(mtmp, mattk, mtarg) {   // mthrowu.c:1099
     let $t1, $t2;
     const typ = await get_atkdam_type(mattk.adtyp);
     const utarget = mtarg === gy.youmonst ? 1 : 0;
@@ -1214,7 +1223,7 @@ export async function breamm(mtmp, mattk, mtarg) {   // mthrowu.c:1093
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-export async function m_useupall(mon, obj) {   // mthrowu.c:1154
+export async function m_useupall(mon, obj) {   // mthrowu.c:1160
     await extract_from_minvent(mon, obj, TRUE, FALSE);
     await obfree(obj, null);
 }
@@ -1224,7 +1233,7 @@ export async function m_useupall(mon, obj) {   // mthrowu.c:1154
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-export async function m_useup(mon, obj) {   // mthrowu.c:1162
+export async function m_useup(mon, obj) {   // mthrowu.c:1168
     let $t1;
     if (obj.quan > 1) {
         obj.quan = $c.sub64(obj.quan, 1);
@@ -1238,7 +1247,7 @@ export async function m_useup(mon, obj) {   // mthrowu.c:1162
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function thrwmu(mtmp) {   // mthrowu.c:1174
+export async function thrwmu(mtmp) {   // mthrowu.c:1180
     let otmp = [null], rang = 0, arw = null;
     let always_toss = FALSE;
     /* Rearranged beginning so monsters can use polearms not in a line */
@@ -1328,7 +1337,7 @@ export async function thrwmu(mtmp) {   // mthrowu.c:1174
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<number>} int
  */
-export async function spitmu(mtmp, mattk) {   // mthrowu.c:1268
+export async function spitmu(mtmp, mattk) {   // mthrowu.c:1274
     return await spitmm(mtmp, mattk, gy.youmonst);
 }
 /* monster breathes at you (ranged) */
@@ -1337,7 +1346,7 @@ export async function spitmu(mtmp, mattk) {   // mthrowu.c:1268
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<number>} int
  */
-export async function breamu(mtmp, mattk) {   // mthrowu.c:1275
+export async function breamu(mtmp, mattk) {   // mthrowu.c:1281
     return await breamm(mtmp, mattk, gy.youmonst);
 }
 /* return TRUE if terrain at x,y blocks linedup checks */
@@ -1346,7 +1355,7 @@ export async function breamu(mtmp, mattk) {   // mthrowu.c:1275
  * @param {number} y coordxy
  * @returns {number} boolean
  */
-function blocking_terrain(x, y) {   // mthrowu.c:1282
+function blocking_terrain(x, y) {   // mthrowu.c:1288
     if (!isok(x, y) || svl.level.locations[x][y].typ < POOL || closed_door(x, y)
         || is_waterwall(x, y) || svl.level.locations[x][y].typ === LAVAWALL) {
         return TRUE;
@@ -1365,7 +1374,7 @@ function blocking_terrain(x, y) {   // mthrowu.c:1282
  * @param {Function | null} fnc boolean (*)(coordxy, coordxy)
  * @returns {Promise<number>} boolean
  */
-export async function linedup_callback(ax, ay, bx, by, fnc) {   // mthrowu.c:1295
+export async function linedup_callback(ax, ay, bx, by, fnc) {   // mthrowu.c:1301
     let dx = 0, dy = 0;
     /* These two values are set for use after successful return. */
     gt.tbx = $c.i8(ax - bx);
@@ -1400,7 +1409,7 @@ export async function linedup_callback(ax, ay, bx, by, fnc) {   // mthrowu.c:129
  * @param {number} boulderhandling int
  * @returns {Promise<number>} boolean
  */
-export async function linedup(ax, ay, bx, by, boulderhandling) {   // mthrowu.c:1330
+export async function linedup(ax, ay, bx, by, boulderhandling) {   // mthrowu.c:1336
     let dx = 0, dy = 0;
     /* 0=block, 1=ignore, 2=conditionally block */
     /* These two values are set for use after successful return. */
@@ -1447,7 +1456,7 @@ export async function linedup(ax, ay, bx, by, boulderhandling) {   // mthrowu.c:
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<number>} int
  */
-async function m_lined_up(mtarg, mtmp) {   // mthrowu.c:1376
+async function m_lined_up(mtarg, mtmp) {   // mthrowu.c:1382
     const utarget = mtarg === gy.youmonst ? 1 : 0;
     const tx = utarget ? mtmp.mux : mtarg.mx;
     const ty = utarget ? mtmp.muy : mtarg.my;
@@ -1468,7 +1477,7 @@ async function m_lined_up(mtarg, mtmp) {   // mthrowu.c:1376
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<number>} boolean
  */
-export async function lined_up(mtmp) {   // mthrowu.c:1398
+export async function lined_up(mtmp) {   // mthrowu.c:1404
     return await m_lined_up(gy.youmonst, mtmp) ? TRUE : FALSE;
 }
 /* check if a monster is carrying an item of a particular type */
@@ -1477,7 +1486,7 @@ export async function lined_up(mtmp) {   // mthrowu.c:1398
  * @param {number} type int
  * @returns {$T.obj | null} struct obj *
  */
-export function m_carrying(mtmp, type) {   // mthrowu.c:1405
+export function m_carrying(mtmp, type) {   // mthrowu.c:1411
     let otmp = null;
     for (otmp = mtmp === gy.youmonst ? gi.invent : mtmp.minvent; otmp; otmp = otmp.nobj) {
         if (otmp.otyp === type) {
@@ -1495,7 +1504,7 @@ export function m_carrying(mtmp, type) {   // mthrowu.c:1405
  * @param {number} breakflags unsigned int
  * @returns {Promise<void>}
  */
-export async function hit_bars(objp, objx, objy, barsx, barsy, breakflags) {   // mthrowu.c:1417
+export async function hit_bars(objp, objx, objy, barsx, barsy, breakflags) {   // mthrowu.c:1423
     /* *objp will be set to NULL if object breaks */
     /* hero's (when wielded) or missile's spot */
     /* adjacent spot where bars are located */
@@ -1573,7 +1582,7 @@ export async function hit_bars(objp, objx, objy, barsx, barsy, breakflags) {   /
  * @param {number} whodidit int
  * @returns {Promise<number>} boolean
  */
-export async function hits_bars(obj_p, x, y, barsx, barsy, always_hit, whodidit) {   // mthrowu.c:1499
+export async function hits_bars(obj_p, x, y, barsx, barsy, always_hit, whodidit) {   // mthrowu.c:1505
     /* *obj_p will be set to NULL if object breaks */
     /* caller can force a hit for items which would
      * fit through */

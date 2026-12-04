@@ -60,6 +60,7 @@ import { RAY, SILVER } from './objclass.h.js';
 import { objects } from './objects.js';
 import { AMULET_OF_GUARDING, AMULET_OF_LIFE_SAVING, AMULET_OF_REFLECTION, BAG_OF_TRICKS, BOULDER, BUGLE, BULLWHIP, CORPSE, EGG, EXPENSIVE_CAMERA, FIRE_HORN, FROST_HORN, GLOB_OF_GREEN_SLIME, HEAVY_IRON_BALL, ICE_BOX, PICK_AXE, POT_ACID, POT_BLINDNESS, POT_CONFUSION, POT_EXTRA_HEALING, POT_FULL_HEALING, POT_GAIN_LEVEL, POT_HEALING, POT_INVISIBILITY, POT_OIL, POT_PARALYSIS, POT_POLYMORPH, POT_SICKNESS, POT_SLEEPING, POT_SPEED, SCR_CREATE_MONSTER, SCR_EARTH, SCR_FIRE, SCR_TELEPORTATION, SHIELD_OF_REFLECTION, SILVER_DRAGON_SCALES, SILVER_DRAGON_SCALE_MAIL, SPE_CANCELLATION, STRANGE_OBJECT, TIN, TIN_OPENER, UNICORN_HORN, WAN_CANCELLATION, WAN_COLD, WAN_CREATE_MONSTER, WAN_DEATH, WAN_DIGGING, WAN_FIRE, WAN_LIGHTNING, WAN_LOCKING, WAN_MAGIC_MISSILE, WAN_MAKE_INVISIBLE, WAN_OPENING, WAN_POLYMORPH, WAN_SLEEP, WAN_SPEED_MONSTER, WAN_STRIKING, WAN_TELEPORTATION, WAN_UNDEAD_TURNING } from './objects.h.js';
 import { an, ansimpleoname, distant_name, doname, makeplural, simpleonames, singular, the, vtense, xname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { NON_PM, NORMAL_SPEED, NUMMONS } from './permonst.h.js';
 import { removed_from_icebox } from './pickup.js';
 import { Norep, You, You_feel, You_hear, impossible, pline, pline_The, pline_mon, urgent_pline, verbalize } from './pline.js';
@@ -1802,6 +1803,9 @@ async function mbhitm(mtmp, otmp) {   // muse.c:1597
     let reveal_invis = FALSE;
     let learnit = FALSE;
     const hits_you = mtmp === gy.youmonst ? 1 : 0;
+    if (!hits_you && await $c.p2_attack_monster(mtmp, $C`magic:wand`, FALSE) === P2.VETO) {
+        return 0;   /* Phase 2 */
+    }
     if (!hits_you && otmp.otyp !== WAN_UNDEAD_TURNING) {
         mtmp.msleeping = 0;
         if (mtmp.m_ap_type) {

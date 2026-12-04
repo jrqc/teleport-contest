@@ -59,6 +59,7 @@ import { is_metallic } from './objclass.macros.js';
 import { obj_descr, objects } from './objects.js';
 import { BELL_OF_OPENING, CANDELABRUM_OF_INVOCATION, CORNUTHAUM, LENSES, QUARTERSTAFF, ROBE, SMALL_SHIELD, SPE_BLANK_PAPER, SPE_BOOK_OF_THE_DEAD, SPE_CANCELLATION, SPE_CAUSE_FEAR, SPE_CHAIN_LIGHTNING, SPE_CHARM_MONSTER, SPE_CLAIRVOYANCE, SPE_CONE_OF_COLD, SPE_CONFUSE_MONSTER, SPE_CREATE_FAMILIAR, SPE_CREATE_MONSTER, SPE_CURE_BLINDNESS, SPE_CURE_SICKNESS, SPE_DETECT_FOOD, SPE_DETECT_MONSTERS, SPE_DETECT_TREASURE, SPE_DETECT_UNSEEN, SPE_DIG, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE_FINGER_OF_DEATH, SPE_FIREBALL, SPE_FORCE_BOLT, SPE_HASTE_SELF, SPE_HEALING, SPE_IDENTIFY, SPE_INVISIBILITY, SPE_JUMPING, SPE_KNOCK, SPE_LEVITATION, SPE_LIGHT, SPE_MAGIC_MAPPING, SPE_MAGIC_MISSILE, SPE_NOVEL, SPE_POLYMORPH, SPE_PROTECTION, SPE_REMOVE_CURSE, SPE_RESTORE_ABILITY, SPE_SLEEP, SPE_SLOW_MONSTER, SPE_STONE_TO_FLESH, SPE_TELEPORT_AWAY, SPE_TURN_UNDEAD, SPE_WIZARD_LOCK } from './objects.h.js';
 import { Tobjnam, an, makeplural } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { You, You_feel, You_hear, Your, impossible, livelog_printf, pline, pline_The } from './pline.js';
 import { body_part } from './polyself.js';
 import { healup, make_blinded, make_confused, make_slimed, make_stunned, peffects } from './potion.js';
@@ -1049,7 +1050,8 @@ async function cast_chain_lightning() {   // spell.c:1015
             zap$2.$copyFrom(clq.q[($t1 = clq.head, clq.head = $t1 + 1 | 0, $t1)]);
             /* damage any monster that was hit */
             const mon = svl.level.monsters[zap$2.x][zap$2.y];
-            if (mon) {
+            if (mon && await $c.p2_attack_monster(mon, $C`magic:lightning`, FALSE) !== P2.VETO) {
+                /* Phase 2 */
                 unused[0] = null;   /* AD_ELEC can't destroy armor */
                 gn.notonhead = mon.mx !== gb.bhitpos.x
                     || mon.my !== gb.bhitpos.y ? 1 : 0;

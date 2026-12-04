@@ -63,6 +63,7 @@ import { is_crackable } from './objclass.macros.js';
 import { objects } from './objects.js';
 import { ACID_VENOM, AKLYS, AMULET_OF_YENDOR, BAG_OF_HOLDING, BAG_OF_TRICKS, BLINDING_VENOM, BOOMERANG, BOULDER, BULLWHIP, CORPSE, CREAM_PIE, CRYSTAL_BALL, EGG, ELVEN_ARROW, ELVEN_BOW, EUCALYPTUS_LEAF, EXPENSIVE_CAMERA, FAKE_AMULET_OF_YENDOR, FIRST_OBJECT, FIRST_REAL_GEM, FIRST_SPELL, FLINT, FORTUNE_COOKIE, GAUNTLETS_OF_DEXTERITY, GAUNTLETS_OF_FUMBLING, GAUNTLETS_OF_POWER, HEAVY_IRON_BALL, KELP_FROND, LAST_GLASS_GEM, LAST_SPELL, LEATHER_GLOVES, LENSES, MELON, MIRROR, OILSKIN_SACK, ORCISH_ARROW, ORCISH_BOW, PANCAKE, POT_OIL, POT_WATER, ROCK, RUBBER_HOSE, SACK, SLING, SPRIG_OF_WOLFSBANE, STATUE, STRANGE_OBJECT, WAN_STRIKING, WAR_HAMMER, YA, YUMI } from './objects.h.js';
 import { An, Doname2, The, Tobjnam, an, armor_simple_name, corpse_xname, helm_simple_name, killer_xname, makeplural, mshot_xname, otense, simpleonames, singular, the, thesimpleoname, vtense, xname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { NUMMONS } from './permonst.h.js';
 import { encumber_msg } from './pickup.js';
 import { Norep, You, You_cant, You_feel, You_hear, Your, impossible, pline, pline_The, verbalize } from './pline.js';
@@ -2373,15 +2374,15 @@ export async function thitmonst(mon, obj) {   // dothrow.c:2067
             /* remember weapon attribute; hmon() might destroy obj */
             const wasthrown = gt.thrownobj !== null ? 1 : 0;
             const chopper = is_axe(obj);
-            /* attack hits mon */
-            if (hmode === HMON.APPLIED) {
+            const evaded = hmode === HMON.APPLIED && await $c.p2_attack_monster(mon, $C`projectile`, FALSE) === P2.VETO ? 1 : 0;   /* Phase 2: no hit */
+            if (hmode === HMON.APPLIED && !evaded) {
                 /* ranged hit with wielded polearm */
                 /* hmon()'s caller is expected to do this; however, hmon()
                    delivers the "hit with wielded weapon for first time"
                    gamelog message when applicable */
                 u.uconduct.weaphit = $c.add64(u.uconduct.weaphit, 1);
             }
-            if (await hmon(mon, obj, hmode, dieroll)) {
+            if (evaded || await hmon(mon, obj, hmode, dieroll)) {
                 /* mon still alive */
                 if (mon.wormno) {
                     await cutworm(mon, gb.bhitpos.x, gb.bhitpos.y, chopper);
@@ -2440,7 +2441,7 @@ export async function thitmonst(mon, obj) {   // dothrow.c:2067
         await hmon(mon, obj, hmode, dieroll);
         return 1;   /* hmon used it up */
     } else if (obj.oclass === POTION_CLASS
-        && (guaranteed_hit || ACURR(A.DEX) > await rnd(25))) {
+        && (guaranteed_hit || ACURR(A.DEX) > await rnd(25)) && await $c.p2_attack_monster(mon, $C`projectile`, FALSE) !== P2.VETO) {
         await potionhit(mon, obj, POTHIT.HERO_THROW);
         return 1;
     } else if (befriend_with_obj(mon.data, obj)
