@@ -4168,3 +4168,8 @@ export function $init() {
         /* [W_ART,W_ARTI are property bits for items which aren't worn] */
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mkobj", () => ({
+    where_name$unknown, sanity_check_worn$wearbits
+}), null);

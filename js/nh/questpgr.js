@@ -705,3 +705,10 @@ export function $init() {
         0
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("questpgr", () => ({
+    questlua
+}), (s) => ({
+    questlua
+} = s));

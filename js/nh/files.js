@@ -2172,3 +2172,11 @@ export function $init() {
     fname_decode$hexdigits.fill(0);
     fname_decode$hexdigits.set([48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 67, 68, 69, 70]);   // "0123456789ABCDEF"
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("files", () => ({
+    nh_basename$basebuf, fname_encode$hexdigits, fname_decode$hexdigits, sf2msg,
+    unconverted_filename, converted_filename, lockfd, sflock
+}), (s) => ({
+    unconverted_filename, converted_filename, lockfd
+} = s));

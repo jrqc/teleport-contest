@@ -7,7 +7,7 @@ import * as $c from '../crt/index.js';
 import { $C } from '../crt/index.js';
 import * as $T from './types.js';
 import { $G } from './globals.js';
-import { extcmd_initiator, extcmd_via_menu, extcmds_getentry, extcmds_match, pgetchar } from './cmd.js';
+import { extcmd_initiator, extcmd_via_menu, extcmds_getentry, extcmds_match, p2_extcmd_menu, p2_extcmds_match, pgetchar } from './cmd.js';
 import { gi, gt, iflags, program_state } from './decl.js';
 import { ECM } from './func_tab.h.js';
 import { BUFSZ, COLNO } from './global.h.js';
@@ -280,7 +280,7 @@ export async function tty_get_ext_cmd() {   // getline.c:292
     ecmatches[0] = null;
     const no_hook = null;
     if (iflags.extmenu) {
-        return await extcmd_via_menu();
+        return p2_extcmd_menu(await extcmd_via_menu());
     }
     suppress_history = 1;
     /* maybe a runtime option?
@@ -294,8 +294,8 @@ export async function tty_get_ext_cmd() {   // getline.c:292
     await hooked_tty_getlin(new $c.Ptr(extcmd_char, 0), new $c.Ptr(buf, 0),
         !gi.in_doagain ? ext_cmd_getlin_hook : no_hook);
     mungspaces(new $c.Ptr(buf, 0));
-    const nmatches = buf[0] === 0 || buf[0] === 27 ? -1
-        : await extcmds_match(new $c.Ptr(buf, 0), ECM.IGNOREAC | ECM.EXACTMATCH, new $c.Ptr(ecmatches, 0));
+    const nmatches = buf[0] === 0 || buf[0] === 27 ? $c.p2_extcmd_cancel()
+        : await p2_extcmds_match(new $c.Ptr(buf, 0), ECM.IGNOREAC | ECM.EXACTMATCH, new $c.Ptr(ecmatches, 0));
     if (nmatches !== 1) {
         if (nmatches !== -1) {
             await pline($C`%s%.60s: unknown extended command.`,
@@ -310,3 +310,10 @@ export function $init() {
     $G.morc = 0;
     suppress_history = 0;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("getline", () => ({
+    suppress_history
+}), (s) => ({
+    suppress_history
+} = s));

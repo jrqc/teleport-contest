@@ -2864,3 +2864,10 @@ export function $init() {
     dopray$forcesuccess.fill(0);
     dopray$forcesuccess.set([70, 111, 114, 99, 101, 32, 116, 104, 101, 32, 103, 111, 100, 115, 32, 116, 111, 32, 98, 101, 32, 112, 108, 101, 97, 115, 101, 100, 63]);   // "Force the gods to be pleased?"
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("pray", () => ({
+    turn_undead_range, turn_undead_msg_cnt
+}), (s) => ({
+    turn_undead_range, turn_undead_msg_cnt
+} = s));

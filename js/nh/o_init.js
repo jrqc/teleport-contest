@@ -1226,3 +1226,8 @@ export function $init() {
     doclassdisco$artifact_items.fill(0);
     doclassdisco$artifact_items.set([97, 114, 116, 105, 102, 97, 99, 116, 115]);   // "artifacts"
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("o_init", () => ({
+    shuffle_all$shuffle_classes, shuffle_all$shuffle_types
+}), null);

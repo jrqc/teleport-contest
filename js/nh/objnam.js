@@ -6092,3 +6092,10 @@ export function $init() {
     boots_simple_name$shoes.fill(0);
     boots_simple_name$shoes.set([115, 104, 111, 101, 115]);   // "shoes"
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("objnam", () => ({
+    xname_flags$xname_full, doname_base$doname_full, obufs, obufidx
+}), (s) => ({
+    xname_flags$xname_full, doname_base$doname_full, obufidx
+} = s));

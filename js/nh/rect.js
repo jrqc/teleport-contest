@@ -223,3 +223,10 @@ export function $init() {
     n_rects = 0;
     rect_cnt = 0;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("rect", () => ({
+    rect, n_rects, rect_cnt
+}), (s) => ({
+    rect, n_rects, rect_cnt
+} = s));

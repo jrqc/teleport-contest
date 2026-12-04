@@ -138,3 +138,8 @@ export function sysopt_seduce_set(val) {   // sys.c:165
 export function $init() {
     sysopt.$copyFrom(new $T.sysopt_s());
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("sys", () => ({
+    sysopt
+}), null);

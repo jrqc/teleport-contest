@@ -7571,3 +7571,10 @@ export function $init() {
     ]);
     trapname$roletrap.fill(0);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("trap", () => ({
+    maketrap$zero_vl, trapeffect_landmine$recursive_mine, trapnote$tnbuf, trapname$roletrap
+}), (s) => ({
+    trapeffect_landmine$recursive_mine
+} = s));

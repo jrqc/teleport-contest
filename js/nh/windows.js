@@ -1579,3 +1579,12 @@ export function $init() {
     ]);
     encglyph$encbuf.fill(0);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("windows", () => ({
+    genl_status_update$fieldorder, encglyph$encbuf, windowprocs, winchoices, hup_procs,
+    previnterface_exit_nhwindows, status_fieldnm, status_fieldfmt, status_vals,
+    status_activefields, dumplog_windowprocs_backup, dumplog_file, zerowri
+}), (s) => ({
+    previnterface_exit_nhwindows, dumplog_file
+} = s));

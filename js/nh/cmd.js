@@ -48,7 +48,7 @@ import { C, M, strcmpi, unmeta } from './global.macros.js';
 import { glyph_to_cmap } from './glyphs.js';
 import { check_special_room, domove, dopickup, set_uinwater, test_move, u_maybe_impaired } from './hack.js';
 import { ARTICLE, CMDQ, CQ_CANNED, CQ_REPEAT, DIR, ECMD, GC, GC_CONDHIST, MV, NHCB, NHKF, N_DIRS, N_DIRS_Z, N_MOVEMODES, SUPPRESS, SUPPRESS_HISTORY, TEST, commandInp, getdirInp, getposInp, otherInp } from './hack.h.js';
-import { NODIAG, pline1, rn1 } from './hack.macros.js';
+import { NODIAG, min, pline1, rn1 } from './hack.macros.js';
 import { copynchars, digit, dist2, eos, highc, letter, mungspaces, nh_snprintf, sgn, strncmpi, strstri, strsubst, trimspaces, upstart, visctrl } from './hacklib.js';
 import { do_gamelog, doattributes, doborn, doconduct, dogenocided, dovanquished, remove_achievement } from './insight.js';
 import { AppendLongDigit } from './integer.macros.js';
@@ -211,9 +211,12 @@ const move_funcs = $c.arrayOf(10, () => $c.nulls(3));
 const misc_keys = $c.recArray($T.anon_cmd_2114, 3);
 let extcmdlist_length = 0;
 const spkeys_binds = $c.recArray($T.anon_cmd_3194, 29);
-/* Phase 2: set by parse(); the first read after it that waits for the
-   player (not the do-again or readchar queue) is a command boundary */
+/* Phase 2: set by parse() at the start of a top-level command, whose first
+   read that waits for the player (not the do-again or readchar queue) is a
+   command boundary; after a prefix (F, m, g, G...) rhack() calls parse()
+   again for the rest of the same command, which is no boundary */
 let p2_cmd_start = 0;
+let p2_prefix = 0;
 /* the #prevmsg command */
 /**
  * @returns {Promise<number>} int
@@ -1123,20 +1126,20 @@ export function levltyp_to_name(typ) {   // cmd.c:1097
     }
     return null;
 }
-/* #undo and #redo: listed so that the extended-command table matches a
-   port that implements undo; this build keeps no history, so here they do
-   nothing.  Not autocompleted, so #u is still #untrap and #r #ride. */
+/* #undo and #redo (phase2/UNDO.md): the host takes moves back or replays
+   them once the command has ended (p2_undo_cmd, include/p2.h).  Not
+   autocompleted, so #u is still #untrap and #r #ride. */
 /**
  * @returns {number} int
  */
 function doundo() {   // cmd.c:1108
-    return ECMD.OK;
+    return $c.p2_undo_cmd(-1);
 }
 /**
  * @returns {number} int
  */
 function doredo() {   // cmd.c:1114
-    return ECMD.OK;
+    return $c.p2_undo_cmd(1);
 }
 /* #terrain command -- show known map, inspired by crawl's '|' command */
 /**
@@ -3112,7 +3115,7 @@ function reset_cmd_vars(reset_cmdq) {   // cmd.c:3644
  * @param {number} key int
  * @returns {Promise<void>}
  */
-export async function rhack(key) {   // cmd.c:3664
+export async function rhack(key) {   // cmd.c:3670
     let bad_command = 0, firsttime = 0, cq = new $T._cmd_queue(), cmdq = null, cmdq_ec = null, prefix_seen = null, was_m_prefix = 0, func = null, tlist = null, res = 0, pfxidx = 0, which = null, ch = 0, up = 0, down = 0, $goto = null, $t1, $t2;
     D1: for (;;) {
         switch ($goto) {
@@ -3142,6 +3145,7 @@ export async function rhack(key) {   // cmd.c:3664
                    to the !*cmd handling which clears out the command-queue */
                 key = cq.typ === CMDQ.KEY ? cq.key : 0;
             } else if (firsttime) {
+                p2_prefix = prefix_seen !== null ? 1 : 0;
                 key = await parse();
                 /* parse() pushed a cmd but didn't return any key */
                 if (!key && cmdq_peek(CQ_CANNED)) {
@@ -3345,7 +3349,7 @@ export async function rhack(key) {   // cmd.c:3664
  * @param {number} y int
  * @returns {number} int
  */
-export function xytodir(x, y) {   // cmd.c:3884
+export function xytodir(x, y) {   // cmd.c:3891
     let dd = 0;
     for (dd = 0; dd < N_DIRS; dd = dd + 1) {
         if (x === xdir[dd] && y === ydir[dd]) {
@@ -3359,7 +3363,7 @@ export function xytodir(x, y) {   // cmd.c:3884
  * @param {$T.nhcoord | null} cc coord *
  * @param {number} dd int
  */
-export function dirtocoord(cc, dd) {   // cmd.c:3896
+export function dirtocoord(cc, dd) {   // cmd.c:3903
     if (dd > DIR.ERR && dd < N_DIRS_Z) {
         cc.x = xdir[dd];
         cc.y = ydir[dd];
@@ -3371,7 +3375,7 @@ export function dirtocoord(cc, dd) {   // cmd.c:3896
  * @param {number} mode int
  * @returns {number} int
  */
-export function movecmd(sym, mode) {   // cmd.c:3906
+export function movecmd(sym, mode) {   // cmd.c:3913
     let d = DIR.ERR;
     const bind = cmdbind_get($c.u8(sym));
     if (bind && bind.cmd) {
@@ -3405,7 +3409,7 @@ export function movecmd(sym, mode) {   // cmd.c:3906
 /**
  * @returns {number} int
  */
-export function dxdy_moveok() {   // cmd.c:3939
+export function dxdy_moveok() {   // cmd.c:3946
     let $t1;
     if (u.dx && u.dy && NODIAG(u.umonnum)) {
         $t1 = u.dy = 0, u.dx = $t1;
@@ -3417,7 +3421,7 @@ export function dxdy_moveok() {   // cmd.c:3939
  * @param {number} c char
  * @returns {number} boolean
  */
-export function redraw_cmd(c) {   // cmd.c:3948
+export function redraw_cmd(c) {   // cmd.c:3955
     const uc = $c.u8(c);
     const bind = cmdbind_get(uc);
     return bind && bind.cmd
@@ -3441,7 +3445,7 @@ export function redraw_cmd(c) {   // cmd.c:3948
  * @param {$T.nhcoord | null} cc coord *
  * @returns {Promise<number>} int
  */
-export async function get_adjacent_loc(prompt, emsg, x, y, cc) {   // cmd.c:3968
+export async function get_adjacent_loc(prompt, emsg, x, y, cc) {   // cmd.c:3975
     if (!await getdir(prompt)) {
         await pline($C`%s`, c_common_strings.c_Never_mind);
         return 0;
@@ -3465,7 +3469,7 @@ export async function get_adjacent_loc(prompt, emsg, x, y, cc) {   // cmd.c:3968
  * @param {$c.Ptr | null} s const char *
  * @returns {Promise<number>} int
  */
-export async function getdir(s) {   // cmd.c:3995
+export async function getdir(s) {   // cmd.c:4002
     let dirsym = 0, is_mov = 0, cmdq = null, qbuf = new Int8Array(128), cc = new $T.nhcoord(), pos = 0, mod = 0, did_help = 0, help_requested = 0, $goto = null, $t1, $t2, $t3, $t4, $t5, $t6;
     D1: for (;;) {
         switch ($goto) {
@@ -3637,7 +3641,7 @@ export async function getdir(s) {   // cmd.c:3995
  * @param {number} nodiag boolean
  * @returns {Promise<void>}
  */
-async function show_direction_keys(win, centerchar, nodiag) {   // cmd.c:4160
+async function show_direction_keys(win, centerchar, nodiag) {   // cmd.c:4167
     let buf = new Int8Array(256);
     /* should specify a window which is using a fixed-width font */
     /* '.' or '@' or ' ' */
@@ -3673,7 +3677,7 @@ async function show_direction_keys(win, centerchar, nodiag) {   // cmd.c:4160
  * @param {$c.Ptr | null} msg const char *
  * @returns {Promise<number>} boolean
  */
-async function help_dir(sym, spkey, msg) {   // cmd.c:4209
+async function help_dir(sym, spkey, msg) {   // cmd.c:4216
     let buf = new Int8Array(256), buf2 = new Int8Array(256), explain = null;
     /* actual key; either prefix or ESC */
     /*, *how */
@@ -3765,7 +3769,7 @@ async function help_dir(sym, spkey, msg) {   // cmd.c:4209
  * @param {number} force_impairment boolean
  * @returns {Promise<void>}
  */
-export async function confdir(force_impairment) {   // cmd.c:4338
+export async function confdir(force_impairment) {   // cmd.c:4345
     if (force_impairment || await u_maybe_impaired()) {
         const kmax = NODIAG(u.umonnum) ? 4 : N_DIRS;
         const k = dirs_ord[await rn2(kmax)];
@@ -3778,7 +3782,7 @@ export async function confdir(force_impairment) {   // cmd.c:4338
  * @param {number} dir int
  * @returns {$c.Ptr | null} const char *
  */
-export function directionname(dir) {   // cmd.c:4351
+export function directionname(dir) {   // cmd.c:4358
     if (dir < 0 || dir >= N_DIRS_Z) {
         return $C`invalid`;
     }
@@ -3789,7 +3793,7 @@ export function directionname(dir) {   // cmd.c:4351
  * @param {number} y coordxy
  * @returns {number} int
  */
-export function isok(x, y) {   // cmd.c:4364
+export function isok(x, y) {   // cmd.c:4371
     /* x corresponds to curx, so x==1 is the first column. Ach. %% */
     return x >= 1 && x <= COLNO - 1 && y >= 0 && y <= ROWNO - 1 ? 1 : 0;
 }
@@ -3797,7 +3801,7 @@ export function isok(x, y) {   // cmd.c:4364
 /**
  * @returns {Promise<number>} int
  */
-async function doherecmdmenu() {   // cmd.c:4372
+async function doherecmdmenu() {   // cmd.c:4379
     const ch = await here_cmd_menu();
     return ch && ch !== 27 ? ECMD.TIME : ECMD.OK;
 }
@@ -3805,7 +3809,7 @@ async function doherecmdmenu() {   // cmd.c:4372
 /**
  * @returns {Promise<number>} int
  */
-async function dotherecmdmenu() {   // cmd.c:4381
+async function dotherecmdmenu() {   // cmd.c:4388
     let ch = 0, $t1;
     const x = gc.clicklook_cc.x;
     const y = gc.clicklook_cc.y;
@@ -3839,7 +3843,7 @@ async function dotherecmdmenu() {   // cmd.c:4381
  * @param {$c.Ptr | null} txt const char *
  * @returns {Promise<void>}
  */
-async function mcmd_addmenu(win, act, txt) {   // cmd.c:4463
+async function mcmd_addmenu(win, act, txt) {   // cmd.c:4470
     let any = new $T.any();
     const clr = NO_COLOR;
     /* TODO: fixed letters for the menu entries? */
@@ -3856,7 +3860,7 @@ async function mcmd_addmenu(win, act, txt) {   // cmd.c:4463
  * @param {*} act int *
  * @returns {Promise<number>} int
  */
-async function there_cmd_menu_self(win, x, y, act) {   // cmd.c:4477
+async function there_cmd_menu_self(win, x, y, act) {   // cmd.c:4484
     let buf = new Int8Array(256), ttmp = null;
     let K = 0;
     const typ = svl.level.locations[x][y].typ;
@@ -3940,7 +3944,7 @@ async function there_cmd_menu_self(win, x, y, act) {   // cmd.c:4477
  * @param {*} act int *
  * @returns {Promise<number>} int
  */
-async function there_cmd_menu_next2u(win, x, y, mod, act) {   // cmd.c:4573
+async function there_cmd_menu_next2u(win, x, y, mod, act) {   // cmd.c:4580
     let buf = new Int8Array(256), ttmp = null;
     let K = 0;
     const typ = svl.level.locations[x][y].typ;
@@ -4028,7 +4032,7 @@ async function there_cmd_menu_next2u(win, x, y, mod, act) {   // cmd.c:4573
  * @param {number} mod int
  * @returns {Promise<number>} int
  */
-async function there_cmd_menu_far(win, x, y, mod) {   // cmd.c:4673
+async function there_cmd_menu_far(win, x, y, mod) {   // cmd.c:4680
     let K = 0;
     if (mod === CLICK_1) {
         if (await linedup(u.ux, u.uy, x, y, 1)
@@ -4047,7 +4051,7 @@ async function there_cmd_menu_far(win, x, y, mod) {   // cmd.c:4673
  * @param {*} act int *
  * @returns {Promise<number>} int
  */
-async function there_cmd_menu_common(win, x, y, mod, act) {   // cmd.c:4688
+async function there_cmd_menu_common(win, x, y, mod, act) {   // cmd.c:4695
     let K = 0;
     if (mod === CLICK_1 || mod === CLICK_2) {
         /* ignore iflags.clicklook here */
@@ -4066,7 +4070,7 @@ async function there_cmd_menu_common(win, x, y, mod, act) {   // cmd.c:4688
  * @param {number} dy coordxy
  * @returns {Promise<void>}
  */
-async function act_on_act(act, dx, dy) {   // cmd.c:4707
+async function act_on_act(act, dx, dy) {   // cmd.c:4714
     let otmp = null, dir = 0, $t1, $t2;
     /* action */
     /* delta to adjacent spot (farther sometimes) */
@@ -4268,7 +4272,7 @@ async function act_on_act(act, dx, dy) {   // cmd.c:4707
  * @param {number} mod int
  * @returns {Promise<number>} char
  */
-async function there_cmd_menu(x, y, mod) {   // cmd.c:4907
+async function there_cmd_menu(x, y, mod) {   // cmd.c:4914
     let picks = [null], act = Int32Array.of(0), $t1, $t2;
     let ch = 0;
     let npick = 0;
@@ -4321,7 +4325,7 @@ async function there_cmd_menu(x, y, mod) {   // cmd.c:4907
 /**
  * @returns {Promise<number>} char
  */
-async function here_cmd_menu() {   // cmd.c:4963
+async function here_cmd_menu() {   // cmd.c:4970
     await there_cmd_menu(u.ux, u.uy, CLICK_1);
     return 0;
 }
@@ -4331,7 +4335,7 @@ async function here_cmd_menu() {   // cmd.c:4963
  * @param {number} mod int
  * @returns {Promise<void>}
  */
-export async function click_to_cmd(x, y, mod) {   // cmd.c:4970
+export async function click_to_cmd(x, y, mod) {   // cmd.c:4977
     gc.clicklook_cc.x = x;
     gc.clicklook_cc.y = y;
     if (gc.Cmd.mousebtn[mod - 1 | 0]) {
@@ -4342,7 +4346,7 @@ export async function click_to_cmd(x, y, mod) {   // cmd.c:4970
 /**
  * @returns {Promise<number>} int
  */
-async function domouseaction() {   // cmd.c:4982
+async function domouseaction() {   // cmd.c:4989
     let o = null, dir = 0, $t1, $t2;
     let x = $c.i16(gc.clicklook_cc.x - u.ux);
     let y = $c.i16(gc.clicklook_cc.y - u.uy);
@@ -4433,7 +4437,7 @@ async function domouseaction() {   // cmd.c:4982
  * @param {number} gc_flags unsigned int
  * @returns {Promise<number>} char
  */
-export async function get_count(allowchars, inkey, maxcount, count, gc_flags) {   // cmd.c:5076
+export async function get_count(allowchars, inkey, maxcount, count, gc_flags) {   // cmd.c:5083
     let qbuf = new Int8Array(128), key = 0;
     /* what comes after digits; if Null, anything */
     /* if caller already got first digit, this is it */
@@ -4517,7 +4521,7 @@ export async function get_count(allowchars, inkey, maxcount, count, gc_flags) { 
 /**
  * @returns {Promise<number>} int
  */
-async function parse() {   // cmd.c:5166
+async function parse() {   // cmd.c:5169
     let foo = 0, bind = null;
     iflags.in_parse = TRUE;
     gc.command_count = 0;
@@ -4526,7 +4530,7 @@ async function parse() {   // cmd.c:5166
     /* affects readchar() behavior for ESC iff 'altmeta' option is On;
        is always reset to otherInp by readchar() */
     program_state.input_state = commandInp;
-    p2_cmd_start = TRUE;
+    p2_cmd_start = !p2_prefix ? 1 : 0;
     if (!gc.Cmd.num_pad || (foo = await readchar()) === gc.Cmd.spkeys[NHKF.COUNT]) {
         /* if 'num_pad' is On then readchar() has just reset input_state;
            set it back to commandInp, so that get_count() supports 'altmeta';
@@ -4574,7 +4578,7 @@ async function parse() {   // cmd.c:5166
  * @param {number} sig_unused int
  * @returns {Promise<void>}
  */
-export async function hangup(sig_unused) {   // cmd.c:5230
+export async function hangup(sig_unused) {   // cmd.c:5233
     /* called as signal() handler, so sent
      * at least one arg */
     if (program_state.exiting) {
@@ -4599,7 +4603,7 @@ export async function hangup(sig_unused) {   // cmd.c:5230
 /**
  * @returns {Promise<void>}
  */
-export async function end_of_input() {   // cmd.c:5254
+export async function end_of_input() {   // cmd.c:5257
     /* keep files for recovery */
     /* don't save */
     if (In_tutorial(u.uz)) {
@@ -4627,7 +4631,7 @@ export async function end_of_input() {   // cmd.c:5254
  * @param {*} mod int *
  * @returns {Promise<number>} char
  */
-async function readchar_core(x, y, mod) {   // cmd.c:5284
+async function readchar_core(x, y, mod) {   // cmd.c:5287
     let sym = 0, p2_at_cmd = 0, cnt = 0, $t1, $t2, $t3;
     p2_at_cmd = p2_cmd_start;
     p2_cmd_start = FALSE;
@@ -4690,7 +4694,7 @@ async function readchar_core(x, y, mod) {   // cmd.c:5284
 /**
  * @returns {Promise<number>} char
  */
-export async function readchar() {   // cmd.c:5352
+export async function readchar() {   // cmd.c:5355
     let x = Int16Array.of(0), y = Int16Array.of(0), mod = Int32Array.of(0);
     x[0] = u.ux;
     y[0] = u.uy;
@@ -4705,7 +4709,7 @@ export async function readchar() {   // cmd.c:5352
  * @param {*} mod int *
  * @returns {Promise<number>} char
  */
-export async function readchar_poskey(x, y, mod) {   // cmd.c:5364
+export async function readchar_poskey(x, y, mod) {   // cmd.c:5367
     program_state.input_state = getposInp;
     const ch = await readchar_core(x, y, mod);
     return ch;
@@ -4714,7 +4718,7 @@ export async function readchar_poskey(x, y, mod) {   // cmd.c:5364
 /**
  * @returns {Promise<number>} int
  */
-async function dotravel() {   // cmd.c:5375
+async function dotravel() {   // cmd.c:5378
     let cc = new $T.nhcoord(), $t1, $t2;
     /*
      * Traveling used to be a no-op if user toggled 'travel' option
@@ -4759,7 +4763,7 @@ async function dotravel() {   // cmd.c:5375
 /**
  * @returns {Promise<number>} int
  */
-async function dotravel_target() {   // cmd.c:5424
+async function dotravel_target() {   // cmd.c:5427
     let $t1;
     if (!isok(iflags.travelcc.x, iflags.travelcc.y)) {
         /* assume <0,0>, the value assigned when travel reaches destination */
@@ -4790,7 +4794,7 @@ async function dotravel_target() {   // cmd.c:5424
 /**
  * @returns {Promise<number>} int
  */
-async function doclicklook() {   // cmd.c:5457
+async function doclicklook() {   // cmd.c:5460
     if (!isok(gc.clicklook_cc.x, gc.clicklook_cc.y)) {
         return ECMD.OK;
     }
@@ -4803,7 +4807,7 @@ async function doclicklook() {   // cmd.c:5457
  * @param {$c.Ptr | null} resp const char *
  * @returns {number} boolean
  */
-function yn_menuable_resp(resp) {   // cmd.c:5470
+function yn_menuable_resp(resp) {   // cmd.c:5473
     return iflags.query_menu && iflags.window_inited
         && ($c.peq(resp, new $c.Ptr(ynchars, 0)) || $c.peq(resp, new $c.Ptr(ynqchars, 0)) || $c.peq(resp, new $c.Ptr(ynaqchars, 0))
         || $c.peq(resp, new $c.Ptr(rightleftchars, 0)) || $c.peq(resp, new $c.Ptr(hidespinchars, 0))) ? 1 : 0;
@@ -4815,7 +4819,7 @@ function yn_menuable_resp(resp) {   // cmd.c:5470
  * @param {number} def char
  * @returns {Promise<void>}
  */
-async function yn_func_menu_opt(win, key, text, def) {   // cmd.c:5478
+async function yn_func_menu_opt(win, key, text, def) {   // cmd.c:5481
     let any = new $T.any();
     any.$copyFrom(cg.zeroany);
     any.a_char = key;
@@ -4834,7 +4838,7 @@ async function yn_func_menu_opt(win, key, text, def) {   // cmd.c:5478
  * @param {$c.Ptr | null} res char *
  * @returns {Promise<number>} boolean
  */
-async function yn_function_menu(query, resp, def, res) {   // cmd.c:5495
+async function yn_function_menu(query, resp, def, res) {   // cmd.c:5498
     let sel = [null], keybuf = new Int8Array(128);
     if (yn_menuable_resp(resp)) {
         const win = await create_nhwindow()(NHW.MENU);
@@ -4886,7 +4890,7 @@ async function yn_function_menu(query, resp, def, res) {   // cmd.c:5495
  * @param {number} addcmdq boolean
  * @returns {Promise<number>} char
  */
-export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5547
+export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5550
     let res = Int8Array.of(0), qbuf = new Int8Array(128), cq = new $T._cmd_queue(), cmdq = null, dumplog_buf = new Int8Array(144), dbg_buf = new Int8Array(256);
     res[0] = 27;
     const idx = gs.saved_pline_index;
@@ -4962,7 +4966,7 @@ export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5547
         if (!gi.in_doagain || wizard()) {
             /*TEMP*/
             const fuzzing = iflags.debug_fuzzer;
-            nh_snprintf($C`yn_function`, 5646, new $c.Ptr(dbg_buf, 0), 256, $C`%s [%s] (%s)`, query, resp ? resp : $C``, def ? visctrl(def) : $C``);
+            nh_snprintf($C`yn_function`, 5649, new $c.Ptr(dbg_buf, 0), 256, $C`%s [%s] (%s)`, query, resp ? resp : $C``, def ? visctrl(def) : $C``);
             paniclog($C`yn debug`, new $c.Ptr(dbg_buf, 0));
             /*TEMP*/
             /* don't let this known problem kill the fuzzer */
@@ -4987,7 +4991,7 @@ export async function yn_function(query, resp, def, addcmdq) {   // cmd.c:5547
  * @param {number} accept_q boolean
  * @returns {Promise<number>} char
  */
-export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5664
+export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5667
     let pbuf = new Int8Array(256), qbuf = new Int8Array(128), ans = new Int8Array(256);
     let c = 110;   /* default result */
     /* when paranoid, player must respond with "yes" rather than just 'y'
@@ -5016,7 +5020,7 @@ export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5
                 /* chop off some at the end */
                 $c.strcpy(new $c.Ptr(pbuf, 0).add(QBUFSZ - 1).add(-k).add(-4), $C`...?`);   /* -4: "...?" */
             }
-            nh_snprintf($C`paranoid_ynq`, 5700, new $c.Ptr(qbuf, 0), 128, $C`%s%s %s`, promptprefix, new $c.Ptr(pbuf, 0), responsetype);
+            nh_snprintf($C`paranoid_ynq`, 5703, new $c.Ptr(qbuf, 0), 128, $C`%s%s %s`, promptprefix, new $c.Ptr(pbuf, 0), responsetype);
             new $c.Ptr(ans, 0).set(0, 0);
             await getlin(new $c.Ptr(qbuf, 0), new $c.Ptr(ans, 0));
             mungspaces(new $c.Ptr(ans, 0));
@@ -5051,14 +5055,14 @@ export async function paranoid_ynq(be_paranoid, prompt, accept_q) {   // cmd.c:5
  * @param {$c.Ptr | null} prompt const char *
  * @returns {Promise<number>} boolean
  */
-export async function paranoid_query(be_paranoid, prompt) {   // cmd.c:5731
+export async function paranoid_query(be_paranoid, prompt) {   // cmd.c:5734
     return await paranoid_ynq(be_paranoid, prompt, FALSE) === 121 ? 1 : 0;
 }
 /* ^Z command, #suspend */
 /**
  * @returns {Promise<number>} int
  */
-async function dosuspend_core() {   // cmd.c:5738
+async function dosuspend_core() {   // cmd.c:5741
     let $t1, $t2;
     /* Does current window system support suspend? */
     if (windowprocs.win_can_suspend()) {
@@ -5077,7 +5081,7 @@ async function dosuspend_core() {   // cmd.c:5738
 /**
  * @returns {Promise<number>} int
  */
-async function dosh_core() {   // cmd.c:5758
+async function dosh_core() {   // cmd.c:5761
     let $t1, $t2;
     const now = getnow();
     $t1 = timet_delta(now, urealtime.start_timing), urealtime.realtime = $c.add64(urealtime.realtime, $t1);
@@ -5090,8 +5094,68 @@ async function dosh_core() {   // cmd.c:5758
 /**
  * @returns {number} int
  */
-function dummyfunction() {   // cmd.c:5775
+function dummyfunction() {   // cmd.c:5778
     return ECMD.CANCEL;
+}
+/* what extended command idx tells the undo history: 1 for #undo and #redo
+   (a count of one), -1 for #? and # (each only prompts again: a nested
+   extmenu menu cancelled also comes back as #), 0 for any other (a move) */
+/**
+ * @param {number} idx int
+ * @returns {number | bigint} long
+ */
+function p2_extcmd_kind(idx) {   // cmd.c:5787
+    const f = extcmdlist[idx].ef_funct;
+    return f === doundo || f === doredo ? 1
+        : f === doextlist || f === doextcmd ? -1 : 0;
+}
+/* Phase 2: the extended-command lookup of tty_get_ext_cmd() (getline.c),
+   which also takes the count of #undo N and #redo N (phase2/UNDO.md): one
+   space, then decimal digits worth at least 1, recognized only while the
+   undo option is on.  The line's spaces are already collapsed
+   (mungspaces).  Any other line is looked up as typed, so #undo 0 is an
+   unknown command.  The host learns what the line was (p2_extcmd). */
+/**
+ * @param {$c.Ptr | null} buf char *
+ * @param {number} ecmflags int
+ * @param {*} matchlist int **
+ * @returns {Promise<number>} int
+ */
+export async function p2_extcmds_match(buf, ecmflags, matchlist) {   // cmd.c:5802
+    let name = new Int8Array(5), p = null, res = 0;
+    const len = $c.strlen(buf);
+    let n = 0;
+    if (iflags.undo && len > 5 && buf.get(4) === 32
+        && $c.strspn(buf.add(5), $C`0123456789`) === $c.subu64(len, 5)
+        && (!strncmpi(buf, $C`undo`, 4) || !strncmpi(buf, $C`redo`, 4))) {
+        for (p = buf.add(5); p.get(0); p = p.add(1)) {
+            n = min($c.add64($c.mul64(n, 10), p.get(0) - 48), 1000000);
+        }
+    }
+    if (n >= 1) {
+        $c.sprintf(new $c.Ptr(name, 0), $C`%.4s`, buf);
+        res = await extcmds_match(new $c.Ptr(name, 0), ecmflags, matchlist);
+    } else {
+        res = await extcmds_match(buf, ecmflags, matchlist);
+        if (res === 1) {
+            n = p2_extcmd_kind(matchlist.get(0).get(0));
+        }
+    }
+    $c.p2_extcmd(n);
+    return res;
+}
+/* the extmenu form of the lookup (tty_get_ext_cmd): the command chosen in
+   the menu, or -1 for a cancelled menu (no move) */
+/**
+ * @param {number} idx int
+ * @returns {number} int
+ */
+export function p2_extcmd_menu(idx) {   // cmd.c:5831
+    if (idx < 0) {
+        return $c.p2_extcmd_cancel();
+    }
+    $c.p2_extcmd(p2_extcmd_kind(idx));
+    return idx;
 }
 
 export function $init() {
@@ -5592,6 +5656,7 @@ export function $init() {
         { nhkf: NHKF.GETPOS_MENU, key: 33, name: $C`getpos.menu` }
     ]);
     p2_cmd_start = FALSE;
+    p2_prefix = FALSE;
     doc_extcmd_flagstr$Abuf.fill(0);
     doextlist$headings.fill(null);
     $c.init(doextlist$headings, [
@@ -5660,3 +5725,15 @@ export function $init() {
         $C`up`
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("cmd", () => ({
+    doc_extcmd_flagstr$Abuf, extcmds_match$retmatchlist, key2extcmddesc$key2cmdbuf,
+    cmd_from_ecname$cmdnamebuf, lock_mouse_buttons$mousebtn, reset_commands$back_dir_cmd,
+    reset_commands$back_dir_key, reset_commands$backed_dir_cmd, update_rest_on_space$unrestonspace,
+    randomkey$i, randomkey$last_c, timed_occ_fn, readchar_queue, levltyp, extcmdlist, move_funcs,
+    extcmdlist_length, p2_cmd_start, p2_prefix
+}), (s) => ({
+    reset_commands$backed_dir_cmd, update_rest_on_space$unrestonspace, randomkey$i,
+    randomkey$last_c, timed_occ_fn, readchar_queue, extcmdlist_length, p2_cmd_start, p2_prefix
+} = s));

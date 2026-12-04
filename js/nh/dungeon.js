@@ -3673,3 +3673,10 @@ export function $init() {
         TBR.STAIR
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("dungeon", () => ({
+    add_branch$branch_id, level_map
+}), (s) => ({
+    add_branch$branch_id
+} = s));

@@ -84,3 +84,8 @@ export async function dosuspend() {   // ioctl.c:161
 export function $init() {
     termio.$copyFrom(new $T.termios());
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("ioctl", () => ({
+    termio
+}), null);

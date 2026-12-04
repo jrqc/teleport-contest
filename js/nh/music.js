@@ -1005,3 +1005,10 @@ export function $init() {
         71
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("music", () => ({
+    do_improvisation$my_goto_song, do_improvisation$improvisation, beats
+}), (s) => ({
+    do_improvisation$improvisation
+} = s));

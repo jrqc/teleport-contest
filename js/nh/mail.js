@@ -518,3 +518,10 @@ export function $init() {
     ckmailstatus$deliver.object_nam = null;
     ckmailstatus$deliver.response_cmd = null;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mail", () => ({
+    ckmailstatus$deliver, omstat, nmstat, mailbox, laststattime, mail_text
+}), (s) => ({
+    mailbox, laststattime
+} = s));

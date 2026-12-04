@@ -956,3 +956,10 @@ export function $init() {
     selection_floodfill$floodfill_stack_overrun.fill(0);
     selection_floodfill$floodfill_stack_overrun.set([102, 108, 111, 111, 100, 102, 105, 108, 108, 32, 115, 116, 97, 99, 107, 32, 111, 118, 101, 114, 114, 117, 110]);   // "floodfill stack overrun"
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("selvar", () => ({
+    selection_flood_check_func
+}), (s) => ({
+    selection_flood_check_func
+} = s));

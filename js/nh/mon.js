@@ -6624,3 +6624,10 @@ export function $init() {
     vamprises$door_go_boom.set([97, 32, 100, 111, 111, 114, 32, 101, 120, 112, 108, 111, 100, 105, 110, 103]);   // "a door exploding"
     elemental_clog$msgmv = 0;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mon", () => ({
+    elemental_clog$msgmv, itermonarr, itermonsiz
+}), (s) => ({
+    elemental_clog$msgmv, itermonarr, itermonsiz
+} = s));

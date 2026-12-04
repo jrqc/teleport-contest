@@ -3756,3 +3756,10 @@ export function $init() {
     inaccessible_equipment$need_to_take_off_outer_armor.fill(0);
     inaccessible_equipment$need_to_take_off_outer_armor.set([110, 101, 101, 100, 32, 116, 111, 32, 116, 97, 107, 101, 32, 111, 102, 102, 32, 37, 115, 32, 116, 111, 32, 37, 115, 32, 37, 115, 46]);   // "need to take off %s to %s %s."
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("do_wear", () => ({
+    armoroff$offdelaybuf, Narmorpieces, Naccessories
+}), (s) => ({
+    Narmorpieces, Naccessories
+} = s));

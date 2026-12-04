@@ -2446,3 +2446,8 @@ export function $init() {
         { what: $C`the Wizard of Yendor's tower`, where: svd.dungeon_topology.d_wiz1_level }
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("detect", () => ({
+    dummytrap
+}), null);

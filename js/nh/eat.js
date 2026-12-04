@@ -4364,3 +4364,10 @@ export function $init() {
     newuhs$save_hs = 0;
     newuhs$saved_hs = FALSE;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("eat", () => ({
+    maybe_cannibal$ate_brains, start_eating$msgbuf, newuhs$save_hs, newuhs$saved_hs, getobj_else
+}), (s) => ({
+    maybe_cannibal$ate_brains, newuhs$save_hs, newuhs$saved_hs, getobj_else
+} = s));

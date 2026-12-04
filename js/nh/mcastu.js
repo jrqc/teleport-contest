@@ -1118,3 +1118,8 @@ export function $init() {
         MCAST.DEATH_TOUCH
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mcastu", () => ({
+    mcast_data, mon_cleric_spells, mon_wizard_spells
+}), null);

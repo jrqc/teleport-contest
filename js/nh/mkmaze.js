@@ -2363,3 +2363,10 @@ export function $init() {
         new $c.Ptr(mk_bubble$bm8, 0)
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mkmaze", () => ({
+    fix_wall_spines$spine_array, movebubbles$up, hero_bubble
+}), (s) => ({
+    movebubbles$up, hero_bubble
+} = s));

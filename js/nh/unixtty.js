@@ -247,3 +247,10 @@ export function $init() {
     inittyb.$copyFrom(new $T.termios());
     curttyb.$copyFrom(new $T.termios());
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("unixtty", () => ({
+    settty_needed, inittyb, curttyb
+}), (s) => ({
+    settty_needed
+} = s));

@@ -405,3 +405,11 @@ export function $init() {
         { fn: rn2_on_display_rng, init: 0, rng_state: {} }   /* DISP */
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("rnd", () => ({
+    rng_logfile, rng_log_disp, rng_call_count, rng_caller_file, rng_caller_line, rng_caller_func,
+    rnglist
+}), (s) => ({
+    rng_logfile, rng_log_disp, rng_call_count, rng_caller_file, rng_caller_line, rng_caller_func
+} = s));

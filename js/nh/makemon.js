@@ -2841,3 +2841,10 @@ export function $init() {
         S.sink
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("makemon", () => ({
+    align_shift$oldmoves, align_shift$lev, mongen_order, mclass_maxf, mongen_order_init
+}), (s) => ({
+    align_shift$oldmoves, align_shift$lev, mongen_order_init
+} = s));

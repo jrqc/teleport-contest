@@ -5982,3 +5982,12 @@ export function $init() {
     adjust_split$Amount.set([65, 109, 111, 117, 110, 116, 32, 116, 111, 32, 115, 112, 108, 105, 116, 32, 102, 114, 111, 109, 32, 99, 117, 114, 114, 101, 110, 116, 32, 115, 116, 97, 99, 107, 32, 109, 117, 115, 116, 32, 98, 101]);   // "Amount to split from current stack must be"
     sync_perminvent$wri = null;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("invent", () => ({
+    loot_classify$def_srt_order, loot_classify$armcat, sortloot$zerosli, xprname$li,
+    dfeature_at$altbuf, sync_perminvent$wri, wri_info, perminv_flags, in_perm_invent_toggled,
+    inuse_headers, safeq_xprn_ctx, names, oth_names
+}), (s) => ({
+    sync_perminvent$wri, perminv_flags, in_perm_invent_toggled
+} = s));

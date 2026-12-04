@@ -2778,3 +2778,10 @@ export function $init() {
         $C`dulled`   /* [7] */
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mhitu", () => ({
+    mon_currwep
+}), (s) => ({
+    mon_currwep
+} = s));

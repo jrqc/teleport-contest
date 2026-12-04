@@ -4454,3 +4454,18 @@ export function $init() {
     status_sanity_check$in_sanity_check = 0;
     render_status$once_only = 0;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("wintty", () => ({
+    compress_str$cbuf, status_sanity_check$in_sanity_check, render_status$once_only, tty_procs,
+    wins, erasing_tty_screen, obuf, defmorestr, clipping, clipx, clipxmax, clipy, clipymax,
+    calling_from_update_inventory, resize_mesg, tty_menu_promptstyle, tty_colormasks,
+    tty_condition_bits, tty_status, hpbar_percent, hpbar_crit_hp, fieldorder, finalx,
+    windowdata_init, cond_shrinklvl, enclev, enc_shrinklvl, dlvl_shrinklvl, truncation_expected,
+    do_field_opt
+}), (s) => ({
+    status_sanity_check$in_sanity_check, render_status$once_only, erasing_tty_screen, clipping,
+    clipx, clipxmax, clipy, clipymax, calling_from_update_inventory, resize_mesg, tty_colormasks,
+    tty_condition_bits, hpbar_percent, hpbar_crit_hp, fieldorder, windowdata_init, cond_shrinklvl,
+    enclev, enc_shrinklvl, dlvl_shrinklvl, truncation_expected, do_field_opt
+} = s));

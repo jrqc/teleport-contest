@@ -10479,3 +10479,16 @@ export function $init() {
     add_autopickup_exception$APE_syntax_error.set([115, 121, 110, 116, 97, 120, 32, 101, 114, 114, 111, 114, 32, 105, 110, 32, 65, 85, 84, 79, 80, 73, 67, 75, 85, 80, 95, 69, 88, 67, 69, 80, 84, 73, 79, 78]);   // "syntax error in AUTOPICKUP_EXCEPTION"
     next_opt$buf = null;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("options", () => ({
+    optfn_disclose$valid_settings, optfn_whatis_coord$gpcoords,
+    allopt_array_init$options_array_inited_already, parse_role_opt$neg_opt,
+    get_option_value$retbuf, next_opt$buf, allopt_init, allopt, empty_optstr, duplicate,
+    using_alias, give_opt_msg, opt_set_in_config, roleoptvals, OptS_type, menutype, msgwind,
+    unlocktypes, burdentype, runmodes, sortltype, perminv_modes, roleopt2opt, wcolors_opt,
+    opt_intro, wc_options, wc2_options, fgp, bgp
+}), (s) => ({
+    allopt_array_init$options_array_inited_already, next_opt$buf, duplicate, using_alias,
+    give_opt_msg
+} = s));

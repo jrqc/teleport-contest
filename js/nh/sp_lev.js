@@ -6867,3 +6867,13 @@ export function $init() {
         -1
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("sp_lev", () => ({
+    rnddoor$state, get_unpacked_coord$c, find_objtype$class_prefixes, lspo_object$zeroobject,
+    splev_init_present, icedpools, SpLev_Map, container_idx, container_obj,
+    invent_carrying_monster, is_ok_location_func, floodfillchk_match_under_typ
+}), (s) => ({
+    splev_init_present, icedpools, container_idx, invent_carrying_monster, is_ok_location_func,
+    floodfillchk_match_under_typ
+} = s));

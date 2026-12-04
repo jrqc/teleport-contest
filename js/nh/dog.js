@@ -1499,3 +1499,8 @@ export async function abuse_dog(mtmp) {   // dog.c:1372
 export function $init() {
     failed_arrivals[0] = null;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("dog", () => ({
+    failed_arrivals
+}), null);

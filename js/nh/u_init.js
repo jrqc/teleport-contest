@@ -1620,3 +1620,8 @@ export function $init() {
         LEATHER_DRUM
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("u_init", () => ({
+    u_init_role$M_spell
+}), null);

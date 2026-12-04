@@ -1209,3 +1209,8 @@ export function $init() {
     add_menu_coloring_parsed$re_error.set([77, 101, 110, 117, 99, 111, 108, 111, 114, 32, 114, 101, 103, 101, 120, 32, 101, 114, 114, 111, 114]);   // "Menucolor regex error"
     wc_color_name$hexcolor.fill(0);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("coloratt", () => ({
+    color_attr_to_str$buf, wc_color_name$hexcolor, color_256_definitions
+}), null);

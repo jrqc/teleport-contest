@@ -1923,3 +1923,10 @@ export function $init() {
         $C`hai`
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("do_name", () => ({
+    nextmbuf$bufs, nextmbuf$bufidx, rndmonnam$buf
+}), (s) => ({
+    nextmbuf$bufidx
+} = s));

@@ -4392,3 +4392,18 @@ export function $init() {
         $C`Starved`
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("botl", () => ({
+    get_strength_str$buf, do_statusline1$newbot1, do_statusline2$newbot2, do_statusline2$dloc,
+    do_statusline2$hlth, do_statusline2$expr, do_statusline2$tmmv, do_statusline2$cond,
+    do_statusline2$vers, eval_notify_windowport_field$oldrndencode,
+    eval_notify_windowport_field$oldgoldsym, init_blstats$initalready, splitsubfields$subfields,
+    conditionbitmask2str$buf, status_hilite2str$buf, initblstats, condtests, cond_idx,
+    terrain_descr, cache_avail, cache_reslt, cache_nomovemsg, cache_multi_reason,
+    status_hilite_str, status_hilite_str_id
+}), (s) => ({
+    eval_notify_windowport_field$oldrndencode, eval_notify_windowport_field$oldgoldsym,
+    init_blstats$initalready, cache_nomovemsg, cache_multi_reason, status_hilite_str,
+    status_hilite_str_id
+} = s));

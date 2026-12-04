@@ -1613,3 +1613,20 @@ export function $init() {
     emit24bit$tcolorbuf.fill(0);
     emit256$tcolorbuf.fill(0);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("termcap", () => ({
+    tty_decgraphics_termcap_fixup$ctrlN, tty_decgraphics_termcap_fixup$ctrlO,
+    tty_decgraphics_termcap_fixup$appMode, tty_decgraphics_termcap_fixup$numMode,
+    nomux_markers_enabled$cached, tty_delay_output$no_delay, term_curs_set$vis,
+    emit24bit$tcolorbuf, emit256$tcolorbuf, tc_lcl_data, nh_VI, nh_VE, nh_Ic, UP, BC, PC, HO, CL,
+    CE, XD, SO, SE, TI, TE, VS, VE, ME, MR, MB, MH, MD, ZH, ZR, SG, tbuf, hilites, KS, KE, nullstr,
+    tty_standout_on, tty_standout_off, nomux_seq, nomux_buf, nomux_fg_cur, nomux_attr_cur,
+    nomux_decgfx_cur, nomux_out, nomux_raw_active, nomux_raw_row, nomux_raw_col,
+    nomux_raw_last_row, nomux_raw_last_col, nilstring, nulstr
+}), (s) => ({
+    nomux_markers_enabled$cached, tty_delay_output$no_delay, term_curs_set$vis, nh_VI, nh_VE,
+    nh_Ic, UP, BC, PC, HO, CL, CE, XD, SO, SE, TI, TE, VS, VE, ME, MR, MB, MH, MD, ZH, ZR, SG, KS,
+    KE, nomux_seq, nomux_fg_cur, nomux_attr_cur, nomux_decgfx_cur, nomux_raw_active, nomux_raw_row,
+    nomux_raw_col, nomux_raw_last_row, nomux_raw_last_col
+} = s));

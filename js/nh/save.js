@@ -1284,3 +1284,8 @@ export function $init() {
     savetrapchn$zerotrap.$copyFrom(new $T.trap());
     savefruitchn$zerofruit.$copyFrom(new $T.fruit());
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("save", () => ({
+    savetrapchn$zerotrap, savefruitchn$zerofruit
+}), null);

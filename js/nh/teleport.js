@@ -2352,3 +2352,10 @@ export function $init() {
     level_tele$get_there_from.set([103, 101, 116, 32, 116, 104, 101, 114, 101, 32, 102, 114, 111, 109, 32, 37, 115, 46]);   // "get there from %s."
     tele_trap$in_tele_trap = FALSE;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("teleport", () => ({
+    tele_trap$in_tele_trap
+}), (s) => ({
+    tele_trap$in_tele_trap
+} = s));

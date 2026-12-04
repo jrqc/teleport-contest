@@ -6226,3 +6226,11 @@ export function $init() {
         PM.KOP_KAPTAIN
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("shk", () => ({
+    credit_report$credit_snap, u_entered_shop$empty_shops, pick_pick$pickmovetime,
+    make_itemized_bill$zerosbi, Izchak_speaks
+}), (s) => ({
+    pick_pick$pickmovetime
+} = s));

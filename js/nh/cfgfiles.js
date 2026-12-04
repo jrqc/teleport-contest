@@ -1810,3 +1810,12 @@ export function $init() {
     config_error_data = null;
     config_error_msg = null;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("cfgfiles", () => ({
+    ignore_errors_on_unmatched, ignore_statement_errors, default_configfile, configfile,
+    disregarded_config_lines, config_error_data, config_error_msg
+}), (s) => ({
+    ignore_errors_on_unmatched, ignore_statement_errors, default_configfile, config_error_data,
+    config_error_msg
+} = s));

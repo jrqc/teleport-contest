@@ -3768,3 +3768,15 @@ export function $init() {
     bitfield_dump$buf.fill(0);
     complex_dump$buf.fill(0);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("sfbase", () => ({
+    sfvalue_char$buf, sfvalue_boolean$buf, sfvalue_schar$buf, sfvalue_aligntyp$buf,
+    sfvalue_any$buf, sfvalue_genericptr$buf, sfvalue_int16$buf, sfvalue_int32$buf,
+    sfvalue_int64$buf, sfvalue_uchar$buf, sfvalue_uint16$buf, sfvalue_uint32$buf,
+    sfvalue_uint64$buf, sfvalue_size_t$buf, sfvalue_time_t$buf, sfvalue_short$buf,
+    sfvalue_ushort$buf, sfvalue_int$buf, sfvalue_unsigned$buf, sfvalue_long$buf, sfvalue_ulong$buf,
+    sfvalue_xint8$buf, sfvalue_xint16$buf, sfvalue_bitfield$buf, bitfield_dump$buf,
+    complex_dump$buf, sfoprocs, sfiprocs, zerosfoprocs, zerosfiprocs, sfoflprocs, sfiflprocs,
+    zerosfoflprocs, zerosfiflprocs
+}), null);

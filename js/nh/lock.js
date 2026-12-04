@@ -1388,3 +1388,8 @@ export function $init() {
     pick_lock$no_longer.fill(0);
     pick_lock$no_longer.set([85, 110, 102, 111, 114, 116, 117, 110, 97, 116, 101, 108, 121, 44, 32, 121, 111, 117, 32, 99, 97, 110, 32, 110, 111, 32, 108, 111, 110, 103, 101, 114, 32, 37, 115, 32, 37, 115, 46]);   // "Unfortunately, you can no longer %s %s."
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("lock", () => ({
+    pick_lock$no_longer
+}), null);

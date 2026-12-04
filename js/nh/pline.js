@@ -676,3 +676,10 @@ export function $init() {
     use_pline_handler = TRUE;
     vpline$in_pline = 0;
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("pline", () => ({
+    vpline$in_pline, use_pline_handler
+}), (s) => ({
+    vpline$in_pline, use_pline_handler
+} = s));

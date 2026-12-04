@@ -4751,3 +4751,12 @@ export function $init() {
         INVIS
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("hack", () => ({
+    spoteffects$inspoteffects, spoteffects$spotloc, spoteffects$spotterrain, spoteffects$spottrap,
+    spoteffects$spottraptyp, in_rooms$buf, maybe_wail$powers, weightlist
+}), (s) => ({
+    spoteffects$inspoteffects, spoteffects$spotterrain, spoteffects$spottrap,
+    spoteffects$spottraptyp, weightlist
+} = s));

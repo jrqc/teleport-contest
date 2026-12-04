@@ -3009,3 +3009,8 @@ export function $init() {
         objects[$i0].$copyFrom(new $T.objclass());
     }
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("objects", () => ({
+    obj_descr_init, obj_init, obj_descr, objects
+}), null);

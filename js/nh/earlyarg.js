@@ -2455,3 +2455,10 @@ export function $init() {
         { title: $C`mcast_spells`, pfx: $C`MCAST_`, unprefixed_count: 0, dumpflgs: 0, szd: 20 }
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("earlyarg", () => ({
+    ArgVal_novalue, monsdump, objdump, defsym_cmap_dump, defsym_mon_syms_dump,
+    defsym_mon_defchars_dump, objclass_defchars_dump, objclass_classes_dump, objclass_syms_dump,
+    arti_enum_dump, mcastu_enum_dump
+}), null);

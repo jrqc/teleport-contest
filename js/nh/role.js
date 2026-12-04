@@ -3093,3 +3093,8 @@ export function $init() {
         91   /* alignment */
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("role", () => ({
+    root_plselection_prompt$err_ret, randomstr
+}), null);

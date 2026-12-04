@@ -1933,3 +1933,8 @@ export function $init() {
         AD.ACID
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mondata", () => ({
+    levitate, flys, flyl, slither, ooze, immobile, crawl
+}), null);

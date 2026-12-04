@@ -1374,3 +1374,10 @@ export function $init() {
     writeentry$fmtX.set([37, 115, 44, 37, 115, 10]);   // "%s,%s\n"
     get_rnd_toptenentry$tt_buf.$copyFrom(new $T.toptenentry());
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("topten", () => ({
+    get_rnd_toptenentry$tt_buf, tt_head, zerott
+}), (s) => ({
+    tt_head
+} = s));

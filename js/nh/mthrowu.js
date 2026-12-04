@@ -1769,3 +1769,10 @@ export function $init() {
         $C`Clonk`
     ]);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("mthrowu", () => ({
+    return_from_mtoss$do_not_annoy, hit_bars$se, breathwep
+}), (s) => ({
+    return_from_mtoss$do_not_annoy
+} = s));

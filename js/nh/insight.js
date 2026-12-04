@@ -2119,6 +2119,11 @@ export async function show_conduct(final) {   // insight.c:2090
         }
         await enlght_line(new $c.Ptr(You_, 0), final ? pastverb : presentverb, new $c.Ptr(buf, 0), $C``);
     }
+    /* Phase 2: the undo conduct, kept in reserved1 (phase2/UNDO.md) */
+    if (u.uconduct.reserved1) {
+        $c.sprintf(new $c.Ptr(buf, 0), $C` undo %s`, N_times(u.uconduct.reserved1, new $c.Ptr(bufN, 0)));
+        await enlght_line(new $c.Ptr(You_, 0), final ? $C`used` : $C`have used`, new $c.Ptr(buf, 0), $C``);
+    }
     await show_achievements(final);
     /* Pop up the window and wait for a key */
     await display_nhwindow()(ge.en_win, TRUE);
@@ -2132,7 +2137,7 @@ export async function show_conduct(final) {   // insight.c:2090
  * @param {number} final int
  * @returns {Promise<void>}
  */
-async function show_achievements(final) {   // insight.c:2244
+async function show_achievements(final) {   // insight.c:2250
     let i = 0, acnt = 0, title = new Int8Array(128), buf = new Int8Array(128);
     /* 'final' is used "behind the curtain" by enl_foo() macros */
     let awin = WIN_ERR;
@@ -2282,7 +2287,7 @@ async function show_achievements(final) {   // insight.c:2244
  * @param {number} achidx schar
  * @returns {Promise<void>}
  */
-export async function record_achievement(achidx) {   // insight.c:2408
+export async function record_achievement(achidx) {   // insight.c:2414
     let i = 0;
     let repeat_achievement = 0;
     const absidx = $c.abs(achidx);
@@ -2347,7 +2352,7 @@ export async function record_achievement(achidx) {   // insight.c:2408
  * @param {number} achidx schar
  * @returns {number} boolean
  */
-export function remove_achievement(achidx) {   // insight.c:2477
+export function remove_achievement(achidx) {   // insight.c:2483
     let i = 0;
     for (i = 0; u.uachieved[i]; i = i + 1 | 0) {
         if ($c.abs(u.uachieved[i]) === $c.abs(achidx)) {
@@ -2367,7 +2372,7 @@ export function remove_achievement(achidx) {   // insight.c:2477
 /**
  * @returns {number} int
  */
-export function count_achievements() {   // insight.c:2495
+export function count_achievements() {   // insight.c:2501
     let i = 0;
     let acnt = 0;
     for (i = 0; u.uachieved[i]; i = i + 1 | 0) {
@@ -2381,7 +2386,7 @@ export function count_achievements() {   // insight.c:2495
  * @param {number} rank int
  * @returns {number} schar
  */
-export function achieve_rank(rank) {   // insight.c:2507
+export function achieve_rank(rank) {   // insight.c:2513
     /* 1..8 */
     let achidx = $c.i8((rank - 1 | 0) + ACH.RNK1 | 0);
     if (flags.female) {
@@ -2393,7 +2398,7 @@ export function achieve_rank(rank) {   // insight.c:2507
 /**
  * @returns {number} boolean
  */
-export function sokoban_in_play() {   // insight.c:2518
+export function sokoban_in_play() {   // insight.c:2524
     let achidx = 0;
     /* TODO? move this to dungeon.c and test furthest level reached of the
        sokoban branch instead of relying on the entered-sokoban achievement */
@@ -2408,7 +2413,7 @@ export function sokoban_in_play() {   // insight.c:2518
 /**
  * @returns {Promise<number>} int
  */
-export async function do_gamelog() {   // insight.c:2533
+export async function do_gamelog() {   // insight.c:2539
     if (gg.gamelog) {
         await show_gamelog(ENL.GAMEINPROGRESS);
     } else {
@@ -2424,7 +2429,7 @@ export async function do_gamelog() {   // insight.c:2533
  * @param {number} final int
  * @returns {Promise<void>}
  */
-export async function show_gamelog(final) {   // insight.c:2562
+export async function show_gamelog(final) {   // insight.c:2568
     let llmsg = null, buf = new Int8Array(256), $t1;
     let eventcnt = 0;
     const win = await create_nhwindow()(NHW.TEXT);
@@ -2440,7 +2445,7 @@ export async function show_gamelog(final) {   // insight.c:2562
         if (!($t1 = eventcnt, eventcnt = $t1 + 1 | 0, $t1)) {
             await putstr()(win, 0, $C` Turn`);
         }
-        nh_snprintf($C`show_gamelog`, 2580, new $c.Ptr(buf, 0), 256, $C`%5ld: %s`, llmsg.turn, llmsg.text);
+        nh_snprintf($C`show_gamelog`, 2586, new $c.Ptr(buf, 0), 256, $C`%5ld: %s`, llmsg.turn, llmsg.text);
         await putstr()(win, 0, new $c.Ptr(buf, 0));
     }
     /* since start of game is logged as a major event, 'eventcnt' should
@@ -2458,7 +2463,7 @@ export async function show_gamelog(final) {   // insight.c:2562
  * @param {*} vptr2 const void *
  * @returns {number} int
  */
-function vanqsort_cmp(vptr1, vptr2) {   // insight.c:2622
+function vanqsort_cmp(vptr1, vptr2) {   // insight.c:2628
     let mlev1 = 0, mlev2 = 0, mstr1 = 0, mstr2 = 0, uniq1 = 0, uniq2 = 0, died1 = 0, died2 = 0, res = 0, name1 = null, name2 = null, punct = null, mcls1 = 0, mcls2 = 0;
     const indx1 = $c.asArr(vptr1, Int16Array).get(0);
     const indx2 = $c.asArr(vptr2, Int16Array).get(0);
@@ -2554,7 +2559,7 @@ function vanqsort_cmp(vptr1, vptr2) {   // insight.c:2622
  * @param {number} for_vanq boolean
  * @returns {Promise<number>} int
  */
-export async function set_vanq_order(for_vanq) {   // insight.c:2719
+export async function set_vanq_order(for_vanq) {   // insight.c:2725
     let selected = [null], any = new $T.any(), buf = new Int8Array(256), i = 0;
     const clr = NO_COLOR;
     const tmpwin = await create_nhwindow()(NHW.MENU);
@@ -2600,7 +2605,7 @@ export async function set_vanq_order(for_vanq) {   // insight.c:2719
 /**
  * @returns {Promise<number>} int
  */
-export async function dovanquished() {   // insight.c:2770
+export async function dovanquished() {   // insight.c:2776
     await list_vanquished(iflags.menu_requested ? 65 : 121, FALSE);
     iflags.menu_requested = FALSE;
     return ECMD.OK;
@@ -2612,7 +2617,7 @@ export async function dovanquished() {   // insight.c:2770
  * @param {number} ask boolean
  * @returns {Promise<void>}
  */
-export async function list_vanquished(defquery, ask) {   // insight.c:2785
+export async function list_vanquished(defquery, ask) {   // insight.c:2791
     let i = 0, nkilled = 0, ni = 0, mindx = new Int16Array(383), c = 0, buf = new Int8Array(256), buftoo = new Int8Array(256), allow_yn = new Int8Array(10), $t1;
     let total_killed = 0;
     /* 'A' is only supplied by 'm #vanquished'; 'd' is only supplied by
@@ -2735,7 +2740,7 @@ export async function list_vanquished(defquery, ask) {   // insight.c:2785
                 if (class_header) {
                     pfx = pfx + 1 | 0;
                 }
-                nh_snprintf($C`list_vanquished`, 2917, new $c.Ptr(buftoo, 0), 256, $C`%*s%s`, pfx, $C``, new $c.Ptr(buf, 0));
+                nh_snprintf($C`list_vanquished`, 2923, new $c.Ptr(buftoo, 0), 256, $C`%*s%s`, pfx, $C``, new $c.Ptr(buf, 0));
                 await putstr()(klwin, 0, new $c.Ptr(buftoo, 0));
             }
             /*
@@ -2770,7 +2775,7 @@ export async function list_vanquished(defquery, ask) {   // insight.c:2785
 /**
  * @returns {Promise<number>} int
  */
-export async function num_genocides() {   // insight.c:2954
+export async function num_genocides() {   // insight.c:2960
     let i = 0;
     let n = 0;
     for (i = LOW_PM; i < NUMMONS; i = i + 1) {
@@ -2788,7 +2793,7 @@ export async function num_genocides() {   // insight.c:2954
 /**
  * @returns {number} int
  */
-function num_extinct() {   // insight.c:2971
+function num_extinct() {   // insight.c:2977
     let i = 0;
     let n = 0;
     for (i = LOW_PM; i < NUMMONS; i = i + 1) {
@@ -2807,7 +2812,7 @@ function num_extinct() {   // insight.c:2971
  * @param {*} mindx int *
  * @returns {number} int
  */
-function num_gone(mvflags, mindx) {   // insight.c:2986
+function num_gone(mvflags, mindx) {   // insight.c:2992
     let i = 0, $t1;
     const mflg = $c.u8(mvflags);
     let n = 0;
@@ -2831,7 +2836,7 @@ function num_gone(mvflags, mindx) {   // insight.c:2986
  * @param {number} ask boolean
  * @returns {Promise<void>}
  */
-export async function list_genocided(defquery, ask) {   // insight.c:3008
+export async function list_genocided(defquery, ask) {   // insight.c:3014
     let i = 0, mindx = new Int32Array(383), buf = new Int8Array(256);
     /* prompting for genocide or class genocide */
     /* for DUMPLOG; doesn't need to be conditional */
@@ -2946,7 +2951,7 @@ export async function list_genocided(defquery, ask) {   // insight.c:3008
 /**
  * @returns {Promise<number>} int
  */
-export async function dogenocided() {   // insight.c:3136
+export async function dogenocided() {   // insight.c:3142
     await list_genocided(iflags.menu_requested ? 97 : 121, FALSE);
     return ECMD.OK;
 }
@@ -2954,7 +2959,7 @@ export async function dogenocided() {   // insight.c:3136
 /**
  * @returns {Promise<number>} int
  */
-export async function doborn() {   // insight.c:3146
+export async function doborn() {   // insight.c:3152
     let i = 0, buf = new Int8Array(256);
     const datawin = await create_nhwindow()(NHW.TEXT);
     let nborn = 0;
@@ -2985,7 +2990,7 @@ export async function doborn() {   // insight.c:3146
  * @param {number} alignment aligntyp
  * @returns {$c.Ptr | null} const char *
  */
-export function align_str(alignment) {   // insight.c:3189
+export function align_str(alignment) {   // insight.c:3195
     switch (alignment) {
         case A.CHAOTIC:
             return $C`chaotic`;
@@ -3002,7 +3007,7 @@ export function align_str(alignment) {   // insight.c:3189
  * @param {number} msize int
  * @returns {$c.Ptr | null} char *
  */
-function size_str(msize) {   // insight.c:3205
+function size_str(msize) {   // insight.c:3211
     switch (msize) {
         case MZ.TINY:
             $c.strcpy(new $c.Ptr(size_str$outbuf, 0), $C`tiny`);
@@ -3034,7 +3039,7 @@ function size_str(msize) {   // insight.c:3205
  * @param {$c.Ptr | null} suffix const char *
  * @returns {$c.Ptr | null} char *
  */
-export function piousness(showneg, suffix) {   // insight.c:3237
+export function piousness(showneg, suffix) {   // insight.c:3243
     let pio = null;
     /* bigger than "insufficiently neutral" */
     /* note: piousness 20 matches MIN_QUEST_ALIGN (quest.h) */
@@ -3075,7 +3080,7 @@ export function piousness(showneg, suffix) {   // insight.c:3237
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function mstatusline(mtmp) {   // insight.c:3277
+export async function mstatusline(mtmp) {   // insight.c:3283
     let info = new Int8Array(256), monnambuf = new Int8Array(256);
     const alignment = mon_aligntyp(mtmp);
     info[0] = 0;
@@ -3196,7 +3201,7 @@ export async function mstatusline(mtmp) {   // insight.c:3277
 /**
  * @returns {Promise<void>}
  */
-export async function ustatusline() {   // insight.c:3404
+export async function ustatusline() {   // insight.c:3410
     let reg = null, info = new Int8Array(256), ln = 0;
     info[0] = 0;
     if (Sick()) {
@@ -3286,7 +3291,7 @@ export async function ustatusline() {   // insight.c:3404
     if (!u.uswallow
         && (reg = visible_region_at(u.ux, u.uy)) !== null
         && (ln = $c.strlen(new $c.Ptr(info, 0))) < 256) {
-        nh_snprintf($C`ustatusline`, 3485, eos(new $c.Ptr(info, 0)), $c.subu64(256, ln), $C`, in a cloud of %s`, reg_damg(reg) ? $C`poison gas` : $C`vapor`);
+        nh_snprintf($C`ustatusline`, 3491, eos(new $c.Ptr(info, 0)), $c.subu64(256, ln), $C`, in a cloud of %s`, reg_damg(reg) ? $C`poison gas` : $C`vapor`);
     }
     await pline($C`Status of %s (%s):  Level %d  HP %d(%d)  AC %d%s.`, new $c.Ptr(svp.plname, 0),
         piousness(FALSE, align_str(u.ualign.type)),
@@ -3441,3 +3446,8 @@ export function $init() {
     size_str$outbuf.fill(0);
     piousness$buf.fill(0);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("insight", () => ({
+    basics_enlightenment$Power, size_str$outbuf, piousness$buf, achieve_msg
+}), null);

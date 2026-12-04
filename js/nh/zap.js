@@ -6851,3 +6851,11 @@ export function $init() {
     wishcmdassist$too_many.set([116, 111, 111, 32, 109, 97, 110, 121]);   // "too many"
     flash_str$fltxt.fill(0);
 }
+
+// the undo history (js/phase2/state.js) saves and restores these statics and records
+$c.statics("zap", () => ({
+    item_what$whatbuf, wishcmdassist$wishinfo, wishcmdassist$cardinals, flash_str$fltxt,
+    wish_history, wish_history_idx
+}), (s) => ({
+    wish_history_idx
+} = s));
