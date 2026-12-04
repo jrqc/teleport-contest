@@ -29,6 +29,7 @@ import { staticsList } from '../crt/statics.js';
 import { Ptr, FieldRef, ElemPtr, isLiteral } from '../crt/mem.js';
 import { u8 as heapBytes, heapState, setHeapState } from '../crt/heap.js';
 import { journal, journalSeek } from '../crt/fs.js';
+import { STALE } from '../crt/serial.js';
 
 const LEFT_OUT = {
     termcap: /^nomux_out$/,        // scratch: each screen marker is written there afresh
@@ -193,7 +194,9 @@ function walk(roots, skip, prev, owned = false, check = false) {
     const copies = new Map();
     const stack = [];   // pairs: a copy, and its shape (a record's), table (a Flat's list) or null (a list's: array, Map, Set)
     const visit = (v) => {
-        if (v === null) return;   // callers pass objects and null only
+        // callers pass objects and null only; STALE (a pointer read back from a save file, which
+        // traps when used) is a value like a number: the restore code never follows it
+        if (v === null || v === STALE) return;
         if (v instanceof Ptr) { if (!owned) visit(v.buf); return; }
         if (v instanceof FieldRef) { if (!owned) visit(v.obj); return; }
         if (v instanceof ElemPtr) { if (!owned) visit(v.__arr); return; }
