@@ -183,7 +183,7 @@ let is_ok_location_func = null;
 const room_types = $c.recArray($T.anon_sp_lev_3986, 27);
 const trap_types = $c.recArray($T.anon_sp_lev_4349, 25);
 let floodfillchk_match_under_typ = 0;
-const nhl_functions = $c.recArray($T.luaL_Reg, 35);
+const nhl_functions = $c.recArray($T.luaL_Reg, 36);
 /*
  * end of no 'g.'
  */
@@ -6217,6 +6217,47 @@ async function sp_level_coder_init() {   // sp_lev.c:6365
     reset_xystart_size();
     return coder;
 }
+/* Phase 2: des.map_description({ x, y, text, glyph, color }), a module's
+   description of a square (phase2/extensions/API.md section 4), its x and y
+   origin-relative as every des coordinate's; the host checks and keeps it.
+   x and y are required, so nothing is drawn at random. */
+/**
+ * @param {*} L lua_State *
+ * @returns {Promise<number>} int
+ */
+async function lspo_map_description(L) {   // sp_lev.c:6412
+    let x = [0], y = [0], cx = Int16Array.of(0), cy = Int16Array.of(0);
+    await create_des_coder();
+    await lcheck_param_table(L);
+    await get_table_xy_or_coord(L, new $c.Ptr(x, 0), new $c.Ptr(y, 0));
+    const text = await get_table_str(L, $C`text`);
+    const glyph = await get_table_str_opt(L, $C`glyph`, null);
+    const color = await get_table_str_opt(L, $C`color`, null);
+    cx[0] = $c.i16(x[0]), cy[0] = $c.i16(y[0]);
+    if (cx[0] >= 0 && cy[0] >= 0) {
+        await get_location(new $c.Ptr(cx, 0), new $c.Ptr(cy, 0), ANY_LOC, gc.coder.croom);
+    }
+    const refusal = $c.p2_map_description(cx[0], cy[0], text, glyph, color);
+    do {
+        if (text) {
+            $c.free(text);
+        }
+    } while (0);
+    do {
+        if (glyph) {
+            $c.free(glyph);
+        }
+    } while (0);
+    do {
+        if (color) {
+            $c.free(color);
+        }
+    } while (0);
+    if (refusal) {
+        await nhl_error(L, refusal);
+    }
+    return 0;
+}
 /* TODO:
 
  - if des-file used MAZE_ID to start a level, the level needs
@@ -6235,7 +6276,7 @@ async function sp_level_coder_init() {   // sp_lev.c:6365
  * @param {*} L lua_State *
  * @returns {Promise<void>}
  */
-export async function l_register_des(L) {   // sp_lev.c:6464
+export async function l_register_des(L) {   // sp_lev.c:6494
     /* register des -table, and functions for it */
     await lua_newtable(L);
     await luaL_setfuncs(L, nhl_functions[0], 0);
@@ -6244,7 +6285,7 @@ export async function l_register_des(L) {   // sp_lev.c:6464
 /**
  * @returns {Promise<void>}
  */
-export async function create_des_coder() {   // sp_lev.c:6473
+export async function create_des_coder() {   // sp_lev.c:6503
     let $t1;
     if (!gc.coder) {
         $t1 = await sp_level_coder_init(), gc.coder = $t1;
@@ -6257,7 +6298,7 @@ export async function create_des_coder() {   // sp_lev.c:6473
  * @param {$c.Ptr | null} name const char *
  * @returns {Promise<number>} boolean
  */
-export async function load_special(name) {   // sp_lev.c:6483
+export async function load_special(name) {   // sp_lev.c:6513
     let result = 0, sbi = new $T.nhl_sandbox_info();
     result = FALSE;
     sbi.$copyFrom(new $T.nhl_sandbox_info());
@@ -6381,7 +6422,7 @@ export function $init() {
         {}
     ]);
     floodfillchk_match_under_typ = 0;
-    for (let $i0 = 0; $i0 < 35; $i0++) {
+    for (let $i0 = 0; $i0 < 36; $i0++) {
         nhl_functions[$i0].$copyFrom(new $T.luaL_Reg());
     }
     $c.init(nhl_functions, [
@@ -6398,6 +6439,7 @@ export function $init() {
         { name: $C`grave`, func: lspo_grave },
         { name: $C`altar`, func: lspo_altar },
         { name: $C`map`, func: lspo_map },
+        { name: $C`map_description`, func: lspo_map_description },   /* Phase 2 */
         { name: $C`feature`, func: lspo_feature },
         { name: $C`terrain`, func: lspo_terrain },
         { name: $C`replace_terrain`, func: lspo_replace_terrain },

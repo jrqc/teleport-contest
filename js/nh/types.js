@@ -1558,7 +1558,7 @@ export class anon_options_7718 {
 }
 
 // struct (anonymous)
-export class anon_pager_2841 {
+export class anon_pager_2845 {
     static $size = 16;   // sizeof: lets the runtime turn byte counts into element counts
     static $fields() { return [["f", 0, 'ptr'], ["text", 8, 'ptr']]; }   // C layout, for save files (serial.js)
     constructor() {
@@ -1570,7 +1570,7 @@ export class anon_pager_2841 {
         this.text = s.text;
         return this;
     }
-    $clone() { return new anon_pager_2841().$copyFrom(this); }
+    $clone() { return new anon_pager_2845().$copyFrom(this); }
 }
 
 // struct (anonymous)
