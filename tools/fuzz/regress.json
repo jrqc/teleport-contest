@@ -5,6 +5,7 @@
   { "kind": "bones", "seed": 1054, "bug": "mhitu.c hitmsg: hitmsg_prev + 1 on a lone struct attack (mem.js radd one-past)" },
   { "kind": "deep", "seed": 1191, "bug": "same as bones-1054 (fire attack)" },
   { "kind": "saves", "seed": 1056, "bug": "save.c savemonchn: mtmp == u.ustuck with u.ustuck read from the save file (mem.js peq STALE)" },
-  { "kind": "saves", "seed": 31, "bug": "M1 undo capture after a restore walked into STALE, a pointer read back from a save file (js/phase2/state.js)" }
+  { "kind": "saves", "seed": 31, "bug": "M1 undo capture after a restore walked into STALE, a pointer read back from a save file (js/phase2/state.js)" },
+  { "kind": "contract", "seed": 24, "bug": "a non-ASCII player name (\u0141ucja): the launch config's text reached the C as one byte per character, not as UTF-8 (js/nhprocess.js)" }
  ]
 }

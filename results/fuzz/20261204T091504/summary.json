@@ -1,0 +1,112 @@
+{
+ "ts": "20261204T091504",
+ "commit": "0cf0aa7",
+ "cases": 6,
+ "levelsReached": {
+  "Gehennom:1 valley": 1,
+  "Gehennom:5": 1,
+  "Gehennom:12 orcus": 1,
+  "The Dungeons of Doom:1": 6,
+  "The Dungeons of Doom:11 bigrm": 1,
+  "The Dungeons of Doom:20": 1
+ },
+ "passed": 6,
+ "failed": 0,
+ "recordErrors": 0,
+ "groups": {},
+ "results": [
+  {
+   "name": "bones-1054",
+   "kind": "bones",
+   "seed": 1054,
+   "recMs": 2627,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 243,
+   "screensTotal": 243,
+   "rng": 12334,
+   "rngTotal": 12334,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:11 bigrm"
+   ]
+  },
+  {
+   "name": "contract-24",
+   "kind": "contract",
+   "seed": 24,
+   "recMs": 1338,
+   "passed": true,
+   "screens": 190,
+   "screensTotal": 190,
+   "rng": 3774,
+   "rngTotal": 3774,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "deep-1191",
+   "kind": "deep",
+   "seed": 1191,
+   "recMs": 1959,
+   "passed": true,
+   "screens": 501,
+   "screensTotal": 501,
+   "rng": 35779,
+   "rngTotal": 35779,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:20",
+    "Gehennom:1 valley",
+    "Gehennom:5",
+    "Gehennom:12 orcus"
+   ]
+  },
+  {
+   "name": "saves-31",
+   "kind": "saves",
+   "seed": 31,
+   "recMs": 24968,
+   "recordShort": 70,
+   "passed": true,
+   "screens": 1157,
+   "screensTotal": 1157,
+   "rng": 8425,
+   "rngTotal": 8425,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-128",
+   "kind": "saves",
+   "seed": 128,
+   "recMs": 2670,
+   "recordShort": 175,
+   "passed": true,
+   "screens": 462,
+   "screensTotal": 462,
+   "rng": 6643,
+   "rngTotal": 6643,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1056",
+   "kind": "saves",
+   "seed": 1056,
+   "recMs": 3086,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 457,
+   "screensTotal": 457,
+   "rng": 5396,
+   "rngTotal": 5396,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  }
+ ]
+}

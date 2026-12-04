@@ -1,0 +1,1726 @@
+{
+ "ts": "20261204T091023",
+ "commit": "0cf0aa7",
+ "cases": 120,
+ "levelsReached": {
+  "The Dungeons of Doom:1": 120,
+  "The Tutorial:1 tut-1": 28
+ },
+ "passed": 120,
+ "failed": 0,
+ "recordErrors": 0,
+ "groups": {},
+ "results": [
+  {
+   "name": "contract-1",
+   "kind": "contract",
+   "seed": 1,
+   "recMs": 678,
+   "passed": true,
+   "screens": 116,
+   "screensTotal": 116,
+   "rng": 3224,
+   "rngTotal": 3224,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-2",
+   "kind": "contract",
+   "seed": 2,
+   "recMs": 818,
+   "passed": true,
+   "screens": 220,
+   "screensTotal": 220,
+   "rng": 3015,
+   "rngTotal": 3015,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-3",
+   "kind": "contract",
+   "seed": 3,
+   "recMs": 942,
+   "passed": true,
+   "screens": 148,
+   "screensTotal": 148,
+   "rng": 2791,
+   "rngTotal": 2791,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-4",
+   "kind": "contract",
+   "seed": 4,
+   "recMs": 1113,
+   "passed": true,
+   "screens": 128,
+   "screensTotal": 128,
+   "rng": 3359,
+   "rngTotal": 3359,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-5",
+   "kind": "contract",
+   "seed": 5,
+   "recMs": 1329,
+   "passed": true,
+   "screens": 187,
+   "screensTotal": 187,
+   "rng": 3261,
+   "rngTotal": 3261,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-6",
+   "kind": "contract",
+   "seed": 6,
+   "recMs": 1353,
+   "passed": true,
+   "screens": 89,
+   "screensTotal": 89,
+   "rng": 3148,
+   "rngTotal": 3148,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-7",
+   "kind": "contract",
+   "seed": 7,
+   "recMs": 660,
+   "passed": true,
+   "screens": 178,
+   "screensTotal": 178,
+   "rng": 2739,
+   "rngTotal": 2739,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-8",
+   "kind": "contract",
+   "seed": 8,
+   "recMs": 592,
+   "passed": true,
+   "screens": 167,
+   "screensTotal": 167,
+   "rng": 3656,
+   "rngTotal": 3656,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-9",
+   "kind": "contract",
+   "seed": 9,
+   "recMs": 596,
+   "passed": true,
+   "screens": 133,
+   "screensTotal": 133,
+   "rng": 2898,
+   "rngTotal": 2898,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-10",
+   "kind": "contract",
+   "seed": 10,
+   "recMs": 552,
+   "passed": true,
+   "screens": 90,
+   "screensTotal": 90,
+   "rng": 2993,
+   "rngTotal": 2993,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-11",
+   "kind": "contract",
+   "seed": 11,
+   "recMs": 677,
+   "passed": true,
+   "screens": 175,
+   "screensTotal": 175,
+   "rng": 4108,
+   "rngTotal": 4108,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-12",
+   "kind": "contract",
+   "seed": 12,
+   "recMs": 705,
+   "passed": true,
+   "screens": 190,
+   "screensTotal": 190,
+   "rng": 3481,
+   "rngTotal": 3481,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-13",
+   "kind": "contract",
+   "seed": 13,
+   "recMs": 620,
+   "passed": true,
+   "screens": 152,
+   "screensTotal": 152,
+   "rng": 3358,
+   "rngTotal": 3358,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-14",
+   "kind": "contract",
+   "seed": 14,
+   "recMs": 584,
+   "passed": true,
+   "screens": 68,
+   "screensTotal": 68,
+   "rng": 5638,
+   "rngTotal": 5638,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-15",
+   "kind": "contract",
+   "seed": 15,
+   "recMs": 579,
+   "passed": true,
+   "screens": 108,
+   "screensTotal": 108,
+   "rng": 2469,
+   "rngTotal": 2469,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-16",
+   "kind": "contract",
+   "seed": 16,
+   "recMs": 628,
+   "passed": true,
+   "screens": 67,
+   "screensTotal": 67,
+   "rng": 3994,
+   "rngTotal": 3994,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-17",
+   "kind": "contract",
+   "seed": 17,
+   "recMs": 676,
+   "passed": true,
+   "screens": 217,
+   "screensTotal": 217,
+   "rng": 2755,
+   "rngTotal": 2755,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-18",
+   "kind": "contract",
+   "seed": 18,
+   "recMs": 669,
+   "passed": true,
+   "screens": 154,
+   "screensTotal": 154,
+   "rng": 4600,
+   "rngTotal": 4600,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-19",
+   "kind": "contract",
+   "seed": 19,
+   "recMs": 713,
+   "passed": true,
+   "screens": 178,
+   "screensTotal": 178,
+   "rng": 4953,
+   "rngTotal": 4953,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-20",
+   "kind": "contract",
+   "seed": 20,
+   "recMs": 610,
+   "passed": true,
+   "screens": 110,
+   "screensTotal": 110,
+   "rng": 2372,
+   "rngTotal": 2372,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-21",
+   "kind": "contract",
+   "seed": 21,
+   "recMs": 717,
+   "passed": true,
+   "screens": 142,
+   "screensTotal": 142,
+   "rng": 2527,
+   "rngTotal": 2527,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-22",
+   "kind": "contract",
+   "seed": 22,
+   "recMs": 624,
+   "passed": true,
+   "screens": 202,
+   "screensTotal": 202,
+   "rng": 2647,
+   "rngTotal": 2647,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-23",
+   "kind": "contract",
+   "seed": 23,
+   "recMs": 570,
+   "passed": true,
+   "screens": 117,
+   "screensTotal": 117,
+   "rng": 2637,
+   "rngTotal": 2637,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-24",
+   "kind": "contract",
+   "seed": 24,
+   "recMs": 585,
+   "passed": true,
+   "screens": 190,
+   "screensTotal": 190,
+   "rng": 3774,
+   "rngTotal": 3774,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-25",
+   "kind": "contract",
+   "seed": 25,
+   "recMs": 621,
+   "passed": true,
+   "screens": 135,
+   "screensTotal": 135,
+   "rng": 3002,
+   "rngTotal": 3002,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-26",
+   "kind": "contract",
+   "seed": 26,
+   "recMs": 605,
+   "passed": true,
+   "screens": 132,
+   "screensTotal": 132,
+   "rng": 2650,
+   "rngTotal": 2650,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-27",
+   "kind": "contract",
+   "seed": 27,
+   "recMs": 628,
+   "passed": true,
+   "screens": 123,
+   "screensTotal": 123,
+   "rng": 2818,
+   "rngTotal": 2818,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-28",
+   "kind": "contract",
+   "seed": 28,
+   "recMs": 639,
+   "passed": true,
+   "screens": 123,
+   "screensTotal": 123,
+   "rng": 2488,
+   "rngTotal": 2488,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-29",
+   "kind": "contract",
+   "seed": 29,
+   "recMs": 687,
+   "passed": true,
+   "screens": 201,
+   "screensTotal": 201,
+   "rng": 3589,
+   "rngTotal": 3589,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-30",
+   "kind": "contract",
+   "seed": 30,
+   "recMs": 638,
+   "passed": true,
+   "screens": 136,
+   "screensTotal": 136,
+   "rng": 2671,
+   "rngTotal": 2671,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-31",
+   "kind": "contract",
+   "seed": 31,
+   "recMs": 677,
+   "passed": true,
+   "screens": 146,
+   "screensTotal": 146,
+   "rng": 3220,
+   "rngTotal": 3220,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-32",
+   "kind": "contract",
+   "seed": 32,
+   "recMs": 597,
+   "passed": true,
+   "screens": 162,
+   "screensTotal": 162,
+   "rng": 2968,
+   "rngTotal": 2968,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-33",
+   "kind": "contract",
+   "seed": 33,
+   "recMs": 1251,
+   "recordShort": 58,
+   "passed": true,
+   "screens": 110,
+   "screensTotal": 110,
+   "rng": 2503,
+   "rngTotal": 2503,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-34",
+   "kind": "contract",
+   "seed": 34,
+   "recMs": 646,
+   "passed": true,
+   "screens": 140,
+   "screensTotal": 140,
+   "rng": 3076,
+   "rngTotal": 3076,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-35",
+   "kind": "contract",
+   "seed": 35,
+   "recMs": 663,
+   "passed": true,
+   "screens": 139,
+   "screensTotal": 139,
+   "rng": 3126,
+   "rngTotal": 3126,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-36",
+   "kind": "contract",
+   "seed": 36,
+   "recMs": 687,
+   "passed": true,
+   "screens": 106,
+   "screensTotal": 106,
+   "rng": 2607,
+   "rngTotal": 2607,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-37",
+   "kind": "contract",
+   "seed": 37,
+   "recMs": 790,
+   "passed": true,
+   "screens": 160,
+   "screensTotal": 160,
+   "rng": 6343,
+   "rngTotal": 6343,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-38",
+   "kind": "contract",
+   "seed": 38,
+   "recMs": 606,
+   "passed": true,
+   "screens": 90,
+   "screensTotal": 90,
+   "rng": 2656,
+   "rngTotal": 2656,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-39",
+   "kind": "contract",
+   "seed": 39,
+   "recMs": 705,
+   "passed": true,
+   "screens": 214,
+   "screensTotal": 214,
+   "rng": 2646,
+   "rngTotal": 2646,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-40",
+   "kind": "contract",
+   "seed": 40,
+   "recMs": 577,
+   "passed": true,
+   "screens": 74,
+   "screensTotal": 74,
+   "rng": 2478,
+   "rngTotal": 2478,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-41",
+   "kind": "contract",
+   "seed": 41,
+   "recMs": 756,
+   "passed": true,
+   "screens": 223,
+   "screensTotal": 223,
+   "rng": 3964,
+   "rngTotal": 3964,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-42",
+   "kind": "contract",
+   "seed": 42,
+   "recMs": 684,
+   "passed": true,
+   "screens": 149,
+   "screensTotal": 149,
+   "rng": 3427,
+   "rngTotal": 3427,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-43",
+   "kind": "contract",
+   "seed": 43,
+   "recMs": 616,
+   "passed": true,
+   "screens": 129,
+   "screensTotal": 129,
+   "rng": 3370,
+   "rngTotal": 3370,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-44",
+   "kind": "contract",
+   "seed": 44,
+   "recMs": 608,
+   "passed": true,
+   "screens": 103,
+   "screensTotal": 103,
+   "rng": 3027,
+   "rngTotal": 3027,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-45",
+   "kind": "contract",
+   "seed": 45,
+   "recMs": 618,
+   "passed": true,
+   "screens": 162,
+   "screensTotal": 162,
+   "rng": 3334,
+   "rngTotal": 3334,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-46",
+   "kind": "contract",
+   "seed": 46,
+   "recMs": 636,
+   "passed": true,
+   "screens": 131,
+   "screensTotal": 131,
+   "rng": 2741,
+   "rngTotal": 2741,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-47",
+   "kind": "contract",
+   "seed": 47,
+   "recMs": 628,
+   "passed": true,
+   "screens": 185,
+   "screensTotal": 185,
+   "rng": 3507,
+   "rngTotal": 3507,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-48",
+   "kind": "contract",
+   "seed": 48,
+   "recMs": 667,
+   "passed": true,
+   "screens": 197,
+   "screensTotal": 197,
+   "rng": 3175,
+   "rngTotal": 3175,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-49",
+   "kind": "contract",
+   "seed": 49,
+   "recMs": 615,
+   "passed": true,
+   "screens": 106,
+   "screensTotal": 106,
+   "rng": 2643,
+   "rngTotal": 2643,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-50",
+   "kind": "contract",
+   "seed": 50,
+   "recMs": 704,
+   "passed": true,
+   "screens": 185,
+   "screensTotal": 185,
+   "rng": 2750,
+   "rngTotal": 2750,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-51",
+   "kind": "contract",
+   "seed": 51,
+   "recMs": 687,
+   "passed": true,
+   "screens": 114,
+   "screensTotal": 114,
+   "rng": 2986,
+   "rngTotal": 2986,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-52",
+   "kind": "contract",
+   "seed": 52,
+   "recMs": 694,
+   "passed": true,
+   "screens": 188,
+   "screensTotal": 188,
+   "rng": 4590,
+   "rngTotal": 4590,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-53",
+   "kind": "contract",
+   "seed": 53,
+   "recMs": 1244,
+   "recordShort": 86,
+   "passed": true,
+   "screens": 116,
+   "screensTotal": 116,
+   "rng": 2685,
+   "rngTotal": 2685,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-54",
+   "kind": "contract",
+   "seed": 54,
+   "recMs": 569,
+   "passed": true,
+   "screens": 72,
+   "screensTotal": 72,
+   "rng": 2843,
+   "rngTotal": 2843,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-55",
+   "kind": "contract",
+   "seed": 55,
+   "recMs": 657,
+   "passed": true,
+   "screens": 100,
+   "screensTotal": 100,
+   "rng": 2612,
+   "rngTotal": 2612,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-56",
+   "kind": "contract",
+   "seed": 56,
+   "recMs": 634,
+   "passed": true,
+   "screens": 94,
+   "screensTotal": 94,
+   "rng": 2449,
+   "rngTotal": 2449,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-57",
+   "kind": "contract",
+   "seed": 57,
+   "recMs": 545,
+   "passed": true,
+   "screens": 98,
+   "screensTotal": 98,
+   "rng": 3088,
+   "rngTotal": 3088,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-58",
+   "kind": "contract",
+   "seed": 58,
+   "recMs": 614,
+   "passed": true,
+   "screens": 132,
+   "screensTotal": 132,
+   "rng": 3159,
+   "rngTotal": 3159,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-59",
+   "kind": "contract",
+   "seed": 59,
+   "recMs": 605,
+   "passed": true,
+   "screens": 172,
+   "screensTotal": 172,
+   "rng": 2889,
+   "rngTotal": 2889,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-60",
+   "kind": "contract",
+   "seed": 60,
+   "recMs": 683,
+   "passed": true,
+   "screens": 117,
+   "screensTotal": 117,
+   "rng": 3205,
+   "rngTotal": 3205,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-61",
+   "kind": "contract",
+   "seed": 61,
+   "recMs": 542,
+   "passed": true,
+   "screens": 134,
+   "screensTotal": 134,
+   "rng": 2731,
+   "rngTotal": 2731,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-62",
+   "kind": "contract",
+   "seed": 62,
+   "recMs": 421,
+   "passed": true,
+   "screens": 64,
+   "screensTotal": 64,
+   "rng": 3200,
+   "rngTotal": 3200,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-63",
+   "kind": "contract",
+   "seed": 63,
+   "recMs": 634,
+   "passed": true,
+   "screens": 102,
+   "screensTotal": 102,
+   "rng": 2392,
+   "rngTotal": 2392,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-64",
+   "kind": "contract",
+   "seed": 64,
+   "recMs": 719,
+   "passed": true,
+   "screens": 180,
+   "screensTotal": 180,
+   "rng": 3166,
+   "rngTotal": 3166,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-65",
+   "kind": "contract",
+   "seed": 65,
+   "recMs": 594,
+   "passed": true,
+   "screens": 77,
+   "screensTotal": 77,
+   "rng": 3272,
+   "rngTotal": 3272,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-66",
+   "kind": "contract",
+   "seed": 66,
+   "recMs": 694,
+   "passed": true,
+   "screens": 125,
+   "screensTotal": 125,
+   "rng": 2990,
+   "rngTotal": 2990,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-67",
+   "kind": "contract",
+   "seed": 67,
+   "recMs": 611,
+   "passed": true,
+   "screens": 149,
+   "screensTotal": 149,
+   "rng": 4914,
+   "rngTotal": 4914,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-68",
+   "kind": "contract",
+   "seed": 68,
+   "recMs": 678,
+   "passed": true,
+   "screens": 212,
+   "screensTotal": 212,
+   "rng": 2643,
+   "rngTotal": 2643,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-69",
+   "kind": "contract",
+   "seed": 69,
+   "recMs": 695,
+   "passed": true,
+   "screens": 127,
+   "screensTotal": 127,
+   "rng": 3060,
+   "rngTotal": 3060,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-70",
+   "kind": "contract",
+   "seed": 70,
+   "recMs": 666,
+   "passed": true,
+   "screens": 164,
+   "screensTotal": 164,
+   "rng": 2888,
+   "rngTotal": 2888,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-71",
+   "kind": "contract",
+   "seed": 71,
+   "recMs": 733,
+   "passed": true,
+   "screens": 173,
+   "screensTotal": 173,
+   "rng": 2637,
+   "rngTotal": 2637,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-72",
+   "kind": "contract",
+   "seed": 72,
+   "recMs": 597,
+   "passed": true,
+   "screens": 65,
+   "screensTotal": 65,
+   "rng": 2658,
+   "rngTotal": 2658,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-73",
+   "kind": "contract",
+   "seed": 73,
+   "recMs": 651,
+   "passed": true,
+   "screens": 136,
+   "screensTotal": 136,
+   "rng": 2602,
+   "rngTotal": 2602,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-74",
+   "kind": "contract",
+   "seed": 74,
+   "recMs": 727,
+   "passed": true,
+   "screens": 219,
+   "screensTotal": 219,
+   "rng": 3866,
+   "rngTotal": 3866,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-75",
+   "kind": "contract",
+   "seed": 75,
+   "recMs": 612,
+   "passed": true,
+   "screens": 190,
+   "screensTotal": 190,
+   "rng": 2517,
+   "rngTotal": 2517,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-76",
+   "kind": "contract",
+   "seed": 76,
+   "recMs": 596,
+   "passed": true,
+   "screens": 180,
+   "screensTotal": 180,
+   "rng": 3879,
+   "rngTotal": 3879,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-77",
+   "kind": "contract",
+   "seed": 77,
+   "recMs": 556,
+   "passed": true,
+   "screens": 109,
+   "screensTotal": 109,
+   "rng": 2651,
+   "rngTotal": 2651,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-78",
+   "kind": "contract",
+   "seed": 78,
+   "recMs": 548,
+   "passed": true,
+   "screens": 107,
+   "screensTotal": 107,
+   "rng": 3037,
+   "rngTotal": 3037,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-79",
+   "kind": "contract",
+   "seed": 79,
+   "recMs": 493,
+   "passed": true,
+   "screens": 73,
+   "screensTotal": 73,
+   "rng": 2896,
+   "rngTotal": 2896,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-80",
+   "kind": "contract",
+   "seed": 80,
+   "recMs": 589,
+   "passed": true,
+   "screens": 137,
+   "screensTotal": 137,
+   "rng": 2916,
+   "rngTotal": 2916,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-81",
+   "kind": "contract",
+   "seed": 81,
+   "recMs": 598,
+   "passed": true,
+   "screens": 100,
+   "screensTotal": 100,
+   "rng": 2938,
+   "rngTotal": 2938,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-82",
+   "kind": "contract",
+   "seed": 82,
+   "recMs": 603,
+   "passed": true,
+   "screens": 114,
+   "screensTotal": 114,
+   "rng": 2611,
+   "rngTotal": 2611,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-83",
+   "kind": "contract",
+   "seed": 83,
+   "recMs": 620,
+   "passed": true,
+   "screens": 144,
+   "screensTotal": 144,
+   "rng": 2875,
+   "rngTotal": 2875,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-84",
+   "kind": "contract",
+   "seed": 84,
+   "recMs": 698,
+   "passed": true,
+   "screens": 182,
+   "screensTotal": 182,
+   "rng": 2729,
+   "rngTotal": 2729,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-85",
+   "kind": "contract",
+   "seed": 85,
+   "recMs": 685,
+   "passed": true,
+   "screens": 111,
+   "screensTotal": 111,
+   "rng": 3472,
+   "rngTotal": 3472,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-86",
+   "kind": "contract",
+   "seed": 86,
+   "recMs": 636,
+   "passed": true,
+   "screens": 187,
+   "screensTotal": 187,
+   "rng": 2661,
+   "rngTotal": 2661,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-87",
+   "kind": "contract",
+   "seed": 87,
+   "recMs": 701,
+   "passed": true,
+   "screens": 150,
+   "screensTotal": 150,
+   "rng": 3169,
+   "rngTotal": 3169,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-88",
+   "kind": "contract",
+   "seed": 88,
+   "recMs": 618,
+   "passed": true,
+   "screens": 165,
+   "screensTotal": 165,
+   "rng": 2982,
+   "rngTotal": 2982,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-89",
+   "kind": "contract",
+   "seed": 89,
+   "recMs": 619,
+   "passed": true,
+   "screens": 137,
+   "screensTotal": 137,
+   "rng": 2941,
+   "rngTotal": 2941,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-90",
+   "kind": "contract",
+   "seed": 90,
+   "recMs": 715,
+   "passed": true,
+   "screens": 217,
+   "screensTotal": 217,
+   "rng": 4541,
+   "rngTotal": 4541,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-91",
+   "kind": "contract",
+   "seed": 91,
+   "recMs": 599,
+   "passed": true,
+   "screens": 87,
+   "screensTotal": 87,
+   "rng": 2598,
+   "rngTotal": 2598,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-92",
+   "kind": "contract",
+   "seed": 92,
+   "recMs": 713,
+   "passed": true,
+   "screens": 70,
+   "screensTotal": 70,
+   "rng": 2672,
+   "rngTotal": 2672,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-93",
+   "kind": "contract",
+   "seed": 93,
+   "recMs": 581,
+   "passed": true,
+   "screens": 132,
+   "screensTotal": 132,
+   "rng": 3320,
+   "rngTotal": 3320,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-94",
+   "kind": "contract",
+   "seed": 94,
+   "recMs": 454,
+   "passed": true,
+   "screens": 73,
+   "screensTotal": 73,
+   "rng": 2858,
+   "rngTotal": 2858,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-95",
+   "kind": "contract",
+   "seed": 95,
+   "recMs": 650,
+   "passed": true,
+   "screens": 130,
+   "screensTotal": 130,
+   "rng": 3389,
+   "rngTotal": 3389,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-96",
+   "kind": "contract",
+   "seed": 96,
+   "recMs": 571,
+   "passed": true,
+   "screens": 140,
+   "screensTotal": 140,
+   "rng": 2415,
+   "rngTotal": 2415,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-97",
+   "kind": "contract",
+   "seed": 97,
+   "recMs": 780,
+   "passed": true,
+   "screens": 176,
+   "screensTotal": 176,
+   "rng": 3522,
+   "rngTotal": 3522,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-98",
+   "kind": "contract",
+   "seed": 98,
+   "recMs": 681,
+   "passed": true,
+   "screens": 209,
+   "screensTotal": 209,
+   "rng": 3284,
+   "rngTotal": 3284,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-99",
+   "kind": "contract",
+   "seed": 99,
+   "recMs": 584,
+   "passed": true,
+   "screens": 82,
+   "screensTotal": 82,
+   "rng": 2797,
+   "rngTotal": 2797,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-100",
+   "kind": "contract",
+   "seed": 100,
+   "recMs": 22006,
+   "recordShort": 45,
+   "passed": true,
+   "screens": 175,
+   "screensTotal": 175,
+   "rng": 2448,
+   "rngTotal": 2448,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-101",
+   "kind": "contract",
+   "seed": 101,
+   "recMs": 689,
+   "passed": true,
+   "screens": 213,
+   "screensTotal": 213,
+   "rng": 3648,
+   "rngTotal": 3648,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-102",
+   "kind": "contract",
+   "seed": 102,
+   "recMs": 622,
+   "passed": true,
+   "screens": 215,
+   "screensTotal": 215,
+   "rng": 3012,
+   "rngTotal": 3012,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-103",
+   "kind": "contract",
+   "seed": 103,
+   "recMs": 559,
+   "passed": true,
+   "screens": 150,
+   "screensTotal": 150,
+   "rng": 2665,
+   "rngTotal": 2665,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-104",
+   "kind": "contract",
+   "seed": 104,
+   "recMs": 563,
+   "passed": true,
+   "screens": 187,
+   "screensTotal": 187,
+   "rng": 2688,
+   "rngTotal": 2688,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-105",
+   "kind": "contract",
+   "seed": 105,
+   "recMs": 510,
+   "passed": true,
+   "screens": 157,
+   "screensTotal": 157,
+   "rng": 2968,
+   "rngTotal": 2968,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-106",
+   "kind": "contract",
+   "seed": 106,
+   "recMs": 672,
+   "passed": true,
+   "screens": 194,
+   "screensTotal": 194,
+   "rng": 3433,
+   "rngTotal": 3433,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-107",
+   "kind": "contract",
+   "seed": 107,
+   "recMs": 588,
+   "passed": true,
+   "screens": 185,
+   "screensTotal": 185,
+   "rng": 3475,
+   "rngTotal": 3475,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-108",
+   "kind": "contract",
+   "seed": 108,
+   "recMs": 656,
+   "passed": true,
+   "screens": 213,
+   "screensTotal": 213,
+   "rng": 3233,
+   "rngTotal": 3233,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-109",
+   "kind": "contract",
+   "seed": 109,
+   "recMs": 465,
+   "passed": true,
+   "screens": 73,
+   "screensTotal": 73,
+   "rng": 2919,
+   "rngTotal": 2919,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-110",
+   "kind": "contract",
+   "seed": 110,
+   "recMs": 602,
+   "passed": true,
+   "screens": 206,
+   "screensTotal": 206,
+   "rng": 3465,
+   "rngTotal": 3465,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-111",
+   "kind": "contract",
+   "seed": 111,
+   "recMs": 594,
+   "passed": true,
+   "screens": 108,
+   "screensTotal": 108,
+   "rng": 2586,
+   "rngTotal": 2586,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-112",
+   "kind": "contract",
+   "seed": 112,
+   "recMs": 697,
+   "passed": true,
+   "screens": 172,
+   "screensTotal": 172,
+   "rng": 3035,
+   "rngTotal": 3035,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-113",
+   "kind": "contract",
+   "seed": 113,
+   "recMs": 624,
+   "passed": true,
+   "screens": 150,
+   "screensTotal": 150,
+   "rng": 2644,
+   "rngTotal": 2644,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-114",
+   "kind": "contract",
+   "seed": 114,
+   "recMs": 629,
+   "passed": true,
+   "screens": 159,
+   "screensTotal": 159,
+   "rng": 2359,
+   "rngTotal": 2359,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-115",
+   "kind": "contract",
+   "seed": 115,
+   "recMs": 602,
+   "passed": true,
+   "screens": 112,
+   "screensTotal": 112,
+   "rng": 2753,
+   "rngTotal": 2753,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-116",
+   "kind": "contract",
+   "seed": 116,
+   "recMs": 553,
+   "passed": true,
+   "screens": 116,
+   "screensTotal": 116,
+   "rng": 3655,
+   "rngTotal": 3655,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-117",
+   "kind": "contract",
+   "seed": 117,
+   "recMs": 555,
+   "passed": true,
+   "screens": 106,
+   "screensTotal": 106,
+   "rng": 2740,
+   "rngTotal": 2740,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-118",
+   "kind": "contract",
+   "seed": 118,
+   "recMs": 662,
+   "passed": true,
+   "screens": 160,
+   "screensTotal": 160,
+   "rng": 3284,
+   "rngTotal": 3284,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "contract-119",
+   "kind": "contract",
+   "seed": 119,
+   "recMs": 621,
+   "passed": true,
+   "screens": 120,
+   "screensTotal": 120,
+   "rng": 4418,
+   "rngTotal": 4418,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Tutorial:1 tut-1"
+   ]
+  },
+  {
+   "name": "contract-120",
+   "kind": "contract",
+   "seed": 120,
+   "recMs": 601,
+   "passed": true,
+   "screens": 124,
+   "screensTotal": 124,
+   "rng": 3703,
+   "rngTotal": 3703,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  }
+ ]
+}
