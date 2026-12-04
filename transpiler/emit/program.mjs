@@ -65,14 +65,17 @@ export class Program {
     /**
      * Two passes, so that no more than one TU's AST is in memory: addFacts(tu)
      * for every TU (definitions), then emitTU(tu) for every TU, then finish().
-     * @param opts { crtNames: Set of $c exports, asyncRoots?, asyncCut? }
+     * @param opts { crtNames: Set of $c exports, awaitedCrt?: names of its async functions, asyncRoots?, asyncCut? }
      * The async set is computed from the facts pass (asyncset.mjs); TUs that are
      * not emitted (Lua, until its backend exists) still add call facts (addCallFacts).
      */
     constructor(opts) {
         this.root = ROOT;
         this.crt = opts.crtNames;
-        this.async = new AsyncSet({ roots: opts.asyncRoots, cut: opts.asyncCut });
+        // a runtime function that is itself async (a host call that waits, such as the Phase 2
+        // p2_modules_load importing module code) is an async root, awaited where the C calls it
+        this.awaitedCrt = new Set(opts.awaitedCrt || []);
+        this.async = new AsyncSet({ roots: opts.asyncRoots ?? [...AsyncSet.ROOTS, ...this.awaitedCrt], cut: opts.asyncCut });
         this.handwritten = new Set(opts.handwritten || []);
         // readability plan P2c: tables as literals; NH_TABLE_CHECK (a module URL) builds each
         // table both ways and compares them (tools/tablecheck.mjs)

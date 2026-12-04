@@ -2907,8 +2907,8 @@ export class TUEmitter {
         if (fnName && f.startsWith('$c.') && !f.startsWith('$c.missing(')) {
             // runtime (or hand-written) function: async only through a callback argument that may
             // be async, and then through its `$async` twin (signal handlers never run)
-            asyncCall = this.prog.blockingCrt.has(fnName) || (fnName !== 'signal' && args.some((a) => this.mayBeAsyncFn(a)));
-            if (asyncCall) {
+            asyncCall = this.prog.awaitedCrt.has(fnName) || this.prog.blockingCrt.has(fnName) || (fnName !== 'signal' && args.some((a) => this.mayBeAsyncFn(a)));
+            if (asyncCall && !this.prog.awaitedCrt.has(fnName)) {
                 if (!this.prog.crt.has(`${fnName}$async`)) this.err(n, `possibly async callback passed to runtime function ${fnName}, which has no $async variant`);
                 f = `$c.${fnName}$async`;
             }

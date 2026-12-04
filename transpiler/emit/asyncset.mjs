@@ -27,7 +27,8 @@ export function sigOf(scope, t) {
 }
 
 export class AsyncSet {
-    constructor({ roots = ['getchar', 'tty_nhgetch', 'tty_delay_output'], cut = [] } = {}) {
+    static ROOTS = ['getchar', 'tty_nhgetch', 'tty_delay_output'];
+    constructor({ roots = AsyncSet.ROOTS, cut = [] } = {}) {
         this.roots = roots;
         this.cut = new Set(cut);
         this.calls = new Map();       // fn key -> Set(callee key | '#'+sig)

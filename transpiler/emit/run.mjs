@@ -21,7 +21,10 @@ const externFiles = Object.values(ann0.groups || {}).filter((g) => g.repr === 'e
 const isExtern = (e) => externFiles.some((f) => path.relative(ROOT, path.resolve(ROOT, e.file)).endsWith(f));
 const db = JSON.parse(readFileSync(path.join(ROOT, 'transpiler/out/compile_commands.json'), 'utf8')).filter((e) => e.group === 'nethack' && !isExtern(e));
 const only = new Set(args);
-const crtNames = new Set(Object.keys(await import('../../js/crt/index.js')));
+const crt = await import('../../js/crt/index.js');
+const crtNames = new Set(Object.keys(crt));
+// the runtime's own async functions (not the $async twins, which take an async callback)
+const awaitedCrt = [...crtNames].filter((k) => typeof crt[k] === 'function' && Object.getPrototypeOf(crt[k]) === Object.getPrototypeOf(async function () {}) && !k.endsWith('$async'));
 const heapCrtNames = new Set(Object.keys(await import('../../js/crt/heaplibc.js')));
 const ann = parseJsonc(readFileSync(path.join(ROOT, 'transpiler/annotations.jsonc'), 'utf8'));
 const handwritten = Object.entries(ann.functions || {}).filter(([, f]) => f.handwritten).map(([k]) => k.replace(/^.*::/, ''));   // "file::name" for statics
@@ -37,7 +40,7 @@ const handModules = Object.fromEntries(Object.entries(ann.functions || {}).filte
 // heap-world groups (annotations groups[].repr "heap"): Lua, and the vendored Darwin regex
 const heapGroups = Object.values(ann0.groups || {}).filter((g) => g.repr === 'heap');
 const isHeapFile = (file) => heapGroups.some((g) => file.includes(g.files));
-const prog = new Program({ crtNames, heapCrtNames, handwritten, handModules, tails, cells, isHeapFile, asyncCut: (ann.edges && ann.edges.cut || []).map((c) => c.to) });
+const prog = new Program({ crtNames, awaitedCrt, heapCrtNames, handwritten, handModules, tails, cells, isHeapFile, asyncCut: (ann.edges && ann.edges.cut || []).map((c) => c.to) });
 const luaDb = [
     ...JSON.parse(readFileSync(path.join(ROOT, 'transpiler/out/compile_commands.json'), 'utf8')).filter((e) => e.group === 'lua'),
     // transpiler/third_party/README.md (postmortem F2)
