@@ -30,3 +30,4 @@ step to revert is the one pushed last before that run.
 | 2026-12-02 21:20 | `07e7a4c` | Phase 2: the mods option (c-patches 002, js/phase2/mods.js) |
 | 2026-12-04 08:43 | `4a49961` | Phase 2 M1: undo and redo (js/phase2/history.js, state.js; c-patches 003), prefix phase (D36), undo gate |
 | 2026-12-04 20:07 | `fa59d74` | Phase 2: undo fuzzer on saved, restored and bones games; contract fuzz and the UTF-8 launch config fix; Linux-parity recorder text (D37); undo memory tool; UNDO.md conformance audit (110/110) |
+| 2026-12-04 21:28 | `c79cc2d` | M2 part 1: map descriptions, module types, hooks part 1, mirrors and map operations, movement operations, permuteRectangles (c-patches 010 to 014); the kit Quendor game plays through its 66 keys; Base fix for the hooks with no session installed |
