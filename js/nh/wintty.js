@@ -44,13 +44,14 @@ import { pmatchi } from './strutil.js';
 import { H_DEC, H_IBM, H_UTF8 } from './sym.h.js';
 import { SYMHANDLING } from './sym.macros.js';
 import { nh_CD, nh_CM, nh_ND, ul_hack } from './tcap.macros.js';
-import { backsp, cl_end, cl_eos, cmov, graph_off, graph_on, home, nocmov, nomux_capture_write_input_boundary, nomux_putch, nomux_raw_emit, nomux_reset_raw_mode, standoutbeg, standoutend, term_attr_fixup, term_clear_screen, term_curs_set, term_end_attr, term_end_color, term_end_extracolor, term_end_raw_bold, term_shutdown, term_start_attr, term_start_bgcolor, term_start_color, term_start_extracolor, term_start_raw_bold, term_startup, tty_delay_output, tty_nhbell, tty_number_pad, xputs } from './termcap.js';
+import { backsp, cl_end, cl_eos, cmov, graph_off, graph_on, home, nocmov, nomux_buf, nomux_capture_write_input_boundary, nomux_putch, nomux_raw_emit, nomux_reset_raw_mode, standoutbeg, standoutend, term_attr_fixup, term_clear_screen, term_curs_set, term_end_attr, term_end_color, term_end_extracolor, term_end_raw_bold, term_shutdown, term_start_attr, term_start_bgcolor, term_start_color, term_start_extracolor, term_start_raw_bold, term_startup, tty_delay_output, tty_nhbell, tty_number_pad, xputs } from './termcap.js';
 import { addtopl, more, remember_topl, show_topl, tty_doprev_message, tty_getmsghistory, tty_putmsghistory, tty_yn_function, update_topl } from './topl.js';
 import { gettty, setftty, settty } from './unixtty.js';
 import { mixed_to_utf8 } from './utf8map.js';
 import { copyright_banner_line } from './version.js';
-import { decode_mixed, genl_can_suspend_yes, genl_preference_update, genl_status_enablefield, genl_status_finish, genl_status_init, menuitem_invert_test, status_activefields, status_fieldfmt, status_vals, windowprocs } from './windows.js';
+import { add_menu, add_menu_str, decode_mixed, genl_can_suspend_yes, genl_preference_update, genl_status_enablefield, genl_status_finish, genl_status_init, menuitem_invert_test, select_menu, status_activefields, status_fieldfmt, status_vals, windowprocs } from './windows.js';
 import { WC, WC2, WC2_EXTRASTATUS, WC2_FLUSH_STATUS, WC2_RESET_STATUS, WC2_SUPPRESS_HIST, WC2_URGENT_MESG, WININIT, wp_tty } from './winprocs.h.js';
+import { create_nhwindow, destroy_nhwindow, end_menu, start_menu } from './winprocs.macros.js';
 import { MAXWIN, NHW_BASE, TOPLINE, WIN, WIN_NOSTOP, WIN_STOP } from './wintty.h.js';
 import { ATR, MENU, MENU_FIRST_PAGE, MENU_INVERT_ALL, MENU_INVERT_PAGE, MENU_LAST_PAGE, MENU_NEXT_PAGE, MENU_PREVIOUS_PAGE, MENU_SEARCH, MENU_SELECT_ALL, MENU_SELECT_PAGE, MENU_UNSELECT_ALL, MENU_UNSELECT_PAGE, NHW, PICK, WIN_ERR, request_settings, set_menu_promptstyle, set_mode } from './wintype.h.js';
 
@@ -63,6 +64,7 @@ const compress_str$cbuf = new Int8Array(256);   // static in compress_str()
 const status_sanity_check$idxtext = $c.nulls(27);   // static in status_sanity_check()
 let status_sanity_check$in_sanity_check = 0;   // static in status_sanity_check()
 let render_status$once_only = 0;   // static in render_status()
+const p2_extensions_selector$under = $c.arrayOf(24, () => $c.recArray($T.nomux_cell, 80));   // static in p2_extensions_selector()
 /* leave this undefined; it produces bad screen output with rxvt-unicode */
 /*#define DECgraphicsOptimization*/
 /* The Mac is a MICRO only for this file, not in general! */
@@ -445,6 +447,9 @@ export async function tty_askname() {   // wintty.c:655
                 ct = 0;
                 break;
             }   /* continue outer loop */
+            if (c === 63 && !ct && await p2_extensions_selector()) {
+                continue;   /* Phase 2: the extensions selector, not a try */
+            }
             /* some people get confused when their erase char is not ^H */
             if (c === 8 || c === 127) {
                 if (ct) {
@@ -497,13 +502,13 @@ export async function tty_askname() {   // wintty.c:655
        another one during role selection */
     iflags.renameallowed = 1;
 }
-export function tty_get_nh_event() {   // wintty.c:786
+export function tty_get_nh_event() {   // wintty.c:788
     return;
 }
 /**
  * @returns {Promise<void>}
  */
-async function getret() {   // wintty.c:792
+async function getret() {   // wintty.c:794
     /* Under NOMUX_MARKERS the recorder drives the game through a pipe
      * in place of a terminal; wait for the key as a terminal player would
      * (the "Hit space to continue" after early messages such as
@@ -535,7 +540,7 @@ async function getret() {   // wintty.c:792
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<void>}
  */
-export async function tty_suspend_nhwindows(str) {   // wintty.c:819
+export async function tty_suspend_nhwindows(str) {   // wintty.c:821
     term_curs_set(1);
     await settty(str);   /* calls end_screen, perhaps raw_print */
     if (!str) {
@@ -545,7 +550,7 @@ export async function tty_suspend_nhwindows(str) {   // wintty.c:819
 /**
  * @returns {Promise<void>}
  */
-export async function tty_resume_nhwindows() {   // wintty.c:828
+export async function tty_resume_nhwindows() {   // wintty.c:830
     gettty();
     setftty();   /* calls term_start_screen */
     term_curs_set(0);
@@ -556,7 +561,7 @@ export async function tty_resume_nhwindows() {   // wintty.c:828
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<void>}
  */
-export async function tty_exit_nhwindows(str) {   // wintty.c:845
+export async function tty_exit_nhwindows(str) {   // wintty.c:847
     let i = 0;
     await tty_suspend_nhwindows(str);
     /* Raw output during suspend belongs to the teardown message stream.
@@ -595,7 +600,7 @@ export async function tty_exit_nhwindows(str) {   // wintty.c:845
  * @param {number} type int
  * @returns {Promise<number>} winid
  */
-export async function tty_create_nhwindow(type) {   // wintty.c:892
+export async function tty_create_nhwindow(type) {   // wintty.c:894
     let i = 0, rowoffset = 0, newid = 0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16;
     for (newid = 0; newid < MAXWIN; newid = newid + 1) {
         if (wins[newid] === null) {
@@ -703,7 +708,7 @@ export async function tty_create_nhwindow(type) {   // wintty.c:892
  * @param {number} clear boolean
  * @returns {Promise<void>}
  */
-async function erase_menu_or_text(window, cw, clear) {   // wintty.c:1008
+async function erase_menu_or_text(window, cw, clear) {   // wintty.c:1010
     if (cw.offx === 0) {
         if (cw.offy) {
             await tty_curs(window, 1, 0);
@@ -722,7 +727,7 @@ async function erase_menu_or_text(window, cw, clear) {   // wintty.c:1008
  * @param {$T.WinDesc | null} cw struct WinDesc *
  * @param {number} free_data boolean
  */
-function free_window_info(cw, free_data) {   // wintty.c:1029
+function free_window_info(cw, free_data) {   // wintty.c:1031
     let i = 0, temp = null, $t1, $t2, $t3, $t4;
     if (cw.data) {
         if ($G.WIN_MESSAGE !== WIN_ERR && cw === wins[$G.WIN_MESSAGE]
@@ -772,7 +777,7 @@ function free_window_info(cw, free_data) {   // wintty.c:1029
  * @param {number} window winid
  * @returns {Promise<void>}
  */
-export async function tty_clear_nhwindow(window) {   // wintty.c:1076
+export async function tty_clear_nhwindow(window) {   // wintty.c:1078
     let i = 0, j = 0, m = 0, n = 0, $t1, $t2;
     let cw = null;
     do {
@@ -854,7 +859,7 @@ export async function tty_clear_nhwindow(window) {   // wintty.c:1076
  * @param {number | bigint} count long
  * @returns {Promise<number>} boolean
  */
-async function toggle_menu_curr(window, curr, lineno, in_view, counting, count) {   // wintty.c:1156
+async function toggle_menu_curr(window, curr, lineno, in_view, counting, count) {   // wintty.c:1158
     if (curr.selected) {
         if (counting && count > 0) {
             curr.count = count;
@@ -896,7 +901,7 @@ async function toggle_menu_curr(window, curr, lineno, in_view, counting, count) 
  * @param {$c.Ptr | null} s const char *
  * @returns {Promise<void>}
  */
-async function dmore(cw, s) {   // wintty.c:1196
+async function dmore(cw, s) {   // wintty.c:1198
     let np = null, $t1;
     /* valid responses */
     const prompt = cw.morestr ? cw.morestr : new $c.Ptr(defmorestr, 0);
@@ -935,7 +940,7 @@ async function dmore(cw, s) {   // wintty.c:1196
  * @param {$T.tty_mi | null} item tty_menu_item *
  * @returns {Promise<void>}
  */
-async function set_item_state(window, lineno, item) {   // wintty.c:1222
+async function set_item_state(window, lineno, item) {   // wintty.c:1224
     const ch = item.selected ? item.count === -1 ? 43 : 35 : 45;
     do {
         if (program_state.done_hup) {
@@ -963,7 +968,7 @@ async function set_item_state(window, lineno, item) {   // wintty.c:1222
  * @param {$T.tty_mi | null} page_end tty_menu_item *
  * @returns {Promise<void>}
  */
-async function set_all_on_page(window, page_start, page_end) {   // wintty.c:1246
+async function set_all_on_page(window, page_start, page_end) {   // wintty.c:1248
     let curr = null, n = 0;
     for (n = 0, curr = page_start; curr !== page_end; n = n + 1 | 0, curr = curr.next) {
         /* not selectable */
@@ -984,7 +989,7 @@ async function set_all_on_page(window, page_start, page_end) {   // wintty.c:124
  * @param {$T.tty_mi | null} page_end tty_menu_item *
  * @returns {Promise<void>}
  */
-async function unset_all_on_page(window, page_start, page_end) {   // wintty.c:1266
+async function unset_all_on_page(window, page_start, page_end) {   // wintty.c:1268
     let curr = null, n = 0;
     for (n = 0, curr = page_start; curr !== page_end; n = n + 1 | 0, curr = curr.next) {
         /* skip if not selectable */
@@ -1008,7 +1013,7 @@ async function unset_all_on_page(window, page_start, page_end) {   // wintty.c:1
  * @param {number | bigint} count long
  * @returns {Promise<void>}
  */
-async function invert_all_on_page(window, page_start, page_end, acc, count) {   // wintty.c:1287
+async function invert_all_on_page(window, page_start, page_end, acc, count) {   // wintty.c:1289
     let curr = null, n = 0;
     /* group accelerator, 0 => all */
     /* pending count; -1L for non-group toggling */
@@ -1042,7 +1047,7 @@ async function invert_all_on_page(window, page_start, page_end, acc, count) {   
  * @param {number | bigint} count long
  * @returns {Promise<void>}
  */
-async function invert_all(window, page_start, page_end, acc, count) {   // wintty.c:1318
+async function invert_all(window, page_start, page_end, acc, count) {   // wintty.c:1320
     let curr = null, on_curr_page = 0;
     /* group accelerator, 0 => all */
     /* pending count; -1L for non-group toggling */
@@ -1084,7 +1089,7 @@ async function invert_all(window, page_start, page_end, acc, count) {   // wintt
  * @param {number} color int
  * @param {number} attr int
  */
-function toggle_menu_attr(on, color, attr) {   // wintty.c:1363
+function toggle_menu_attr(on, color, attr) {   // wintty.c:1365
     if (on) {
         term_start_attr(attr);
         if (color !== NO_COLOR) {
@@ -1102,7 +1107,7 @@ function toggle_menu_attr(on, color, attr) {   // wintty.c:1363
  * @param {$T.WinDesc | null} cw struct WinDesc *
  * @returns {Promise<void>}
  */
-async function process_menu_window(window, cw) {   // wintty.c:1377
+async function process_menu_window(window, cw) {   // wintty.c:1379
     let page_start = null, page_end = null, curr = null, count = 0, n = 0, attr_n = 0, curr_page = 0, page_lines = 0, resp_len = 0, previous_page_lines = 0, finished = 0, counting = 0, reset_count = 0, show_obj_syms = 0, only_if_no_headers = 0, cp = null, rp = null, resp = new Int8Array(128), gacc = new Int8Array(128), msave = null, morestr = null, really_morc = 0, i = 0, gcnt = new Int32Array(128), attr = 0, color = 0, c = 0, svx = 0, gcolor = 0, svx$2 = 0, svx$3 = 0, row_startoffset = 0, dgt = 0, searchbuf = new Int8Array(258), tmpbuf = new Int8Array(256), on_curr_page = 0, lineno = 0, $goto = null, $t1, $t2, $t3;
     only_if_no_headers = (iflags.menuobjsyms & 4) !== 0 ? 1 : 0;
     /* pseudo menu manipulation char */
@@ -1565,7 +1570,7 @@ async function process_menu_window(window, cw) {   // wintty.c:1377
  * @param {$T.WinDesc | null} cw struct WinDesc *
  * @returns {Promise<void>}
  */
-async function process_text_window(window, cw) {   // wintty.c:1828
+async function process_text_window(window, cw) {   // wintty.c:1830
     let i = 0, n = 0, linestart = 0, cp = null, $t1;
     for (n = 0, i = 0; i < cw.maxrow; i = i + 1 | 0) {
         do {
@@ -1653,7 +1658,7 @@ async function process_text_window(window, cw) {   // wintty.c:1828
  * @param {number} blocking boolean
  * @returns {Promise<void>}
  */
-export async function tty_display_nhwindow(window, blocking) {   // wintty.c:1921
+export async function tty_display_nhwindow(window, blocking) {   // wintty.c:1923
     let s_maxcol = 0, $t1;
     /* with ttys, all windows are blocking */
     let cw = null;
@@ -1677,7 +1682,7 @@ export async function tty_display_nhwindow(window, blocking) {   // wintty.c:192
                 await more();
                 $G.ttyDisplay.toplin = TOPLINE.NEED_MORE;   /* more resets this */
                 await tty_clear_nhwindow(window);
-                !!($G.ttyDisplay.toplin === TOPLINE.EMPTY) || (await nhassert_failed($C`ttyDisplay->toplin == TOPLINE_EMPTY`, $C`../win/tty/wintty.c`, 1944), 0);
+                !!($G.ttyDisplay.toplin === TOPLINE.EMPTY) || (await nhassert_failed($C`ttyDisplay->toplin == TOPLINE_EMPTY`, $C`../win/tty/wintty.c`, 1946), 0);
             } else {
                 $G.ttyDisplay.toplin = TOPLINE.EMPTY;
             }
@@ -1748,7 +1753,7 @@ export async function tty_display_nhwindow(window, blocking) {   // wintty.c:192
  * @param {number} window winid
  * @returns {Promise<void>}
  */
-export async function tty_dismiss_nhwindow(window) {   // wintty.c:2019
+export async function tty_dismiss_nhwindow(window) {   // wintty.c:2021
     let cw = null;
     do {
         if (program_state.done_hup) {
@@ -1764,7 +1769,7 @@ export async function tty_dismiss_nhwindow(window) {   // wintty.c:2019
             if ($G.ttyDisplay.toplin !== TOPLINE.EMPTY) {
                 await tty_display_nhwindow($G.WIN_MESSAGE, 1);
             }
-            !!($G.ttyDisplay.toplin === TOPLINE.EMPTY) || (await nhassert_failed($C`ttyDisplay->toplin == TOPLINE_EMPTY`, $C`../win/tty/wintty.c`, 2033), 0);
+            !!($G.ttyDisplay.toplin === TOPLINE.EMPTY) || (await nhassert_failed($C`ttyDisplay->toplin == TOPLINE_EMPTY`, $C`../win/tty/wintty.c`, 2035), 0);
         case NHW.STATUS:
         case NHW_BASE:
         case NHW.MAP:
@@ -1806,7 +1811,7 @@ export async function tty_dismiss_nhwindow(window) {   // wintty.c:2019
  * @param {number} window winid
  * @returns {Promise<void>}
  */
-export async function tty_destroy_nhwindow(window) {   // wintty.c:2075
+export async function tty_destroy_nhwindow(window) {   // wintty.c:2077
     let cw = null;
     if (window === WIN_ERR || (cw = wins[window]) === null) {
         if (window === $G.WIN_INVEN) {   /* Null wins[WIN_INVEN] is tolerated */
@@ -1831,7 +1836,7 @@ export async function tty_destroy_nhwindow(window) {   // wintty.c:2075
 /**
  * @returns {Promise<void>}
  */
-export async function erase_tty_screen() {   // wintty.c:2102
+export async function erase_tty_screen() {   // wintty.c:2104
     let i = 0, $t1;
     do {
         if (program_state.done_hup) {
@@ -1860,7 +1865,7 @@ export async function erase_tty_screen() {   // wintty.c:2102
  * @param {number} y int
  * @returns {Promise<void>}
  */
-export async function tty_curs(window, x, y) {   // wintty.c:2124
+export async function tty_curs(window, x, y) {   // wintty.c:2126
     let $t1;
     /* coordinates (and curx-x) must be signed */
     let cw = null;
@@ -1959,7 +1964,7 @@ export async function tty_curs(window, x, y) {   // wintty.c:2124
  * @param {$c.Ptr | null} str const char *
  * @returns {$c.Ptr | null} const char *
  */
-function compress_str(str) {   // wintty.c:2265
+function compress_str(str) {   // wintty.c:2267
     let c = 0, $t1, $t2;
     /* compress out consecutive spaces if line is too long;
        topline wrapping converts space at wrap point into newline,
@@ -1995,7 +2000,7 @@ function compress_str(str) {   // wintty.c:2265
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<void>}
  */
-export async function tty_putstr(window, attr, str) {   // wintty.c:2295
+export async function tty_putstr(window, attr, str) {   // wintty.c:2297
     let ob = null, i = 0, n0 = 0, $t1, $t2, $t3;
     let cw = null;
     do {
@@ -2155,7 +2160,7 @@ export async function tty_putstr(window, attr, str) {   // wintty.c:2295
  * @param {number} complain boolean
  * @returns {Promise<void>}
  */
-export async function tty_display_file(fname, complain) {   // wintty.c:2500
+export async function tty_display_file(fname, complain) {   // wintty.c:2502
     let buf = new Int8Array(256), cr = null;
     /* name of file to display */
     /* whether to report problem if file can't be opened */
@@ -2222,7 +2227,7 @@ export async function tty_display_file(fname, complain) {   // wintty.c:2500
  * @param {number | bigint} mbehavior unsigned long
  * @returns {Promise<void>}
  */
-export async function tty_start_menu(window, mbehavior) {   // wintty.c:2594
+export async function tty_start_menu(window, mbehavior) {   // wintty.c:2596
     let cw = null;
     if (window === WIN_ERR || (cw = wins[window]) === null) {
         await panic(new $c.Ptr(winpanicstr, 0), window, $C`tty_start_menu`);
@@ -2250,7 +2255,7 @@ export async function tty_start_menu(window, mbehavior) {   // wintty.c:2594
  * @param {number} itemflags unsigned int
  * @returns {Promise<void>}
  */
-export async function tty_add_menu(window, glyphinfo, identifier, ch, gch, attr, clr, str, itemflags) {   // wintty.c:2634
+export async function tty_add_menu(window, glyphinfo, identifier, ch, gch, attr, clr, str, itemflags) {   // wintty.c:2636
     let item = null, newstr = null, buf = new Int8Array(260), $t1;
     /* window to use, must be of type NHW_MENU */
     /* glyph info with glyph to
@@ -2312,7 +2317,7 @@ export async function tty_add_menu(window, glyphinfo, identifier, ch, gch, attr,
  * @param {$T.tty_mi | null} curr tty_menu_item *
  * @returns {$T.tty_mi | null} tty_menu_item *
  */
-function reverse(curr) {   // wintty.c:2702
+function reverse(curr) {   // wintty.c:2704
     let head = null;
     while (curr) {
         const next = curr.next;
@@ -2333,7 +2338,7 @@ function reverse(curr) {   // wintty.c:2702
  * @param {$c.Ptr | null} prompt const char *
  * @returns {Promise<void>}
  */
-export async function tty_end_menu(window, prompt) {   // wintty.c:2724
+export async function tty_end_menu(window, prompt) {   // wintty.c:2726
     let curr = null, len = 0, n = 0, any = new $T.any(), buf = new Int8Array(128), $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
     /* menu to use */
     /* prompt to for menu */
@@ -2446,7 +2451,7 @@ export async function tty_end_menu(window, prompt) {   // wintty.c:2724
  * @param {*} menu_list menu_item **
  * @returns {Promise<number>} int
  */
-export async function tty_select_menu(window, how, menu_list) {   // wintty.c:2850
+export async function tty_select_menu(window, how, menu_list) {   // wintty.c:2852
     let curr = null, mi = null, n = 0, $t1;
     let cw = null;
     if (window === WIN_ERR || (cw = wins[window]) === null
@@ -2490,7 +2495,7 @@ export async function tty_select_menu(window, how, menu_list) {   // wintty.c:28
  * @param {$c.Ptr | null} mesg const char *
  * @returns {Promise<number>} char
  */
-export async function tty_message_menu(let_, how, mesg) {   // wintty.c:2894
+export async function tty_message_menu(let_, how, mesg) {   // wintty.c:2896
     do {
         if (program_state.done_hup) {
             return 27;
@@ -2511,7 +2516,7 @@ export async function tty_message_menu(let_, how, mesg) {   // wintty.c:2894
         await more();
         $G.ttyDisplay.toplin = TOPLINE.NEED_MORE;   /* more resets this */
         await tty_clear_nhwindow($G.WIN_MESSAGE);
-        !!($G.ttyDisplay.toplin === TOPLINE.EMPTY) || (await nhassert_failed($C`ttyDisplay->toplin == TOPLINE_EMPTY`, $C`../win/tty/wintty.c`, 2913), 0);
+        !!($G.ttyDisplay.toplin === TOPLINE.EMPTY) || (await nhassert_failed($C`ttyDisplay->toplin == TOPLINE_EMPTY`, $C`../win/tty/wintty.c`, 2915), 0);
     }
     /* normally <ESC> means skip further messages, but in this case
        it means cancel the current prompt; any other messages should
@@ -2526,7 +2531,7 @@ export async function tty_message_menu(let_, how, mesg) {   // wintty.c:2894
  * @param {$T.win_request_info_t | null} wri win_request_info *
  * @returns {$T.win_request_info_t | null} win_request_info *
  */
-export function tty_ctrl_nhwindow(window, request, wri) {   // wintty.c:2925
+export function tty_ctrl_nhwindow(window, request, wri) {   // wintty.c:2927
     /*, show_gold */
     /* these types are set match the wintty.h field declarations */
     /* long to match maxrow declaration in wintty.h */
@@ -2725,12 +2730,12 @@ ttyinv_inuse_twosides(cw, rows_per_side);
 /**
  * @param {number} arg int
  */
-export function tty_update_inventory(arg) {   // wintty.c:3681
+export function tty_update_inventory(arg) {   // wintty.c:3683
     /* call back to core */
     /* do nothing */
     return;
 }
-export function tty_mark_synch() {   // wintty.c:3692
+export function tty_mark_synch() {   // wintty.c:3694
     do {
         if (program_state.done_hup) {
             $G.morc = 27;
@@ -2742,7 +2747,7 @@ export function tty_mark_synch() {   // wintty.c:3692
 /**
  * @returns {Promise<void>}
  */
-export async function tty_wait_synch() {   // wintty.c:3699
+export async function tty_wait_synch() {   // wintty.c:3701
     do {
         if (program_state.done_hup) {
             $G.morc = 27;
@@ -2777,7 +2782,7 @@ export async function tty_wait_synch() {   // wintty.c:3699
  * @param {number} ystart_between_menu_pages int
  * @returns {Promise<void>}
  */
-export async function docorner(xmin, ymax, ystart_between_menu_pages) {   // wintty.c:3725
+export async function docorner(xmin, ymax, ystart_between_menu_pages) {   // wintty.c:3727
     let y = 0;
     const cw = wins[$G.WIN_MAP];
     let ystart = 0;
@@ -2822,7 +2827,7 @@ export async function docorner(xmin, ymax, ystart_between_menu_pages) {   // win
         await bot();
     }
 }
-export function end_glyphout() {   // wintty.c:3799
+export function end_glyphout() {   // wintty.c:3801
     do {
         if (program_state.done_hup) {
             $G.morc = 27;
@@ -2841,7 +2846,7 @@ export function end_glyphout() {   // wintty.c:3799
 /**
  * @param {number} in_ch int
  */
-export function g_putch(in_ch) {   // wintty.c:3815
+export function g_putch(in_ch) {   // wintty.c:3817
     const ch = $c.i8(in_ch);
     do {
         if (program_state.done_hup) {
@@ -2888,7 +2893,7 @@ export function g_putch(in_ch) {   // wintty.c:3815
 /**
  * @param {$c.Ptr | null} utf8str uint8 *
  */
-export function g_pututf8(utf8str) {   // wintty.c:3874
+export function g_pututf8(utf8str) {   // wintty.c:3876
     do {
         if (program_state.done_hup) {
             $G.morc = 27;
@@ -2903,7 +2908,7 @@ export function g_pututf8(utf8str) {   // wintty.c:3874
 }
 /* ENHANCED_SYMBOLS */
 /* UNIX || VMS */
-export function setclipped() {   // wintty.c:3888
+export function setclipped() {   // wintty.c:3890
     clipping = 1;
     clipx = clipy = 0;
     clipxmax = gt.tc_gbl_data.tc_CO;
@@ -2914,7 +2919,7 @@ export function setclipped() {   // wintty.c:3888
  * @param {number} y int
  * @returns {Promise<void>}
  */
-export async function tty_cliparound(x, y) {   // wintty.c:3897
+export async function tty_cliparound(x, y) {   // wintty.c:3899
     const oldx = clipx;
     const oldy = clipy;
     do {
@@ -2961,7 +2966,7 @@ export async function tty_cliparound(x, y) {   // wintty.c:3897
  * @param {$T.glyphinfo | null} bkglyphinfo const glyph_info *
  * @returns {Promise<void>}
  */
-export async function tty_print_glyph(window, x, y, glyphinfo, bkglyphinfo) {   // wintty.c:3934
+export async function tty_print_glyph(window, x, y, glyphinfo, bkglyphinfo) {   // wintty.c:3936
     let $t1;
     let inverse_on = 0;
     let colordone = 0;
@@ -3074,7 +3079,7 @@ export async function tty_print_glyph(window, x, y, glyphinfo, bkglyphinfo) {   
 /**
  * @param {$c.Ptr | null} str const char *
  */
-export function tty_raw_print(str) {   // wintty.c:4082
+export function tty_raw_print(str) {   // wintty.c:4084
     do {
         if (program_state.done_hup) {
             $G.morc = 27;
@@ -3093,7 +3098,7 @@ export function tty_raw_print(str) {   // wintty.c:4082
 /**
  * @param {$c.Ptr | null} str const char *
  */
-export function tty_raw_print_bold(str) {   // wintty.c:4102
+export function tty_raw_print_bold(str) {   // wintty.c:4104
     do {
         if (program_state.done_hup) {
             $G.morc = 27;
@@ -3115,7 +3120,7 @@ export function tty_raw_print_bold(str) {   // wintty.c:4102
 /**
  * @returns {Promise<number>} int
  */
-export async function tty_nhgetch() {   // wintty.c:4129
+export async function tty_nhgetch() {   // wintty.c:4131
     let i = 0, nestbuf = Int8Array.of(0);
     /* kludge alert: Some Unix variants return funny values if getc() is
      * called, interrupted, and then called again.  There is non-reentrant
@@ -3182,7 +3187,7 @@ export async function tty_nhgetch() {   // wintty.c:4129
  * @param {*} mod int *
  * @returns {Promise<number>} int
  */
-export async function tty_nh_poskey(x, y, mod) {   // wintty.c:4211
+export async function tty_nh_poskey(x, y, mod) {   // wintty.c:4213
     do {
         if (program_state.done_hup) {
             return 27;
@@ -3203,7 +3208,7 @@ export async function tty_nh_poskey(x, y, mod) {   // wintty.c:4211
 /**
  * @param {number} dir int
  */
-export function win_tty_init(dir) {   // wintty.c:4242
+export function win_tty_init(dir) {   // wintty.c:4244
     if (dir !== WININIT) {
         return;
     }
@@ -3216,7 +3221,7 @@ export function win_tty_init(dir) {   // wintty.c:4242
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<void>}
  */
-export async function tty_putmixed(window, attr, str) {   // wintty.c:4260
+export async function tty_putmixed(window, attr, str) {   // wintty.c:4262
     let cw = null, buf = new Int8Array(256), utf8flag = Int32Array.of(0);
     utf8flag[0] = 0;
     if (window === WIN_ERR || (cw = wins[window]) === null) {
@@ -3246,7 +3251,7 @@ export async function tty_putmixed(window, attr, str) {   // wintty.c:4260
 /**
  * @returns {Promise<void>}
  */
-export async function tty_status_init() {   // wintty.c:4429
+export async function tty_status_init() {   // wintty.c:4431
     let i = 0, $t1;
     const num_rows = StatusRows();   /* 2 or 3 */
     fieldorder = num_rows !== 3 ? new $c.Ptr(twolineorder, 0) : new $c.Ptr(threelineorder, 0);
@@ -3273,7 +3278,7 @@ export async function tty_status_init() {   // wintty.c:4429
  * @param {$c.Ptr | null} fmt const char *
  * @param {number} enable boolean
  */
-export function tty_status_enablefield(fieldidx, nm, fmt, enable) {   // wintty.c:4457
+export function tty_status_enablefield(fieldidx, nm, fmt, enable) {   // wintty.c:4459
     genl_status_enablefield(fieldidx, nm, fmt, enable);
 }
 /*
@@ -3360,7 +3365,7 @@ export function tty_status_enablefield(fieldidx, nm, fmt, enable) {   // wintty.
  * @param {*} colormasks unsigned long *
  * @returns {Promise<void>}
  */
-export async function tty_status_update(fldidx, ptr, chg, percent, color, colormasks) {   // wintty.c:4547
+export async function tty_status_update(fldidx, ptr, chg, percent, color, colormasks) {   // wintty.c:4549
     let attrmask = 0, goldbuf = new Int8Array(40), lastchar = null, p = null, fmt = null, $t1, $t2, $t3;
     const condptr = ptr;
     let text = $c.asArr(ptr, Int8Array);
@@ -3477,7 +3482,7 @@ export async function tty_status_update(fldidx, ptr, chg, percent, color, colorm
  * @param {number} force_update boolean
  * @returns {Promise<number>} int
  */
-async function make_things_fit(force_update) {   // wintty.c:4677
+async function make_things_fit(force_update) {   // wintty.c:4679
     let trycnt = 0, rowsz = new Int32Array(3);
     let fitting = 0;
     let otheroptions = 0;
@@ -3544,7 +3549,7 @@ async function make_things_fit(force_update) {   // wintty.c:4677
  * @param {*} sz int *
  * @returns {Promise<number>} boolean
  */
-async function check_fields(forcefields, sz) {   // wintty.c:4740
+async function check_fields(forcefields, sz) {   // wintty.c:4742
     let i = 0, row = 0, idx = 0;
     let valid = 1;
     if (!windowdata_init && !await check_windowdata()) {
@@ -3634,7 +3639,7 @@ async function check_fields(forcefields, sz) {   // wintty.c:4740
     }
     return valid;
 }
-function status_sanity_check() {   // wintty.c:4840
+function status_sanity_check() {   // wintty.c:4842
     let i = 0, panicmsg = new Int8Array(256), indxtxt = new Int8Array(40);
     if (status_sanity_check$in_sanity_check) {
         return;
@@ -3683,7 +3688,7 @@ function status_sanity_check() {   // wintty.c:4840
  * @param {number} y int
  * @returns {Promise<void>}
  */
-async function tty_putstatusfield(text, x, y) {   // wintty.c:4896
+async function tty_putstatusfield(text, x, y) {   // wintty.c:4898
     let i = 0;
     let lth = 0;
     let cw = null;
@@ -3714,7 +3719,7 @@ async function tty_putstatusfield(text, x, y) {   // wintty.c:4896
     /* but we knew in advance */
 }
 /* caller must set cond_shrinklvl (0..2) before calling us */
-function set_condition_length() {   // wintty.c:4940
+function set_condition_length() {   // wintty.c:4942
     let c = 0;
     let lth = 0;
     if (tty_condition_bits) {
@@ -3730,7 +3735,7 @@ function set_condition_length() {   // wintty.c:4940
 /**
  * @param {number} lvl int
  */
-function shrink_enc(lvl) {   // wintty.c:4956
+function shrink_enc(lvl) {   // wintty.c:4958
     let $t1;
     /* shrink or restore the encumbrance word */
     if (lvl <= 2) {
@@ -3742,7 +3747,7 @@ function shrink_enc(lvl) {   // wintty.c:4956
 /**
  * @param {number} lvl int
  */
-function shrink_dlvl(lvl) {   // wintty.c:4967
+function shrink_dlvl(lvl) {   // wintty.c:4969
     let buf = new Int8Array(256), $t1;
     /* try changing Dlvl: to Dl: */
     const levval = $c.strchr(status_vals[BL.LEVELDESC], 58);
@@ -3761,7 +3766,7 @@ function shrink_dlvl(lvl) {   // wintty.c:4967
 /**
  * @returns {Promise<number>} boolean
  */
-async function check_windowdata() {   // wintty.c:4987
+async function check_windowdata() {   // wintty.c:4989
     if ($G.WIN_STATUS === WIN_ERR || wins[$G.WIN_STATUS] === null) {
         paniclog($C`check_windowdata`, $C` null status window.`);
         return 0;
@@ -3780,7 +3785,7 @@ async function check_windowdata() {   // wintty.c:4987
  * @param {*} bmarray unsigned long *
  * @returns {number} int
  */
-function condcolor(bm, bmarray) {   // wintty.c:5004
+function condcolor(bm, bmarray) {   // wintty.c:5006
     let i = 0;
     if (bm && bmarray) {
         for (i = 0; i < CLR.MAX; i = i + 1) {
@@ -3796,7 +3801,7 @@ function condcolor(bm, bmarray) {   // wintty.c:5004
  * @param {*} bmarray unsigned long *
  * @returns {number} int
  */
-function condattr(bm, bmarray) {   // wintty.c:5017
+function condattr(bm, bmarray) {   // wintty.c:5019
     let i = 0;
     let attr = 0;
     if (bm && bmarray) {
@@ -3830,7 +3835,7 @@ function condattr(bm, bmarray) {   // wintty.c:5017
 /**
  * @returns {Promise<void>}
  */
-async function render_status() {   // wintty.c:5088
+async function render_status() {   // wintty.c:5090
     let i = 0, x = 0, idx = 0, c = 0, row = 0, cstart = 0, bar = new Int8Array(31), $t1, $t2, $t3, $t4, $t5, $t6;
     let coloridx = 0;
     let attrmask = 0;
@@ -4248,6 +4253,75 @@ async function render_status() {   // wintty.c:5088
     }   /* for row=... */
     return;
 }
+/* STATUS_HILITES */
+/* USER_SOUNDS && TTY_SOUND_ESCCODES */
+/* TTY_TILES_ESCCODES */
+/* TTY_SOUND_ESCCODES */
+/* Phase 2: the Game extensions selector (phase2/extensions/API.md, "Module
+   identity and loading"), for '?' typed as the first key at "Who are you?"
+   (tty_askname) or at "Shall I pick ..." (role.c genl_player_setup).  On a
+   page of its own it lists every configured module by name, enabled ones
+   selected, each with its description indented below it.  Enter enables
+   the selected modules (the host settles two that replace one branch);
+   Escape changes nothing.  Then the screen is put back as it was when the
+   key was typed: its cells (the capture's shadow) and the cursor.  No turn
+   passes and no random number is drawn.  FALSE, with nothing shown, when no
+   module is configured: the key then keeps its native meaning. */
+/**
+ * @returns {Promise<number>} boolean
+ */
+export async function p2_extensions_selector() {   // wintty.c:5420
+    let any = new $T.any(), picked = [null], line = new Int8Array(256), i = 0, row = 0, col = 0;
+    /* the screen beneath the page */
+    picked[0] = null;
+    const count = $c.p2_extensions_count();
+    const curx = $G.ttyDisplay.curx;
+    const cury = $G.ttyDisplay.cury;
+    if (!count) {
+        return 0;
+    }
+    for (row = 0; row < 24; row = row + 1) {
+        for (col = 0; col < 80; col = col + 1) {
+            p2_extensions_selector$under[row][col].$copyFrom(nomux_buf[row][col]);
+        }
+    }
+    await term_clear_screen();
+    const win = await create_nhwindow()(NHW.MENU);
+    await start_menu()(win, MENU.BEHAVE_STANDARD);
+    await add_menu_str(win, $C`Selected extensions are enabled for this game.`);
+    await add_menu_str(win, $C``);
+    for (i = 0; i < count; i = i + 1) {
+        any.$copyFrom(cg.zeroany);
+        any.a_int = i + 1 | 0;
+        await add_menu(win, nul_glyphinfo, any, $c.i8(i < 26 ? 97 + i | 0 : 0), 0,
+            ATR.NONE, NO_COLOR, $c.p2_extension_name(i),
+            $c.p2_extension_enabled(i) ? MENU.ITEMFLAGS_SELECTED
+            : MENU.ITEMFLAGS_NONE);
+        if ($c.p2_extension_description(i).get(0)) {
+            $c.sprintf(new $c.Ptr(line, 0), $C`    %s`, $c.p2_extension_description(i));
+            await add_menu_str(win, new $c.Ptr(line, 0));
+        }
+    }
+    await end_menu()(win, $C`Enable which game extensions?`);
+    const n = await select_menu(win, PICK.ANY, new $c.Ptr(picked, 0));
+    await destroy_nhwindow()(win);
+    if (n >= 0) {
+        for (i = 0; i < n; i = i + 1) {
+            $c.p2_extension_pick($c.radd(picked[0], i).item.a_int - 1 | 0);
+        }
+        $c.p2_extensions_accept();
+    }
+    if (picked[0]) {
+        $c.free(picked[0]);
+    }
+    for (row = 0; row < 24; row = row + 1) {
+        for (col = 0; col < 80; col = col + 1) {
+            nomux_buf[row][col].$copyFrom(p2_extensions_selector$under[row][col]);
+        }
+    }
+    await tty_curs($G.BASE_WINDOW, curx + 1 | 0, cury);
+    return 1;
+}
 function StatusRows() {
     return iflags.wc2_statuslines <= 2 ? 2 : MAX_STATUS_ROWS;
 }
@@ -4453,16 +4527,21 @@ export function $init() {
     ]);
     status_sanity_check$in_sanity_check = 0;
     render_status$once_only = 0;
+    for (let $i0 = 0; $i0 < 24; $i0++) {
+        for (let $i4 = 0; $i4 < 80; $i4++) {
+            p2_extensions_selector$under[$i0][$i4].$copyFrom(new $T.nomux_cell());
+        }
+    }
 }
 
 // the undo history (js/phase2/state.js) saves and restores these statics and records
 $c.statics("wintty", () => ({
-    compress_str$cbuf, status_sanity_check$in_sanity_check, render_status$once_only, tty_procs,
-    wins, erasing_tty_screen, obuf, defmorestr, clipping, clipx, clipxmax, clipy, clipymax,
-    calling_from_update_inventory, resize_mesg, tty_menu_promptstyle, tty_colormasks,
-    tty_condition_bits, tty_status, hpbar_percent, hpbar_crit_hp, fieldorder, finalx,
-    windowdata_init, cond_shrinklvl, enclev, enc_shrinklvl, dlvl_shrinklvl, truncation_expected,
-    do_field_opt
+    compress_str$cbuf, status_sanity_check$in_sanity_check, render_status$once_only,
+    p2_extensions_selector$under, tty_procs, wins, erasing_tty_screen, obuf, defmorestr, clipping,
+    clipx, clipxmax, clipy, clipymax, calling_from_update_inventory, resize_mesg,
+    tty_menu_promptstyle, tty_colormasks, tty_condition_bits, tty_status, hpbar_percent,
+    hpbar_crit_hp, fieldorder, finalx, windowdata_init, cond_shrinklvl, enclev, enc_shrinklvl,
+    dlvl_shrinklvl, truncation_expected, do_field_opt
 }), (s) => ({
     status_sanity_check$in_sanity_check, render_status$once_only, erasing_tty_screen, clipping,
     clipx, clipxmax, clipy, clipymax, calling_from_update_inventory, resize_mesg, tty_colormasks,

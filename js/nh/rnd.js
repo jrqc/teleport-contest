@@ -179,11 +179,20 @@ export function rn2_on_display_rng(x) {   // rnd.c:158
  * @returns {Promise<number>} int
  */
 export async function rn2(x) {   // rnd.c:199
-    let buf = new Int8Array(32);
     if (x <= 0) {
         await impossible($C`rn2(%d) attempted`, x);
         return 0;
     }
+    return p2_rn2(x);
+}
+/* Phase 2: rn2's draw, split from its check of x so a module's api.rn2 can
+   draw without the impossible() that may wait for a key */
+/**
+ * @param {number} x int
+ * @returns {number} int
+ */
+export function p2_rn2(x) {   // rnd.c:213
+    let buf = new Int8Array(32);
     const result = RND(x);
     if (rng_logfile) {
         $c.snprintf(new $c.Ptr(buf, 0), 32, $C`%d`, x);
@@ -197,7 +206,7 @@ export async function rn2(x) {   // rnd.c:199
  * @param {number} x int
  * @returns {Promise<number>} int
  */
-export async function rnl(x) {   // rnd.c:220
+export async function rnl(x) {   // rnd.c:228
     let buf = new Int8Array(32);
     /* Internal rn2 call inherits caller context from the rnl macro --
        no save/clear needed. */
@@ -243,7 +252,7 @@ export async function rnl(x) {   // rnd.c:220
  * @param {number} x int
  * @returns {Promise<number>} int
  */
-export async function rnd(x) {   // rnd.c:270
+export async function rnd(x) {   // rnd.c:278
     let buf = new Int8Array(32);
     if (x <= 0) {
         await impossible($C`rnd(%d) attempted`, x);
@@ -260,7 +269,7 @@ export async function rnd(x) {   // rnd.c:270
  * @param {number} x int
  * @returns {number} int
  */
-export function rnd_on_display_rng(x) {   // rnd.c:289
+export function rnd_on_display_rng(x) {   // rnd.c:297
     return rn2_on_display_rng(x) + 1 | 0;
 }
 /* d(N,X) == NdX == dX+dX+...+dX N times; n <= d(n,x) <= (n*x) */
@@ -269,7 +278,7 @@ export function rnd_on_display_rng(x) {   // rnd.c:289
  * @param {number} x int
  * @returns {Promise<number>} int
  */
-export async function d(n, x) {   // rnd.c:296
+export async function d(n, x) {   // rnd.c:304
     let buf = new Int8Array(64), $t1;
     let tmp = n;
     const orig_n = n;
@@ -291,7 +300,7 @@ export async function d(n, x) {   // rnd.c:296
  * @param {number} x int
  * @returns {Promise<number>} int
  */
-export async function rne(x) {   // rnd.c:319
+export async function rne(x) {   // rnd.c:327
     let buf = new Int8Array(32);
     /* Internal rn2 calls inherit caller context from the rne macro --
        no save/clear needed. */
@@ -319,7 +328,7 @@ export async function rne(x) {   // rnd.c:319
  * @param {number} i int
  * @returns {Promise<number>} int
  */
-export async function rnz(i) {   // rnd.c:348
+export async function rnz(i) {   // rnd.c:356
     let buf = new Int8Array(32);
     let x = i;
     let tmp = 1000;
@@ -346,7 +355,7 @@ export async function rnz(i) {   // rnd.c:348
  * @param {Function | null} fn int (*)(int)
  * @returns {Promise<void>}
  */
-async function set_random(seed, fn) {   // rnd.c:376
+async function set_random(seed, fn) {   // rnd.c:384
     await init_isaac64(seed, fn);
 }
 /*
@@ -357,7 +366,7 @@ async function set_random(seed, fn) {   // rnd.c:376
  * @param {Function | null} fn int (*)(int)
  * @returns {Promise<void>}
  */
-export async function init_random(fn) {   // rnd.c:423
+export async function init_random(fn) {   // rnd.c:431
     await set_random(sys_random_seed(), fn);
 }
 /* Reshuffles the random number generator. */
@@ -365,7 +374,7 @@ export async function init_random(fn) {   // rnd.c:423
  * @param {Function | null} fn int (*)(int)
  * @returns {Promise<void>}
  */
-export async function reseed_random(fn) {   // rnd.c:430
+export async function reseed_random(fn) {   // rnd.c:438
     /* only reseed if we are certain that the seed generation is unguessable
      * by the players. */
     if ($G.has_strong_rngseed) {
@@ -378,7 +387,7 @@ export async function reseed_random(fn) {   // rnd.c:430
  * @param {number} count int
  * @returns {Promise<void>}
  */
-export async function shuffle_int_array(indices, count) {   // rnd.c:440
+export async function shuffle_int_array(indices, count) {   // rnd.c:448
     let i = 0, iswap = 0;
     for (i = count - 1 | 0; i > 0; i = i - 1) {
         if ((iswap = await rn2(i + 1 | 0)) === i) {

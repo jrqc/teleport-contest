@@ -910,7 +910,7 @@ async function outentry(rank, t1, so) {   // topten.c:946
             }
             $c.sprintf(eos(new $c.Ptr(linebuf, 0)), fmt, arg);
         } else {
-            $c.sprintf(eos(new $c.Ptr(linebuf, 0)), $C` in %s`, new $c.Ptr(svd.dungeons[t1.deathdnum].dname, 0));
+            $c.sprintf(eos(new $c.Ptr(linebuf, 0)), $C` in %s`, $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[t1.deathdnum].dname, 0)));
             if (t1.deathdnum !== svd.dungeon_topology.d_knox_level.dnum) {
                 $c.sprintf(eos(new $c.Ptr(linebuf, 0)), $C` on level %d`, t1.deathlev);
             }

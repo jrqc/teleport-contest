@@ -238,7 +238,7 @@ export function stairs_description(sway, outbuf, stcase) {   // stairs.c:187
         /* minimize our expectations about what comes next */
     } else {
         /* known branch stairs; tacking on destination level is too verbose */
-        $c.sprintf(outbuf, $C`branch %s %s to %s`, stairs, updown, new $c.Ptr(svd.dungeons[tolev.dnum].dname, 0));
+        $c.sprintf(outbuf, $C`branch %s %s to %s`, stairs, updown, $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[tolev.dnum].dname, 0)));
         /* dungeons[].dname is capitalized; undo that for "The <Branch>" */
         strsubst(outbuf, $C`The `, $C`the `);
     }

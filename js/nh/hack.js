@@ -1126,7 +1126,7 @@ export async function test_move(ux, uy, dx, dy, mode) {   // hack.c:991
                 } else if (Passes_walls() && !may_passwall(x, y)
                     && In_sokoban(u.uz)) {
                     /* soko restriction stays even after puzzle is solved */
-                    await pline_The($C`Sokoban walls resist your ability.`);
+                    await pline_The($C`%s walls resist your ability.`, $c.p2_branch_name(TRUE));
                 } else if (flags.mention_walls) {
                     glyph = await back_to_glyph(x, y);
                     sym = glyph_is_cmap(glyph) ? glyph_to_cmap(glyph)

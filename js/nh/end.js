@@ -1344,7 +1344,7 @@ async function really_done(how) {   // end.c:1135
             $c.sprintf(new $c.Ptr(pbuf, 0), $C`You %s beyond the confines of the dungeon`, u.uz.dlevel < 0 ? $C`passed away` : ends[how]);
         } else {
             /* more conventional demise */
-            let where = new $c.Ptr(svd.dungeons[u.uz.dnum].dname, 0);
+            let where = $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[u.uz.dnum].dname, 0));
             if (Is_astralevel(u.uz)) {
                 where = $C`The Astral Plane`;
             }

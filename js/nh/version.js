@@ -202,6 +202,9 @@ export async function doextversion() {   // version.c:169
         (p = p.add(-1)).set(0, 32);
         await putstr()(win, 0, p);
     }
+    if ($c.p2_extensions_line().get(0)) {
+        await putstr()(win, 0, $c.p2_extensions_line());   /* Phase 2 */
+    }
     if (use_dlb) {
         f = $c.fopen($C`options`, $C`r`);
         if (!f) {

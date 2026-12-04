@@ -589,7 +589,7 @@ async function background_enlightenment(unused_mode, final) {   // insight.c:469
         /* TODO? maybe phrase it differently when actually inside the fort,
            if we're able to determine that (not trivial) */
     } else {
-        $c.strcpy(new $c.Ptr(dgnbuf, 0), new $c.Ptr(svd.dungeons[u.uz.dnum].dname, 0));
+        $c.strcpy(new $c.Ptr(dgnbuf, 0), $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[u.uz.dnum].dname, 0)));
         if (!strncmpi(new $c.Ptr(dgnbuf, 0), $C`The `, 4)) {
             $t2 = lowc(new $c.Ptr(dgnbuf, 0).get(0)), new $c.Ptr(dgnbuf, 0).set(0, $t2);
         }
@@ -2112,9 +2112,9 @@ export async function show_conduct(final) {   // insight.c:2090
         if (!u.uconduct.sokocheat) {
             presentverb = $C`have not violated`;
             pastverb = $C`did not violate`;
-            $c.strcpy(new $c.Ptr(buf, 0), $C` any of the special Sokoban rules`);
+            $c.sprintf(new $c.Ptr(buf, 0), $c.p2_rules_name().get(0) ? $C` any %s rules` : $C` any of the special Sokoban rules`, $c.p2_rules_name());
         } else {
-            $c.strcpy(new $c.Ptr(buf, 0), $C` the special Sokoban rules `);
+            $c.sprintf(new $c.Ptr(buf, 0), $c.p2_rules_name().get(0) ? $C` the %s rules ` : $C` the special Sokoban rules `, $c.p2_rules_name());
             $c.strcat(new $c.Ptr(buf, 0), N_times(u.uconduct.sokocheat, new $c.Ptr(bufN, 0)));
         }
         await enlght_line(new $c.Ptr(You_, 0), final ? pastverb : presentverb, new $c.Ptr(buf, 0), $C``);
@@ -2205,11 +2205,11 @@ async function show_achievements(final) {   // insight.c:2250
                 await enlght_line(new $c.Ptr(You_, 0), final ? $C`` : new $c.Ptr(have, 0), $C`read from a Discworld novel`, $C``);
                 break;
             case ACH.SOKO:
-                await enlght_line(new $c.Ptr(You_, 0), final ? $C`` : new $c.Ptr(have, 0), $C`entered Sokoban`, $C``);
+                $c.sprintf(new $c.Ptr(buf, 0), $C`entered %s`, $c.p2_branch_name(FALSE)), await enlght_line(new $c.Ptr(You_, 0), final ? $C`` : new $c.Ptr(have, 0), new $c.Ptr(buf, 0), $C``);
                 break;
             case ACH.SOKO_PRIZE:
                 /* hard to reach guaranteed bag or amulet */
-                await enlght_line(new $c.Ptr(You_, 0), final ? $C`` : new $c.Ptr(have, 0), $C`completed Sokoban`, $C``);
+                $c.sprintf(new $c.Ptr(buf, 0), $C`completed %s`, $c.p2_branch_name(FALSE)), await enlght_line(new $c.Ptr(You_, 0), final ? $C`` : new $c.Ptr(have, 0), new $c.Ptr(buf, 0), $C``);
                 break;
             case ACH.MINE_PRIZE:
                 /* hidden guaranteed luckstone */
@@ -2343,8 +2343,8 @@ export async function record_achievement(achidx) {   // insight.c:2414
         await livelog_printf(achieve_msg[achidx].llflag, $C`%s %s`,
             achieve_msg[achidx].msg, obj_descr[objects[otyp].oc_name_idx].oc_name);
     } else {
-        await livelog_printf(achieve_msg[absidx].llflag, $C`%s`,
-            achieve_msg[absidx].msg);
+        await livelog_printf(achieve_msg[absidx].llflag, absidx === ACH.SOKO ? $C`entered %s` : $C`%s`,
+            absidx === ACH.SOKO ? $c.p2_branch_name(FALSE) : achieve_msg[absidx].msg);
     }
 }
 /* discard a recorded achievement; return True if removed, False otherwise */

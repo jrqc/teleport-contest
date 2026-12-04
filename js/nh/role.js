@@ -37,6 +37,7 @@ import { sysopt } from './sys.js';
 import { add_menu, add_menu_str, select_menu } from './windows.js';
 import { RS } from './winprocs.h.js';
 import { RS_menu_arg, askname, create_nhwindow, destroy_nhwindow, end_menu, putstr, start_menu } from './winprocs.macros.js';
+import { p2_extensions_selector } from './wintty.js';
 import { ATR, MENU, NHW, PICK, WIN_ERR } from './wintype.h.js';
 import { ROLE_ALIGNS, ROLE_FEMALE, ROLE_GENDERS, ROLE_GENDMASK, ROLE_MALE, ROLE_NEUTER, ROLE_NONE, ROLE_RACEMASK, ROLE_RANDOM } from './you.h.js';
 import { Role_if } from './you.macros.js';
@@ -1700,7 +1701,9 @@ export async function genl_player_setup(screenheight) {   // role.c:2206
                 } else if (pick4u === 64 || pick4u === 42) {
                     pick4u = 97;   /* similar to '-@' on command line */
                 }
-                /* TODO? handle response of '?' */
+                if (pick4u === 63) {   /* Phase 2: the extensions selector */
+                    await p2_extensions_selector();
+                }
             } while (pick4u !== 121 && pick4u !== 110 && pick4u !== 97);   /* [yna] */
             /* slightly simpler but more likely to end up being wrapped */
             /* strip choices off prompt string; yn_function() will show them */
@@ -2172,7 +2175,7 @@ export async function genl_player_setup(screenheight) {   // role.c:2206
 /**
  * @returns {Promise<number>} boolean
  */
-async function reset_role_filtering() {   // role.c:2728
+async function reset_role_filtering() {   // role.c:2729
     let i = 0, filterprompt = new Int8Array(128), selected = [null], $t1, $t2, $t3;
     selected[0] = null;
     const win = await create_nhwindow()(NHW.MENU);
@@ -2215,7 +2218,7 @@ async function reset_role_filtering() {   // role.c:2728
  * @param {number} aspect int
  * @returns {number} int
  */
-function maybe_skip_seps(rows, aspect) {   // role.c:2777
+function maybe_skip_seps(rows, aspect) {   // role.c:2778
     let i = 0;
     let n = 0;
     /* not much point to generalizing this to other aspects */
@@ -2249,7 +2252,7 @@ function maybe_skip_seps(rows, aspect) {   // role.c:2777
  * @param {number} aspect int
  * @returns {Promise<number>} winid
  */
-async function plsel_startmenu(ttyrows, aspect) {   // role.c:2806
+async function plsel_startmenu(ttyrows, aspect) {   // role.c:2807
     let qbuf = new Int8Array(128);
     /* whatever aspect was just chosen might force others (Orc => chaotic,
        Samurai => Human+lawful, Valkyrie => female) */
@@ -2284,7 +2287,7 @@ async function plsel_startmenu(ttyrows, aspect) {   // role.c:2806
  * @param {number} algn int
  * @returns {Promise<void>}
  */
-async function setup_rolemenu(win, filtering, race, gend, algn) {   // role.c:2854
+async function setup_rolemenu(win, filtering, race, gend, algn) {   // role.c:2855
     let any = new $T.any(), i = 0, rolenamebuf = new Int8Array(50);
     /* True => exclude filtered roles;
      * False => filter reset */
@@ -2339,7 +2342,7 @@ async function setup_rolemenu(win, filtering, race, gend, algn) {   // role.c:28
  * @param {number} algn int
  * @returns {Promise<void>}
  */
-async function setup_racemenu(win, filtering, role, gend, algn) {   // role.c:2905
+async function setup_racemenu(win, filtering, role, gend, algn) {   // role.c:2906
     let any = new $T.any(), i = 0;
     const clr = NO_COLOR;
     any.$copyFrom(cg.zeroany);
@@ -2377,7 +2380,7 @@ async function setup_racemenu(win, filtering, role, gend, algn) {   // role.c:29
  * @param {number} algn int
  * @returns {Promise<void>}
  */
-async function setup_gendmenu(win, filtering, role, race, algn) {   // role.c:2943
+async function setup_gendmenu(win, filtering, role, race, algn) {   // role.c:2944
     let any = new $T.any(), i = 0;
     const clr = NO_COLOR;
     any.$copyFrom(cg.zeroany);
@@ -2413,7 +2416,7 @@ async function setup_gendmenu(win, filtering, role, race, algn) {   // role.c:29
  * @param {number} gend int
  * @returns {Promise<void>}
  */
-async function setup_algnmenu(win, filtering, role, race, gend) {   // role.c:2979
+async function setup_algnmenu(win, filtering, role, race, gend) {   // role.c:2980
     let any = new $T.any(), i = 0;
     const clr = NO_COLOR;
     any.$copyFrom(cg.zeroany);

@@ -2190,7 +2190,7 @@ async function print_branch(win, dnum, lower_bound, upper_bound, bymenu, lchoice
     for (br = svb.branches; br; br = br.next) {
         if (br.end1.dnum === dnum && lower_bound < br.end1.dlevel
             && br.end1.dlevel <= upper_bound) {
-            $c.sprintf(new $c.Ptr(buf, 0), $C`%c %s to %s: %d`, bymenu ? chr_u_on_lvl(br.end1) : 32, br_string(br.type), new $c.Ptr(svd.dungeons[br.end2.dnum].dname, 0), depth(br.end1));
+            $c.sprintf(new $c.Ptr(buf, 0), $C`%c %s to %s: %d`, bymenu ? chr_u_on_lvl(br.end1) : 32, br_string(br.type), $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[br.end2.dnum].dname, 0)), depth(br.end1));
             if (bymenu) {
                 await tport_menu(win, new $c.Ptr(buf, 0), lchoices_p, br.end1,
                     unreachable_level(br.end1, FALSE));
@@ -2223,9 +2223,9 @@ export async function print_dungeon(bymenu, rlev, rdgn) {   // dungeon.c:2325
         const descr = unplaced ? $C`depth` : $C`level`;
         const nlev = dptr.num_dunlevs;
         if (nlev > 1) {
-            nh_snprintf($C`print_dungeon`, 2352, new $c.Ptr(buf, 0), 256, $C`%s: %s %d to %d`, new $c.Ptr(dptr.dname, 0), await makeplural(descr), dptr.depth_start, (dptr.depth_start + nlev | 0) - 1 | 0);
+            nh_snprintf($C`print_dungeon`, 2352, new $c.Ptr(buf, 0), 256, $C`%s: %s %d to %d`, $c.p2_dungeon_name(new $c.Ptr(dptr.dname, 0)), await makeplural(descr), dptr.depth_start, (dptr.depth_start + nlev | 0) - 1 | 0);
         } else {
-            nh_snprintf($C`print_dungeon`, 2355, new $c.Ptr(buf, 0), 256, $C`%s: %s %d`, new $c.Ptr(dptr.dname, 0), descr, dptr.depth_start);
+            nh_snprintf($C`print_dungeon`, 2355, new $c.Ptr(buf, 0), 256, $C`%s: %s %d`, $c.p2_dungeon_name(new $c.Ptr(dptr.dname, 0)), descr, dptr.depth_start);
         }
         /* Most entrances are uninteresting. */
         if (dptr.entry_lev !== 1) {
@@ -2251,7 +2251,7 @@ export async function print_dungeon(bymenu, rlev, rdgn) {   // dungeon.c:2325
             /* print any branches before this level */
             await print_branch(win, i, last_level, slev.dlevel.dlevel, bymenu,
                 lchoices);
-            $c.sprintf(new $c.Ptr(buf, 0), $C`%c %s: %d`, chr_u_on_lvl(slev.dlevel), new $c.Ptr(slev.proto, 0), depth(slev.dlevel));
+            $c.sprintf(new $c.Ptr(buf, 0), $C`%c %s: %d`, chr_u_on_lvl(slev.dlevel), $c.p2_level_name(new $c.Ptr(slev.proto, 0)), depth(slev.dlevel));
             if ((svd.dungeon_topology.d_stronghold_level.dlevel || svd.dungeon_topology.d_stronghold_level.dnum) && on_level(slev.dlevel, svd.dungeon_topology.d_stronghold_level)) {
                 $c.sprintf(eos(new $c.Ptr(buf, 0)), $C` (tune %s)`, new $c.Ptr(svt.tune, 0));
             }
@@ -2289,7 +2289,7 @@ export async function print_dungeon(bymenu, rlev, rdgn) {   // dungeon.c:2325
                 await putstr()(win, 0, $C`Floating branches`);
                 first = FALSE;
             }
-            $c.sprintf(new $c.Ptr(buf, 0), $C`   %s to %s`, br_string(br.type), new $c.Ptr(svd.dungeons[br.end2.dnum].dname, 0));
+            $c.sprintf(new $c.Ptr(buf, 0), $C`   %s to %s`, br_string(br.type), $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[br.end2.dnum].dname, 0)));
             await putstr()(win, 0, new $c.Ptr(buf, 0));
         }
     }
@@ -3370,11 +3370,11 @@ async function print_mapseen(win, mptr, final, how, printdun) {   // dungeon.c:3
         /* suppress the negative numbers in the endgame */
         if (svd.dungeons[dnum].dunlev_ureached === svd.dungeons[dnum].entry_lev
             || In_endgame(mptr.lev)) {
-            $c.sprintf(new $c.Ptr(buf, 0), $C`%s:`, new $c.Ptr(svd.dungeons[dnum].dname, 0));
+            $c.sprintf(new $c.Ptr(buf, 0), $C`%s:`, $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[dnum].dname, 0)));
         } else if (await builds_up(mptr.lev)) {
-            $c.sprintf(new $c.Ptr(buf, 0), $C`%s: levels %d up to %d`, new $c.Ptr(svd.dungeons[dnum].dname, 0), (depthstart + svd.dungeons[dnum].entry_lev | 0) - 1 | 0, (depthstart + svd.dungeons[dnum].dunlev_ureached | 0) - 1 | 0);
+            $c.sprintf(new $c.Ptr(buf, 0), $C`%s: levels %d up to %d`, $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[dnum].dname, 0)), (depthstart + svd.dungeons[dnum].entry_lev | 0) - 1 | 0, (depthstart + svd.dungeons[dnum].dunlev_ureached | 0) - 1 | 0);
         } else {
-            $c.sprintf(new $c.Ptr(buf, 0), $C`%s: levels %d to %d`, new $c.Ptr(svd.dungeons[dnum].dname, 0), depthstart, (depthstart + svd.dungeons[dnum].dunlev_ureached | 0) - 1 | 0);
+            $c.sprintf(new $c.Ptr(buf, 0), $C`%s: levels %d to %d`, $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[dnum].dname, 0)), depthstart, (depthstart + svd.dungeons[dnum].dunlev_ureached | 0) - 1 | 0);
         }
         await add_menu_heading(win, new $c.Ptr(buf, 0));
     }
@@ -3388,7 +3388,7 @@ async function print_mapseen(win, mptr, final, how, printdun) {   // dungeon.c:3
     /* wizmode prints out proto dungeon names for clarity */
     if (wizard()) {
         if ((slev = Is_special(mptr.lev)) !== null) {
-            $c.sprintf(eos(new $c.Ptr(buf, 0)), $C` [%s]`, new $c.Ptr(slev.proto, 0));
+            $c.sprintf(eos(new $c.Ptr(buf, 0)), $C` [%s]`, $c.p2_level_name(new $c.Ptr(slev.proto, 0)));
         }
     }
     /* [perhaps print custom annotation on its own line when it's long] */
@@ -3527,7 +3527,7 @@ async function print_mapseen(win, mptr, final, how, printdun) {   // dungeon.c:3
     }
     /* print out branches */
     if (mptr.br) {
-        $c.sprintf(new $c.Ptr(buf, 0), $C`%s%s to %s`, $C`      `, br_string2(mptr.br), new $c.Ptr(svd.dungeons[mptr.br.end2.dnum].dname, 0));
+        $c.sprintf(new $c.Ptr(buf, 0), $C`%s%s to %s`, $C`      `, br_string2(mptr.br), $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[mptr.br.end2.dnum].dname, 0)));
         /* Since mapseen objects are printed out in increasing order
          * of dlevel, clarify which level this branch is going to
          * if the branch goes upwards.  Unless it's the end game.

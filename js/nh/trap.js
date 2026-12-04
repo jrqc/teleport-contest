@@ -7323,8 +7323,8 @@ async function maybe_finish_sokoban() {   // trap.c:7097
             /* log the completion event regardless of whether or not
                any normal in-game feedback has just been given */
             await livelog_printf(LL.MINORAC | LL.DUMP,
-                $C`completed %d%s Sokoban level`,
-                sokonum, ordin(sokonum));
+                $C`completed %d%s %s level`,
+                sokonum, ordin(sokonum), $c.p2_branch_name(TRUE));
         }
     }
 }

@@ -1963,7 +1963,7 @@ async function invoke_create_portal(obj) {   // artifact.c:1867
         any.a_int = i + 1 | 0;
         await add_menu(tmpwin, nul_glyphinfo, any, 0, 0,
             ATR.NONE, clr,
-            new $c.Ptr(svd.dungeons[i].dname, 0), MENU.ITEMFLAGS_NONE);
+            $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[i].dname, 0)), MENU.ITEMFLAGS_NONE);
         num_ok_dungeons = num_ok_dungeons + 1 | 0;
         last_ok_dungeon = i;
     }

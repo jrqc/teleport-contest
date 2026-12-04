@@ -801,6 +801,7 @@ export async function newgame() {   // allmain.c:775
     for (i = LOW_PM; i < NUMMONS; i = i + 1) {
         svm.mvitals[i].mvflags = mons[i].geno & G_NOCORPSE;
     }
+    await $c.p2_modules_load();   /* Phase 2: the enabled extension modules */
     await init_objects();   /* must be before u_init() */
     flags.pantheon = -1;   /* role_init() will reset this */
     await role_init();

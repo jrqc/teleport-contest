@@ -564,7 +564,7 @@ export function describe_level(buf, dflgs) {   // botl.c:441
         ret = 0;
     }
     if (addbranch) {
-        $c.sprintf(eos(buf), $C`, %s`, new $c.Ptr(svd.dungeons[u.uz.dnum].dname, 0));
+        $c.sprintf(eos(buf), $C`, %s`, $c.p2_dungeon_name(new $c.Ptr(svd.dungeons[u.uz.dnum].dname, 0)));
         strsubst(buf, $C`The `, $C`the `);
     }
     if (addspace) {
