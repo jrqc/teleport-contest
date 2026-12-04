@@ -195,7 +195,7 @@ function command(r, o) {
         [4, () => answer(r)],
     ])();
 }
-function play(r, n, o = { meta: 2 }) {
+export function play(r, n, o = { meta: 2 }) {
     let s = '';
     while (s.length < n) s += command(r, o);
     return s;
