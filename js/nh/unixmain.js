@@ -693,7 +693,7 @@ export function sys_random_seed() {   // unixmain.c:800
     seed$2[0] = 0;
     let pid = $c.u64($c.getpid());
     let no_seed = TRUE;
-    const fptr = $c.fopen($C`/dev/random`, $C`r`);
+    const fptr = $c.fopen($C`/dev/urandom`, $C`r`);
     if (fptr) {
         $c.fread(new $c.Ptr(seed$2, 0), 8, 1, fptr);
         $G.has_strong_rngseed = TRUE;   /* decl.c */
