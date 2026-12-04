@@ -44,13 +44,37 @@ const { createSession } = await import('../../phase2-adapter.mjs');
 const { decodeScreen } = await import('../../js/phase2/screen.js');
 const { InMemoryStorage } = await import('../../js/storage.js');
 
+// phase2/README.md "observation", as strictly as the judge validates it: closed objects, a cell's
+// ch one non-surrogate Unicode scalar, color 'default' | 0..255 | '#rrggbb', attr 0..7, the
+// cursor on the screen and always visible
+const isScalar = (ch) => typeof ch === 'string' && [...ch].length === 1 && !/^[\uD800-\uDFFF]$/.test(ch);
+const isColor = (c) => c === 'default' || (Number.isInteger(c) && c >= 0 && c <= 255) || (typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c));
+function screenError(s) {
+    if (s === null || typeof s !== 'object' || Object.keys(s).join() !== 'cells,cursor') return 'screen keys';
+    const { cells, cursor } = s;
+    if (!Array.isArray(cells) || cells.length !== 24 || cells.some((r) => !Array.isArray(r) || r.length !== 80)) return 'screen size';
+    for (const row of cells) {
+        for (const c of row) {
+            if (c === null || typeof c !== 'object' || Object.keys(c).join() !== 'ch,color,attr') return `cell keys ${JSON.stringify(c)}`;
+            if (!isScalar(c.ch)) return `cell ch ${JSON.stringify(c.ch)}`;
+            if (!isColor(c.color)) return `cell color ${JSON.stringify(c.color)}`;
+            if (!Number.isInteger(c.attr) || c.attr < 0 || c.attr > 7) return `cell attr ${c.attr}`;
+        }
+    }
+    if (cursor === null || typeof cursor !== 'object' || Object.keys(cursor).join() !== 'row,col,visible') return 'cursor keys';
+    if (!Number.isInteger(cursor.row) || cursor.row < 0 || cursor.row > 23 || !Number.isInteger(cursor.col) || cursor.col < 0 || cursor.col > 79) return `cursor ${cursor.row},${cursor.col}`;
+    if (cursor.visible !== true) return 'cursor not visible';
+    return null;
+}
 function shapeError(obs) {
+    if (obs === null || typeof obs !== 'object' || Object.keys(obs).sort().join() !== 'animationFrames,phase,rng,screen,turn') return `observation keys ${Object.keys(obs ?? {})}`;
     if (!['command', 'prompt', 'terminal'].includes(obs.phase)) return `phase ${obs.phase}`;
     if (!Number.isInteger(obs.turn) || obs.turn < 0) return `turn ${obs.turn}`;
-    if (!Array.isArray(obs.rng) || obs.rng.some((c) => !RNG_CALL.test(c))) return 'rng format';
+    if (!Array.isArray(obs.rng) || obs.rng.some((c) => typeof c !== 'string' || !RNG_CALL.test(c))) return 'rng format';
+    if (!Array.isArray(obs.animationFrames)) return 'animationFrames not an array';
     for (const s of [obs.screen, ...obs.animationFrames]) {
-        if (s.cells.length !== 24 || s.cells.some((r) => r.length !== 80)) return 'screen size';
-        if (Object.keys(s).join() !== 'cells,cursor' || Object.keys(s.cursor).join() !== 'row,col,visible') return 'screen keys';
+        const e = screenError(s);
+        if (e) return e;
     }
     return null;
 }

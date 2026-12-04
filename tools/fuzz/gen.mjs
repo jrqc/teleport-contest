@@ -24,6 +24,10 @@
 //          prompts answered, ESC before digits, counts and directions, BIND=M-x,
 //          number_pad variants (F4)
 //   longopts one long game (1500-3000 keys) under random options (T3 + T6)
+//   contract the launch config's edges (phase2/README.md "Launch config"): any safe-integer
+//          seed (negative ones too), any second of any day 1990-2099, the widest whole-hour
+//          zones, unix_username, deep and long option-file paths, and option files with
+//          CRLF line ends, no final newline, a non-ASCII name, or no name ("Who are you?")
 // Everything is a function of the case seed: gen(kind, seed) is deterministic.
 
 // minutes to add to local time to get UTC: UTC, US zones (standard and daylight), Europe, Asia, Pacific
@@ -202,8 +206,34 @@ export function play(r, n, o = { meta: 2 }) {
 }
 const intro = '   ';   // the legacy/intro --More-- screens (dismissed with spaces)
 
+/** One segment at the edges of the launch config ('contract'). */
+function contract(r, ch) {
+    const p = (n) => String(n).padStart(2, '0');
+    const seed = r.pick([0, 1, 2 ** 31, 2 ** 32 + r.int(1000), Number.MAX_SAFE_INTEGER - r.int(1000), -1 - r.int(1000),
+        -Number.MAX_SAFE_INTEGER + r.int(1000), r.int(2 ** 31)]);
+    const y = 1990 + r.int(110), mo = 1 + r.int(12);
+    const days = [31, y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+    const d = r.chance(0.3) ? days : 1 + r.int(days);   // month ends (Feb 29 in leap years) often
+    const datetime = `${y}${p(mo)}${p(d)}${p(r.int(24))}${p(r.int(60))}${p(r.int(60))}`;
+    // the zones the recorder can be given: whole hours, Etc/GMT+12 to Etc/GMT-14
+    const tzOffset = 60 * (r.int(27) - 14);
+    const name = r.wpick([[3, () => ch.name], [1, () => r.pick(['Zo\u00eb', '\u00c6gir', '\u0141ucja', 'S\u00f8ren', '\u00d1and\u00fa'])], [1, () => null]])();
+    const lines = [`OPTIONS=${name === null ? '' : `name:${name},`}role:${ch.role},race:${ch.race},gender:${ch.gender},align:${ch.align}`,
+        'OPTIONS=suppress_alert:3.4.3', ...(r.chance(0.5) ? ['OPTIONS=!tutorial'] : [])];
+    const eol = r.chance(0.3) ? '\r\n' : '\n';
+    const nethackrc = lines.join(eol) + (r.chance(0.3) ? '' : eol);
+    const segment = { seed, datetime, tzOffset, nethackrc,
+        moves: (name === null ? r.pick(NAMES) + '\r' : '') + intro + play(r, 60 + r.int(160), { meta: 1 }) };
+    const user = r.wpick([[2, () => null], [1, () => r.pick(['rodney', 'root', 'wizard'])], [1, () => r.pick(['player', 'games', 'nethack'])]])();
+    if (user !== null) segment.unix_username = user;
+    const dir = r.wpick([[2, () => 'rodney'], [1, () => r.pick(NAMES).toLowerCase() + '/games/nethack'],
+        [1, () => 'a-rather-long-home-directory-name/with/several/levels/of/folders/below/it']])();
+    segment.configfile_path = `/home/${dir}/.nethackrc`;
+    return segment;
+}
+
 // ---------- kinds ----------
-export const KINDS = ['opts', 'play', 'deep', 'bones', 'saves', 'long', 'special', 'meta', 'longopts'];
+export const KINDS = ['opts', 'play', 'deep', 'bones', 'saves', 'long', 'special', 'meta', 'longopts', 'contract'];
 
 // meta commands (cmd.c: M('x') bindings and extended commands with meta shortcuts), with
 // what usually follows them
@@ -342,12 +372,15 @@ export function gen(kind, seed) {
         }
         break;
     }
+    case 'contract':
+        segments = [contract(r, ch)];
+        break;
     default: throw new Error(`unknown kind ${kind}`);
     }
     const rz = rng(seed * 40503 + KINDS.indexOf(kind) + 7);
     for (const g of segments) {
-        g.tzOffset = rz.pick(TZ_OFFSETS);
-        g.configfile_path = rz.chance(0.8) ? '/home/rodney/.nethackrc' : `/home/${rz.pick(NAMES).toLowerCase()}/.nethackrc`;
+        g.tzOffset ??= rz.pick(TZ_OFFSETS);
+        g.configfile_path ??= rz.chance(0.8) ? '/home/rodney/.nethackrc' : `/home/${rz.pick(NAMES).toLowerCase()}/.nethackrc`;
     }
     return { version: 5, source: `tools/fuzz/gen.mjs ${kind} ${seed}`, segments };
 }
