@@ -1,0 +1,112 @@
+ok   screen right after undo and redo :: ^Z shows boundary 1 as first shown
+ok   screen right after undo and redo :: #redo shows boundary 2 as first shown
+ok   screen right after undo and redo :: ^Z to the first boundary
+ok   undo past the start; redo with nothing ahead :: ^Z at the first boundary: nothing changes
+ok   undo past the start; redo with nothing ahead :: #undo at the first boundary: the screen before #
+ok   undo past the start; redo with nothing ahead :: #redo with nothing ahead: the screen before #
+ok   undo past the start; redo with nothing ahead :: more ^Z than moves stop at the start
+ok   undo past the start; redo with nothing ahead :: #redo 5 with 1 waiting: redoes 1
+ok   counts larger than the history; #undo forms :: 99^Z with 2 moves: to the start
+ok   counts larger than the history; #undo forms :: the count typed shows "Count: 99"
+ok   counts larger than the history; #undo forms :: a count partway is phase prompt
+ok   counts larger than the history; #undo forms :: 007^Z (leading zeros) undoes 3... to the start here
+ok   counts larger than the history; #undo forms :: #undo 9 with 2 moves: to the start
+ok   counts larger than the history; #undo forms :: #undo 0 is "#undo 0: unknown extended command."
+ok   counts larger than the history; #undo forms :: #undo 0 is a move (^Z goes back to before it)
+ok   counts larger than the history; #undo forms :: #undo x is "#undo x: unknown extended command."
+ok   counts larger than the history; #undo forms :: #undo x is a move (^Z goes back to before it)
+ok   counts larger than the history; #undo forms :: #undo -1 is "#undo -1: unknown extended command."
+ok   counts larger than the history; #undo forms :: #undo -1 is a move (^Z goes back to before it)
+ok   counts larger than the history; #undo forms :: #redo 0 is "#redo 0: unknown extended command."
+ok   counts larger than the history; #undo forms :: #redo 0 is a move (^Z goes back to before it)
+ok   counts larger than the history; #undo forms :: #undo 1x is "#undo 1x: unknown extended command."
+ok   counts larger than the history; #undo forms :: #undo 1x is a move (^Z goes back to before it)
+ok   counts larger than the history; #undo forms :: #undo with two spaces before 2: undoes 2
+ok   counts larger than the history; #undo forms :: #undo 02: undoes 2
+ok   counts larger than the history; #undo forms :: 3#undo: the prefix count is ignored, undoes 1
+ok   counts larger than the history; #undo forms :: bare #redo with nothing ahead: no change
+ok   ^Z after a typed count, number_pad :: 0^Z is not an undo (the game gets ^Z: a move)
+ok   ^Z after a typed count, number_pad :: ...and ^Z then undoes that 0^Z move
+ok   ^Z after a typed count, number_pad :: 5<BS>^Z is not an undo
+ok   ^Z after a typed count, number_pad :: n2 partway is phase prompt
+ok   ^Z after a typed count, number_pad :: number_pad: n2^Z undoes 2
+ok   ^Z after a typed count, number_pad :: number_pad: n^Z undoes 1
+ok   ^Z after a typed count, number_pad :: number_pad: n0^Z is not an undo
+ok   ^Z after a typed count, number_pad :: number_pad: bare ^Z undoes 1
+ok   ^Z after a typed count, number_pad :: number_pad: 2^Z is not a count (2 is a move key)
+ok   ^Y under number_pad:-1 :: ^Y undoes
+ok   ^Y under number_pad:-1 :: 2^Y undoes 2
+ok   ^Y under number_pad:-1 :: ^Z is no undo there (rush)
+ok   the # prompt: no autocompletion :: #u completes to untrap
+ok   the # prompt: no autocompletion :: #und is not completed to undo
+ok   the # prompt: no autocompletion :: #r stays ambiguous (no completion)
+ok   the # prompt: no autocompletion :: #undo typed out undoes 1
+ok   extmenu omits undo and redo :: no "undo" entry in the # menu
+ok   extmenu omits undo and redo :: no "redo" entry in the # menu
+ok   extmenu omits undo and redo :: the menu has "untrap"
+ok   cancelling the # prompt :: Esc with moves waiting: the screen before #
+ok   cancelling the # prompt :: empty Enter with moves waiting: the screen before #
+ok   cancelling the # prompt :: Esc after text erases it, the prompt stays
+ok   cancelling the # prompt :: a second Esc cancels: the screen before #
+ok   cancelling the # prompt :: #? help, then Esc on the re-prompt: the screen before #
+ok   cancelling the # prompt :: the waiting move survives the cancel
+ok   cancelling the # prompt :: no conduct from a cancel
+ok   cancelling the # prompt :: Esc with none waiting: phase command, the prompt erased
+ok   cancelling the # prompt :: ...rng [] and no frames
+ok   cancelling the # prompt :: cancel at the first boundary becomes the start
+ok   the undo option off, and on again :: ^Z: "Suspend command not available."
+ok   the undo option off, and on again :: ...phase command
+ok   the undo option off, and on again :: a second ^Z at once prints nothing
+ok   the undo option off, and on again :: bare #undo: the screen before #
+ok   the undo option off, and on again :: bare #redo: the screen before #
+ok   the undo option off, and on again :: #undo 2: unknown extended command
+ok   the undo option off, and on again :: history is still recorded while off (^Z is a move)
+ok   redo tail and the conduct :: after a new move, #redo does nothing
+ok   redo tail and the conduct :: the conduct rose once
+ok   redo tail and the conduct :: undoing the after-undo move takes the conduct back
+ok   redo tail and the conduct :: redoing it brings back its mark (once)
+ok   redo tail and the conduct :: undo and redo alone never raise it
+ok   redo tail and the conduct :: a free move (i) after undo raises it
+ok   redo tail and the conduct :: #conduct: "You have used undo twice."
+ok   redo tail and the conduct :: the undo line is the last conduct line
+ok   every command that returns to the prompt is a move :: i then Esc: ends at phase command
+ok   every command that returns to the prompt is a move :: i then Esc: ^Z takes it back
+ok   every command that returns to the prompt is a move :: ^R: ends at phase command
+ok   every command that returns to the prompt is a move :: ^R: ^Z takes it back
+ok   every command that returns to the prompt is a move :: ^P: ends at phase command
+ok   every command that returns to the prompt is a move :: ^P: ^Z takes it back
+ok   every command that returns to the prompt is a move :: #optionsfull, Esc: ends at phase command
+ok   every command that returns to the prompt is a move :: #optionsfull, Esc: ^Z takes it back
+ok   every command that returns to the prompt is a move :: an unknown key (^\): ends at phase command
+ok   every command that returns to the prompt is a move :: an unknown key (^\): shows /Unknown command/
+ok   every command that returns to the prompt is a move :: an unknown key (^\): ^Z takes it back
+ok   every command that returns to the prompt is a move :: an unknown extended command: ends at phase command
+ok   every command that returns to the prompt is a move :: an unknown extended command: shows /#foo: unknown extended command\./
+ok   every command that returns to the prompt is a move :: an unknown extended command: ^Z takes it back
+ok   every command that returns to the prompt is a move :: a prompt cancelled (w, Esc): ends at phase command
+ok   every command that returns to the prompt is a move :: a prompt cancelled (w, Esc): shows /Never mind\./
+ok   every command that returns to the prompt is a move :: a prompt cancelled (w, Esc): ^Z takes it back
+ok   every command that returns to the prompt is a move :: ^A with nothing to repeat: "There is no command available to repeat."
+ok   every command that returns to the prompt is a move :: ...and ^Z takes it back
+ok   a count with nothing to undo :: 5^Z at the first boundary: the boundary, no "Count"
+ok   a count with nothing to undo :: number_pad: n5^Z at the first boundary
+ok   a count with nothing to undo :: 12^Z at the first boundary (after "Count: 12")
+ok   ^Z that reaches the game :: 0^Z: "Suspend command not available."
+ok   ^Z that reaches the game :: ...phase command
+ok   ^Z that reaches the game :: 5<BS>^Z: "Suspend command not available."
+ok   ^Z that reaches the game :: n0^Z: "Suspend command not available."
+ok   ^Z that reaches the game :: F^Z: "The 'F' prefix should be followed by a movement command."
+ok   ^Z before history begins :: the launch screen is not a boundary
+ok   ^Z before history begins :: ^Z at the welcome --More-- is its key: still a prompt
+ok   ^Z before history begins :: ^Z at the first boundary: nothing to undo
+ok   the undo option turned back on :: toggling shows "'undo' option toggled on."
+ok   the undo option turned back on :: ...and turns it on
+ok   the undo option turned back on :: the first ^Z takes back the change: the screen before #
+ok   the undo option turned back on :: ...and undo is off again
+ok   the undo option turned back on :: 2^Z reaches the move made while off
+ok   the undo option turned back on :: #undo 2 reaches it too
+ok   historyLimit overflow :: limit 2: #undo 9 reaches 2 moves back
+ok   historyLimit overflow :: limit 1: 9^Z reaches 1 move back
+ok   historyLimit overflow :: limit 2: redo after undoing to the oldest kept
+
+110/110 checks pass

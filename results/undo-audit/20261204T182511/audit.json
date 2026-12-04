@@ -1,0 +1,662 @@
+[
+ {
+  "rule": "screen right after undo and redo",
+  "check": "^Z shows boundary 1 as first shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "screen right after undo and redo",
+  "check": "#redo shows boundary 2 as first shown",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "screen right after undo and redo",
+  "check": "^Z to the first boundary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "undo past the start; redo with nothing ahead",
+  "check": "^Z at the first boundary: nothing changes",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "undo past the start; redo with nothing ahead",
+  "check": "#undo at the first boundary: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "undo past the start; redo with nothing ahead",
+  "check": "#redo with nothing ahead: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "undo past the start; redo with nothing ahead",
+  "check": "more ^Z than moves stop at the start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "undo past the start; redo with nothing ahead",
+  "check": "#redo 5 with 1 waiting: redoes 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "99^Z with 2 moves: to the start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "the count typed shows \"Count: 99\"",
+  "ok": true,
+  "detail": "Count: 99"
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "a count partway is phase prompt",
+  "ok": true,
+  "detail": "prompt prompt"
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "007^Z (leading zeros) undoes 3... to the start here",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo 9 with 2 moves: to the start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo 0 is \"#undo 0: unknown extended command.\"",
+  "ok": true,
+  "detail": "#undo 0: unknown extended command."
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo 0 is a move (^Z goes back to before it)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo x is \"#undo x: unknown extended command.\"",
+  "ok": true,
+  "detail": "#undo x: unknown extended command."
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo x is a move (^Z goes back to before it)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo -1 is \"#undo -1: unknown extended command.\"",
+  "ok": true,
+  "detail": "#undo -1: unknown extended command."
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo -1 is a move (^Z goes back to before it)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#redo 0 is \"#redo 0: unknown extended command.\"",
+  "ok": true,
+  "detail": "#redo 0: unknown extended command."
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#redo 0 is a move (^Z goes back to before it)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo 1x is \"#undo 1x: unknown extended command.\"",
+  "ok": true,
+  "detail": "#undo 1x: unknown extended command."
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo 1x is a move (^Z goes back to before it)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo with two spaces before 2: undoes 2",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "#undo 02: undoes 2",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "3#undo: the prefix count is ignored, undoes 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "counts larger than the history; #undo forms",
+  "check": "bare #redo with nothing ahead: no change",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "0^Z is not an undo (the game gets ^Z: a move)",
+  "ok": true,
+  "detail": "Suspend command not available."
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "...and ^Z then undoes that 0^Z move",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "5<BS>^Z is not an undo",
+  "ok": true,
+  "detail": "Count:"
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "n2 partway is phase prompt",
+  "ok": true,
+  "detail": "prompt prompt"
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "number_pad: n2^Z undoes 2",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "number_pad: n^Z undoes 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "number_pad: n0^Z is not an undo",
+  "ok": true,
+  "detail": "Suspend command not available."
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "number_pad: bare ^Z undoes 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Z after a typed count, number_pad",
+  "check": "number_pad: 2^Z is not a count (2 is a move key)",
+  "ok": true,
+  "detail": "command "
+ },
+ {
+  "rule": "^Y under number_pad:-1",
+  "check": "^Y undoes",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Y under number_pad:-1",
+  "check": "2^Y undoes 2",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Y under number_pad:-1",
+  "check": "^Z is no undo there (rush)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the # prompt: no autocompletion",
+  "check": "#u completes to untrap",
+  "ok": true,
+  "detail": "# untrap"
+ },
+ {
+  "rule": "the # prompt: no autocompletion",
+  "check": "#und is not completed to undo",
+  "ok": true,
+  "detail": "# und"
+ },
+ {
+  "rule": "the # prompt: no autocompletion",
+  "check": "#r stays ambiguous (no completion)",
+  "ok": true,
+  "detail": "# r"
+ },
+ {
+  "rule": "the # prompt: no autocompletion",
+  "check": "#undo typed out undoes 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "extmenu omits undo and redo",
+  "check": "no \"undo\" entry in the # menu",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "extmenu omits undo and redo",
+  "check": "no \"redo\" entry in the # menu",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "extmenu omits undo and redo",
+  "check": "the menu has \"untrap\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "Esc with moves waiting: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "empty Enter with moves waiting: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "Esc after text erases it, the prompt stays",
+  "ok": true,
+  "detail": "prompt \"#\""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "a second Esc cancels: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "#? help, then Esc on the re-prompt: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "the waiting move survives the cancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "no conduct from a cancel",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "Esc with none waiting: phase command, the prompt erased",
+  "ok": true,
+  "detail": "\"\""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "...rng [] and no frames",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "cancelling the # prompt",
+  "check": "cancel at the first boundary becomes the start",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option off, and on again",
+  "check": "^Z: \"Suspend command not available.\"",
+  "ok": true,
+  "detail": "Suspend command not available."
+ },
+ {
+  "rule": "the undo option off, and on again",
+  "check": "...phase command",
+  "ok": true,
+  "detail": "command"
+ },
+ {
+  "rule": "the undo option off, and on again",
+  "check": "a second ^Z at once prints nothing",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option off, and on again",
+  "check": "bare #undo: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option off, and on again",
+  "check": "bare #redo: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option off, and on again",
+  "check": "#undo 2: unknown extended command",
+  "ok": true,
+  "detail": "#undo 2: unknown extended command."
+ },
+ {
+  "rule": "the undo option off, and on again",
+  "check": "history is still recorded while off (^Z is a move)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "after a new move, #redo does nothing",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "the conduct rose once",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "undoing the after-undo move takes the conduct back",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "redoing it brings back its mark (once)",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "undo and redo alone never raise it",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "a free move (i) after undo raises it",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "#conduct: \"You have used undo twice.\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "redo tail and the conduct",
+  "check": "the undo line is the last conduct line",
+  "ok": true,
+  "detail": "[\"                                     --More--\",\"Wizard the Stripling           St:18/02 Dx:17 Co:14 In:8 Wi:9 Ch:11 Neutral\",\"Dlvl:1 $:0 HP:16(16) Pw:2(2) AC:6 Xp:1\"]"
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "i then Esc: ends at phase command",
+  "ok": true,
+  "detail": "command \"\""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "i then Esc: ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "^R: ends at phase command",
+  "ok": true,
+  "detail": "command \"\""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "^R: ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "^P: ends at phase command",
+  "ok": true,
+  "detail": "command \"Velkommen wizard, welcome to NetHack!  You are a neutral human Valkyrie.\""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "^P: ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "#optionsfull, Esc: ends at phase command",
+  "ok": true,
+  "detail": "command \"\""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "#optionsfull, Esc: ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "an unknown key (^\\): ends at phase command",
+  "ok": true,
+  "detail": "command \"Unknown command '^\\\\'.\""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "an unknown key (^\\): shows /Unknown command/",
+  "ok": true,
+  "detail": "Unknown command '^\\'."
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "an unknown key (^\\): ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "an unknown extended command: ends at phase command",
+  "ok": true,
+  "detail": "command \"#foo: unknown extended command.\""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "an unknown extended command: shows /#foo: unknown extended command\\./",
+  "ok": true,
+  "detail": "#foo: unknown extended command."
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "an unknown extended command: ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "a prompt cancelled (w, Esc): ends at phase command",
+  "ok": true,
+  "detail": "command \"Never mind.\""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "a prompt cancelled (w, Esc): shows /Never mind\\./",
+  "ok": true,
+  "detail": "Never mind."
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "a prompt cancelled (w, Esc): ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "^A with nothing to repeat: \"There is no command available to repeat.\"",
+  "ok": true,
+  "detail": "There is no command available to repeat."
+ },
+ {
+  "rule": "every command that returns to the prompt is a move",
+  "check": "...and ^Z takes it back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "a count with nothing to undo",
+  "check": "5^Z at the first boundary: the boundary, no \"Count\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "a count with nothing to undo",
+  "check": "number_pad: n5^Z at the first boundary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "a count with nothing to undo",
+  "check": "12^Z at the first boundary (after \"Count: 12\")",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "^Z that reaches the game",
+  "check": "0^Z: \"Suspend command not available.\"",
+  "ok": true,
+  "detail": "Suspend command not available."
+ },
+ {
+  "rule": "^Z that reaches the game",
+  "check": "...phase command",
+  "ok": true,
+  "detail": "command"
+ },
+ {
+  "rule": "^Z that reaches the game",
+  "check": "5<BS>^Z: \"Suspend command not available.\"",
+  "ok": true,
+  "detail": "Suspend command not available."
+ },
+ {
+  "rule": "^Z that reaches the game",
+  "check": "n0^Z: \"Suspend command not available.\"",
+  "ok": true,
+  "detail": "Suspend command not available."
+ },
+ {
+  "rule": "^Z that reaches the game",
+  "check": "F^Z: \"The 'F' prefix should be followed by a movement command.\"",
+  "ok": true,
+  "detail": "The 'F' prefix should be followed by a movement command."
+ },
+ {
+  "rule": "^Z before history begins",
+  "check": "the launch screen is not a boundary",
+  "ok": true,
+  "detail": "prompt"
+ },
+ {
+  "rule": "^Z before history begins",
+  "check": "^Z at the welcome --More-- is its key: still a prompt",
+  "ok": true,
+  "detail": "prompt"
+ },
+ {
+  "rule": "^Z before history begins",
+  "check": "^Z at the first boundary: nothing to undo",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option turned back on",
+  "check": "toggling shows \"'undo' option toggled on.\"",
+  "ok": true,
+  "detail": "'undo' option toggled on."
+ },
+ {
+  "rule": "the undo option turned back on",
+  "check": "...and turns it on",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option turned back on",
+  "check": "the first ^Z takes back the change: the screen before #",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option turned back on",
+  "check": "...and undo is off again",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option turned back on",
+  "check": "2^Z reaches the move made while off",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "the undo option turned back on",
+  "check": "#undo 2 reaches it too",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "historyLimit overflow",
+  "check": "limit 2: #undo 9 reaches 2 moves back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "historyLimit overflow",
+  "check": "limit 1: 9^Z reaches 1 move back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "rule": "historyLimit overflow",
+  "check": "limit 2: redo after undoing to the oldest kept",
+  "ok": true,
+  "detail": ""
+ }
+]

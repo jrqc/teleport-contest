@@ -136,7 +136,7 @@ and `derivations.json`). In short:
   - `^Z` undoes (`^Y` with `number_pad:-1`). `#undo [N]` and `#redo [N]` are also available.
   - The `undo` option is saved as `settings.historyEnabled`.
   - Undo conduct is kept in `conduct.reserved1`.
-- **Current state (M1, 2026-12-03):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
+- **Current state (M1, 2026-12-04):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
   which plays Base games key by key (`js/phase2/game.js`, `screen.js`; phases from the C patch
   `transpiler/c-patches/001-p2-boundary.patch`; after a prefix such as `F` the phase is
   `'prompt'`, D36).
@@ -144,8 +144,16 @@ and `derivations.json`). In short:
     conduct) and `js/phase2/state.js`. A point captures the whole module state, registered by
     every module through `$c.statics`, and restores it in place. The C side is patch 003
     (commands, `#` line hooks, conduct line).
-  - **Undo gate:** `node tools/undo/fuzz.mjs --n 125 --jobs 6` (500 differential cases),
-    `node --test tests/phase2/undo.test.mjs`, and `tools/undo/statediff.mjs` for diagnosis.
+  - **Undo gate:**
+    - `node tools/undo/fuzz.mjs --n 100 --jobs 6`: 700 differential cases in 7 kinds (play,
+      deep, meta, opts, saves, special, bones; it compares the port with itself).
+    - `node tools/undo/audit.mjs`: the UNDO.md conformance audit (110 checks, one per rule
+      and edge case, against the exact observation the spec defines). It verifies our
+      reading of UNDO.md. It cannot catch a misreading that the engine and the audit's
+      checks share.
+    - `node --test tests/phase2/undo.test.mjs`.
+    - Diagnosis: `tools/undo/statediff.mjs`; memory: `tools/undo/memory.mjs` (D35's
+      historyLimit 250 measurement).
   - **The `mods` option** works (`transpiler/c-patches/002-p2-mods-option.patch`,
     `js/phase2/mods.js`). No module is installed yet, so any listed id is an option error.
   - **Refused with an error for now:** `exportLivesnap`, `importLivesnap`, `jsModules`.
@@ -219,6 +227,7 @@ run (`ts`) and every team's composite. Add a row when our scored commit or score
 | Scored (UTC) | Commit | Base | Livesnap | Undo | Extension | Delta | Composite | Rank | Others | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-03 02:10 | `07e7a4c` | 24.47 (102/116) | 0 (0/161) | 0.04 (0/64) | 0 (0/60) | 641,808 B, 39.97 | 15.93 | 9 of 9 | Base 80–116/116 (22.29–25 points); composite 25.14–80.59 (run of 12:53) | M0: Base adapter and the `mods` option; first scored revision; unchanged at the 08:38 and 12:53 runs |
+| 2026-12-04 14:26 | `4a49961` | 24.47 (102/116) | 0 (0/161) | 4.85 (30/64) | 0 (0/60) | 677,213 B, 39.44 | 18.90 | 9 of 9 | Base 80–116/116 (22.29–25 points); Undo 25–64/64 (2.02–25 points); composite 27.26–80.62 | M1: undo and redo. The judge publishes no split of Undo into branches, probes and performance. Base unchanged: the mods fix was already in `07e7a4c` |
 
 ---
 
