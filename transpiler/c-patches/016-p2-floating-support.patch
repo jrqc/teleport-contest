@@ -1,0 +1,69 @@
+Phase 2: a module's raft: the floating support a level's floatState names.
+
+phase2/extensions/API.md section 4, "level.floatState": while the owning
+module's state value holds a square, a pool there is dry floating support.
+p2_floating_support(x, y) answers whether <x, y> is such a pool
+(js/phase2/extensions/water.js):
+
+- pooleffects() (hack.c): a hero in the water there leaves it, with no
+  message, and does not go in again (no immersion, drowning or water
+  damage);
+- domove_core(): stepping onto it skips swim_move_danger();
+- hurtle_step() (dothrow.c): a hurtle that lands on it is held.
+
+Each site gains a condition on an existing line, so no line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -155,4 +155,9 @@
+    module saves it. */
+ extern int p2_monster_lifesave(struct monst *);
+ 
++/* Whether <x, y> is a pool that a module's raft keeps dry (the level's
++   floatState, API.md section 4): no immersion there, no swimming prompt,
++   and a hurtle may land on it. */
++extern boolean p2_floating_support(int, int);
++
+ #endif /* P2_H */
+--- a/src/hack.c
++++ b/src/hack.c
+@@ -2861,8 +2861,8 @@
+             return;
+         }
+ 
+-        /* Is it dangerous to swim in water or lava? */
+-        if (swim_move_danger(x, y)) {
++        /* Is it dangerous to swim in water or lava? (Phase 2: not onto a raft) */
++        if (!p2_floating_support(x, y) && swim_move_danger(x, y)) {
+             svc.context.move = 0;
+             nomul(0);
+             return;
+@@ -3268,7 +3268,7 @@
+             You("fly out of the %s.", hliquid("water"));
+         } else if (Wwalking) {
+             You("slowly rise above the surface.");
+-        } else {
++        } else if (!p2_floating_support(u.ux, u.uy)) { /* Phase 2: a raft */
+             still_inwater = TRUE;
+         }
+         if (!still_inwater) {
+@@ -3283,7 +3283,7 @@
+     }
+ 
+     /* check for entering water or lava */
+-    if (!u.ustuck && !Levitation && !Flying && is_pool_or_lava(u.ux, u.uy)) {
++    if (!u.ustuck && !Levitation && !Flying && is_pool_or_lava(u.ux, u.uy) && !p2_floating_support(u.ux, u.uy)) {
+         if (u.usteed && !grounded(u.usteed->data)) {
+             /* floating or clinging steed keeps hero safe (is_flyer() test
+                is redundant; it can't be true since Flying yielded false) */
+--- a/src/dothrow.c	2026-12-05 00:40:35
++++ b/src/dothrow.c	2026-12-05 00:40:35
+@@ -920,7 +920,7 @@
+        has a first-time entry message, or leaving shop with unpaid goods */
+     check_special_room(FALSE);
+ 
+-    if (is_pool(x, y) && !u.uinwater) {
++    if (is_pool(x, y) && !u.uinwater && !p2_floating_support(x, y)) { /* Phase 2: a raft holds */
+         if (is_waterwall(x, y) || !(Levitation || Flying || Wwalking)) {
+             /* couldn't move while hurtling; allow movement now so that
+                drown() will give a chance to crawl out of pool and survive */

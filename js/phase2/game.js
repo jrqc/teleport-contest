@@ -23,6 +23,7 @@ import { buildLevel } from './extensions/levels.js';
 import { descriptionAt, describeSquare } from './extensions/descriptions.js';
 import * as hooks from './extensions/hooks.js';
 import { reflectionSource, reflectionTarget } from './extensions/map.js';
+import { floatingSupport } from './extensions/water.js';
 import { drawnMonster, drawnObject, monsterCount, objectCount } from './extensions/types.js';
 import { loadModules, resetExtensions } from './extensions/loading.js';
 import { History } from './history.js';
@@ -54,7 +55,8 @@ export class Game {
         host.levelBuild = buildLevel;
         host.describeSquare = describeSquare;
         host.descriptionAt = descriptionAt;
-        Object.assign(host, { drawnMonster, drawnObject, monsterCount, objectCount, hooks, reflectionSource, reflectionTarget });
+        Object.assign(host, { drawnMonster, drawnObject, monsterCount, objectCount, hooks, reflectionSource, reflectionTarget,
+            floatingSupport });
         resetMods(modules);
         resetExtensions();
         this.run = bootProcess({

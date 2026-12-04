@@ -30,7 +30,7 @@ const defaults = {
     describeSquare() { return 'map_description: no module is building this level'; }, descriptionAt() { return undefined; },
     drawnMonster(index) { return index; }, drawnObject(index) { return index; },
     monsterCount() { return NUMMONS; }, objectCount() { return NUM_OBJECTS; },
-    reflectionSource() { return -1; }, reflectionTarget() { return -1; },
+    reflectionSource() { return -1; }, reflectionTarget() { return -1; }, floatingSupport() { return false; },
     hooks: noModuleHooks,
 };
 export const host = { ...defaults };
@@ -146,6 +146,9 @@ export function p2_undo_cmd(dir) { host.undoCmd(dir); return 0; }
 export function p2_reflection_source(x, y) { return host.reflectionSource(x, y); }
 /** C (flush_screen): the i-th square that shows a reflection, or -1 past the last. */
 export function p2_reflection_target(i) { return host.reflectionTarget(i); }
+
+/** C (patch 016): whether <x, y> is a pool a module's raft keeps dry (extensions/water.js). */
+export function p2_floating_support(x, y) { return host.floatingSupport(x, y) ? 1 : 0; }
 
 // The extension hooks (patch 012). Each is the function of the same name in extensions/hooks.js,
 // which a session installs as host.hooks: that module reads the engine's records, and this one
