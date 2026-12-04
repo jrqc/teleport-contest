@@ -136,14 +136,21 @@ and `derivations.json`). In short:
   - `^Z` undoes (`^Y` with `number_pad:-1`). `#undo [N]` and `#redo [N]` are also available.
   - The `undo` option is saved as `settings.historyEnabled`.
   - Undo conduct is kept in `conduct.reserved1`.
-- **Current state (M0, 2026-12-02):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
+- **Current state (M1, 2026-12-03):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
   which plays Base games key by key (`js/phase2/game.js`, `screen.js`; phases from the C patch
-  `transpiler/c-patches/001-p2-boundary.patch`). Refused with an error for now: `exportLivesnap`,
-  `importLivesnap`, `jsModules`. Not there yet: undo/redo. The `mods` option works
-  (`transpiler/c-patches/002-p2-mods-option.patch`, `js/phase2/mods.js`; no module is installed
-  yet, so any listed id is an option error).
-  `run-example.mjs` plays game 1 and stops at the first export checkpoint (boundary 6).
-  Check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
+  `transpiler/c-patches/001-p2-boundary.patch`; after a prefix such as `F` the phase is
+  `'prompt'`, D36).
+  - **Undo/redo** (D35): `js/phase2/history.js` (keys, counts, `#undo`/`#redo`, cancel rules,
+    conduct) and `js/phase2/state.js`. A point captures the whole module state, registered by
+    every module through `$c.statics`, and restores it in place. The C side is patch 003
+    (commands, `#` line hooks, conduct line).
+  - **Undo gate:** `node tools/undo/fuzz.mjs --n 125 --jobs 6` (500 differential cases),
+    `node --test tests/phase2/undo.test.mjs`, and `tools/undo/statediff.mjs` for diagnosis.
+  - **The `mods` option** works (`transpiler/c-patches/002-p2-mods-option.patch`,
+    `js/phase2/mods.js`). No module is installed yet, so any listed id is an option error.
+  - **Refused with an error for now:** `exportLivesnap`, `importLivesnap`, `jsModules`.
+  - `run-example.mjs` plays game 1 and stops at the first export checkpoint (boundary 6).
+    Base check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
 
 ## A.6 Reference C, recorder, ground truth
 
@@ -195,6 +202,22 @@ and `derivations.json`). In short:
 
 Later stages are defined by the owner. Do not start a later stage without the owner's
 go-ahead.
+
+## A.8 Phase 2 judge results
+
+From `https://mazesofmenace.ai/leaderboard/phase2/data.json` (our entry: `teams[]` with
+`owner == "jrqc"`; it names the scored `commit`). `history.json` there gives the time of each
+run (`ts`) and every team's composite. Add a row when our scored commit or score changes.
+
+- **Parts:** Base, Livesnap, Undo and Extension are points out of 25, with the passing cases
+  in parentheses.
+- **Delta:** weighted bytes and Delta Efficiency points.
+- **Composite:** the judge's total. Readability is provisionally 25 until it is measured.
+- **Others:** the range of the other ranked teams on the same run.
+
+| Scored (UTC) | Commit | Base | Livesnap | Undo | Extension | Delta | Composite | Rank | Others | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-03 02:10 | `07e7a4c` | 24.47 (102/116) | 0 (0/161) | 0.04 (0/64) | 0 (0/60) | 641,808 B, 39.97 | 15.93 | 9 of 9 | Base 80–116/116 (22.29–25 points); composite 25.14–80.59 (run of 12:53) | M0: Base adapter and the `mods` option; first scored revision; unchanged at the 08:38 and 12:53 runs |
 
 ---
 

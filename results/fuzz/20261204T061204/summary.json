@@ -1,0 +1,83 @@
+{
+ "ts": "20261204T061204",
+ "commit": "94a63fa",
+ "cases": 4,
+ "levelsReached": {
+  "Gehennom:1 valley": 1,
+  "Gehennom:5": 1,
+  "Gehennom:12 orcus": 1,
+  "The Dungeons of Doom:1": 4,
+  "The Dungeons of Doom:11 bigrm": 1,
+  "The Dungeons of Doom:20": 1
+ },
+ "passed": 4,
+ "failed": 0,
+ "recordErrors": 0,
+ "groups": {},
+ "results": [
+  {
+   "name": "bones-1054",
+   "kind": "bones",
+   "seed": 1054,
+   "recMs": 1524,
+   "recordShort": 10,
+   "passed": true,
+   "screens": 243,
+   "screensTotal": 243,
+   "rng": 12334,
+   "rngTotal": 12334,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:11 bigrm"
+   ]
+  },
+  {
+   "name": "deep-1191",
+   "kind": "deep",
+   "seed": 1191,
+   "recMs": 1259,
+   "passed": true,
+   "screens": 501,
+   "screensTotal": 501,
+   "rng": 35779,
+   "rngTotal": 35779,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:20",
+    "Gehennom:1 valley",
+    "Gehennom:5",
+    "Gehennom:12 orcus"
+   ]
+  },
+  {
+   "name": "saves-128",
+   "kind": "saves",
+   "seed": 128,
+   "recMs": 2249,
+   "recordShort": 174,
+   "passed": true,
+   "screens": 463,
+   "screensTotal": 463,
+   "rng": 6643,
+   "rngTotal": 6643,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  },
+  {
+   "name": "saves-1056",
+   "kind": "saves",
+   "seed": 1056,
+   "recMs": 1939,
+   "recordShort": 1,
+   "passed": true,
+   "screens": 457,
+   "screensTotal": 457,
+   "rng": 5396,
+   "rngTotal": 5396,
+   "levels": [
+    "The Dungeons of Doom:1"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "file": "special-17.session.json",
+ "rng": null,
+ "screen": {
+  "segment": 1,
+  "step": null,
+  "countMismatch": "C 143 non-blank screens, JS 144"
+ },
+ "error": null,
+ "steps": 376
+}

@@ -171,6 +171,73 @@ The host (`history.js`) sees every key before the engine.
   - The end-of-game disclosure gets the past tense, "You used undo ...".
 - **Terminal.** At phase `'terminal'`, undo and redo are unavailable.
 
+### As built (M1, 2026-12-03)
+
+The plan above changed in three places. The reasons are in `method/decisions.md` D35 and D36.
+
+- **One capture for everything** (`js/phase2/state.js`, D35).
+  - A point no longer holds NetHack's checkpoint bytes or `p2_*_hist` parts.
+  - Each transpiled module registers its statics as it loads (`$c.statics(...)`, emitted by
+    `transpiler/emit/tu.mjs`; registry `js/crt/statics.js`; 94 modules, 618 entries).
+  - A capture walks the object graph from those statics and `$G`, and keeps a shallow copy of
+    every record, array, typed array, `Map` and `Set` it reaches. A copy is shared with the
+    previous point while the object is unchanged.
+  - A restore writes the copies back into the same objects, so identities and pointers are
+    exactly as at the point. Nothing is recomputed afterwards: the glyph map is captured too.
+    `reset_glyphmap()` alone would not do, because it leaves the custom colors, UTF-8 symbols
+    and tile numbers that the options and symbol sets write into the same entries.
+  - Tables constant after startup are skipped (`mons_init`, the object descriptions, option
+    and status templates, `artilist`). In the fuzzer's check mode, every capture verifies they
+    did not change. `mons[]` is not among them: `adj_erinys()` rewrites the Erinys entry as
+    the hero's alignment abuse grows (found by that check).
+- **Speed** (seed 4500, 1,200 keys, then the judge's `^R` workload; local machine):
+  - Per record class, the copy, comparison and child walk are compiled once into functions
+    over constant property names.
+  - An array of records of one class (rm columns, display buffer rows, the glyph map, tty
+    screen rows, `mons[]`) is kept as one flat list per array, compared in one loop. This cut
+    the objects per capture from 21,423 to 3,834.
+  - A restore first captures the live state, then writes back only the objects whose copy
+    differs from the point's, and in them only the values that differ. Writing every field
+    made the first undo of a game cost 30+ ms: a store to a field that V8 tracks as constant
+    deoptimizes the code compiled against it.
+  - Result (two runs): capture 2.7 ms on average (8.78 ms with the generic walk, 12.9 ms in
+    the first design); `^R` step p95 5.7-7.3 ms, of which capture 2.1-2.9 ms; a `50^Z` step
+    7.0-10.0 ms, of which restore 4.5-8.4 ms. Play with history costs 3.55 ms per key
+    against 2.70 without. History of 101 points: 58 MiB after GC (131 MiB before the tables).
+  - Not yet known: the reference engine's times (the judge allows twice its capture p95, and
+    for restore the larger of 10 ms and twice its p95), and resident memory on Linux. On
+    macOS, RSS after the workload ranged from 144 to 610 MiB under the judge's 768 MiB heap
+    limit, while the live heap was 150-180 MiB.
+- **Outside the module state:**
+  - the Lua heap, copied when its version changed (`js/crt/heap.js heapState`);
+  - storage, as a position in a journal of storage writes (`js/crt/fs.js journalSeek`), which
+    also brings other levels' files back.
+- **Undo needs no C save or restore code.** Patch 003 keeps only the commands (`#undo N`,
+  `#redo N`, `p2_undo_cmd`), the `#` line and extmenu hooks (`p2_extcmds_match`,
+  `p2_extcmd_menu`, `p2_extcmd_cancel`) and the conduct line.
+- **The engine's stack.** The engine waits for a key inside a suspended async call chain. At
+  every command boundary that chain is the same (`parse()`'s first read). Two consequences:
+  - A count typed at the boundary (`87^Z`) is ended first with Esc, fed muted. With `altmeta`
+    a lone Esc waits for a second key (Meta+key), so a second Esc follows when needed.
+  - After a prefix (`F`, `m`, `g`, `G`), `rhack()` calls `parse()` again for the rest of the
+    same command. README.md's phase list calls that wait a `'prompt'`. Patch 001 reported it
+    as `'command'` until this fix (D36), which also made it an undo and export point.
+- **Restored games.** After a save is restored, live records can hold `STALE`, the trap
+  object for a pointer read back from save bytes, which NetHack never follows. The walk
+  treats it as a value (fuzz saves-31, now in `tools/fuzz/regress.json`). The undo fuzzer
+  plays first segments only, so undo inside a restored game is checked only by the adapter
+  fuzz batches, which capture at every boundary but never undo.
+- **Restore-time PRNG calls.** None remain, since no NetHack restore code runs. Earlier,
+  `role_init()` in the restore drew `rn2(100)`. The PRNG state was put back afterwards, but
+  the log entry leaked into the next key.
+- **Gate:**
+  - `tools/undo/fuzz.mjs`: the differential fuzzer of §e, with the fixed-table check on;
+  - `tests/phase2/undo.test.mjs`: one test per UNDO.md rule that the fuzzer cannot model
+    (cancelled `#`, extmenu, prefix, `0^Z`, undo off, number pad, `historyLimit`, conduct);
+  - `tools/undo/statediff.mjs`: dumps the whole state after an undo and after playing
+    directly to the same point, and lists every difference (only the screen-marker scratch
+    buffer differs).
+
 ### Fallbacks if capture or restore is too slow
 
 The judge times forward `^R` moves with history on (ours: about 1.8 ms + 5.3 ms) and the counted
