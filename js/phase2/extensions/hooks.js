@@ -1,0 +1,79 @@
+// js/phase2/extensions/hooks.js: the places where NetHack asks the modules' listeners
+// (phase2/extensions/API.md section 3, "Event Hooks"; c-patch 012).
+//
+// Each p2_* function is NetHack's call at one hook's place. It makes the event's payload from
+// NetHack's own records, runs the listeners (events.js), and gives NetHack their answer as a
+// name of include/p2.h's enum p2_answer, P2.RUN (go on as without modules), P2.VETO (do not do
+// it), P2.HANDLED (a listener did it in NetHack's place), P2.MOVED (a listener moved the hero)
+// or P2.REDRAW (bring the screen up to date). The C compares with the same names (P2_RUN, ...).
+import { cstrToJs } from '../../crt/mem.js';
+import { u } from '../../nh/decl.js';
+import { P2 } from '../../nh/p2.h.js';
+import { dispatch, hasListeners } from './events.js';
+import { heroLevelId } from './levels.js';
+import { endReflections } from './map.js';
+
+/** A step's payload: from <x0, y0> to <x, y> on the hero's level. */
+const step = (x0, y0, x, y) => ({ from: { x: x0, y: y0 }, to: { x, y }, level: heroLevelId() });
+
+/** The answer of an admission hook (the first false stops it): P2.VETO or P2.RUN. */
+const admission = (answer) => (answer === false ? P2.VETO : P2.RUN);
+
+/** C (can_do_extcmd): cmd_before, for the command named `name` (ext_func_tab's ef_txt). */
+export async function p2_cmd_before(name) {
+    const answer = await dispatch('cmd_before', cstrToJs(name));
+    return answer === 'handled' ? P2.HANDLED : admission(answer);
+}
+
+/**
+ * C (domove_core): hero_step, the step test_move admitted. A listener that moved the hero
+ * (api.teleport) ends the step where the hero is now.
+ */
+export async function p2_hero_step(x0, y0, x, y) {
+    const answer = await dispatch('hero_step', step(x0, y0, x, y));
+    if (answer === false) return P2.VETO;
+    return u.ux !== x0 || u.uy !== y0 ? P2.MOVED : P2.RUN;
+}
+
+/** C (domove_core): hero_bump, a step test_move refused. The listeners only look. */
+export async function p2_hero_bump(x0, y0, x, y) {
+    await dispatch('hero_bump', step(x0, y0, x, y));
+}
+
+/** C (dokick): hero_kick, a kick from <x0, y0> at <x, y>. P2.VETO: no kick, but its turn. */
+export async function p2_hero_kick(x0, y0, x, y) {
+    return admission(await dispatch('hero_kick', step(x0, y0, x, y)));
+}
+
+/** C (doup): hero_climb, `<` where nothing leads up. P2.VETO: a turn instead of the refusal. */
+export async function p2_hero_climb(x, y) {
+    return admission(await dispatch('hero_climb', { at: { x, y }, level: heroLevelId() }));
+}
+
+/**
+ * C (goto_level): level_leave, while the hero and the old level are still current. The old
+ * level's mirrors end once the listeners have run.
+ */
+export async function p2_level_leave() {
+    await dispatch('level_leave', undefined);
+    endReflections();
+}
+
+/** C (goto_level's end): level_travel, from level `from` (a d_level) to the hero's. */
+export async function p2_level_travel(from, isNew) {
+    await dispatch('level_travel', {
+        from: { dnum: from.dnum, dlevel: from.dlevel },
+        to: { dnum: u.uz.dnum, dlevel: u.uz.dlevel, x: u.ux, y: u.uy },
+        new_level: !!isNew,
+    });
+}
+
+/**
+ * C (moveloop_core's end): end_turn. When a module listens, NetHack then brings the screen up
+ * to date (P2.REDRAW), as the listeners may have changed it.
+ */
+export async function p2_end_turn(timeSpent) {
+    if (!hasListeners('end_turn')) return P2.RUN;
+    await dispatch('end_turn', { timeSpent: !!timeSpent });
+    return P2.REDRAW;
+}

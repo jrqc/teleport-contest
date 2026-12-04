@@ -265,3 +265,19 @@ export function moduleTypeName(id) {
     }
     return undefined;
 }
+
+/**
+ * The object type an api spec's `id` names: a module type ("quendor:jeweled_egg") or a native
+ * object's name, as sp_lev's find_objtype compares it (case ignored); or undefined.
+ */
+export function objectType(id) {
+    if (typeof id !== 'string') return undefined;
+    const index = typeIndex(moduleObjects, id);
+    if (index !== undefined) return index;
+    const wanted = id.toLowerCase();
+    for (let otyp = 0; otyp < NUM_OBJECTS; otyp++) {
+        const name = obj_descr[objects[otyp].oc_name_idx].oc_name;
+        if (name && cstrToText(name).toLowerCase() === wanted) return otyp;
+    }
+    return undefined;
+}

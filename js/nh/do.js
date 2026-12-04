@@ -72,6 +72,7 @@ import { Has_contents, bimanual, has_omid, has_omonst, is_pick, is_plural, polyf
 import { objects } from './objects.js';
 import { BOULDER, CORPSE, CRYSKNIFE, ENORMOUS_MEATBALL, GLOB_OF_GREEN_SLIME, LEASH, LOADSTONE, MEATBALL, MEAT_RING, MEAT_STICK, POT_OIL, RIN_ADORNMENT, RIN_AGGRAVATE_MONSTER, RIN_COLD_RESISTANCE, RIN_CONFLICT, RIN_FIRE_RESISTANCE, RIN_FREE_ACTION, RIN_GAIN_CONSTITUTION, RIN_GAIN_STRENGTH, RIN_HUNGER, RIN_INCREASE_ACCURACY, RIN_INCREASE_DAMAGE, RIN_INVISIBILITY, RIN_LEVITATION, RIN_POISON_RESISTANCE, RIN_POLYMORPH, RIN_POLYMORPH_CONTROL, RIN_PROTECTION, RIN_PROTECTION_FROM_SHAPE_CHAN, RIN_REGENERATION, RIN_SEARCHING, RIN_SEE_INVISIBLE, RIN_SHOCK_RESISTANCE, RIN_SLOW_DIGESTION, RIN_STEALTH, RIN_SUSTAIN_ABILITY, RIN_TELEPORTATION, RIN_TELEPORT_CONTROL, RIN_WARNING, WORM_TOOTH } from './objects.h.js';
 import { Doname2, The, Tobjnam, an, corpse_xname, doname, fruitname, makeplural, otense, the, vtense, xname, yname, yobjnam } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { waterbody_name } from './pager.js';
 import { NON_PM } from './permonst.h.js';
 import { add_valid_menu_class, allow_all, allow_category, count_justpicked, encumber_msg, find_justpicked, pickup, query_category, query_objlist, u_safe_from_fatal_corpse } from './pickup.js';
@@ -1435,6 +1436,10 @@ export async function doup() {   // do.c:1298
         return ECMD.TIME;
     }
     if (!stway || stway && !stway.up) {
+        /* Phase 2: the modules' hero_climb may replace the refusal (1 turn) */
+        if (await $c.p2_hero_climb(u.ux, u.uy) === P2.VETO) {
+            return ECMD.TIME;
+        }
         await You_cant($C`go up here.`);
         return ECMD.OK;
     }
@@ -1471,7 +1476,7 @@ export async function doup() {   // do.c:1298
 /**
  * @returns {Promise<$T.nh_file | null>} NHFILE *
  */
-async function currentlevel_rewrite() {   // do.c:1348
+async function currentlevel_rewrite() {   // do.c:1351
     let whynot = new Int8Array(256);
     /* since level change might be a bit slow, flush any buffered screen
      *  output (like "you fall through a trap door") */
@@ -1493,7 +1498,7 @@ async function currentlevel_rewrite() {   // do.c:1348
 /**
  * @returns {Promise<void>}
  */
-export async function do_idlecheckpoint() {   // do.c:1374
+export async function do_idlecheckpoint() {   // do.c:1377
     program_state.in_idlecheckpoint = 1;
     await save_currentstate();
     /* INSURANCE */
@@ -1502,7 +1507,7 @@ export async function do_idlecheckpoint() {   // do.c:1374
 /**
  * @returns {Promise<void>}
  */
-export async function save_currentstate() {   // do.c:1386
+export async function save_currentstate() {   // do.c:1389
     if (!program_state.something_worth_saving
         || program_state.in_self_recover
         || program_state.in_checkpoint) {
@@ -1543,7 +1548,7 @@ badspot(coordxy x, coordxy y)
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<void>}
  */
-export async function u_collide_m(mtmp) {   // do.c:1430
+export async function u_collide_m(mtmp) {   // do.c:1433
     let cc = new $T.nhcoord();
     if (!mtmp || mtmp === u.usteed || mtmp !== svl.level.monsters[u.ux][u.uy]) {
         await impossible($C`level arrival collision: %s?`,
@@ -1578,7 +1583,7 @@ export async function u_collide_m(mtmp) {   // do.c:1430
 /**
  * @returns {Promise<void>}
  */
-async function familiar_level_msg() {   // do.c:1466
+async function familiar_level_msg() {   // do.c:1469
     let mesg = null, buf = new Int8Array(256);
     const which = await rn2(4);
     if (Hallucination()) {
@@ -1601,8 +1606,8 @@ async function familiar_level_msg() {   // do.c:1466
  * @param {number} portal boolean
  * @returns {Promise<void>}
  */
-export async function goto_level(newlevel, at_stairs, falling, portal) {   // do.c:1497
-    let l_idx = 0, mtmp = null, whynot = new Int8Array(256), ttrap = null, dloc = new Int8Array(128), $t1, $t2, $t3, $t4, $t5;
+export async function goto_level(newlevel, at_stairs, falling, portal) {   // do.c:1500
+    let l_idx = 0, mtmp = null, whynot = new Int8Array(256), from = new $T.d_level(), ttrap = null, dloc = new Int8Array(128), $t1, $t2, $t3, $t4, $t5;
     /* destination */
     /* True if arriving via stairs/ladder */
     /* when falling to level, objects might tag along */
@@ -1616,6 +1621,7 @@ export async function goto_level(newlevel, at_stairs, falling, portal) {   // do
     const dist = depth(newlevel) - depth(u.uz);
     let do_fall_dmg = FALSE;
     const prev_temperature = svl.level.flags.temperature;
+    from.$copyFrom(u.uz);   /* Phase 2: for the modules' level_travel */
     if (dunlev(newlevel) > dunlevs_in_dungeon(newlevel)) {
         $t1 = dunlevs_in_dungeon(newlevel), newlevel.dlevel = $t1;
     }
@@ -1709,6 +1715,7 @@ export async function goto_level(newlevel, at_stairs, falling, portal) {   // do
         await nhl_pcall_handle(gl.luacore, 1, 0, $C`goto_level`, NHLpa.panic);
         await lua_settop(gl.luacore, 0);
     }
+    await $c.p2_level_leave();   /* Phase 2: the modules' level_leave */
     /* tethered movement makes level change while trapped feasible */
     if (u.utrap && u.utraptype === TT.BURIEDBALL) {
         await buried_ball_to_punishment();   /* (before we save/leave old level) */
@@ -2120,6 +2127,9 @@ export async function goto_level(newlevel, at_stairs, falling, portal) {   // do
         await losehp(dmg, $C`falling down a mine shaft`, KILLED.BY);
     }
     await pickup(1);
+    if (!program_state.gameover) {   /* Phase 2: the modules' level_travel */
+        await $c.p2_level_travel(from, new_);
+    }
     return;
 }
 /* give a message when entering a Gehennom level other than the Valley;
@@ -2127,7 +2137,7 @@ export async function goto_level(newlevel, at_stairs, falling, portal) {   // do
 /**
  * @returns {Promise<void>}
  */
-export async function hellish_smoke_mesg() {   // do.c:2021
+export async function hellish_smoke_mesg() {   // do.c:2028
     if (svl.level.flags.temperature) {
         await pline($C`It is %s here.`,
             svl.level.flags.temperature > 0 ? $C`hot` : $C`cold`);
@@ -2142,7 +2152,7 @@ export async function hellish_smoke_mesg() {   // do.c:2021
  * @param {number} prev_temperature schar
  * @returns {Promise<void>}
  */
-async function temperature_change_msg(prev_temperature) {   // do.c:2034
+async function temperature_change_msg(prev_temperature) {   // do.c:2041
     if (prev_temperature !== svl.level.flags.temperature) {
         if (svl.level.flags.temperature) {
             await hellish_smoke_mesg();
@@ -2159,7 +2169,7 @@ async function temperature_change_msg(prev_temperature) {   // do.c:2034
 /**
  * @returns {Promise<void>}
  */
-export async function maybe_lvltport_feedback() {   // do.c:2050
+export async function maybe_lvltport_feedback() {   // do.c:2057
     if (gd.dfr_post_msg
         && !strncmpi(gd.dfr_post_msg, $C`You materialize`, 15)) {
         /* "You materialize on a different level." */
@@ -2170,7 +2180,7 @@ export async function maybe_lvltport_feedback() {   // do.c:2050
 /**
  * @returns {Promise<void>}
  */
-async function final_level() {   // do.c:2061
+async function final_level() {   // do.c:2068
     /* reset monster hostility relative to player */
     await iter_mons(reset_hostility);
     /* create some player-monsters */
@@ -2186,7 +2196,7 @@ async function final_level() {   // do.c:2061
  * @param {$c.Ptr | null} post_msg const char *
  * @returns {Promise<void>}
  */
-export async function schedule_goto(tolev, utotype_flags, pre_msg, post_msg) {   // do.c:2075
+export async function schedule_goto(tolev, utotype_flags, pre_msg, post_msg) {   // do.c:2082
     let $t1, $t2;
     /* UTOTYPE_DEFERRED is used, so UTOTYPE_NONE can trigger deferred_goto() */
     u.utotype = $c.u8(utotype_flags | UTOTYPE.DEFERRED);
@@ -2203,7 +2213,7 @@ export async function schedule_goto(tolev, utotype_flags, pre_msg, post_msg) {  
 /**
  * @returns {Promise<void>}
  */
-export async function deferred_goto() {   // do.c:2093
+export async function deferred_goto() {   // do.c:2100
     let dest = new $T.d_level(), oldlev = new $T.d_level();
     if (!on_level(u.uz, u.utolev)) {
         const typmask = u.utotype;   /* save it; goto_level zeroes u.utotype */
@@ -2243,7 +2253,7 @@ export async function deferred_goto() {   // do.c:2093
  * @param {$T.obj | null} corpse struct obj *
  * @returns {Promise<number>} boolean
  */
-export async function revive_corpse(corpse) {   // do.c:2129
+export async function revive_corpse(corpse) {   // do.c:2136
     let cname = new Int8Array(256), container_where = Int32Array.of(0), corpsex = Int16Array.of(0), corpsey = Int16Array.of(0), sackname = new Int8Array(256);
     let container = null;
     container_where[0] = 0;
@@ -2369,7 +2379,7 @@ export async function revive_corpse(corpse) {   // do.c:2129
  * @param {number | bigint} timeout long
  * @returns {Promise<void>}
  */
-export async function revive_mon(arg, timeout) {   // do.c:2270
+export async function revive_mon(arg, timeout) {   // do.c:2277
     let mtmp = null, x = Int16Array.of(0), y = Int16Array.of(0), when = 0, action = 0;
     const body = arg.a_obj;
     const mptr = $c.relem(mons, body.corpsenm);
@@ -2418,7 +2428,7 @@ export async function revive_mon(arg, timeout) {   // do.c:2270
  * @param {number | bigint} timeout long
  * @returns {Promise<void>}
  */
-export async function zombify_mon(arg, timeout) {   // do.c:2318
+export async function zombify_mon(arg, timeout) {   // do.c:2325
     const body = arg.a_obj;
     const zmon = zombie_form($c.relem(mons, body.corpsenm));
     if (zmon !== NON_PM && !(svm.mvitals[zmon].mvflags & G_GENOD)) {
@@ -2438,7 +2448,7 @@ export async function zombify_mon(arg, timeout) {   // do.c:2318
 /**
  * @returns {number} boolean
  */
-function danger_uprops() {   // do.c:2338
+function danger_uprops() {   // do.c:2345
     return Stoned() || Slimed() || Strangled() || Sick() ? 1 : 0;
 }
 /**
@@ -2448,7 +2458,7 @@ function danger_uprops() {   // do.c:2338
  * @param {*} flagcounter int *
  * @returns {Promise<number>} boolean
  */
-export async function cmd_safety_prevention(ucverb, cmddesc, act, flagcounter) {   // do.c:2344
+export async function cmd_safety_prevention(ucverb, cmddesc, act, flagcounter) {   // do.c:2351
     let buf = new Int8Array(128), $t1;
     if (flags.safe_wait && !iflags.menu_requested && !gm.multi) {
         buf[0] = 0;
@@ -2471,7 +2481,7 @@ export async function cmd_safety_prevention(ucverb, cmddesc, act, flagcounter) {
 /**
  * @returns {Promise<number>} int
  */
-export async function donull() {   // do.c:2370
+export async function donull() {   // do.c:2377
     if (await cmd_safety_prevention($C`Waiting`, $C`a no-op (to rest)`,
         $C`Are you waiting to get hit?`,
         new $c.FieldRef(gd, "did_nothing_flag", "i32"))) {
@@ -2482,7 +2492,7 @@ export async function donull() {   // do.c:2370
 /**
  * @returns {Promise<number>} int
  */
-async function wipeoff() {   // do.c:2380
+async function wipeoff() {   // do.c:2387
     let udelta = u.ucreamed;
     let ldelta = BlindedTimeout();
     if (udelta > 4) {
@@ -2511,7 +2521,7 @@ async function wipeoff() {   // do.c:2380
 /**
  * @returns {Promise<number>} int
  */
-export async function dowipe() {   // do.c:2409
+export async function dowipe() {   // do.c:2416
     if (u.ucreamed) {
         $c.sprintf(new $c.Ptr(dowipe$buf, 0), $C`wiping off your %s`, await body_part(FACE));
         set_occupation(wipeoff, new $c.Ptr(dowipe$buf, 0), 0);
@@ -2529,7 +2539,7 @@ export async function dowipe() {   // do.c:2409
  * @param {number} by_steed boolean
  * @returns {Promise<void>}
  */
-export async function legs_in_no_shape(for_what, by_steed) {   // do.c:2427
+export async function legs_in_no_shape(for_what, by_steed) {   // do.c:2434
     /* jumping, kicking, riding */
     if (by_steed && u.usteed) {
         await pline($C`%s is in no shape for %s.`, await Monnam(u.usteed), for_what);
@@ -2549,7 +2559,7 @@ export async function legs_in_no_shape(for_what, by_steed) {   // do.c:2427
  * @param {number} timex int
  * @returns {Promise<void>}
  */
-export async function set_wounded_legs(side, timex) {   // do.c:2445
+export async function set_wounded_legs(side, timex) {   // do.c:2452
     /* KMH -- STEED
      * If you are riding, your steed gets the wounded legs instead.
      * You still call this function, but don't lose hp.
@@ -2574,7 +2584,7 @@ export async function set_wounded_legs(side, timex) {   // do.c:2445
  * @param {number} how int
  * @returns {Promise<void>}
  */
-export async function heal_legs(how) {   // do.c:2468
+export async function heal_legs(how) {   // do.c:2475
     let $t1;
     /* 0: ordinary, 1: dismounting steed, 2: limbs turn to stone */
     if (Wounded_legs()) {

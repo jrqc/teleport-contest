@@ -59,6 +59,9 @@ export function onApi(id) {
     };
 }
 
+/** Whether any module listens to `event`. */
+export const hasListeners = (event) => [...listeners.values()].some((list) => list.some((l) => l.event === event));
+
 /** Whether `answer` ends the loop of an event with this rule. */
 function stops(rule, answer, event) {
     switch (rule) {

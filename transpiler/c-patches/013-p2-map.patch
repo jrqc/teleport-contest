@@ -1,0 +1,161 @@
+Phase 2: the map operations' C side: mirrors, and three functions made extern.
+
+phase2/extensions/API.md section 5, "Map Operations".
+
+api.map.reflect makes a target square show what stands at a source square
+(the hero, else any monster, else the top object there, hallucinated from
+the display PRNG); the host keeps the pairs (js/phase2/extensions/map.js)
+and NetHack draws them: show_glyph() asks for the square's source
+(p2_reflection_source) and draws reflected_glyph(), never written to map
+memory; flush_screen() draws every target again first (show_reflections:
+what stood at a source may have moved; an empty source shows the square as
+remembered).
+
+splev_typ2chr (nhlua.c, api.map.getmap's mapchr), skip_premap_detect
+(detect.c, api.map.reveal) and obstructed (lock.c, api.map.setStructure)
+lose their staticfn; their static declarations become comment lines, so no
+line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -126,4 +126,17 @@
+ extern void p2_level_travel(d_level *, boolean); /* from; a new level */
+ extern int p2_end_turn(boolean);              /* time spent */
+ 
++/* A module's mirrors (api.map.reflect): the square x + y * COLNO whose
++   content <x,y> shows, or -1; and the i-th square that shows one, or -1
++   past the last. */
++extern int p2_reflection_source(int, int);
++extern int p2_reflection_target(int);
++
++/* Static functions made extern for the map operations (api.map.*):
++   nhlua.c's splev_typ2chr (getmap's mapchr), detect.c's skip_premap_detect
++   (reveal) and lock.c's obstructed (setStructure) */
++extern char splev_typ2chr(schar);
++extern boolean skip_premap_detect(coordxy, coordxy);
++extern boolean obstructed(coordxy, coordxy, boolean);
++
+ #endif /* P2_H */
+--- a/src/detect.c
++++ b/src/detect.c
+@@ -38,7 +38,7 @@
+ staticfn void findone(coordxy, coordxy, genericptr_t);
+ staticfn void openone(coordxy, coordxy, genericptr_t);
+ staticfn int mfind0(struct monst *, boolean);
+-staticfn boolean skip_premap_detect(coordxy, coordxy);
++/* skip_premap_detect: extern for Phase 2 (include/p2.h) */
+ staticfn int reveal_terrain_getglyph(coordxy, coordxy, unsigned, int,
+                                      unsigned);
+ 
+@@ -2120,7 +2120,7 @@
+ }
+ 
+ /* skip premap detection of areas outside Sokoban map */
+-staticfn boolean
++boolean /* Phase 2: extern, for api.map.reveal */
+ skip_premap_detect(coordxy x, coordxy y)
+ {
+     if ((levl[x][y].typ == STONE)
+--- a/src/display.c
++++ b/src/display.c
+@@ -1942,6 +1942,44 @@
+     }
+ }
+ 
++/* Phase 2: the glyph a square that a module's mirror shows is drawn with
++   (api.map.reflect, phase2/extensions/API.md): what stands at the mirror's
++   source square now, the hero, else any monster there (seen or not), else
++   the top object there, hallucinated from the display PRNG; else `glyph`. */
++staticfn int
++reflected_glyph(coordxy x, coordxy y, int glyph)
++{
++    int source = p2_reflection_source(x, y);
++    coordxy sx = source % COLNO, sy = source / COLNO;
++    struct monst *mtmp;
++
++    if (source < 0)
++        return glyph;
++    if (u_at(sx, sy))
++        return Hallucination
++                   ? monnum_to_glyph(random_monster(rn2_on_display_rng),
++                                     Ugender)
++                   : hero_glyph;
++    if ((mtmp = m_at(sx, sy)) != 0)
++        return mon_to_glyph(mtmp, rn2_on_display_rng);
++    if (vobj_at(sx, sy))
++        return obj_to_glyph(vobj_at(sx, sy), rn2_on_display_rng);
++    return glyph;
++}
++
++/* Phase 2: draw the squares the modules' mirrors show again, at every
++   flush, since what stands at their sources may have moved; a source that
++   holds nothing now shows the square as remembered */
++staticfn void
++show_reflections(void)
++{
++    int i, target;
++
++    for (i = 0; (target = p2_reflection_target(i)) >= 0; i++)
++        show_glyph(target % COLNO, target / COLNO,
++                   levl[target % COLNO][target / COLNO].glyph);
++}
++
+ /*
+  * Store the glyph in the 3rd screen for later flushing.
+  */
+@@ -1957,6 +1995,7 @@
+     /* don't process map glyphs when saving, restoring, or in_mklev */
+     if (_suppress_map_output())
+         return;
++    glyph = reflected_glyph(x, y, glyph); /* Phase 2: a module's mirror */
+ 
+     //if (glyph == 3972 || glyph == 3988)
+     //    __debugbreak();
+@@ -2311,6 +2350,7 @@
+         bot();
+     else if (disp.time_botl)
+         timebot();
++    show_reflections(); /* Phase 2 */
+ 
+     for (y = 0; y < ROWNO; y++) {
+         gbuf_entry *gptr = &gg.gbuf[y][x = gg.gbuf_start[y]];
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -10,7 +10,7 @@
+ staticfn int forcelock(void);
+ 
+ staticfn const char *lock_action(void);
+-staticfn boolean obstructed(coordxy, coordxy, boolean);
++/* obstructed: extern for Phase 2 (include/p2.h) */
+ staticfn void chest_shatter_msg(struct obj *);
+ 
+ boolean
+@@ -928,7 +928,7 @@
+     return ECMD_TIME;
+ }
+ 
+-staticfn boolean
++boolean /* Phase 2: extern, for api.map.setStructure */
+ obstructed(coordxy x, coordxy y, boolean quietly)
+ {
+     struct monst *mtmp = m_at(x, y);
+--- a/src/nhlua.c
++++ b/src/nhlua.c
+@@ -40,7 +40,7 @@
+ staticfn int nhl_gamestate(lua_State *);
+ staticfn int nhl_test(lua_State *);
+ staticfn int nhl_getmap(lua_State *);
+-staticfn char splev_typ2chr(schar);
++/* splev_typ2chr: extern for Phase 2 (include/p2.h) */
+ staticfn int nhl_gettrap(lua_State *);
+ staticfn int nhl_deltrap(lua_State *);
+ #if 0
+@@ -394,7 +394,7 @@
+     return INVALID_TYPE;
+ }
+ 
+-staticfn char
++char /* Phase 2: extern, for api.map.getmap */
+ splev_typ2chr(schar typ)
+ {
+     int i;

@@ -972,11 +972,12 @@ export async function doopen_indir(x, y) {   // lock.c:786
  * @param {number} quietly boolean
  * @returns {Promise<number>} boolean
  */
-async function obstructed(x, y, quietly) {   // lock.c:932
+export async function obstructed(x, y, quietly) {   // lock.c:932
     let mtmp = null, Mn = null, $goto = null;
     D1: for (;;) {
         switch ($goto) {
         case null:
+            /* Phase 2: extern, for api.map.setStructure */
             mtmp = svl.level.monsters[x][y];
             if (mtmp && M_AP_TYPE(mtmp) !== M_AP.FURNITURE) {
                 if (M_AP_TYPE(mtmp) === M_AP.OBJECT) {

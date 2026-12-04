@@ -351,8 +351,9 @@ export function check_mapchr(s) {   // nhlua.c:390
  * @param {number} typ schar
  * @returns {number} char
  */
-function splev_typ2chr(typ) {   // nhlua.c:398
+export function splev_typ2chr(typ) {   // nhlua.c:398
     let i = 0;
+    /* Phase 2: extern, for api.map.getmap */
     for (i = 0; char2typ[i].typ < MAX_TYPE; i = i + 1 | 0) {
         if (typ === char2typ[i].typ) {
             return char2typ[i].ch;
