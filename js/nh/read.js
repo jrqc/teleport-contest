@@ -501,15 +501,7 @@ export async function doread() {   // read.c:331
         }
     }
     if (scroll.oclass === SPBOOK_CLASS) {
-        /* Phase 2: a module's book is read by its module (object_used);
-           when no listener reads it, NetHack's line and the turn */
-        if ($c.p2_module_object(otyp)) {
-            if (!await p2_used_by_module(scroll, $C`read`)) {
-                await strange_feeling(null, null);
-            }
-            return ECMD.TIME;
-        }
-        return await study_book(scroll) ? ECMD.TIME : ECMD.OK;
+        return $c.p2_module_object(otyp) ? await p2_book_read(scroll) : await study_book(scroll) ? ECMD.TIME : ECMD.OK;   /* Phase 2 */
     }
     scroll.in_use = (TRUE) & 1;   /* scroll, not spellbook, now being read */
     if (otyp !== SCR_BLANK_PAPER) {
@@ -555,7 +547,7 @@ export async function doread() {   // read.c:331
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-async function stripspe(obj) {   // read.c:660
+async function stripspe(obj) {   // read.c:653
     if (obj.blessed || obj.spe <= 0) {
         await pline($C`%s`, c_common_strings.c_nothing_happens);
     } else {
@@ -572,7 +564,7 @@ async function stripspe(obj) {   // read.c:660
  * @param {$T.obj | null} otmp struct obj *
  * @returns {Promise<void>}
  */
-async function p_glow1(otmp) {   // read.c:675
+async function p_glow1(otmp) {   // read.c:668
     await pline($C`%s briefly.`, await Yobjnam2(otmp, Blind() ? $C`vibrate` : $C`glow`));
 }
 /**
@@ -580,7 +572,7 @@ async function p_glow1(otmp) {   // read.c:675
  * @param {$c.Ptr | null} color const char *
  * @returns {Promise<void>}
  */
-async function p_glow2(otmp, color) {   // read.c:681
+async function p_glow2(otmp, color) {   // read.c:674
     await pline($C`%s%s%s for a moment.`, await Yobjnam2(otmp, Blind() ? $C`vibrate` : $C`glow`),
         Blind() ? $C`` : $C` `, Blind() ? $C`` : hcolor(color));
 }
@@ -589,7 +581,7 @@ async function p_glow2(otmp, color) {   // read.c:681
  * @param {$c.Ptr | null} color const char *
  * @returns {Promise<void>}
  */
-async function p_glow3(otmp, color) {   // read.c:688
+async function p_glow3(otmp, color) {   // read.c:681
     await pline($C`%s feebly%s%s for a moment.`,
         await Yobjnam2(otmp, Blind() ? $C`vibrate` : $C`glow`),
         Blind() ? $C`` : $C` `, Blind() ? $C`` : hcolor(color));
@@ -599,7 +591,7 @@ async function p_glow3(otmp, color) {   // read.c:688
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} int
  */
-export function charge_ok(obj) {   // read.c:697
+export function charge_ok(obj) {   // read.c:690
     if (!obj) {
         return GETOBJ.EXCLUDE;
     }
@@ -641,7 +633,7 @@ export function charge_ok(obj) {   // read.c:697
  * @param {number} curse_bless int
  * @returns {Promise<void>}
  */
-export async function recharge(obj, curse_bless) {   // read.c:737
+export async function recharge(obj, curse_bless) {   // read.c:730
     let n = 0, is_cursed = 0, is_blessed = 0, lim = 0, s = 0, is_on = 0, mask = 0, rechrg = 0, chrg = 0, chrg$2 = 0, $goto = null, $t1, $t2, $t3, $t4, $t5, $t6;
     D1: for (;;) {
         switch ($goto) {
@@ -947,7 +939,7 @@ export async function recharge(obj, curse_bless) {   // read.c:737
  * @param {number} howmuch int
  * @returns {Promise<void>}
  */
-async function forget(howmuch) {   // read.c:1028
+async function forget(howmuch) {   // read.c:1021
     let mtmp = null;
     if (Punished()) {
         u.bc_felt = 0;   /* forget felt ball&chain */
@@ -974,7 +966,7 @@ async function forget(howmuch) {   // read.c:1028
  * @param {$T.obj | null} sobj struct obj *
  * @returns {Promise<number>} int
  */
-async function maybe_tame(mtmp, sobj) {   // read.c:1052
+async function maybe_tame(mtmp, sobj) {   // read.c:1045
     const was_tame = mtmp.mtame;
     const was_peaceful = mtmp.mpeaceful;
     if (sobj.otyp === SPE_CHARM_MONSTER && await $c.p2_attack_monster(mtmp, $C`magic:charm`, FALSE) === P2.VETO) {
@@ -1005,7 +997,7 @@ async function maybe_tame(mtmp, sobj) {   // read.c:1052
  * @param {number} y coordxy
  * @returns {number} boolean
  */
-export function valid_cloud_pos(x, y) {   // read.c:1077
+export function valid_cloud_pos(x, y) {   // read.c:1070
     if (!isok(x, y)) {
         return FALSE;
     }
@@ -1019,7 +1011,7 @@ export function valid_cloud_pos(x, y) {   // read.c:1077
  * @param {number} y coordxy
  * @returns {number} boolean
  */
-function can_center_cloud(x, y) {   // read.c:1088
+function can_center_cloud(x, y) {   // read.c:1081
     if (!valid_cloud_pos(x, y)) {
         return FALSE;
     }
@@ -1029,7 +1021,7 @@ function can_center_cloud(x, y) {   // read.c:1088
  * @param {number} on_off boolean
  * @returns {Promise<void>}
  */
-async function display_stinking_cloud_positions(on_off) {   // read.c:1096
+async function display_stinking_cloud_positions(on_off) {   // read.c:1089
     let dx = 0, dy = 0;
     const dist = 6;
     if (on_off) {
@@ -1059,7 +1051,7 @@ async function display_stinking_cloud_positions(on_off) {   // read.c:1096
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_enchant_armor(sobjp) {   // read.c:1123
+async function seffect_enchant_armor(sobjp) {   // read.c:1116
     let same_color = 0, $t1;
     const sobj = sobjp.get(0);
     const otmp = await some_armor(gy.youmonst);
@@ -1245,7 +1237,7 @@ async function seffect_enchant_armor(sobjp) {   // read.c:1123
 /**
  * @returns {Promise<number>} boolean
  */
-async function disintegrate_cursed_armor() {   // read.c:1302
+async function disintegrate_cursed_armor() {   // read.c:1295
     let armors = $c.nulls(10), $t1, $t2, $t3, $t4, $t5, $t6, $t7;
     let idx = 0;
     armors[0] = null;
@@ -1282,7 +1274,7 @@ async function disintegrate_cursed_armor() {   // read.c:1302
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_destroy_armor(sobjp) {   // read.c:1332
+async function seffect_destroy_armor(sobjp) {   // read.c:1325
     const sobj = sobjp.get(0);
     let otmp = await some_armor(gy.youmonst);
     const scursed = sobj.cursed;
@@ -1355,7 +1347,7 @@ async function seffect_destroy_armor(sobjp) {   // read.c:1332
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_confuse_monster(sobjp) {   // read.c:1407
+async function seffect_confuse_monster(sobjp) {   // read.c:1400
     const sobj = sobjp.get(0);
     const sblessed = sobj.blessed;
     const scursed = sobj.cursed;
@@ -1413,7 +1405,7 @@ async function seffect_confuse_monster(sobjp) {   // read.c:1407
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_scare_monster(sobjp) {   // read.c:1462
+async function seffect_scare_monster(sobjp) {   // read.c:1455
     let mtmp = null, $t1, $t2;
     const sobj = sobjp.get(0);
     const otyp = sobj.otyp;
@@ -1449,7 +1441,7 @@ async function seffect_scare_monster(sobjp) {   // read.c:1462
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_remove_curse(sobjp) {   // read.c:1497
+async function seffect_remove_curse(sobjp) {   // read.c:1490
     let obj = null, nxto = null;
     const sobj = sobjp.get(0);   /* scroll or fake spellbook */
     const otyp = sobj.otyp;
@@ -1574,7 +1566,7 @@ async function seffect_remove_curse(sobjp) {   // read.c:1497
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_create_monster(sobjp) {   // read.c:1616
+async function seffect_create_monster(sobjp) {   // read.c:1609
     const sobj = sobjp.get(0);
     const sblessed = sobj.blessed;
     const scursed = sobj.cursed;
@@ -1593,7 +1585,7 @@ async function seffect_create_monster(sobjp) {   // read.c:1616
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_enchant_weapon(sobjp) {   // read.c:1635
+async function seffect_enchant_weapon(sobjp) {   // read.c:1628
     let $t1;
     const sobj = sobjp.get(0);
     const sblessed = sobj.blessed;
@@ -1649,7 +1641,7 @@ async function seffect_enchant_weapon(sobjp) {   // read.c:1635
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_taming(sobjp) {   // read.c:1687
+async function seffect_taming(sobjp) {   // read.c:1680
     let candidates = 0, results = 0, vis_results = 0, i = 0, j = 0, mtmp = null;
     const sobj = sobjp.get(0);
     const confused = u.uprops[CONFUSION].intrinsic !== 0 ? 1 : 0;
@@ -1694,7 +1686,7 @@ async function seffect_taming(sobjp) {   // read.c:1687
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_genocide(sobjp) {   // read.c:1730
+async function seffect_genocide(sobjp) {   // read.c:1723
     const sobj = sobjp.get(0);
     const otyp = sobj.otyp;
     const sblessed = sobj.blessed;
@@ -1716,7 +1708,7 @@ async function seffect_genocide(sobjp) {   // read.c:1730
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_light(sobjp) {   // read.c:1749
+async function seffect_light(sobjp) {   // read.c:1742
     let i = 0;
     const sobj = sobjp.get(0);
     const sblessed = sobj.blessed;
@@ -1764,7 +1756,7 @@ async function seffect_light(sobjp) {   // read.c:1749
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_charging(sobjp) {   // read.c:1796
+async function seffect_charging(sobjp) {   // read.c:1789
     let $t1;
     const sobj = sobjp.get(0);
     const otyp = sobj.otyp;
@@ -1809,7 +1801,7 @@ async function seffect_charging(sobjp) {   // read.c:1796
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_amnesia(sobjp) {   // read.c:1838
+async function seffect_amnesia(sobjp) {   // read.c:1831
     const sobj = sobjp.get(0);
     const sblessed = sobj.blessed;
     gk.known = TRUE;
@@ -1829,7 +1821,7 @@ async function seffect_amnesia(sobjp) {   // read.c:1838
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_fire(sobjp) {   // read.c:1858
+async function seffect_fire(sobjp) {   // read.c:1851
     let cc = new $T.nhcoord();
     const sobj = sobjp.get(0);
     const otyp = sobj.otyp;
@@ -1899,7 +1891,7 @@ async function seffect_fire(sobjp) {   // read.c:1858
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_earth(sobjp) {   // read.c:1927
+async function seffect_earth(sobjp) {   // read.c:1920
     let x = 0, y = 0, matbuf = new Int8Array(256);
     const sobj = sobjp.get(0);
     const sblessed = sobj.blessed;
@@ -1952,7 +1944,7 @@ async function seffect_earth(sobjp) {   // read.c:1927
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_punishment(sobjp) {   // read.c:1984
+async function seffect_punishment(sobjp) {   // read.c:1977
     const sobj = sobjp.get(0);
     const sblessed = sobj.blessed;
     const confused = u.uprops[CONFUSION].intrinsic !== 0 ? 1 : 0;
@@ -1967,7 +1959,7 @@ async function seffect_punishment(sobjp) {   // read.c:1984
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_stinking_cloud(sobjp) {   // read.c:1999
+async function seffect_stinking_cloud(sobjp) {   // read.c:1992
     const sobj = sobjp.get(0);
     const otyp = sobj.otyp;
     /* spell */
@@ -1983,7 +1975,7 @@ async function seffect_stinking_cloud(sobjp) {   // read.c:1999
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_blank_paper(sobjp) {   // read.c:2013
+async function seffect_blank_paper(sobjp) {   // read.c:2006
     if (Blind()) {
         await You($C`don't remember there being any magic words on this scroll.`);
     } else {
@@ -1995,7 +1987,7 @@ async function seffect_blank_paper(sobjp) {   // read.c:2013
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_teleportation(sobjp) {   // read.c:2023
+async function seffect_teleportation(sobjp) {   // read.c:2016
     const sobj = sobjp.get(0);
     const scursed = sobj.cursed;
     const confused = u.uprops[CONFUSION].intrinsic !== 0 ? 1 : 0;
@@ -2015,7 +2007,7 @@ async function seffect_teleportation(sobjp) {   // read.c:2023
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_gold_detection(sobjp) {   // read.c:2043
+async function seffect_gold_detection(sobjp) {   // read.c:2036
     const sobj = sobjp.get(0);
     const scursed = sobj.cursed;
     const confused = u.uprops[CONFUSION].intrinsic !== 0 ? 1 : 0;
@@ -2027,7 +2019,7 @@ async function seffect_gold_detection(sobjp) {   // read.c:2043
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_food_detection(sobjp) {   // read.c:2054
+async function seffect_food_detection(sobjp) {   // read.c:2047
     const sobj = sobjp.get(0);
     if (await food_detect(sobj)) {
         sobjp.set(0, null);   /* nothing detected: strange_feeling -> useup */
@@ -2037,7 +2029,7 @@ async function seffect_food_detection(sobjp) {   // read.c:2054
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_identify(sobjp) {   // read.c:2063
+async function seffect_identify(sobjp) {   // read.c:2056
     const sobj = sobjp.get(0);
     const otyp = sobj.otyp;
     const is_scroll = sobj.oclass === SCROLL_CLASS ? 1 : 0;
@@ -2089,7 +2081,7 @@ async function seffect_identify(sobjp) {   // read.c:2063
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_magic_mapping(sobjp) {   // read.c:2110
+async function seffect_magic_mapping(sobjp) {   // read.c:2103
     let x = 0, y = 0;
     const sobj = sobjp.get(0);
     const is_scroll = sobj.oclass === SCROLL_CLASS ? 1 : 0;
@@ -2152,7 +2144,7 @@ async function seffect_magic_mapping(sobjp) {   // read.c:2110
  * @param {*} sobjp struct obj **
  * @returns {Promise<void>}
  */
-async function seffect_mail(sobjp) {   // read.c:2165
+async function seffect_mail(sobjp) {   // read.c:2158
     const sobj = sobjp.get(0);
     const odd = $c.remu32(sobj.o_id, 2) === 1 ? 1 : 0;
     gk.known = TRUE;
@@ -2185,20 +2177,15 @@ async function seffect_mail(sobjp) {   // read.c:2165
  * @param {$T.obj | null} sobj$in struct obj *
  * @returns {Promise<number>} int
  */
-export async function seffects(sobj$in) {   // read.c:2202
+export async function seffects(sobj$in) {   // read.c:2195
     const sobj = [sobj$in];
     /* sobj - scroll or fake spellbook for spell */
     const otyp = sobj[0].otyp;
     if (objects[otyp].oc_magic) {
         await exercise(A.WIS, TRUE);   /* just for trying */
     }
-    /* Phase 2: a module's scroll is read by its module (object_used);
-       when no listener reads it, NetHack's line; doread() uses it up */
     if ($c.p2_module_object(otyp)) {
-        if (await $c.p2_object_used(sobj[0], $C`read`) === P2.RUN) {
-            await strange_feeling(null, null);
-        }
-        return 0;
+        return await p2_scroll_read(sobj[0]);   /* Phase 2 */
     }
     switch (otyp) {
         case SCR_MAIL:
@@ -2296,7 +2283,7 @@ export async function seffects(sobj$in) {   // read.c:2202
  * @param {number} skip_uswallow boolean
  * @returns {Promise<void>}
  */
-export async function drop_boulder_on_player(confused, helmet_protects, byu, skip_uswallow) {   // read.c:2310
+export async function drop_boulder_on_player(confused, helmet_protects, byu, skip_uswallow) {   // read.c:2295
     let dmg = 0, $t1, $t2;
     /* hit monster if swallowed */
     if (u.uswallow && !skip_uswallow) {
@@ -2344,7 +2331,7 @@ export async function drop_boulder_on_player(confused, helmet_protects, byu, ski
  * @param {number} byu boolean
  * @returns {Promise<number>} boolean
  */
-export async function drop_boulder_on_monster(x, y, confused, byu) {   // read.c:2357
+export async function drop_boulder_on_monster(x, y, confused, byu) {   // read.c:2342
     let $t1, $t2;
     /* Make the object(s) */
     const otmp2 = await mksobj(confused ? ROCK : BOULDER, FALSE, FALSE);
@@ -2419,7 +2406,7 @@ export async function drop_boulder_on_monster(x, y, confused, byu) {   // read.c
  * @param {number} chg int
  * @returns {Promise<void>}
  */
-export async function wand_explode(obj, chg) {   // read.c:2430
+export async function wand_explode(obj, chg) {   // read.c:2415
     let k = 0;
     /* recharging */
     const expl = !chg ? $C`suddenly` : $C`vibrates violently and`;
@@ -2473,7 +2460,7 @@ export async function wand_explode(obj, chg) {   // read.c:2430
  * @param {*} val genericptr_t
  * @returns {Promise<void>}
  */
-async function set_lit(x, y, val) {   // read.c:2487
+async function set_lit(x, y, val) {   // read.c:2472
     let mtmp = null, gremlin = null;
     if (val) {
         svl.level.locations[x][y].lit = 1;
@@ -2493,7 +2480,7 @@ async function set_lit(x, y, val) {   // read.c:2487
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-export async function litroom(on, obj) {   // read.c:2507
+export async function litroom(on, obj) {   // read.c:2492
     let otmp = null, nextobj = null, is_lit = Int8Array.of(0), rx = 0, ry = 0;
     /* True: make nearby area lit; False: cursed scroll */
     /* scroll, spellbook (for spell), or wand of light */
@@ -2638,7 +2625,7 @@ export async function litroom(on, obj) {   // read.c:2507
 /**
  * @returns {Promise<void>}
  */
-async function do_class_genocide() {   // read.c:2654
+async function do_class_genocide() {   // read.c:2639
     let i = 0, j = 0, gonecnt = 0, goodcnt = 0, buf = new Int8Array(256), promptbuf = new Int8Array(128), mtmp = null, mtmp2 = null, nam = new Int8Array(256), $t1, $t2, $t3, $t4;
     let feel_dead = 0;
     let ll_done = 0;
@@ -2651,7 +2638,7 @@ async function do_class_genocide() {   // read.c:2654
         }
         $c.strcpy(new $c.Ptr(promptbuf, 0), $C`What class of monsters do you want to genocide?`);
         if (j > 0) {
-            nh_snprintf($C`do_class_genocide`, 2673, eos(new $c.Ptr(promptbuf, 0)), $c.subu64(128, $c.strlen(new $c.Ptr(promptbuf, 0))), $C` [enter %s]`, iflags.cmdassist ? $C`the symbol or name representing a class, or '?'` : $C`'?' to see previous genocides`);
+            nh_snprintf($C`do_class_genocide`, 2658, eos(new $c.Ptr(promptbuf, 0)), $c.subu64(128, $c.strlen(new $c.Ptr(promptbuf, 0))), $C` [enter %s]`, iflags.cmdassist ? $C`the symbol or name representing a class, or '?'` : $C`'?' to see previous genocides`);
         }
         await getlin(new $c.Ptr(promptbuf, 0), new $c.Ptr(buf, 0));
         mungspaces(new $c.Ptr(buf, 0));
@@ -2823,7 +2810,7 @@ async function do_class_genocide() {   // read.c:2654
  * @param {number} how int
  * @returns {Promise<void>}
  */
-export async function do_genocide(how) {   // read.c:2842
+export async function do_genocide(how) {   // read.c:2827
     let buf = new Int8Array(256), realbuf = new Int8Array(256), promptbuf = new Int8Array(128), i = 0, mndx = 0, ptr = null, $t1;
     /* 0 = no genocide; create monsters (cursed scroll)
      * 1 = normal genocide
@@ -2848,7 +2835,7 @@ export async function do_genocide(how) {   // read.c:2842
             }
             $c.strcpy(new $c.Ptr(promptbuf, 0), $C`What type of monster do you want to genocide?`);
             if (i > 0) {
-                nh_snprintf($C`do_genocide`, 2877, eos(new $c.Ptr(promptbuf, 0)), $c.subu64(128, $c.strlen(new $c.Ptr(promptbuf, 0))), $C` [enter %s]`, iflags.cmdassist ? $C`the name of a type of monster, or '?'` : $C`'?' to see previous genocides`);
+                nh_snprintf($C`do_genocide`, 2862, eos(new $c.Ptr(promptbuf, 0)), $c.subu64(128, $c.strlen(new $c.Ptr(promptbuf, 0))), $C` [enter %s]`, iflags.cmdassist ? $C`the name of a type of monster, or '?'` : $C`'?' to see previous genocides`);
             }
             await getlin(new $c.Ptr(promptbuf, 0), new $c.Ptr(buf, 0));
             mungspaces(new $c.Ptr(buf, 0));
@@ -3010,7 +2997,7 @@ export async function do_genocide(how) {   // read.c:2842
  * @param {$T.obj | null} sobj struct obj *
  * @returns {Promise<void>}
  */
-export async function punish(sobj) {   // read.c:3035
+export async function punish(sobj) {   // read.c:3020
     /* angrygods() calls this with NULL sobj arg */
     const reuse_ball = sobj && sobj.otyp === HEAVY_IRON_BALL
         ? sobj : null;
@@ -3058,7 +3045,7 @@ export async function punish(sobj) {   // read.c:3035
 /**
  * @returns {Promise<void>}
  */
-export async function unpunish() {   // read.c:3082
+export async function unpunish() {   // read.c:3067
     const savechain = $G.uchain;
     /* chain goes away */
     await setworn(null, W.CHAIN);   /* sets 'uchain' to Null */
@@ -3074,7 +3061,7 @@ export async function unpunish() {   // read.c:3082
  * @param {number} mention_stinking boolean
  * @returns {Promise<void>}
  */
-async function do_stinking_cloud(sobj, mention_stinking) {   // read.c:3098
+async function do_stinking_cloud(sobj, mention_stinking) {   // read.c:3083
     let cc = new $T.nhcoord();
     await pline($C`Where do you want to center the %scloud?`,
         mention_stinking ? $C`stinking ` : $C``);
@@ -3107,7 +3094,7 @@ async function do_stinking_cloud(sobj, mention_stinking) {   // read.c:3098
  * @param {$T.obj | null} from_obj struct obj *
  * @returns {number} boolean
  */
-export function cant_revive(mtype, revival, from_obj) {   // read.c:3128
+export function cant_revive(mtype, revival, from_obj) {   // read.c:3113
     /* SHOPKEEPERS can be revived now */
     if (mtype.get(0) === PM.GUARD || mtype.get(0) === PM.SHOPKEEPER && !revival
         || mtype.get(0) === PM.HIGH_CLERIC || mtype.get(0) === PM.ALIGNED_CLERIC
@@ -3132,7 +3119,7 @@ export function cant_revive(mtype, revival, from_obj) {   // read.c:3128
  * @param {$T._create_particular_data | null} d struct _create_particular_data *
  * @returns {Promise<number>} boolean
  */
-async function create_particular_parse(str, d) {   // read.c:3153
+async function create_particular_parse(str, d) {   // read.c:3138
     let gender_name_var = Int32Array.of(0), tmpp = null, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
     gender_name_var[0] = NEUTRAL;
     let bufp = str;
@@ -3249,7 +3236,7 @@ async function create_particular_parse(str, d) {   // read.c:3153
  * @param {$T._create_particular_data | null} d struct _create_particular_data *
  * @returns {Promise<number>} boolean
  */
-async function create_particular_creation(d) {   // read.c:3268
+async function create_particular_creation(d) {   // read.c:3253
     let i = 0, mx = 0, my = 0, buf = new Int8Array(256);
     let whichpm = null;
     let firstchoice = NON_PM;
@@ -3365,7 +3352,7 @@ async function create_particular_creation(d) {   // read.c:3268
 /**
  * @returns {Promise<number>} boolean
  */
-export async function create_particular() {   // read.c:3388
+export async function create_particular() {   // read.c:3373
     let d = new $T._create_particular_data(), buf = new Int8Array(256), prompt = new Int8Array(128);
     let tryct = CP_TRYLIM;
     let altmsg = 0;
@@ -3398,6 +3385,30 @@ export async function create_particular() {   // read.c:3388
         return await create_particular_creation(d);
     }
     return FALSE;
+}
+/* Phase 2: a module's book or scroll is read by its module (object_used
+   "read").  When no listener reads it, NetHack's line for a read with no
+   effect.  A book's read takes the turn; doread() uses a scroll up after
+   seffects()'s 0. */
+/**
+ * @param {$T.obj | null} book struct obj *
+ * @returns {Promise<number>} int
+ */
+export async function p2_book_read(book) {   // read.c:3416
+    if (!await p2_used_by_module(book, $C`read`)) {
+        await strange_feeling(null, null);
+    }
+    return ECMD.TIME;
+}
+/**
+ * @param {$T.obj | null} scroll struct obj *
+ * @returns {Promise<number>} int
+ */
+export async function p2_scroll_read(scroll) {   // read.c:3424
+    if (await $c.p2_object_used(scroll, $C`read`) === P2.RUN) {
+        await strange_feeling(null, null);
+    }
+    return 0;
 }
 function Your_Own_Role(mndx) {
     return mndx === gu.urole.mnum ? 1 : 0;

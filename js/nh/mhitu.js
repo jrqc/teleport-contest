@@ -61,6 +61,7 @@ import { PIERCE } from './objclass.h.js';
 import { objects } from './objects.js';
 import { AMULET_OF_GUARDING, BOULDER, CORPSE, EGG, GOLD_PIECE, OILSKIN_CLOAK, RIN_ADORNMENT } from './objects.h.js';
 import { an, cloak_simple_name, doname, helm_simple_name, makeplural, mimic_obj_name, safe_qbuf, simpleonames, suit_simple_name, the, vtense, xname, yname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { NATTK, NON_PM } from './permonst.h.js';
 import { You, You_cant, You_feel, You_hear, Your, impossible, pline, pline_The, pline_mon, set_msg_xy, urgent_pline, verbalize } from './pline.js';
 import { body_part, poly_gender, polymon, rehumanize, ugolemeffects } from './polyself.js';
@@ -882,6 +883,17 @@ export async function mattacku(mtmp) {   // mhitu.c:491
             && mattk.adtyp === AD.DRIN) {
             continue;
         }
+        /* Phase 2: monster_attack_hero, for a module's monster's attack:
+           a listener may skip it, or kill the attacker */
+        if (mattk.aatyp !== AT.NONE && $c.p2_module_monster(mtmp.data.pmidx)) {
+            const skip = await $c.p2_monster_attack_hero(mtmp, i + 1 | 0) === P2.VETO ? 1 : 0;
+            if (DEADMONSTER(mtmp)) {
+                return 1;
+            }
+            if (skip) {
+                continue;
+            }
+        }
         switch (mattk.aatyp) {
             case AT.CLAW:
             case AT.KICK:
@@ -1063,7 +1075,7 @@ export async function mattacku(mtmp) {   // mhitu.c:491
  * @param {number} youseeit boolean
  * @returns {Promise<void>}
  */
-async function summonmu(mtmp, youseeit) {   // mhitu.c:956
+async function summonmu(mtmp, youseeit) {   // mhitu.c:966
     let numseen = Int32Array.of(0), buf = new Int8Array(256), genericwere = new Int8Array(256), from_nowhere = null;
     let mdat = mtmp.data;
     /*
@@ -1140,7 +1152,7 @@ async function summonmu(mtmp, youseeit) {   // mhitu.c:956
  * @param {$T.permonst | null} mdat struct permonst *
  * @returns {Promise<number>} boolean
  */
-export async function diseasemu(mdat) {   // mhitu.c:1033
+export async function diseasemu(mdat) {   // mhitu.c:1043
     if (await Sick_resistance()) {
         await You_feel($C`a slight illness.`);
         return FALSE;
@@ -1156,7 +1168,7 @@ export async function diseasemu(mdat) {   // mhitu.c:1033
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<number>} boolean
  */
-export async function u_slip_free(mtmp, mattk) {   // mhitu.c:1047
+export async function u_slip_free(mtmp, mattk) {   // mhitu.c:1057
     /* greased armor does not protect against AT_ENGL+AD_WRAP */
     if (mattk.aatyp === AT.ENGL) {
         return FALSE;
@@ -1195,7 +1207,7 @@ export async function u_slip_free(mtmp, mattk) {   // mhitu.c:1047
  * @param {$T.monst | null} mon struct monst *
  * @returns {number} int
  */
-export function magic_negation(mon) {   // mhitu.c:1089
+export function magic_negation(mon) {   // mhitu.c:1099
     let o = null;
     let mc = 0;
     /* high priests have innate protection */
@@ -1254,7 +1266,7 @@ export function magic_negation(mon) {   // mhitu.c:1089
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<number>} int
  */
-async function hitmu(mtmp, mattk) {   // mhitu.c:1144
+async function hitmu(mtmp, mattk) {   // mhitu.c:1154
     let res = 0, mhm = new $T.mhitm_data(), obj = null, what = null, Amonbuf = new Int8Array(256), lowerlimit = 0, hpmax_p = null, $t1, $t2, $t3, $t4;
     const mdat = mtmp.data;
     const olduasmon = gy.youmonst.data;
@@ -1374,7 +1386,7 @@ async function hitmu(mtmp, mattk) {   // mhitu.c:1144
 /**
  * @returns {Promise<number>} boolean
  */
-export async function gulp_blnd_check() {   // mhitu.c:1273
+export async function gulp_blnd_check() {   // mhitu.c:1283
     let mattk = null;
     if (!Blinded() && u.uswallow
         && (mattk = attacktype_fordmg(u.ustuck.data, AT.ENGL, AD.BLND))
@@ -1391,7 +1403,7 @@ export async function gulp_blnd_check() {   // mhitu.c:1273
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<number>} int
  */
-async function gulpmu(mtmp, mattk) {   // mhitu.c:1289
+async function gulpmu(mtmp, mattk) {   // mhitu.c:1299
     let tim_tmp = 0, otmp2 = null, nextobj = null, buf = new Int8Array(256);
     const t = t_at(u.ux, u.uy);
     let tmp = await d(mattk.damn, mattk.damd);
@@ -1716,7 +1728,7 @@ async function gulpmu(mtmp, mattk) {   // mhitu.c:1289
  * @param {number} ufound boolean
  * @returns {Promise<number>} int
  */
-async function explmu(mtmp, mattk, ufound) {   // mhitu.c:1592
+async function explmu(mtmp, mattk, ufound) {   // mhitu.c:1602
     let kill_agr = TRUE;
     if (mtmp.mcan) {
         return M_ATTK.MISS;
@@ -1790,7 +1802,7 @@ async function explmu(mtmp, mattk, ufound) {   // mhitu.c:1592
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<number>} int
  */
-export async function gazemu(mtmp, mattk) {   // mhitu.c:1669
+export async function gazemu(mtmp, mattk) {   // mhitu.c:1679
     let $t1, $t2;
     let react = -1;
     let cancelled = mtmp.mcan !== 0 ? 1 : 0;
@@ -2006,7 +2018,7 @@ export async function gazemu(mtmp, mattk) {   // mhitu.c:1669
  * @param {number} n int
  * @returns {Promise<void>}
  */
-export async function mdamageu(mtmp, n) {   // mhitu.c:1903
+export async function mdamageu(mtmp, n) {   // mhitu.c:1913
     if (n < 0) {
         await impossible($C`mdamageu for negative damage? (%d)`, n);
         n = 0;
@@ -2044,7 +2056,7 @@ export async function mdamageu(mtmp, n) {   // mhitu.c:1903
  * @param {$T.attack | null} mattk struct attack *
  * @returns {number} int
  */
-export function could_seduce(magr, mdef, mattk) {   // mhitu.c:1935
+export function could_seduce(magr, mdef, mattk) {   // mhitu.c:1945
     let pagr = null, agrinvis = 0, defperc = 0, genagr = 0, gendef = 0;
     /* non-Null: current atk; Null: genrl capability */
     if (is_animal(magr.data)) {
@@ -2091,7 +2103,7 @@ export function could_seduce(magr, mdef, mattk) {   // mhitu.c:1935
  * @param {$T.monst | null} mon struct monst *
  * @returns {Promise<number>} int
  */
-export async function doseduce(mon) {   // mhitu.c:1986
+export async function doseduce(mon) {   // mhitu.c:1996
     let ring = null, nring = null, qbuf = new Int8Array(128), Who = new Int8Array(128), cost = 0, $t1, $t2, $t3, $t4, $t5, $t6;
     const fem = mon.data === mons[PM.AMOROUS_DEMON]
         && Mgender(mon) === FEMALE ? 1 : 0;   /* otherwise incubus */
@@ -2433,7 +2445,7 @@ export async function doseduce(mon) {   // mhitu.c:1986
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<void>}
  */
-async function mayberem(mon, seducer, obj, str) {   // mhitu.c:2310
+async function mayberem(mon, seducer, obj, str) {   // mhitu.c:2320
     let qbuf = new Int8Array(128), hairbuf = new Int8Array(256);
     /* only used for alternate message */
     if (!obj || !obj.owornmask) {
@@ -2476,7 +2488,7 @@ async function mayberem(mon, seducer, obj, str) {   // mhitu.c:2310
  * @param {number} tmp int
  * @returns {Promise<number>} int
  */
-async function assess_dmg(mtmp, tmp) {   // mhitu.c:2356
+async function assess_dmg(mtmp, tmp) {   // mhitu.c:2366
     if ((mtmp.mhp = mtmp.mhp - tmp | 0) <= 0) {
         await pline_mon(mtmp, $C`%s dies!`, await Monnam(mtmp));
         await xkilled(mtmp, XKILL.NOMSG);
@@ -2498,7 +2510,7 @@ async function assess_dmg(mtmp, tmp) {   // mhitu.c:2356
  * @param {number} attkidx int
  * @returns {Promise<number>} boolean
  */
-export async function mon_avoiding_this_attack(mtmp, attkidx) {   // mhitu.c:2394
+export async function mon_avoiding_this_attack(mtmp, attkidx) {   // mhitu.c:2404
     const ptr = mtmp.data;
     let typ = -1;
     if (attkidx >= 0
@@ -2517,7 +2529,7 @@ export async function mon_avoiding_this_attack(mtmp, attkidx) {   // mhitu.c:239
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<number>} boolean
  */
-export async function ranged_attk_available(mtmp) {   // mhitu.c:2414
+export async function ranged_attk_available(mtmp) {   // mhitu.c:2424
     let i = 0;
     let typ = -1;
     const ptr = mtmp.data;
@@ -2543,7 +2555,7 @@ export async function ranged_attk_available(mtmp) {   // mhitu.c:2414
  * @param {$T.attack | null} mattk struct attack *
  * @returns {Promise<number>} int
  */
-async function passiveum(olduasmon, mtmp, mattk) {   // mhitu.c:2436
+async function passiveum(olduasmon, mtmp, mattk) {   // mhitu.c:2446
     let i = 0, tmp = 0, $t1;
     let oldu_mattk = null;
     /*
@@ -2737,7 +2749,7 @@ async function passiveum(olduasmon, mtmp, mattk) {   // mhitu.c:2436
 /**
  * @returns {Promise<$T.monst | null>} struct monst *
  */
-export async function cloneu() {   // mhitu.c:2617
+export async function cloneu() {   // mhitu.c:2627
     const mndx = gy.youmonst.data.pmidx;
     if (u.mh <= 1) {
         return null;

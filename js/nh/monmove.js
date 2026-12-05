@@ -61,6 +61,7 @@ import { is_organic } from './objclass.macros.js';
 import { objects } from './objects.js';
 import { ARROW, BAG_OF_HOLDING, BAG_OF_TRICKS, BLINDFOLD, BOOMERANG, BOULDER, CANDY_BAR, CORPSE, CREDIT_CARD, CRYSKNIFE, DAGGER, FEDORA, FORTUNE_COOKIE, GOLD_PIECE, LEASH, LEATHER_JACKET, LEMBAS_WAFER, LOCK_PICK, LUMP_OF_ROYAL_JELLY, MAGIC_MARKER, MAGIC_WHISTLE, OILSKIN_SACK, PANCAKE, ROCK, SACK, SCR_SCARE_MONSTER, SKELETON_KEY, SLING, STETHOSCOPE, STRANGE_OBJECT, TIN_OPENER, TIN_WHISTLE, TOWEL } from './objects.h.js';
 import { an, bare_artifactname, makeplural, vtense, xname, yname } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { NATTK, NORMAL_SPEED } from './permonst.h.js';
 import { Norep, You, You_hear, You_see, impossible, pline, pline_The, pline_mon, pline_xy, set_msg_xy, verbalize } from './pline.js';
 import { mbodypart } from './polyself.js';
@@ -304,7 +305,7 @@ export async function dochugw(mtmp, chug) {   // monmove.c:204
     const y = mtmp.my;   /* 'mtmp's location before dochug() */
     /* skip canspotmon() if occupation is Null */
     const already_saw_mon = chug && go.occupation ? canspotmon(mtmp) : 0;
-    const rd = chug ? await dochug(mtmp) : 0;
+    const rd = chug ? await p2_dochug(mtmp) : 0;   /* Phase 2: dochug() and the hook */
     /*
      * A similar check is in monster_nearby() in hack.c.
      * [The two checks have a lot of differences and chances are high
@@ -2532,6 +2533,31 @@ async function vamp_shift(mon, ptr, domsg) {   // monmove.c:2379
         await display_nhwindow()($G.WIN_MESSAGE, FALSE);
     }
     return reslt;
+}
+/* Phase 2: monster_action (extensions/API.md section 3) around dochug() for a
+   module's monster.  When a "before" listener takes the turn, dochug()'s 0
+   (nothing happened) stands for it; a monster a listener killed has done its
+   turn.  "after" follows NetHack's turn while the monster is alive and on
+   the map. */
+/**
+ * @param {$T.monst | null} mtmp struct monst *
+ * @returns {Promise<number>} int
+ */
+export async function p2_dochug(mtmp) {   // monmove.c:2404
+    if (!$c.p2_module_monster(mtmp.data.pmidx)) {
+        return await dochug(mtmp);
+    }
+    if (await $c.p2_monster_action(mtmp, $C`before`) === P2.VETO) {
+        return 0;
+    }
+    if (DEADMONSTER(mtmp)) {
+        return 1;
+    }
+    const result = await dochug(mtmp);
+    if (!DEADMONSTER(mtmp) && !mon_offmap(mtmp)) {
+        await $c.p2_monster_action(mtmp, $C`after`);
+    }
+    return result;
 }
 
 export function $init() {

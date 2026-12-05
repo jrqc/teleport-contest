@@ -46,6 +46,7 @@ import { mplayer_talk } from './mplayer.js';
 import { is_weptool } from './obj.macros.js';
 import { STATUE } from './objects.h.js';
 import { an, helm_simple_name, vtense } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { You, You_cant, You_hear, Your, pline, pline_The, verbalize } from './pline.js';
 import { body_part, poly_gender } from './polyself.js';
 import { halu_gname } from './pray.js';
@@ -1390,7 +1391,7 @@ async function dochat() {   // sounds.c:1259
             xresponse);
         return ECMD.OK;
     }
-    return await domonnoise(mtmp);
+    return await $c.p2_chat(mtmp) === P2.HANDLED ? ECMD.TIME : await domonnoise(mtmp);   /* Phase 2 */
 }
 /* is there a monster at <x,y> that can see the hero and react? */
 /**
