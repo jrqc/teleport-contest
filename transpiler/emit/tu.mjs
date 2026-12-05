@@ -343,7 +343,7 @@ export class TUEmitter {
             out.push('    ' + line.replace(/, $/, ''));
             return out;
         };
-        const out = ['', '// the undo history (js/phase2/state.js) saves and restores these statics and records'];
+        const out = ['', '// the undo history (js/phase2/undo/state.js) saves and restores these statics and records'];
         out.push(`$c.statics(${jsStr(this.tu.module)}, () => ({`, ...wrap(all));
         if (lets.length) out.push('}), (s) => ({', ...wrap(lets), '} = s));');
         else out.push('}), null);');

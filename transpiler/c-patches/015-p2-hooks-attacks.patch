@@ -97,8 +97,8 @@ uhitm.c, dothrow.c, muse.c, read.c and spell.c keep their line numbers
 -                            || mon->my != gb.bhitpos.y);
 -            if (!forcemiss && zap_hit(find_mac(mon), spell_type)) {
 +            gn.notonhead = (mon->mx != gb.bhitpos.x || mon->my != gb.bhitpos.y);
-+            if (mon != u.usteed && p2_attack_monster(mon, p2_ray_kind(damgtype), type >= 0) == P2_VETO) { /* Phase 2: evaded, the ray passes on */
-+            } else if (!forcemiss && zap_hit(find_mac(mon), spell_type)) {
++            if (mon == u.usteed || p2_attack_monster(mon, p2_ray_kind(damgtype), type >= 0) != P2_VETO) /* Phase 2: else evaded, the ray passes on */
++            if (!forcemiss && zap_hit(find_mac(mon), spell_type)) {
                  if (mon_reflects(mon, (char *) 0)) {
                      if (cansee(mon->mx, mon->my)) {
                          hit(flash_str(fltyp, FALSE), mon, exclam(0));
