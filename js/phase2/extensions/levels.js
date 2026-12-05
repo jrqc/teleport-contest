@@ -8,7 +8,7 @@
 // functions in the same Lua state with the arguments a script would give them, so sp_lev reads
 // the coordinates, origins and random numbers as it reads a script's.
 import { LuaValue, callLibrary, keepInRegistry, objectArgument, stringArgument } from '../../crt/lua.js';
-import { charArrayText, lit } from '../../crt/mem.js';
+import { charArrayText, cstrFromText } from '../../crt/mem.js';
 import * as T from '../../nh/types.js';
 import { svn, u } from '../../nh/decl.js';
 import { Is_special, dunlevs_in_dungeon, find_level } from '../../nh/dungeon.js';
@@ -43,7 +43,7 @@ export function namedLevel(operation, name) {
         level.dnum = Number(place[1]), level.dlevel = Number(place[2]);
         if (level.dnum < svn.n_dgns && level.dlevel >= 1 && level.dlevel <= dunlevs_in_dungeon(level)) return level;
     } else if (loaded.some(({ exports }) => exports.definition?.levels.some((candidate) => candidate.id === name))) {
-        const special = find_level(lit(name));
+        const special = find_level(cstrFromText(name));
         if (special) return level.$copyFrom(special.dlevel);
     }
     throw new TypeError(`${operation}: no level ${JSON.stringify(name)}`);

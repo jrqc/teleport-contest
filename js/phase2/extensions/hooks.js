@@ -6,7 +6,7 @@
 // name of include/p2.h's enum p2_answer, P2.RUN (go on as without modules), P2.VETO (do not do
 // it), P2.HANDLED (a listener did it in NetHack's place), P2.MOVED (a listener moved the hero)
 // or P2.REDRAW (bring the screen up to date). The C compares with the same names (P2_RUN, ...).
-import { cstrInto, cstrToJs, cstrToText } from '../../crt/mem.js';
+import { cstrInto, cstrToText } from '../../crt/mem.js';
 import { u } from '../../nh/decl.js';
 import { P2 } from '../../nh/p2.h.js';
 import { StopRule, dispatch, hasListeners } from './events.js';
@@ -19,12 +19,12 @@ import { monsterView, objectView } from './views.js';
 const stepPayload = (fromX, fromY, x, y) => ({ from: { x: fromX, y: fromY }, to: { x, y }, level: heroLevelId() });
 
 /** The answer of an admission hook (the first false stops it): P2.VETO or P2.RUN. */
-const admission = (answer) => (answer === false ? P2.VETO : P2.RUN);
+const vetoOrRun = (answer) => (answer === false ? P2.VETO : P2.RUN);
 
 /** C (can_do_extcmd): cmd_before, for the command named `name` (ext_func_tab's ef_txt). */
 export async function p2_cmd_before(name) {
-    const answer = await dispatch('cmd_before', cstrToJs(name));
-    return answer === 'handled' ? P2.HANDLED : admission(answer);
+    const answer = await dispatch('cmd_before', cstrToText(name));
+    return answer === 'handled' ? P2.HANDLED : vetoOrRun(answer);
 }
 
 /**
@@ -44,12 +44,12 @@ export async function p2_hero_bump(fromX, fromY, x, y) {
 
 /** C (dokick): hero_kick, a kick from <fromX, fromY> at <x, y>. P2.VETO: no kick, but its turn. */
 export async function p2_hero_kick(fromX, fromY, x, y) {
-    return admission(await dispatch('hero_kick', stepPayload(fromX, fromY, x, y)));
+    return vetoOrRun(await dispatch('hero_kick', stepPayload(fromX, fromY, x, y)));
 }
 
 /** C (doup): hero_climb, `<` where nothing leads up. P2.VETO: a turn instead of the refusal. */
 export async function p2_hero_climb(x, y) {
-    return admission(await dispatch('hero_climb', { at: { x, y }, level: heroLevelId() }));
+    return vetoOrRun(await dispatch('hero_climb', { at: { x, y }, level: heroLevelId() }));
 }
 
 /**
@@ -82,15 +82,15 @@ export async function p2_end_turn(timeSpent) {
 
 /**
  * C (the attack sites, c-patch 015): attack_monster when `monster` is of a module's type, then
- * hero_attack_monster when `heroHook` is set, the attack being of `kind` ("melee",
+ * hero_attack_monster when the attack is the hero's (`byHero`), of `kind` ("melee",
  * "projectile" or "magic:<name>"). P2.VETO: the monster evades the effect.
  */
-export async function p2_attack_monster(monster, kind, heroHook) {
+export async function p2_attack_monster(monster, kind, byHero) {
     const moduleTarget = moduleMonsters.has(monster.data.pmidx) && hasListeners('attack_monster');
-    if (!moduleTarget && !(heroHook && hasListeners('hero_attack_monster'))) return P2.RUN;
-    const attack = { ...monsterView(monster), kind: cstrToJs(kind) };
+    if (!moduleTarget && !(byHero && hasListeners('hero_attack_monster'))) return P2.RUN;
+    const attack = { ...monsterView(monster), kind: cstrToText(kind) };
     if (moduleTarget && await dispatch('attack_monster', attack) === false) return P2.VETO;
-    if (heroHook && await dispatch('hero_attack_monster', attack) === false) return P2.VETO;
+    if (byHero && await dispatch('hero_attack_monster', attack) === false) return P2.VETO;
     return P2.RUN;
 }
 
@@ -119,7 +119,7 @@ const OBJECT_USED_RULES = Object.freeze({
  */
 export async function p2_object_used(obj, how) {
     if (!hasListeners('object_used')) return P2.RUN;
-    const kind = cstrToJs(how);
+    const kind = cstrToText(how);
     const answer = await dispatch('object_used', { ...objectView(obj), how: kind }, OBJECT_USED_RULES[kind]);
     if (answer === 'used_up') return P2.USED_UP;
     return answer === true ? P2.HANDLED : P2.RUN;
@@ -131,7 +131,7 @@ export async function p2_object_used(obj, how) {
  */
 export async function p2_monster_action(monster, phase) {
     if (!hasListeners('monster_action')) return P2.RUN;
-    const when = cstrToJs(phase);
+    const when = cstrToText(phase);
     const answer = await dispatch('monster_action', { ...monsterView(monster), phase: when },
         when === 'before' ? StopRule.firstFalse : StopRule.everyListener);
     return answer === false ? P2.VETO : P2.RUN;
@@ -140,13 +140,13 @@ export async function p2_monster_action(monster, phase) {
 /** C (mattacku): monster_attack_hero, attack slot `slot` (1-based) of a module's monster. P2.VETO: skip it. */
 export async function p2_monster_attack_hero(monster, slot) {
     if (!hasListeners('monster_attack_hero')) return P2.RUN;
-    return admission(await dispatch('monster_attack_hero', { ...monsterView(monster), slot }));
+    return vetoOrRun(await dispatch('monster_attack_hero', { ...monsterView(monster), slot }));
 }
 
 /** C (xkilled, monkilled): monster_killed, `how` "hero" or "other". The listeners only watch. */
 export async function p2_monster_killed(monster, how) {
     if (!hasListeners('monster_killed')) return;
-    await dispatch('monster_killed', { ...monsterView(monster), how: cstrToJs(how) });
+    await dispatch('monster_killed', { ...monsterView(monster), how: cstrToText(how) });
 }
 
 /** C (dochat): chat with `monster`. P2.HANDLED: a listener spoke, in NetHack's place. */
@@ -173,7 +173,7 @@ export async function p2_pick_lock(tool, x, y, box) {
     if (!hasListeners('pick_lock')) return P2.RUN;
     const attempt = { tool: tool ? objectView(tool) : null, target: box ? 'box' : 'door', x, y };
     if (box) attempt.object = objectView(box);
-    return admission(await dispatch('pick_lock', attempt));
+    return vetoOrRun(await dispatch('pick_lock', attempt));
 }
 
 /** The door line a door line's statement is printing (c-patch 023): { x, y, command, action }, or null. */
@@ -181,7 +181,7 @@ let doorLine = null;
 
 /** C (a door line's statement): the line about to be printed is about the door at <x, y>, unless `command` is null. */
 export function p2_door_begin(x, y, command, action) {
-    doorLine = command ? { x, y, command: cstrToJs(command), action: cstrToJs(action) } : null;
+    doorLine = command ? { x, y, command: cstrToText(command), action: cstrToText(action) } : null;
 }
 
 /** C (a door line's statement): the door line is printed, or NetHack did not print it. */

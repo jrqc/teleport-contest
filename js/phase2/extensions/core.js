@@ -1,7 +1,7 @@
 // js/phase2/extensions/core.js: the core operations of a module's api (phase2/extensions/
 // API.md section 5, "Core & Inventory Operations"). Each is NetHack's own function where the
 // API names one; the queries read NetHack's records and change nothing.
-import { charArrayText, cstrFromText, cstrToText, lit } from '../../crt/mem.js';
+import { charArrayText, cstrFromText, cstrToText } from '../../crt/mem.js';
 import { ACURR } from '../../nh/attrib.macros.js';
 import { A } from '../../nh/attrib.h.js';
 import { flags, gi, gu, svd, svl, u } from '../../nh/decl.js';
@@ -89,12 +89,12 @@ export function displayRn2(n) {
 
 /** api.pline(text): one message, pline("%s", text). */
 export async function message(text) {
-    await pline(lit('%s'), cstrFromText(String(text)));
+    await pline(cstrFromText('%s'), cstrFromText(String(text)));
 }
 
 /** api.yn(question): yn_function(question, "yn", 'n', FALSE), as "y" or "n". */
 export async function yn(question) {
-    const answer = await yn_function(cstrFromText(String(question)), lit('yn'), 'n'.charCodeAt(0), 0);
+    const answer = await yn_function(cstrFromText(String(question)), cstrFromText('yn'), 'n'.charCodeAt(0), 0);
     return answer === 'y'.charCodeAt(0) ? 'y' : 'n';
 }
 

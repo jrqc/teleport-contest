@@ -8,7 +8,8 @@
 // background, and farlook (lookat) gives its text in place of the map symbol's explanation.
 // The descriptions are registered with the engine's statics, so the undo history rolls them
 // back with the rest of the game. None of it draws a random number.
-import { statics } from '../../crt/statics.js';
+// state outside the engine that undo captures and restores (js/crt/statics.js)
+import { statics as undoable } from '../../crt/statics.js';
 import { CLR, NO_COLOR } from '../../nh/color.h.js';
 import { S } from '../../nh/defsym.h.js';
 import { u } from '../../nh/decl.js';
@@ -23,7 +24,7 @@ import { MAXPCHARS } from '../../nh/sym.h.js';
  * when the module gave none.
  */
 export const levelDescriptions = new Map();
-statics('extensions/descriptions', () => ({ levelDescriptions }), () => {});
+undoable('extensions/descriptions', () => ({ levelDescriptions }));
 
 /** A new game: no square is described. */
 export function resetDescriptions() { levelDescriptions.clear(); }

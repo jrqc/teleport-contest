@@ -8,7 +8,8 @@
 // show_glyph asks for a square's source and draws what stands there; flush_screen draws every
 // target again.
 import { cstrToText } from '../../crt/mem.js';
-import { statics } from '../../crt/statics.js';
+// state outside the engine that undo captures and restores (js/crt/statics.js)
+import { statics as undoable } from '../../crt/statics.js';
 import { levltyp_to_name } from '../../nh/cmd.js';
 import { gf, gv, svl, u } from '../../nh/decl.js';
 import { skip_premap_detect } from '../../nh/detect.js';
@@ -83,10 +84,19 @@ export function getmap(x, y) {
     };
 }
 
+/** vision_recalc()'s control for an ordinary recalculation (vision.c). */
+const NORMAL_VISION = 0;
+
+/** Vision worked out again for the whole level, after the terrain or the hero's square changed. */
+export async function redoVision() {
+    gv.vision_full_recalc = 1;
+    await vision_recalc(NORMAL_VISION);
+}
+
 /** api.map.canSee(x, y): whether the hero sees <x, y> now, vision brought up to date first. */
 export async function canSee(x, y) {
     square('canSee', x, y);
-    if (gv.vision_full_recalc) await vision_recalc(0);
+    if (gv.vision_full_recalc) await vision_recalc(NORMAL_VISION);
     return !!cansee(x, y);
 }
 
@@ -161,8 +171,7 @@ export async function setStructure(x, y, kind) {
         location.horizontal = (wall(x - 1, y) || wall(x + 1, y)) && !(wall(x, y - 1) && wall(x, y + 1)) ? 1 : 0;
     } else location.horizontal = typ === HWALL ? 1 : 0;
     recalc_block_point(x, y);
-    gv.vision_full_recalc = 1;
-    await vision_recalc(0);
+    await redoVision();
     await newsym(x, y);
     return true;
 }
@@ -193,7 +202,7 @@ export async function setTerrain(x, y, kind) {
     } else if (monster) {
         await minliquid(monster);
     }
-    await vision_recalc(0);
+    await vision_recalc(NORMAL_VISION);
     await newsym(x, y);
     return true;
 }
@@ -202,7 +211,7 @@ export async function setTerrain(x, y, kind) {
 
 /** The hero's level's mirrors: target square -> source square. */
 export const reflections = new Map();
-statics('extensions/map', () => ({ reflections }), () => {});
+undoable('extensions/map', () => ({ reflections }));
 
 /** C (show_glyph): the square whose content <x, y> shows, or -1. */
 export const reflectionSource = (x, y) => reflections.get(squareOf(x, y)) ?? -1;

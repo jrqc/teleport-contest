@@ -4,7 +4,8 @@
 //
 // The engine is one process per session; the session that owns it installs its handlers
 // in `host` (js/phase2/game.js) and puts the defaults back when it ends.
-import { cstrFromText, cstrToJs, cstrToText, lit } from '../crt/mem.js';
+// a C string as text (UTF-8), or byte for byte (one character per byte: the rc file's option text)
+import { cstrFromText, cstrToText, cstrToJs as cstrToBytes, lit as cstrFromBytes } from '../crt/mem.js';
 import { NUM_OBJECTS } from '../nh/objclass.h.js';
 import { POT_POLYMORPH, SPE_CANCELLATION, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE_FORCE_BOLT, SPE_HEALING, SPE_KNOCK,
     SPE_LIGHT, SPE_POLYMORPH, SPE_SLEEP, SPE_SLOW_MONSTER, SPE_STONE_TO_FLESH, SPE_TELEPORT_AWAY, SPE_TURN_UNDEAD,
@@ -16,16 +17,23 @@ import { ACH } from '../nh/you.h.js';
 import { branchName, dungeonName, levelName, prizeLine, rulesName } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './extensions/mods.js';
 
+// The engine's constants this module answers with. It may not import them: the engine's
+// headers (js/nh/*.h.js) import the runtime, which imports this module.
+const P2_RUN = 0;          // include/p2.h enum p2_answer: NetHack goes on as without the modules
+const ECMD_OK = 0;         // include/hack.h: a command that took no time
+const NO_COMMAND = -1;     // the extended-command lookup's answer for an empty or escaped line
+const cBoolean = (yes) => (yes ? 1 : 0);
+
 // The extension hooks' answers while no session is installed (the Phase 1 runSegment path,
-// tools): as when no module listens. This module may not import the engine's enum p2_answer
-// (include/p2.h; see the hooks below), whose P2_RUN is 0.
-const P2_RUN = 0;
-const run = () => P2_RUN;
+// tools): as when no module listens, NetHack goes on with its own code.
+const nethackGoesOn = () => P2_RUN;
 const noModuleHooks = {
-    p2_cmd_before: run, p2_hero_step: run, p2_hero_bump() {}, p2_hero_kick: run, p2_hero_climb: run,
-    p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: run, p2_attack_monster: run, p2_monster_lifesave: run,
-    p2_object_used: run, p2_monster_action: run, p2_monster_attack_hero: run, p2_monster_killed() {}, p2_chat: run,
-    p2_pickup() {}, p2_pick_lock: run, p2_door_begin() {}, p2_door_end() {}, p2_door_line() { return false; },
+    p2_cmd_before: nethackGoesOn, p2_hero_step: nethackGoesOn, p2_hero_bump() {}, p2_hero_kick: nethackGoesOn,
+    p2_hero_climb: nethackGoesOn, p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: nethackGoesOn,
+    p2_attack_monster: nethackGoesOn, p2_monster_lifesave: nethackGoesOn, p2_object_used: nethackGoesOn,
+    p2_monster_action: nethackGoesOn, p2_monster_attack_hero: nethackGoesOn, p2_monster_killed() {},
+    p2_chat: nethackGoesOn, p2_pickup() {}, p2_pick_lock: nethackGoesOn,
+    p2_door_begin() {}, p2_door_end() {}, p2_door_line() { return false; },
 };
 
 const defaults = {
@@ -55,20 +63,20 @@ export async function p2_level_build(state) { return host.buildLevel(state); }
 export function p2_mods_clear(toDefault) { clearChoice(toDefault); }
 /** C: one name the mods option lists; an error message (C string) or null. */
 export function p2_mods_add(name) {
-    const err = choose(cstrToJs(name));
-    return err === null ? null : lit(err);
+    const error = choose(cstrToBytes(name));
+    return error === null ? null : cstrFromBytes(error);
 }
 /** C: the mods option's value (C string). */
-export function p2_mods_value() { return lit(value()); }
+export function p2_mods_value() { return cstrFromText(value()); }
 
 /** C (the extensions selector, wintty.c): how many modules are configured. */
 export function p2_extensions_count() { return mods.installed.length; }
 /** C: the name of configured module i (C string). */
-export function p2_extension_name(i) { return lit(mods.installed[i].name); }
+export function p2_extension_name(i) { return cstrFromText(mods.installed[i].name); }
 /** C: its description (C string, maybe empty). */
-export function p2_extension_description(i) { return lit(mods.installed[i].description); }
+export function p2_extension_description(i) { return cstrFromText(mods.installed[i].description); }
 /** C: whether it is enabled now (1 or 0). */
-export function p2_extension_enabled(i) { return enabled().includes(mods.installed[i]) ? 1 : 0; }
+export function p2_extension_enabled(i) { return cBoolean(enabled().includes(mods.installed[i])); }
 /** C: module i was selected when the player pressed Enter (p2_extensions_accept follows). */
 const picked = [];
 export function p2_extension_pick(i) { picked.push(i); }
@@ -78,25 +86,25 @@ export function p2_extensions_accept() { acceptSelection(picked.splice(0)); }
 /** C (#version, version.c): "Extensions: Quendor 5" for the enabled modules, or "" (C string). */
 export function p2_extensions_line() {
     const on = enabled();
-    return lit(on.length ? `Extensions: ${on.map((m) => `${m.name} ${m.version}`).join(', ')}` : '');
+    return cstrFromText(on.length ? `Extensions: ${on.map((m) => `${m.name} ${m.version}`).join(', ')}` : '');
 }
 
 // The names a module gives the branch it replaces and its levels (patch 007; extensions/names.js).
 // A name that stays native is returned as given, the same C string.
 /** C: a dungeon's name as shown. */
 export function p2_dungeon_name(dname) {
-    const name = cstrToJs(dname);
-    return dungeonName(name) === name ? dname : lit(dungeonName(name));
+    const name = cstrToText(dname);
+    return dungeonName(name) === name ? dname : cstrFromText(dungeonName(name));
 }
 /** C: a special level's name as shown. */
 export function p2_level_name(proto) {
-    const id = cstrToJs(proto);
-    return levelName(id) === id ? proto : lit(levelName(id));
+    const id = cstrToText(proto);
+    return levelName(id) === id ? proto : cstrFromText(levelName(id));
 }
 /** C: Sokoban's name in a sentence ("The " lowered), or before a noun (dropped). */
-export function p2_branch_name(beforeNoun) { return lit(branchName(!!beforeNoun)); }
+export function p2_branch_name(beforeNoun) { return cstrFromText(branchName(!!beforeNoun)); }
 /** C: the branch's rules name, or "". */
-export function p2_rules_name() { return lit(rulesName()); }
+export function p2_rules_name() { return cstrFromText(rulesName()); }
 /** C (record_achievement): the #chronicle line of achievement `achievement`'s prize. */
 export function p2_prize_line(achievement, message, objectName) {
     const [text, name] = [cstrToText(message), cstrToText(objectName)];
@@ -130,7 +138,7 @@ export function p2_described_color(x, y) { return host.descriptionAt(x, y)?.colo
 /** C (farlook): the text of <x, y>'s description, or "" (C string). */
 export function p2_described_text(x, y) {
     const description = host.descriptionAt(x, y);
-    return description ? cstrFromText(description.text) : lit('');
+    return description ? cstrFromText(description.text) : cstrFromText('');
 }
 
 // The types modules declare (extensions/types.js): after NetHack's own, and drawn with the glyph
@@ -146,29 +154,29 @@ export function p2_drawn_object(index) { return index < NUM_OBJECTS ? index : ho
 
 // What a module's object type declares beyond its `like` (patch 017).
 /** C: whether object type `otyp` is a module's. */
-export function p2_module_object(otyp) { return otyp >= NUM_OBJECTS ? 1 : 0; }
+export function p2_module_object(otyp) { return cBoolean(otyp >= NUM_OBJECTS); }
 /** C (obj.h Is_box, xname, doread): the native type object type `otyp` is made like; itself if native. */
 export function p2_object_like(otyp) { return otyp < NUM_OBJECTS ? otyp : host.objectLike(otyp); }
 /** C (lift_object, can_carry, meatobj, autopick_testobj): a fixture's line (C string), or null. */
 export function p2_fixed_line(otyp) {
     const line = host.objectSpec(otyp)?.fixed;
-    return line === undefined ? null : lit(line);
+    return line === undefined ? null : cstrFromText(line);
 }
 /** C (in_container, tipcontainer_gettarget, doname): whether `otyp` is a box that holds nothing. */
-export function p2_holds_nothing(otyp) { return host.objectSpec(otyp)?.holds === false ? 1 : 0; }
+export function p2_holds_nothing(otyp) { return cBoolean(host.objectSpec(otyp)?.holds === false); }
 /** C (invoke_ok, arti_invoke): whether #invoke offers object type `otyp` to its module. */
-export function p2_invokable(otyp) { return host.objectSpec(otyp)?.invokable === true ? 1 : 0; }
+export function p2_invokable(otyp) { return cBoolean(host.objectSpec(otyp)?.invokable === true); }
 /** C (patch 018: p2_dochug, mattacku): whether monster type `pmidx` is a module's. */
-export function p2_module_monster(pmidx) { return pmidx >= NUMMONS ? 1 : 0; }
+export function p2_module_monster(pmidx) { return cBoolean(pmidx >= NUMMONS); }
 
 /** C: the # line just looked up, or the extmenu choice (cmd.c p2_extcmds_match, p2_extcmd_menu):
  *  #undo or #redo with count n; -1 for #? or #, which prompt again; 0 for any other command, a
  *  move that runs next. */
 export function p2_extcmd(count) { host.extendedCommand(count); }
 /** C: the # line was empty or escaped, or the extmenu menu cancelled: no move; the lookup's -1. */
-export function p2_extcmd_cancel() { host.extendedCommandCancelled(); return -1; }
+export function p2_extcmd_cancel() { host.extendedCommandCancelled(); return NO_COMMAND; }
 /** C: #undo (dir -1) or #redo (+1) ran; the host acts once the command has ended. ECMD_OK. */
-export function p2_undo_cmd(direction) { host.undoCommand(direction); return 0; }
+export function p2_undo_cmd(direction) { host.undoCommand(direction); return ECMD_OK; }
 
 // A module's mirrors (patch 013; extensions/map.js).
 /** C (show_glyph): the square x + y * COLNO whose content <x, y> shows, or -1. */
@@ -177,7 +185,7 @@ export function p2_reflection_source(x, y) { return host.reflectionSource(x, y);
 export function p2_reflection_target(i) { return host.reflectionTarget(i); }
 
 /** C (patch 016): whether <x, y> is a pool a module's raft keeps dry (extensions/water.js). */
-export function p2_floating_support(x, y) { return host.floatingSupport(x, y) ? 1 : 0; }
+export function p2_floating_support(x, y) { return cBoolean(host.floatingSupport(x, y)); }
 
 /** C (deferred_goto, patch 022): put the hero where api.transfer asked (extensions/movement.js). */
 export async function p2_transfer_landing() { await host.transferLanding(); }
@@ -215,9 +223,9 @@ const ZAP_KINDS = new Map([
     [[SPE_STONE_TO_FLESH], 'stone-to-flesh'], [[SPE_DRAIN_LIFE], 'drain-life'],
 ].flatMap(([types, name]) => types.map((type) => [type, `magic:${name}`])));
 /** C (bhitm): the kind of the effect of object type `otyp` on a monster (C string). */
-export function p2_zap_kind(otyp) { return lit(ZAP_KINDS.get(otyp) ?? 'magic:nothing'); }
+export function p2_zap_kind(otyp) { return cstrFromText(ZAP_KINDS.get(otyp) ?? 'magic:nothing'); }
 
 /** The rays, by their damage type (zap.c: ZT_MAGIC_MISSILE ... ZT_ACID). */
 const RAY_KINDS = ['magic-missile', 'fire', 'cold', 'sleep', 'death', 'lightning', 'poison-gas', 'acid'];
 /** C (dobuzz): the kind of a ray of damage type `damageType` (C string). */
-export function p2_ray_kind(damageType) { return lit(`magic:${RAY_KINDS[damageType]}`); }
+export function p2_ray_kind(damageType) { return cstrFromText(`magic:${RAY_KINDS[damageType]}`); }

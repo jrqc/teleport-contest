@@ -3,7 +3,7 @@
 // consume, moveObject, markPrize, sendObject) and the search for an object by its id that
 // several operations share. Each is NetHack's own functions in the order API.md gives; none
 // draws a random number of its own.
-import { lit } from '../../crt/mem.js';
+import { cstrFromText } from '../../crt/mem.js';
 import { discover_artifact, exist_artifact, p2_artifact_found, p2_artifact_kept, p2_keep_artifact } from '../../nh/artifact.js';
 import { gi, svc, svl, u } from '../../nh/decl.js';
 import { newsym } from '../../nh/display.js';
@@ -142,7 +142,7 @@ export async function createObject(spec, x = undefined, y = undefined) {
         return objectView(obj);
     }
     // as a newly written scroll is given (write.c)
-    const held = await hold_another_object(obj, lit('Oops!  %s out of your grasp!'), await The(await aobjnam(obj, lit('slip'))), null);
+    const held = await hold_another_object(obj, cstrFromText('Oops!  %s out of your grasp!'), await The(await aobjnam(obj, cstrFromText('slip'))), null);
     return held ? objectView(held) : null;
 }
 

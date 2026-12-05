@@ -6,11 +6,12 @@
 // registered with the engine's statics (js/crt/statics.js), which every history point
 // captures. A stored value is a deep JSON clone that nothing else holds, so it never changes
 // in place: get() hands out another clone, and set() replaces the value.
-import { statics } from '../../crt/statics.js';
+// state outside the engine that undo captures and restores (js/crt/statics.js)
+import { statics as undoable } from '../../crt/statics.js';
 
 /** Module id -> Map(key -> JSON value), for the modules of the current game. */
 export const moduleStates = new Map();
-statics('extensions/persistence', () => ({ moduleStates }), () => {});
+undoable('extensions/persistence', () => ({ moduleStates }));
 
 /** The deepest level a value may reach: a save's State has 256, and a module's value is at the fifth. */
 const DEEPEST_LEVEL = 256;

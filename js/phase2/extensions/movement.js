@@ -1,9 +1,10 @@
 // js/phase2/extensions/movement.js: the operations that move a monster or the hero (phase2/
 // extensions/API.md section 5: api.step, api.shove, api.teleport, api.hurtle, api.transfer).
 // They work on any monster of the hero's level, whoever owns it.
-import { cstrFromText, lit } from '../../crt/mem.js';
-import { statics } from '../../crt/statics.js';
-import { gv, svl, u } from '../../nh/decl.js';
+import { cstrFromText } from '../../crt/mem.js';
+// state outside the engine that undo captures and restores (js/crt/statics.js)
+import { statics as undoable } from '../../crt/statics.js';
+import { svl, u } from '../../nh/decl.js';
 import { newsym } from '../../nh/display.js';
 import { schedule_goto } from '../../nh/do.js';
 import { on_level, u_on_newpos } from '../../nh/dungeon.js';
@@ -15,13 +16,16 @@ import { ACCESSIBLE, IS_DOOR, m_at } from '../../nh/rm.macros.js';
 import { enexto, goodpos, rloc_to, teleds } from '../../nh/teleport.js';
 import { place_monster } from '../../nh/steed.js';
 import * as T from '../../nh/types.js';
-import { vision_recalc } from '../../nh/vision.js';
 import { UTOTYPE } from '../../nh/you.h.js';
 import { namedLevel } from './levels.js';
+import { redoVision } from './map.js';
 import { liveMonster, onMap } from './records.js';
 import { floatingAt } from './water.js';
 
 /** Whether NetHack would not let a module move `monster`: a long worm, trapped, ridden or holding the hero. */
+/** goodpos() with no GP_ flags; hurtle() told not to say how far the hero flies. */
+const NO_GOODPOS_FLAGS = 0, QUIETLY = 0;
+
 const held = (monster) => !!monster.wormno || !!monster.mtrapped || monster === u.usteed || monster === u.ustuck;
 
 /** The square distance from <x1, y1> to <x2, y2> (dist2). */
@@ -39,7 +43,7 @@ export async function step(mid, x, y) {
     for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
             const nx = mx + dx, ny = my + dy;
-            if (!onMap(nx, ny) || !await goodpos(nx, ny, monster, 0)) continue;
+            if (!onMap(nx, ny) || !await goodpos(nx, ny, monster, NO_GOODPOS_FLAGS)) continue;
             if (dx && dy && (IS_DOOR(svl.level.locations[mx][my].typ) || IS_DOOR(svl.level.locations[nx][ny].typ))) continue;
             const d = dist2(nx, ny, x, y);
             if (d < best) best = d, to = [nx, ny];
@@ -57,7 +61,7 @@ export async function step(mid, x, y) {
 export async function shove(mid, x, y) {
     const monster = liveMonster(mid);
     if (!monster || held(monster) || !onMap(x, y) || (x === u.ux && y === u.uy) || (x === monster.mx && y === monster.my)
-        || !await goodpos(x, y, monster, 0)) return false;
+        || !await goodpos(x, y, monster, NO_GOODPOS_FLAGS)) return false;
     await rloc_to(monster, x, y);
     return true;
 }
@@ -76,12 +80,12 @@ export async function teleport(x = undefined, y = undefined) {
 
 /** api.hurtle(dx, dy, distance): native hurtle(dx, dy, distance, FALSE). */
 export async function hurtle(dx, dy, distance) {
-    await nativeHurtle(dx, dy, distance, 0);
+    await nativeHurtle(dx, dy, distance, QUIETLY);
 }
 
 /** The square api.transfer lands the hero on, while its move is pending: { dnum, dlevel, at: [x, y] | null }, or null. */
 let pendingTransfer = null;
-statics('extensions/movement', () => ({ pendingTransfer }), (saved) => { pendingTransfer = saved.pendingTransfer; });
+undoable('extensions/movement', () => ({ pendingTransfer }), (saved) => { pendingTransfer = saved.pendingTransfer; });
 
 /**
  * api.transfer(levelId, message, at?): at the end of the command the hero moves to level
@@ -116,7 +120,7 @@ export async function transferLanding() {
     if (m_at(x, y) || !(ACCESSIBLE(svl.level.locations[x][y].typ) || floatingAt(x, y))) {
         const nearest = new T.nhcoord();
         if (!await enexto(nearest, x, y, null)) {
-            await impossible(lit('extension hero transfer could not use its requested landing'));
+            await impossible(cstrFromText('extension hero transfer could not use its requested landing'));
             return;
         }
         [x, y] = [nearest.x, nearest.y];
@@ -125,6 +129,5 @@ export async function transferLanding() {
     await u_on_newpos(x, y);
     await newsym(fromX, fromY);
     await newsym(x, y);
-    gv.vision_full_recalc = 1;
-    await vision_recalc(0);
+    await redoVision();
 }

@@ -5,7 +5,8 @@
 // module's listeners in the order it registered them. Every listener gets its own copy of
 // the payload. Each event ends its loop by its rule; only the rule's answers end it, and any
 // other return value passes to the next listener.
-import { statics } from '../../crt/statics.js';
+// state outside the engine that undo captures and restores (js/crt/statics.js)
+import { statics as undoable } from '../../crt/statics.js';
 
 /** How an event's loop of listeners ends: whether a listener's answer stops it. */
 export const StopRule = Object.freeze({
@@ -46,7 +47,7 @@ export const EVENTS = Object.freeze({
  * module could register a listener during play.
  */
 export const listeners = new Map();
-statics('extensions/events', () => ({ listeners }), () => {});
+undoable('extensions/events', () => ({ listeners }));
 
 /** A new game: no listeners. */
 export function resetListeners() { listeners.clear(); }
