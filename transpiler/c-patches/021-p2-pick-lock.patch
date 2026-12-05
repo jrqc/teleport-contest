@@ -1,0 +1,48 @@
+Phase 2: the pick_lock hook (extensions/API.md section 3).
+
+In pick_lock(), for an attempt with an unlocking tool (#apply, or
+autounlock's apply-key): after the target is chosen and every native
+refusal and question before an attempt (a box's "There is ... here; pick
+its lock?" or autounlock's "Unlock it with ...?", a door's "Unlock it?"
+or "Lock it?", the broken-lock and credit-card refusals, autounlock's
+touch_artifact) has passed, before the chance is computed.  A listener's
+false refuses the attempt: pick_lock() returns PICKLOCK_DID_NOTHING, no
+time passes, nothing is drawn and the lock is unchanged.  A resumed
+attempt never reaches it.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -200,6 +200,11 @@
+ extern int p2_chat(struct monst *);
+ extern void p2_pickup(struct obj *, long);
+ 
++/* pick_lock: an attempt to pick, lock or unlock with tool (null: autounlock
++   with no tool) the lock of box at <x,y>, the hero's square, or of the door
++   at <x,y> (box null); P2_VETO: a listener refused it (lock.c). */
++extern int p2_pick_lock(struct obj *, coordxy, coordxy, struct obj *);
++
+ /* api.teleport() with no square (mkmaze.c): the hero lands where
+    u_on_rndspot(1) would place an arrival from below, but by teleds();
+    whether a square was found.  p2_land_hero() lands him for
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -518,6 +518,8 @@
+                            && !touch_artifact(pick, &gy.youmonst)) {
+                     /* note: for !autounlock, apply already did touch check */
+                     return PICKLOCK_DID_SOMETHING;
++                } else if (p2_pick_lock(pick, u.ux, u.uy, otmp) != P2_RUN) {
++                    return PICKLOCK_DID_NOTHING; /* Phase 2: a module refused */
+                 }
+                 switch (picktyp) {
+                 case CREDIT_CARD:
+@@ -636,6 +638,10 @@
+             /* note: for !autounlock, 'apply' already did touch check */
+             if (autounlock && !touch_artifact(pick, &gy.youmonst))
+                 return PICKLOCK_DID_SOMETHING;
++            /* Phase 2: a module may refuse the attempt */
++            if (p2_pick_lock(pick != &dummypick ? pick : (struct obj *) 0,
++                             cc.x, cc.y, (struct obj *) 0) != P2_RUN)
++                return PICKLOCK_DID_NOTHING;
+ 
+             switch (picktyp) {
+             case CREDIT_CARD:

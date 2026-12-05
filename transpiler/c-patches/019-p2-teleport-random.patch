@@ -1,0 +1,81 @@
+Phase 2: api.teleport() with no square (extensions/API.md section 5).
+
+The hero lands where u_on_rndspot(1) places an arrival from below, without
+its Wizard's Tower case: place_lregion() over the level's up-arrival
+region (updest; the whole map without one), with its exclusions, its 200
+random tries and its scan.  But he lands by teleds(TELEDS_NO_FLAGS), as
+api.teleport(x, y) moves him, not by u_on_newpos().
+
+p2_teleport_rndspot() (mkmaze.c) sets a flag for put_lregion_here(), whose
+landing now goes through p2_land_hero(): u_on_newpos() as before, or
+teleds() while the flag is set.  It returns whether a square was found;
+otherwise place_lregion() has said "Couldn't place lregion type 4!".
+
+The put_lregion_here() hunk adds no line: makemaz()'s Snprintf calls
+follow it.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -196,4 +196,11 @@
+ extern int p2_chat(struct monst *);
+ extern void p2_pickup(struct obj *, long);
+ 
++/* api.teleport() with no square (mkmaze.c): the hero lands where
++   u_on_rndspot(1) would place an arrival from below, but by teleds();
++   whether a square was found.  p2_land_hero() lands him for
++   place_lregion(). */
++extern boolean p2_teleport_rndspot(void);
++extern void p2_land_hero(coordxy, coordxy);
++
+ #endif /* P2_H */
+--- a/src/mkmaze.c
++++ b/src/mkmaze.c
+@@ -452,7 +452,7 @@
+             } else
+                 return FALSE;
+         }
+-        u_on_newpos(x, y);
++        p2_land_hero(x, y); /* Phase 2: u_on_newpos(), or teleds() */
+         break;
+     case LR_PORTAL:
+         mkportal(x, y, lev->dnum, lev->dlevel);
+@@ -2111,6 +2111,39 @@
+         }
+     }
+ }
++
++/* Phase 2: 1 while p2_teleport_rndspot() places the hero, 2 once he landed */
++static int p2_teleds_landing = 0;
++
++/* Phase 2: the hero lands at <x, y> for place_lregion(), as an arrival by
++   u_on_newpos(), or by teleds() for p2_teleport_rndspot(). */
++void
++p2_land_hero(coordxy x, coordxy y)
++{
++    if (!p2_teleds_landing) {
++        u_on_newpos(x, y);
++        return;
++    }
++    teleds(x, y, TELEDS_NO_FLAGS);
++    p2_teleds_landing = 2;
++}
++
++/* Phase 2: api.teleport() with no square (extensions/API.md section 5):
++   u_on_rndspot(1) without its Wizard's Tower case, landing by teleds();
++   whether a square was found (else place_lregion() said it couldn't). */
++boolean
++p2_teleport_rndspot(void)
++{
++    boolean landed;
++
++    p2_teleds_landing = 1;
++    place_lregion(svu.updest.lx, svu.updest.ly, svu.updest.hx, svu.updest.hy,
++                  svu.updest.nlx, svu.updest.nly, svu.updest.nhx, svu.updest.nhy,
++                  LR_UPTELE, (d_level *) 0);
++    landed = p2_teleds_landing == 2;
++    p2_teleds_landing = 0;
++    return landed;
++}
+ #endif /* !SFCTOOL */
+ 
+ /*mkmaze.c*/
