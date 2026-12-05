@@ -31,13 +31,6 @@ function entries(collection) {
     for (const [key, value] of collection) list.push(key, value);
     return list;
 }
-/** The object a C pointer leads to (the array it indexes, or the record holding its field); undefined for any other value. */
-function pointee(value) {
-    if (value instanceof Ptr) return value.buf;
-    if (value instanceof FieldRef) return value.obj;
-    if (value instanceof ElemPtr) return value.__arr;
-    return undefined;
-}
 /** An object's own fields, but the runtime's bookkeeping (names starting __). */
 function ownFields(object) {
     const copy = {};
@@ -218,29 +211,70 @@ function writeTable(array, { width, columnOwner, columnField }, values, now) {
  * they are added to `skip`.
  */
 export function copyGraph(roots, { skip, previous = null, ownedOnly = false, check = false }) {
-    const copies = new Map();
-    // the copies whose objects are still to visit, and for each how to find them: a record
-    // shape, a table, or null for a list of values
-    const toVisit = [], howToVisit = [];
-    const keep = (object, copy, contents, layout) => {
-        copies.set(object, copy);
-        toVisit.push(contents);
-        howToVisit.push(layout);
-    };
+    const graph = new GraphCopy(skip, previous, ownedOnly, check);
+    for (const root of roots) if (typeof root === 'object') graph.visit(root);
+    graph.visitPending();
+    return graph.copies;
+}
 
-    const copyRecord = (record, shape, previousCopy) => {
-        if (check) checkShape(record, shape);
+/** One copyGraph(): the copies made so far, and the copies whose objects are still to visit. */
+class GraphCopy {
+    constructor(skip, previous, ownedOnly, check) {
+        this.skip = skip;
+        this.previous = previous;
+        this.ownedOnly = ownedOnly;
+        this.check = check;
+        this.copies = new Map();
+        // copies whose objects are still to visit, each followed by how to find them: a record
+        // shape, a table, or null for a list of values
+        this.toVisit = [];
+        this.visit = this.visit.bind(this);   // handed to the shapes' and tables' visitObjects
+    }
+
+    visit(value) {
+        // STALE (a pointer read back from a save file, which traps when used) is a value like a
+        // number: writing back never follows it
+        if (value === null || value === STALE) return;
+        if (value instanceof Ptr) { if (!this.ownedOnly) this.visit(value.buf); return; }
+        if (value instanceof FieldRef) { if (!this.ownedOnly) this.visit(value.obj); return; }
+        if (value instanceof ElemPtr) { if (!this.ownedOnly) this.visit(value.__arr); return; }
+        if (this.copies.has(value) || this.skip.has(value)) return;
+        const previousCopy = this.previous?.get(value);
+        const shape = shapeOf(value);
+        if (shape) this.copyRecord(value, shape, previousCopy);
+        else if (ArrayBuffer.isView(value)) this.copyBytes(value, previousCopy);
+        else if (!(Array.isArray(value) && value.length && this.copyTable(value, previousCopy))) this.copyList(value, previousCopy);
+    }
+
+    visitPending() {
+        const { toVisit, visit } = this;
+        while (toVisit.length) {
+            const layout = toVisit.pop(), contents = toVisit.pop();
+            if (layout) layout.visitObjects(contents, visit);
+            else for (let i = 0; i < contents.length; i++) if (typeof contents[i] === 'object') visit(contents[i]);
+        }
+    }
+
+    keep(object, copy, contents, layout) {
+        this.copies.set(object, copy);
+        this.toVisit.push(contents, layout);
+    }
+
+    copyRecord(record, shape, previousCopy) {
+        if (this.check) checkShape(record, shape);
         const copy = previousCopy && shape.unchanged(record, previousCopy) ? previousCopy : shape.copy(record);
-        keep(record, copy, copy, shape);
-        if (record.__tail) visit(record.__tail);
-    };
-    const copyBytes = (view, previousCopy) => {
-        if (view.buffer === luaHeapBytes.buffer || isLiteral(view)) { skip.add(view); return; }
+        this.keep(record, copy, copy, shape);
+        if (record.__tail) this.visit(record.__tail);
+    }
+
+    copyBytes(view, previousCopy) {
+        if (view.buffer === luaHeapBytes.buffer || isLiteral(view)) { this.skip.add(view); return; }
         const bytes = bytesOf(view);
-        copies.set(view, previousCopy && sameBytes(bytes, previousCopy) ? previousCopy : bytes.slice());
-    };
+        this.copies.set(view, previousCopy && sameBytes(bytes, previousCopy) ? previousCopy : bytes.slice());
+    }
+
     /** An array of records of one class as a table; false for any other array. */
-    const copyTable = (array, previousCopy) => {
+    copyTable(array, previousCopy) {
         const table = tableOf(array);
         if (!table) return false;
         let copy = previousCopy instanceof TableCopy && previousCopy.table === table && table.unchanged(array, previousCopy.values) ? previousCopy : null;
@@ -249,48 +283,24 @@ export function copyGraph(roots, { skip, previous = null, ownedOnly = false, che
             if (!values) return false;
             copy = new TableCopy(table, values);
         }
-        if (check) for (const record of table.records(copy.values)) checkShape(record, shapeOf(record));
-        keep(array, copy, copy.values, table);
+        if (this.check) for (const record of table.records(copy.values)) checkShape(record, shapeOf(record));
+        this.keep(array, copy, copy.values, table);
         return true;
-    };
-    const copyList = (value, previousCopy) => {
+    }
+
+    copyList(value, previousCopy) {
         if (Array.isArray(value)) {
             const copy = previousCopy && !(previousCopy instanceof TableCopy) && sameList(previousCopy, value) ? previousCopy : value.slice();
-            keep(value, copy, copy, null);
+            this.keep(value, copy, copy, null);
         } else if (value instanceof Map || value instanceof Set) {
             const list = entries(value);
             const copy = previousCopy && sameList(previousCopy, list) ? previousCopy : list;
-            keep(value, copy, copy, null);
+            this.keep(value, copy, copy, null);
         } else {
             const copy = previousCopy && sameOwnFields(value, previousCopy) ? previousCopy : ownFields(value);
-            keep(value, copy, Object.values(copy), null);
+            this.keep(value, copy, Object.values(copy), null);
         }
-    };
-
-    const visit = (value) => {
-        // STALE (a pointer read back from a save file, which traps when used) is a value like a
-        // number: writing back never follows it
-        if (value === null || value === STALE) return;
-        const target = pointee(value);
-        if (target !== undefined) {
-            if (!ownedOnly) visit(target);
-            return;
-        }
-        if (copies.has(value) || skip.has(value)) return;
-        const previousCopy = previous?.get(value);
-        const shape = shapeOf(value);
-        if (shape) copyRecord(value, shape, previousCopy);
-        else if (ArrayBuffer.isView(value)) copyBytes(value, previousCopy);
-        else if (!(Array.isArray(value) && value.length && copyTable(value, previousCopy))) copyList(value, previousCopy);
-    };
-
-    for (const root of roots) if (typeof root === 'object') visit(root);
-    while (toVisit.length) {
-        const contents = toVisit.pop(), layout = howToVisit.pop();
-        if (layout) layout.visitObjects(contents, visit);
-        else for (let i = 0; i < contents.length; i++) if (typeof contents[i] === 'object') visit(contents[i]);
     }
-    return copies;
 }
 
 // ---------- writing back ----------
