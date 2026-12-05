@@ -1,0 +1,558 @@
+Phase 2: the door_message hook (extensions/API.md section 3).
+
+Each door line API.md lists becomes, on its own lines, the comma
+expression p2_door_begin(x, y, command, action), <the line>,
+p2_door_end(): p2_door_begin() marks the line about to be printed as a
+door line about the door at <x,y>, p2_door_end() unmarks it.  (Not a
+macro: the transpiler keeps a macro of the line itself, such as pline1
+or distu, as a function only when no other macro holds it.)  vpline()
+asks p2_door_line() about the line once it is formatted, before
+NetHack's length, MSGTYPE and repeat checks: a listener's non-empty
+string replaces it in vpline's buffer, so it goes through NetHack's own
+message handling.  A line NetHack does not print (deaf, unseen,
+!verbose) never reaches vpline, so no listener sees it.  The sites:
+lock.c picklock(), pick_lock(), doopen_indir(), doclose(), doorlock();
+dokick.c's door kicks; dig.c dig() through a closed door (digtyp
+DIGTYP_DOOR) and its booby trap, zap_dig() razing a door; zap.c probing
+and zap_over_floor(); monmove.c mb_trapped() and a monster oozing under,
+unlocking, opening or smashing a door in m_move().  A lock tool's line
+on a box is no door line (command null).  p2_lock_result() (lock.c)
+names a lock tool's success as lock_action() does;
+p2_zap_door_action() (zap.c) names what a ray did to a door.
+
+Every site hunk keeps its line count; the new functions are at the ends
+of their files, after the line-numbered calls (zap.c's Snprintf).
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -211,6 +211,26 @@
+    message, to put the hero on the square the module asked for (do.c). */
+ extern void p2_transfer_landing(void);
+ 
++/* door_message: each door line's statement is the comma expression
++       p2_door_begin(x, y, command, action), <the line>, p2_door_end();
++   on the lines of the line's own statement: p2_door_begin() marks the line
++   about to be printed as one about the door at <x,y>, saying what
++   `command` ("open", "close", "lock", "kick", "dig", "magic" or "monster";
++   null: not a door line) did and what happened (`action`, a name
++   extensions/API.md lists); p2_door_end() unmarks it.  (A macro would hide
++   the macros of the line itself from the transpiler.)  vpline() asks
++   p2_door_line() about the line it prints, once formatted: the listeners
++   may replace it, in its buffer of the given size, before NetHack's
++   length, MSGTYPE and repeat checks.  A line NetHack does not print
++   reaches no listener.
++   p2_lock_result (lock.c): the action of the lock tool's success, or null
++   for a box.  p2_zap_door_action (zap.c): what a ray did to a door. */
++extern void p2_door_begin(coordxy, coordxy, const char *, const char *);
++extern void p2_door_end(void);
++extern boolean p2_door_line(const char *, char *, int);
++extern const char *p2_lock_result(void);
++extern const char *p2_zap_door_action(int, int);
++
+ /* api.teleport() with no square (mkmaze.c): the hero lands where
+    u_on_rndspot(1) would place an arrival from below, but by teleds();
+    whether a square was found.  p2_land_hero() lands him for
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -78,19 +78,19 @@
+         }
+         switch (gx.xlock.door->doormask) {
+         case D_NODOOR:
+-            pline("This doorway has no door.");
++            p2_door_begin(u.ux + u.dx, u.uy + u.dy, "lock", "is_doorway"), pline("This doorway has no door."), p2_door_end();
+             return ((gx.xlock.usedtime = 0));
+         case D_ISOPEN:
+-            You("cannot lock an open door.");
++            p2_door_begin(u.ux + u.dx, u.uy + u.dy, "lock", "is_open"), You("cannot lock an open door."), p2_door_end();
+             return ((gx.xlock.usedtime = 0));
+         case D_BROKEN:
+-            pline("This door is broken.");
++            p2_door_begin(u.ux + u.dx, u.uy + u.dy, "lock", "is_broken"), pline("This door is broken."), p2_door_end();
+             return ((gx.xlock.usedtime = 0));
+         }
+     }
+ 
+     if (gx.xlock.usedtime++ >= 50 || nohands(gy.youmonst.data)) {
+-        You("give up your attempt at %s.", lock_action());
++        p2_door_begin(u.ux + u.dx, u.uy + u.dy, (gx.xlock.door ? "lock" : (const char *) 0), "gave_up"), You("give up your attempt at %s.", lock_action()), p2_door_end();
+         exercise(A_DEX, TRUE); /* even if you don't succeed */
+         return ((gx.xlock.usedtime = 0));
+     }
+@@ -125,20 +125,20 @@
+                 what = (gx.xlock.box->otyp == CHEST) ? "chest" : "box";
+                 alreadyunlocked = !gx.xlock.box->olocked;
+             }
+-            You("succeed in disarming the trap.  The %s is still %slocked.",
+-                what, alreadyunlocked ? "un" : "");
++            p2_door_begin(u.ux + u.dx, u.uy + u.dy, (gx.xlock.door ? "lock" : (const char *) 0), "disarmed"), You("succeed in disarming the trap.  The %s is still %slocked.",
++                what, alreadyunlocked ? "un" : ""), p2_door_end();
+             exercise(A_WIS, TRUE);
+         } else {
+-            You("stop %s.", lock_action());
++            p2_door_begin(u.ux + u.dx, u.uy + u.dy, (gx.xlock.door ? "lock" : (const char *) 0), "stopped"), You("stop %s.", lock_action()), p2_door_end();
+             exercise(A_WIS, FALSE);
+         }
+         return ((gx.xlock.usedtime = 0));
+     }
+ 
+-    You("succeed in %s.", lock_action());
++    p2_door_begin(u.ux + u.dx, u.uy + u.dy, (gx.xlock.door ? "lock" : (const char *) 0), p2_lock_result()), You("succeed in %s.", lock_action()), p2_door_end();
+     if (gx.xlock.door) {
+         if (gx.xlock.door->doormask & D_TRAPPED) {
+-            b_trapped("door", FINGER);
++            p2_door_begin(u.ux + u.dx, u.uy + u.dy, "lock", "trapped"), b_trapped("door", FINGER), p2_door_end();
+             gx.xlock.door->doormask = D_NODOOR;
+             unblock_point(u.ux + u.dx, u.uy + u.dy);
+             if (*in_rooms(u.ux + u.dx, u.uy + u.dy, SHOPBASE))
+@@ -592,18 +592,18 @@
+             if (is_drawbridge_wall(cc.x, cc.y) >= 0)
+                 You("%s no lock on the drawbridge.", Blind ? "feel" : "see");
+             else
+-                You("%s no door there.", Blind ? "feel" : "see");
++                p2_door_begin(cc.x, cc.y, "lock", "no_door"), You("%s no door there.", Blind ? "feel" : "see"), p2_door_end();
+             return res;
+         }
+         switch (door->doormask) {
+         case D_NODOOR:
+-            pline("This doorway has no door.");
++            p2_door_begin(cc.x, cc.y, "lock", "is_doorway"), pline("This doorway has no door."), p2_door_end();
+             return PICKLOCK_LEARNED_SOMETHING;
+         case D_ISOPEN:
+-            You("cannot lock an open door.");
++            p2_door_begin(cc.x, cc.y, "lock", "is_open"), You("cannot lock an open door."), p2_door_end();
+             return PICKLOCK_LEARNED_SOMETHING;
+         case D_BROKEN:
+-            pline("This door is broken.");
++            p2_door_begin(cc.x, cc.y, "lock", "is_broken"), pline("This door is broken."), p2_door_end();
+             return PICKLOCK_LEARNED_SOMETHING;
+         default:
+             if ((flags.autounlock & AUTOUNLOCK_UNTRAP) != 0
+@@ -617,7 +617,7 @@
+             }
+             /* credit cards are only good for unlocking */
+             if (picktyp == CREDIT_CARD && !(door->doormask & D_LOCKED)) {
+-                You_cant("lock a door with a credit card.");
++                p2_door_begin(cc.x, cc.y, "lock", "card_refused"), You_cant("lock a door with a credit card."), p2_door_end();
+                 return PICKLOCK_LEARNED_SOMETHING;
+             }
+ 
+@@ -863,7 +863,7 @@
+             pline("%s like something lootable over there.",
+                   Blind ? "Feels" : "Seems");
+         else
+-            You("%s no door there.", Blind ? "feel" : "see");
++            p2_door_begin(cc.x, cc.y, "open", "no_door"), You("%s no door there.", Blind ? "feel" : "see"), p2_door_end();
+         return res;
+     }
+ 
+@@ -887,7 +887,7 @@
+             break;
+         }
+         set_msg_xy(cc.x, cc.y);
+-        pline("This door%s.", mesg);
++        p2_door_begin(cc.x, cc.y, "open", locked ? "is_locked" : door->doormask == D_BROKEN ? "is_broken" : door->doormask == D_NODOOR ? "is_doorway" : "is_open"), pline("This door%s.", mesg), p2_door_end();
+         if (locked && flags.autounlock) {
+             struct obj *unlocktool;
+ 
+@@ -911,16 +911,16 @@
+     }
+ 
+     if (verysmall(gy.youmonst.data)) {
+-        pline("You're too small to pull the door open.");
++        p2_door_begin(cc.x, cc.y, "open", "too_small"), pline("You're too small to pull the door open."), p2_door_end();
+         return res;
+     }
+ 
+     /* door is known to be CLOSED */
+     if (rnl(20) < (ACURRSTR + ACURR(A_DEX) + ACURR(A_CON)) / 3) {
+         set_msg_xy(cc.x, cc.y);
+-        pline_The("door opens.");
++        p2_door_begin(cc.x, cc.y, "open", "opened"), pline_The("door opens."), p2_door_end();
+         if (door->doormask & D_TRAPPED) {
+-            b_trapped("door", FINGER);
++            p2_door_begin(cc.x, cc.y, "open", "trapped"), b_trapped("door", FINGER), p2_door_end();
+             door->doormask = D_NODOOR;
+             if (*in_rooms(cc.x, cc.y, SHOPBASE))
+                 add_damage(cc.x, cc.y, SHOP_DOOR_COST);
+@@ -931,7 +931,7 @@
+     } else {
+         exercise(A_STR, TRUE);
+         set_msg_xy(cc.x, cc.y);
+-        pline_The("door resists!");
++        p2_door_begin(cc.x, cc.y, "open", "resisted"), pline_The("door resists!"), p2_door_end();
+     }
+ 
+     return ECMD_TIME;
+@@ -1027,38 +1027,38 @@
+             There("is no obvious way to close the drawbridge.");
+         else {
+  nodoor:
+-            You("%s no door there.", Blind ? "feel" : "see");
++            p2_door_begin(x, y, "close", "no_door"), You("%s no door there.", Blind ? "feel" : "see"), p2_door_end();
+         }
+         return res;
+     }
+ 
+     if (door->doormask == D_NODOOR) {
+-        pline("This doorway has no door.");
++        p2_door_begin(x, y, "close", "is_doorway"), pline("This doorway has no door."), p2_door_end();
+         return res;
+     } else if (obstructed(x, y, FALSE)) {
+         return res;
+     } else if (door->doormask == D_BROKEN) {
+-        pline("This door is broken.");
++        p2_door_begin(x, y, "close", "is_broken"), pline("This door is broken."), p2_door_end();
+         return res;
+     } else if (door->doormask & (D_CLOSED | D_LOCKED)) {
+-        pline("This door is already closed.");
++        p2_door_begin(x, y, "close", "is_closed"), pline("This door is already closed."), p2_door_end();
+         return res;
+     }
+ 
+     if (door->doormask == D_ISOPEN) {
+         if (verysmall(gy.youmonst.data) && !u.usteed) {
+-            pline("You're too small to push the door closed.");
++            p2_door_begin(x, y, "close", "too_small"), pline("You're too small to push the door closed."), p2_door_end();
+             return res;
+         }
+         if (u.usteed
+             || rn2(25) < (ACURRSTR + ACURR(A_DEX) + ACURR(A_CON)) / 3) {
+-            pline_The("door closes.");
++            p2_door_begin(x, y, "close", "closed"), pline_The("door closes."), p2_door_end();
+             door->doormask = D_CLOSED;
+             feel_newsym(x, y); /* the hero knows she closed it */
+             block_point(x, y); /* vision:  no longer see there */
+         } else {
+             exercise(A_STR, TRUE);
+-            pline_The("door resists!");
++            p2_door_begin(x, y, "close", "resisted"), pline_The("door resists!"), p2_door_end();
+         }
+     }
+ 
+@@ -1135,7 +1135,7 @@
+             door->doormask = D_CLOSED | (door->doormask & D_TRAPPED);
+             newsym(x, y);
+             if (cansee(x, y))
+-                pline("A door appears in the wall!");
++                p2_door_begin(x, y, "magic", "revealed"), pline("A door appears in the wall!"), p2_door_end();
+             if (otmp->otyp == WAN_OPENING || otmp->otyp == SPE_KNOCK)
+                 return TRUE;
+             break; /* striking: continue door handling below */
+@@ -1178,8 +1178,8 @@
+         /* & trap doors, but is it ever OK for anything else? */
+         if (t_at(x, y)) {
+             /* maketrap() clears doormask, so it should be NODOOR */
+-            pline("%s springs up in the doorway, but %s.", dustcloud,
+-                  quickly_dissipates);
++            p2_door_begin(x, y, "magic", "dissipated"), pline("%s springs up in the doorway, but %s.", dustcloud,
++                  quickly_dissipates), p2_door_end();
+             return FALSE;
+         }
+ 
+@@ -1235,12 +1235,12 @@
+                     if (flags.verbose) {
+                         Soundeffect(se_kaboom_door_explodes, 75);
+                         if ((sawit || seeit) && !Unaware) {
+-                            pline("KABOOM!!  You see a door explode.");
++                            p2_door_begin(x, y, "magic", "exploded"), pline("KABOOM!!  You see a door explode."), p2_door_end();
+                         } else if (!Deaf) {
+                             Soundeffect(se_explosion, 75);
+-                            You_hear("a %s explosion.",
++                            p2_door_begin(x, y, "magic", "exploded"), You_hear("a %s explosion.",
+                                      (distu(x, y) > 7 * 7) ? "distant"
+-                                                           : "nearby");
++                                                           : "nearby"), p2_door_end();
+                         }
+                     }
+                 }
+@@ -1253,10 +1253,10 @@
+             newsym(x, y);
+             if (flags.verbose) {
+                 if ((sawit || seeit) && !Unaware) {
+-                    pline_The("door crashes open!");
++                    p2_door_begin(x, y, "magic", "crashed_open"), pline_The("door crashes open!"), p2_door_end();
+                 } else if (!Deaf) {
+                     Soundeffect(se_crashing_sound, 100);
+-                    You_hear("a crashing sound.");
++                    p2_door_begin(x, y, "magic", "crashed_open"), You_hear("a crashing sound."), p2_door_end();
+                 }
+             }
+             /* force vision recalc before printing more messages */
+@@ -1271,7 +1271,7 @@
+         break;
+     }
+     if (msg && cansee(x, y))
+-        pline1(msg);
++        p2_door_begin(x, y, "magic", (otmp->otyp == WAN_OPENING || otmp->otyp == SPE_KNOCK) ? "unlocked" : "locked"), pline1(msg), p2_door_end();
+     if (loudness > 0) {
+         /* door was destroyed */
+         wake_nearto(x, y, loudness);
+@@ -1332,4 +1332,19 @@
+     pline("%s %s!", An(thing), disposition);
+ }
+ 
++/* Phase 2: the action of the door line "You succeed in <lock_action()>."
++   (door_message), as lock_action() names it: "locking the door", "picking
++   the lock" (a lock pick or credit card) or "unlocking the door"; null for
++   a box */
++const char *
++p2_lock_result(void)
++{
++    if (!gx.xlock.door)
++        return (const char *) 0;
++    if (!(gx.xlock.door->doormask & D_LOCKED))
++        return "locked";
++    return (gx.xlock.picktyp == LOCK_PICK || gx.xlock.picktyp == CREDIT_CARD)
++               ? "picked" : "unlocked";
++}
++
+ /*lock.c*/
+--- a/src/dokick.c
++++ b/src/dokick.c
+@@ -933,18 +933,18 @@
+         /* break the door */
+         if (gm.maploc->doormask & D_TRAPPED) {
+             if (flags.verbose)
+-                You("kick the door.");
++                p2_door_begin(x, y, "kick", "kicked"), You("kick the door."), p2_door_end();
+             exercise(A_STR, FALSE);
+             gm.maploc->doormask = D_NODOOR;
+-            b_trapped("door", FOOT);
++            p2_door_begin(x, y, "kick", "trapped"), b_trapped("door", FOOT), p2_door_end();
+         } else if (ACURR(A_STR) > 18 && !rn2(5) && !shopdoor) {
+             Soundeffect(se_kick_door_it_shatters, 50);
+-            pline("As you kick the door, it shatters to pieces!");
++            p2_door_begin(x, y, "kick", "shattered"), pline("As you kick the door, it shatters to pieces!"), p2_door_end();
+             exercise(A_STR, TRUE);
+             gm.maploc->doormask = D_NODOOR;
+         } else {
+             Soundeffect(se_kick_door_it_crashes_open, 50);
+-            pline("As you kick the door, it crashes open!");
++            p2_door_begin(x, y, "kick", "crashed_open"), pline("As you kick the door, it crashes open!"), p2_door_end();
+             exercise(A_STR, TRUE);
+             gm.maploc->doormask = D_BROKEN;
+         }
+@@ -963,7 +963,7 @@
+         /* note: this used to be unconditional "WHAMMM!!!" but that has a
+            fairly strong connotation of noise that a deaf hero shouldn't
+            hear; we've kept the extra 'm's and one of the extra '!'s */
+-        pline("%s!!", (Deaf || !rn2(3)) ? "Thwack" : "Whammm");
++        p2_door_begin(x, y, "kick", "resisted"), pline("%s!!", (Deaf || !rn2(3)) ? "Thwack" : "Whammm"), p2_door_end();
+         if (in_town(x, y))
+             (void) get_iter_mons_xy(watchman_door_damage, x, y);
+     }
+@@ -977,15 +977,15 @@
+         if (!Levitation && rn2(30) < avrg_attrib) {
+             cvt_sdoor_to_door(gm.maploc); /* ->typ = DOOR */
+             Soundeffect(se_crash_door, 40);
+-            pline("Crash!  %s a secret door!",
++            p2_door_begin(x, y, "kick", "revealed"), pline("Crash!  %s a secret door!",
+                   /* don't "kick open" when it's locked
+                      unless it also happens to be trapped */
+                   ((gm.maploc->doormask & (D_LOCKED | D_TRAPPED))
+-                   == D_LOCKED) ? "Your kick uncovers" : "You kick open");
++                   == D_LOCKED) ? "Your kick uncovers" : "You kick open"), p2_door_end();
+             exercise(A_DEX, TRUE);
+             if (gm.maploc->doormask & D_TRAPPED) {
+                 gm.maploc->doormask = D_NODOOR;
+-                b_trapped("door", FOOT);
++                p2_door_begin(x, y, "kick", "trapped"), b_trapped("door", FOOT), p2_door_end();
+             } else if (gm.maploc->doormask != D_NODOOR
+                        && !(gm.maploc->doormask & D_LOCKED))
+                 gm.maploc->doormask = D_ISOPEN;
+--- a/src/dig.c
++++ b/src/dig.c
+@@ -521,7 +521,7 @@
+             unblock_point(dpx, dpy); /* vision:  can see through */
+         feel_newsym(dpx, dpy);
+         if (digtxt && !svc.context.digging.quiet)
+-            pline1(digtxt); /* after newsym */
++            p2_door_begin(dpx, dpy, (digtyp == DIGTYP_DOOR ? "dig" : (const char *) 0), "broken"), pline1(digtxt), p2_door_end(); /* after newsym */
+         if (dmgtxt)
+             pay_for_damage(dmgtxt, FALSE);
+ 
+@@ -533,7 +533,7 @@
+         }
+         if (IS_DOOR(lev->typ) && (lev->doormask & D_TRAPPED)) {
+             lev->doormask = D_NODOOR;
+-            b_trapped("door", NO_PART);
++            p2_door_begin(dpx, dpy, "dig", "trapped"), b_trapped("door", NO_PART), p2_door_end();
+             recalc_block_point(dpx, dpy);
+             newsym(dpx, dpy);
+         }
+@@ -1674,7 +1674,7 @@
+             if (room->typ == SDOOR)
+                 room->typ = DOOR; /* doormask set below */
+             else if (cansee(zx, zy))
+-                pline_The("door is razed!");
++                p2_door_begin(zx, zy, "magic", "razed"), pline_The("door is razed!"), p2_door_end();
+             watch_dig((struct monst *) 0, zx, zy, TRUE);
+             room->doormask = D_NODOOR;
+             recalc_block_point(zx, zy); /* vision */
+--- a/src/zap.c
++++ b/src/zap.c
+@@ -3776,7 +3776,7 @@
+             recalc_block_point(x, y);
+             newsym(x, y);
+             if (cansee(x, y)) {
+-                pline("Probing reveals a secret door.");
++                p2_door_begin(x, y, "magic", "revealed"), pline("Probing reveals a secret door."), p2_door_end();
+                 learn_it = TRUE;
+             } else if (Is_rogue_level(&u.uz)) { /* from zap_over_floor() */
+                 draft_message(FALSE); /* "You feel a draft." (open doorway) */
+@@ -5448,8 +5448,8 @@
+            (except on rogue level) */
+         newsym(x, y);
+         if (see_it)
+-            pline("%s %s reveals a secret door.",
+-                  yourzap ? "Your" : "The", zapverb);
++            p2_door_begin(x, y, "magic", "revealed"), pline("%s %s reveals a secret door.",
++                  yourzap ? "Your" : "The", zapverb), p2_door_end();
+         else if (Is_rogue_level(&u.uz))
+             draft_message(FALSE); /* "You feel a draft." (open doorway) */
+     }
+@@ -5500,12 +5500,12 @@
+                    inaccurate for an exploding wand since
+                    other adjacent locations still get hit */
+                 if (exploding_wand_typ)
+-                    pline_The("door remains intact.");
++                    p2_door_begin(x, y, "magic", "absorbed"), pline_The("door remains intact."), p2_door_end();
+                 else
+-                    pline_The("door absorbs %s %s!", yourzap ? "your" : "the",
+-                              zapverb);
++                    p2_door_begin(x, y, "magic", "absorbed"), pline_The("door absorbs %s %s!", yourzap ? "your" : "the",
++                              zapverb), p2_door_end();
+             } else
+-                You_feel("vibrations.");
++                p2_door_begin(x, y, "magic", "absorbed"), You_feel("vibrations."), p2_door_end();
+             break;
+         }
+         if (new_doormask >= 0) { /* door gets broken */
+@@ -5519,12 +5519,12 @@
+             lev->doormask = new_doormask;
+             recalc_block_point(x, y); /* vision */
+             if (see_it) {
+-                pline1(see_txt);
++                p2_door_begin(x, y, "magic", p2_zap_door_action(damgtype, new_doormask)), pline1(see_txt), p2_door_end();
+                 newsym(x, y);
+             } else if (sense_txt) {
+-                You1(sense_txt);
++                p2_door_begin(x, y, "magic", p2_zap_door_action(damgtype, new_doormask)), You1(sense_txt), p2_door_end();
+             } else if (hear_txt)
+-                You_hear1(hear_txt);
++                p2_door_begin(x, y, "magic", p2_zap_door_action(damgtype, new_doormask)), You_hear1(hear_txt), p2_door_end();
+             if (picking_at(x, y)) {
+                 stop_occupation();
+                 reset_pick();
+@@ -6490,4 +6490,23 @@
+     return fltxt;
+ }
+ 
++/* Phase 2: what a ray of damgtype did to a door it broke (door_message):
++   fire burned it, cold shattered it, lightning splintered it, a breath of
++   death disintegrated it, and an exploding wand of striking crashed it
++   open (zap_over_floor) */
++const char *
++p2_zap_door_action(int damgtype, int new_doormask)
++{
++    switch (damgtype) {
++    case ZT_FIRE:
++        return "burned";
++    case ZT_COLD:
++        return "shattered";
++    case ZT_LIGHTNING:
++        return "splintered";
++    default:
++        return (new_doormask == D_NODOOR) ? "disintegrated" : "crashed_open";
++    }
++}
++
+ /*zap.c*/
+--- a/src/monmove.c
++++ b/src/monmove.c
+@@ -55,10 +55,10 @@
+ {
+     if (flags.verbose) {
+         if (canseeit && !Unaware)
+-            pline_mon(mtmp, "KABOOM!!  You see a door explode.");
++            p2_door_begin(mtmp->mx, mtmp->my, "monster", "exploded"), pline_mon(mtmp, "KABOOM!!  You see a door explode."), p2_door_end();
+         else if (!Deaf)
+-            You_hear("a %s explosion.",
+-                     (mdistu(mtmp) > 7 * 7) ? "distant" : "nearby");
++            p2_door_begin(mtmp->mx, mtmp->my, "monster", "exploded"), You_hear("a %s explosion.",
++                     (mdistu(mtmp) > 7 * 7) ? "distant" : "nearby"), p2_door_end();
+     }
+     wake_nearto(mtmp->mx, mtmp->my, 7 * 7);
+     mtmp->mstun = 1;
+@@ -1548,9 +1548,9 @@
+             if ((here->doormask & (D_LOCKED | D_CLOSED)) != 0
+                 && amorphous(ptr)) {
+                 if (flags.verbose && canseemon(mtmp))
+-                    pline_mon(mtmp, "%s %s under the door.", YMonnam(mtmp),
++                    p2_door_begin(mtmp->mx, mtmp->my, "monster", "oozed"), pline_mon(mtmp, "%s %s under the door.", YMonnam(mtmp),
+                               (ptr == &mons[PM_FOG_CLOUD]
+-                               || ptr->mlet == S_LIGHT) ? "flows" : "oozes");
++                               || ptr->mlet == S_LIGHT) ? "flows" : "oozes"), p2_door_end();
+             } else if ((here->doormask & D_LOCKED) != 0 && can_unlock) {
+                 /* like the vampshift hack, there are sequencing
+                    issues when the monster is moved to the door's spot
+@@ -1564,12 +1564,12 @@
+                     Soundeffect(se_door_unlock_and_open, 50);
+                     if (flags.verbose) {
+                         if (canseeit && canspotmon(mtmp)) {
+-                            pline_mon(mtmp, "%s unlocks and opens a door.",
+-                                  Monnam(mtmp));
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "unlocked"), pline_mon(mtmp, "%s unlocks and opens a door.",
++                                  Monnam(mtmp)), p2_door_end();
+                         } else if (canseeit) {
+-                            You_see("a door unlock and open.");
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "unlocked"), You_see("a door unlock and open."), p2_door_end();
+                         } else if (!Deaf) {
+-                            You_hear("a door unlock and open.");
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "unlocked"), You_hear("a door unlock and open."), p2_door_end();
+                         }
+                     }
+                 }
+@@ -1582,11 +1582,11 @@
+                     Soundeffect(se_door_open, 100);
+                     if (flags.verbose) {
+                         if (canseeit && canspotmon(mtmp)) {
+-                            pline_mon(mtmp, "%s opens a door.", Monnam(mtmp));
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "opened"), pline_mon(mtmp, "%s opens a door.", Monnam(mtmp)), p2_door_end();
+                         } else if (canseeit) {
+-                            You_see("a door open.");
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "opened"), You_see("a door open."), p2_door_end();
+                         } else if (!Deaf) {
+-                            You_hear("a door open.");
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "opened"), You_hear("a door open."), p2_door_end();
+                         }
+                     }
+                 }
+@@ -1606,12 +1606,12 @@
+                     Soundeffect(se_door_crash_open, 50);
+                     if (flags.verbose) {
+                         if (canseeit && canspotmon(mtmp)) {
+-                            pline_mon(mtmp, "%s smashes down a door.",
+-                                      Monnam(mtmp));
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "crashed_open"), pline_mon(mtmp, "%s smashes down a door.",
++                                      Monnam(mtmp)), p2_door_end();
+                         } else if (canseeit) {
+-                            You_see("a door crash open.");
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "crashed_open"), You_see("a door crash open."), p2_door_end();
+                         } else if (!Deaf) {
+-                            You_hear("a door crash open.");
++                            p2_door_begin(mtmp->mx, mtmp->my, "monster", "crashed_open"), You_hear("a door crash open."), p2_door_end();
+                         }
+                     }
+                 }
+--- a/src/pline.c
++++ b/src/pline.c
+@@ -206,6 +206,8 @@
+            strlen(line); that matters for the overflow check; if we avoid
+            the extremely-too-long panic then 'ln' will be actual length */
+     }
++    if (p2_door_line(line, pbuf, (int) sizeof pbuf)) /* Phase 2: door_message */
++        line = pbuf, ln = (int) strlen(pbuf);
+     if (ln > (int) sizeof pbuf - 1) /* extremely too long */
+         panic("pline attempting to print %d characters!", ln);
+ 

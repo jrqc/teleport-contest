@@ -1,0 +1,34 @@
+Phase 2: api.transfer's landing square (extensions/API.md section 5).
+
+api.transfer(levelId, message, at?) moves the hero to another level as a
+level teleport or trap door does: schedule_goto(), then the command's own
+deferred_goto() runs goto_level().  With `at`, the hero is then put on
+that square, or the nearest open one, after goto_level()'s level_travel
+listeners and before the move's message: deferred_goto() calls
+p2_transfer_landing() there.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -205,6 +205,12 @@
+    at <x,y> (box null); P2_VETO: a listener refused it (lock.c). */
+ extern int p2_pick_lock(struct obj *, coordxy, coordxy, struct obj *);
+ 
++/* api.transfer: a module schedules the hero's move to another level with
++   schedule_goto(); deferred_goto() calls p2_transfer_landing() once
++   goto_level() and its level_travel listeners are done, before the move's
++   message, to put the hero on the square the module asked for (do.c). */
++extern void p2_transfer_landing(void);
++
+ /* api.teleport() with no square (mkmaze.c): the hero lands where
+    u_on_rndspot(1) would place an arrival from below, but by teleds();
+    whether a square was found.  p2_land_hero() lands him for
+--- a/src/do.c
++++ b/src/do.c
+@@ -2118,6 +2118,7 @@
+                 newsym(u.ux, u.uy);
+             }
+         }
++        p2_transfer_landing(); /* Phase 2: api.transfer's landing square */
+         if (gd.dfr_post_msg && !on_level(&u.uz, &oldlev))
+             pline1(gd.dfr_post_msg);
+     }
