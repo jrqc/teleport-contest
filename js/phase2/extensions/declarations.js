@@ -4,6 +4,7 @@
 //
 // The content types' own fields (`like` and the overrides) are checked when the types are
 // built, after every module's install(api) (extensions/types.js).
+import { COLNO, ROWNO } from '../../nh/global.h.js';
 import { ModuleRefused } from './modules.js';
 
 const PRINTABLE = /^[ -~]+$/;
@@ -11,7 +12,6 @@ const LEVEL_ID = /^[a-z][a-z0-9-]{1,31}$/;
 const STATE_KEY = /^[a-z][a-z0-9_]{1,31}$/;
 const BUILDER_NAME = /^[A-Za-z0-9_-]{1,31}$/;
 const WATER_NAME = /^[a-z][a-z ]{0,29}$/;
-const COLNO = 80, ROWNO = 21;
 
 const DEFINITION_FIELDS = ['id', 'nativeRole', 'displayName', 'rulesName', 'conducts', 'direction', 'levels'];
 const LEVEL_FIELDS = ['id', 'displayName', 'completionState', 'waterNames', 'stashState', 'floatState', 'reflectionState', 'build'];

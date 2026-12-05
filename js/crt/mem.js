@@ -328,6 +328,8 @@ export function cstrFromText(text) {
 const dec = new TextDecoder();
 /** The text of a NUL-terminated C string read as UTF-8 (cstrFromText's inverse). */
 export const cstrToText = (p) => dec.decode(p.buf.subarray(p.off, p.off + cstrlen(p)));
+/** The text of a C char array: the NUL-terminated string at its start. */
+export const charArrayText = (chars) => cstrToText(new Ptr(chars, 0));
 
 /** strlen with C semantics (throws instead of reading past the buffer). */
 export function cstrlen(p) {

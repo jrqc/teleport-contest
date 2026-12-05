@@ -53,7 +53,7 @@ export function resetFs() {
 
 /**
  * The run's writes to storage, in order, as [path, before, after] (file text, or null for
- * no file), so that the undo history (js/phase2/history.js) can move storage back to the
+ * no file), so that the undo history (js/phase2/undo/index.js) can move storage back to the
  * moment of a history point and forward again (journalSeek). A write after a seek back
  * drops the entries after it, as a new move drops the moves waiting to be redone.
  */

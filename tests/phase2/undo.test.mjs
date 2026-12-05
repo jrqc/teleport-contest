@@ -109,3 +109,20 @@ test('the undo conduct: a move after undoing raises it, and #conduct lists it', 
     assert.equal(Number(u.uconduct.reserved1), 1);
     assert.match(text(o[o.length - 1]), /You have used undo once\./);
 });
+
+test('an engraving wiped after a point is whole again on undo (its text lies past the record)', async () => {
+    // struct engr keeps its text in bytes allocated past the record (js/crt/alloc.js __tail);
+    // wipe_engr_at rubs letters out in place, so only a capture of those bytes undoes it
+    const { engr_at, wipe_engr_at } = await import('../../js/nh/engrave.js');
+    const { session } = await createSession(base);
+    for (const key of ' E-\nElbereth\n') await session.step(key);
+    const engraving = engr_at(u.ux, u.uy);
+    const written = Array.from(engraving.__tail);
+    await wipe_engr_at(u.ux, u.uy, 8, 1);
+    assert.notDeepEqual(Array.from(engraving.__tail), written);
+    await session.step('s');
+    await session.step(ZU);
+    assert.equal(engr_at(u.ux, u.uy), engraving);
+    assert.deepEqual(Array.from(engraving.__tail), written);
+    await session.close();
+});

@@ -3,19 +3,17 @@
 // calling module declared, on the hero's level (transfer also finds one already migrating).
 // Each operation is NetHack's own functions in the order API.md gives.
 import { cstrFromText } from '../../crt/mem.js';
-import { gm, svl } from '../../nh/decl.js';
+import { gm } from '../../nh/decl.js';
 import { newsym } from '../../nh/display.js';
 import { christen_monst } from '../../nh/do_name.js';
 import { migrate_to_level, tamedog } from '../../nh/dog.js';
 import { MIGR } from '../../nh/dungeon.h.js';
 import { ledger_no } from '../../nh/dungeon.js';
-import { COLNO, ROWNO } from '../../nh/global.h.js';
 import { GP, MM, NO } from '../../nh/hack.h.js';
 import { makemon, set_malign } from '../../nh/makemon.js';
 import { add_to_container, obj_extract_self, weight } from '../../nh/mkobj.js';
 import { mongone } from '../../nh/mon.js';
 import { monflee } from '../../nh/monmove.js';
-import { DEADMONSTER } from '../../nh/monst.macros.js';
 import { mons } from '../../nh/monst.js';
 import { Is_container } from '../../nh/obj.macros.js';
 import { BAG_OF_TRICKS } from '../../nh/objects.h.js';
@@ -24,16 +22,12 @@ import { goodpos } from '../../nh/teleport.js';
 import * as T from '../../nh/types.js';
 import { namedLevel } from './levels.js';
 import { badObjectSpec, makeObject, takeObject } from './objects.js';
+import { chain, liveMonster, onMap } from './records.js';
 import { moduleMonsters, moduleObjects, typeIndex } from './types.js';
 import { monsterView, objectView } from './views.js';
 
 /** The objects of a monster's pack, top level, in minvent order. */
-function* pack(monster) {
-    for (let obj = monster.minvent; obj; obj = obj.nobj) yield obj;
-}
-
-/** Whether <x, y> are integers on the map. */
-const onMap = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 1 && x < COLNO && y >= 0 && y < ROWNO;
+const pack = (monster) => [...chain(monster.minvent)];
 
 /** api.monster for module `module`. */
 export function monsterApi(module) {
@@ -42,10 +36,8 @@ export function monsterApi(module) {
 
     /** The module's live actor `mid` on the hero's level, or null. */
     function actor(mid) {
-        for (let monster = svl.level.monlist; monster; monster = monster.nmon) {
-            if (!DEADMONSTER(monster) && monster.m_id === mid) return owned(monster) ? monster : null;
-        }
-        return null;
+        const monster = liveMonster(mid);
+        return monster && owned(monster) ? monster : null;
     }
 
     return {
@@ -103,15 +95,15 @@ export function monsterApi(module) {
         /** The actor's top-level items, or []. */
         inventory(mid) {
             const monster = actor(mid);
-            return monster ? [...pack(monster)].map(objectView) : [];
+            return monster ? pack(monster).map(objectView) : [];
         },
 
         /** Put item `oid` of the actor's pack into its container `containerOid`. */
         async stow(mid, oid, containerOid) {
             const monster = actor(mid);
             if (!monster || oid === containerOid) return false;
-            const obj = [...pack(monster)].find((o) => o.o_id === oid);
-            const container = [...pack(monster)].find((o) => o.o_id === containerOid);
+            const obj = pack(monster).find((candidate) => candidate.o_id === oid);
+            const container = pack(monster).find((candidate) => candidate.o_id === containerOid);
             if (!obj || !container || !Is_container(container) || container.otyp === BAG_OF_TRICKS
                 || moduleObjects.get(container.otyp)?.spec.holds === false || obj.owornmask) return false;
             await obj_extract_self(obj);

@@ -13,20 +13,21 @@ import { POT_POLYMORPH, SPE_CANCELLATION, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE
     WAN_UNDEAD_TURNING } from '../nh/objects.h.js';
 import { NUMMONS } from '../nh/permonst.h.js';
 import { branchName, dungeonName, levelName, rulesName } from './extensions/names.js';
-import { acceptSelection, clearChoice, choose, enabled, mods, value } from './mods.js';
+import { acceptSelection, clearChoice, choose, enabled, mods, value } from './extensions/mods.js';
 
 // The extension hooks' answers while no session is installed (the Phase 1 runSegment path,
-// tools): as when no module listens. RUN is P2_RUN of enum p2_answer (include/p2.h), which this
-// module may not import (see the hooks below).
-const RUN = 0;
+// tools): as when no module listens. This module may not import the engine's enum p2_answer
+// (include/p2.h; see the hooks below), whose P2_RUN is 0.
+const P2_RUN = 0;
+const run = () => P2_RUN;
 const noModuleHooks = {
-    p2_cmd_before: () => RUN, p2_hero_step: () => RUN, p2_hero_bump() {}, p2_hero_kick: () => RUN,
-    p2_hero_climb: () => RUN, p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: () => RUN,
-    p2_attack_monster: () => RUN, p2_monster_lifesave: () => RUN,
+    p2_cmd_before: run, p2_hero_step: run, p2_hero_bump() {}, p2_hero_kick: run, p2_hero_climb: run,
+    p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: run, p2_attack_monster: run, p2_monster_lifesave: run,
 };
 
 const defaults = {
-    boundary() {}, extcmd() {}, extcmdCancel() {}, undoCmd() {}, async modulesLoad() {}, async levelBuild() { return 0; },
+    boundary() {}, extendedCommand() {}, extendedCommandCancelled() {}, undoCommand() {},
+    async loadModules() {}, async buildLevel() { return 0; },
     describeSquare() { return 'map_description: no module is building this level'; }, descriptionAt() { return undefined; },
     drawnMonster(index) { return index; }, drawnObject(index) { return index; },
     monsterCount() { return NUMMONS; }, objectCount() { return NUM_OBJECTS; },
@@ -40,10 +41,10 @@ export function resetHost() { Object.assign(host, defaults); }
 export function p2_boundary() { host.boundary(); }
 
 /** C: a new game is about to be made (allmain.c newgame): load the enabled extension modules. */
-export async function p2_modules_load() { await host.modulesLoad(); }
+export async function p2_modules_load() { await host.loadModules(); }
 
 /** C (Lua, nh.p2_build): build the module level its argument names, in this level's Lua state (patch 008). */
-export async function p2_level_build(state) { return host.levelBuild(state); }
+export async function p2_level_build(state) { return host.buildLevel(state); }
 
 /** C: the mods option (options.c optfn_mods) starts its list over: defaults (true) or empty. */
 export function p2_mods_clear(toDefault) { clearChoice(toDefault); }
@@ -99,15 +100,16 @@ export function p2_map_description(x, y, text, glyph, color) {
     const refusal = host.describeSquare(x, y, { text: cstrToText(text), glyph: given(glyph), color: given(color) });
     return refusal === null ? null : cstrFromText(refusal);
 }
+/** How a square of the hero's level is drawn with a description's symbol, character or color (display.c). */
+const NOT_DESCRIBED = 0, DESCRIBED_BACKGROUND = 1, DESCRIBED_ANYTHING = 2;
 /**
- * C: whether <x, y> of the hero's level is drawn with a description's symbol, character or
- * color: 0 not, 1 while the square shows its own background, 2 whatever it shows (a landmark a
- * permuteRectangles frame paints there).
+ * C: whether <x, y> is drawn with its description: while the square shows its own background,
+ * or whatever it shows (a landmark a permuteRectangles frame paints there).
  */
 export function p2_described(x, y) {
     const description = host.descriptionAt(x, y);
-    if (!description || !(description.symbol >= 0 || description.character || description.colorIndex >= 0)) return 0;
-    return description.painted ? 2 : 1;
+    if (!description || !(description.symbol >= 0 || description.character || description.colorIndex >= 0)) return NOT_DESCRIBED;
+    return description.painted ? DESCRIBED_ANYTHING : DESCRIBED_BACKGROUND;
 }
 /** C: its map symbol (S_*), or -1. */
 export function p2_described_symbol(x, y) { return host.descriptionAt(x, y)?.symbol ?? -1; }
@@ -135,11 +137,11 @@ export function p2_drawn_object(index) { return index < NUM_OBJECTS ? index : ho
 /** C: the # line just looked up, or the extmenu choice (cmd.c p2_extcmds_match, p2_extcmd_menu):
  *  #undo or #redo with count n; -1 for #? or #, which prompt again; 0 for any other command, a
  *  move that runs next. */
-export function p2_extcmd(n) { host.extcmd(Number(n)); }
+export function p2_extcmd(count) { host.extendedCommand(count); }
 /** C: the # line was empty or escaped, or the extmenu menu cancelled: no move; the lookup's -1. */
-export function p2_extcmd_cancel() { host.extcmdCancel(); return -1; }
+export function p2_extcmd_cancel() { host.extendedCommandCancelled(); return -1; }
 /** C: #undo (dir -1) or #redo (+1) ran; the host acts once the command has ended. ECMD_OK. */
-export function p2_undo_cmd(dir) { host.undoCmd(dir); return 0; }
+export function p2_undo_cmd(direction) { host.undoCommand(direction); return 0; }
 
 // A module's mirrors (patch 013; extensions/map.js).
 /** C (show_glyph): the square x + y * COLNO whose content <x, y> shows, or -1. */

@@ -34,6 +34,7 @@ import { is_pit } from '../../nh/trap.macros.js';
 import { vision_recalc, vision_reset } from '../../nh/vision.js';
 import { display_nhwindow, nh_delay_output } from '../../nh/winprocs.macros.js';
 import { descriptionAt, moveDescriptions, paintedLandmarks } from './descriptions.js';
+import { chain } from './records.js';
 
 const OPEN_GROUND = new Set([S.stone, S.room, S.darkroom, S.corr, S.litcorr]);
 /** Whether a glyph shows open ground: stone, room, dark room, corridor or lit corridor. */
@@ -156,11 +157,7 @@ function arrivalRegions() {
 }
 
 /** The level's traps, in its list order. */
-function allTraps() {
-    const traps = [];
-    for (let trap = gf.ftrap; trap; trap = trap.ntrap) traps.push(trap);
-    return traps;
-}
+const allTraps = () => [...chain(gf.ftrap, 'ntrap')];
 
 /** The endpoints a trap carries: a rolling boulder's launch squares, a teleport trap's fixed destination. */
 function trapEndpoints(trap) {
@@ -169,17 +166,23 @@ function trapEndpoints(trap) {
     return [];
 }
 
+/**
+ * From a drawbridge's span toward its portcullis, by the direction (DB.NORTH ...) the span
+ * records; a drawbridge wall, which records its own direction, is joined back the other way.
+ */
+const TOWARD_PORTCULLIS = { [DB.NORTH]: [0, -1], [DB.SOUTH]: [0, 1], [DB.EAST]: [1, 0], [DB.WEST]: [-1, 0] };
+
 /** The square a drawbridge's span or wall is joined to, or null for any other square. */
 function drawbridgePartner(x, y) {
     const location = svl.level.locations[x][y];
     if (location.typ === DRAWBRIDGE_UP || location.typ === DRAWBRIDGE_DOWN) {
-        const step = { [DB.NORTH]: [0, -1], [DB.SOUTH]: [0, 1], [DB.EAST]: [1, 0], [DB.WEST]: [-1, 0] }[location.flags & DB.DIR];
-        return [x + step[0], y + step[1]];
+        const [dx, dy] = TOWARD_PORTCULLIS[location.flags & DB.DIR];
+        return [x + dx, y + dy];
     }
     const direction = is_drawbridge_wall(x, y);
     if (direction < 0) return null;
-    const step = { [DB.NORTH]: [0, 1], [DB.SOUTH]: [0, -1], [DB.EAST]: [-1, 0], [DB.WEST]: [1, 0] }[direction];
-    return [x + step[0], y + step[1]];
+    const [dx, dy] = TOWARD_PORTCULLIS[direction];
+    return [x - dx, y - dy];
 }
 
 /** The squares of the moving rectangles. */
@@ -323,6 +326,10 @@ async function animate(images, animation, frames) {
 
 // ---------- the commit ----------
 
+/** A melt-ice timer's square, as timeout.c packs it in a long: x << 16 | y. */
+const unpackSquare = (packed) => [(packed >> 16) & 0xffff, packed & 0xffff];
+const packSquare = (x, y) => (x << 16) | y;
+
 /** Move everything in the moving rectangles to its destination. */
 async function commit(moves) {
     const destination = (x, y) => {
@@ -381,11 +388,10 @@ async function commit(moves) {
         const move = regionPlace(moves, zone.lx, zone.ly, zone.hx, zone.hy);
         if (move !== 'outside' && move !== 'split') zone.lx += move.dx, zone.hx += move.dx, zone.ly += move.dy, zone.hy += move.dy;
     }
-    for (let timer = gt.timer_base; timer; timer = timer.next) {
+    for (const timer of chain(gt.timer_base, 'next')) {
         if (timer.kind !== TIMER.LEVEL || timer.func_index !== MELT_ICE_AWAY) continue;
-        const where = timer.arg.a_long, x = Number(where) >> 16 & 0xffff, y = Number(where) & 0xffff;
-        const to = destination(x, y);
-        if (to) timer.arg.a_long = typeof where === 'bigint' ? BigInt(to[0] << 16 | to[1]) : to[0] << 16 | to[1];
+        const to = destination(...unpackSquare(timer.arg.a_long));
+        if (to) timer.arg.a_long = packSquare(...to);
     }
     moveDescriptions(destination);
     if (heroTo) await u_on_newpos(...heroTo);

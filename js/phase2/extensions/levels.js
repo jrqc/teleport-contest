@@ -8,7 +8,7 @@
 // functions in the same Lua state with the arguments a script would give them, so sp_lev reads
 // the coordinates, origins and random numbers as it reads a script's.
 import { LuaValue, callLibrary, keepInRegistry, objectArgument, stringArgument } from '../../crt/lua.js';
-import { Ptr, cstrToText, lit } from '../../crt/mem.js';
+import { charArrayText, lit } from '../../crt/mem.js';
 import * as T from '../../nh/types.js';
 import { svn, u } from '../../nh/decl.js';
 import { Is_special, dunlevs_in_dungeon, find_level } from '../../nh/dungeon.js';
@@ -27,7 +27,7 @@ export function serveLevelFiles(definition) {
 /** The id of the module level the hero is on ("colossal-cave"), or null: api.hero().level, the hooks' `level`. */
 export function heroLevelId() {
     const special = Is_special(u.uz);
-    const id = special ? cstrToText(new Ptr(special.proto, 0)) : null;
+    const id = special ? charArrayText(special.proto) : null;
     return loaded.some(({ exports }) => exports.definition?.levels.some((level) => level.id === id)) ? id : null;
 }
 
@@ -107,12 +107,12 @@ export function desApi() {
  * next des call (see des) and kept in the Lua state's registry, from which each use pushes it.
  */
 function selection(library, name, args) {
-    let made = null;
+    let kept = null;
     building.selections.push(async (state) => {
         await callLibrary(state, library, name, args, { keep: true });
-        made = await keepInRegistry(state);
+        kept = await keepInRegistry(state);
     });
-    return new LuaValue((state) => made.push(state));
+    return new LuaValue((state) => kept.push(state));
 }
 
 /** api.selection for a module. */

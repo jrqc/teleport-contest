@@ -2,18 +2,20 @@
 // phase2-adapter.mjs at the repository root.
 //
 // createSession boots a new game; a session steps it one key at a time (js/phase2/game.js),
-// with undo and redo (js/phase2/history.js). The configured extension modules are listed
-// first (extensions/modules.js): a module that breaks a rule refuses the launch; the game
-// loads the enabled ones (extensions/loading.js). Not yet here: exportLivesnap and
-// importLivesnap (Livesnap). They refuse with an error rather than return a wrong state.
+// with undo and redo (js/phase2/undo/). The configured extension modules are listed first
+// (js/phase2/extensions/): a module that breaks a rule refuses the launch; the game loads the
+// enabled ones. exportLivesnap and importLivesnap are js/phase2/livesnap/'s.
 import { InMemoryStorage } from '../storage.js';
-import { listModules } from './extensions/modules.js';
+import { listModules } from './extensions/index.js';
 import { Game } from './game.js';
+import { exportLivesnap } from './livesnap/index.js';
+
+export { importLivesnap } from './livesnap/index.js';
 
 class Session {
     constructor(game) { this.game = game; }
     step(key) { return this.game.step(key); }
-    async exportLivesnap() { throw new Error('exportLivesnap: not supported yet'); }
+    async exportLivesnap() { return exportLivesnap(this.game); }
     async close() { this.game.close(); }
 }
 
@@ -22,8 +24,4 @@ export async function createSession(config, context = {}) {
     // no storage given: a fresh one, never the host's global localStorage
     const game = new Game(config, modules, context.storage ?? new InMemoryStorage());
     return { session: new Session(game), observation: await game.observe() };
-}
-
-export async function importLivesnap(_record, _config, _context = {}) {
-    throw new Error('importLivesnap: not supported yet');
 }

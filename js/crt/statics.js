@@ -4,7 +4,7 @@
 // of reach of other modules. Each object-world module registers them once, as it loads:
 // get() returns them by name; set(s) assigns the reassignable ones (scalars and pointers)
 // from s. Records and arrays are const bindings, changed in place. The undo history
-// (js/phase2/state.js) saves and restores them through this list.
+// (js/phase2/undo/state.js) saves and restores them through this list.
 export const staticsList = [];
 
 /** Generated code: module name, () => ({ name: value, ... }), (s) => assign from s. */

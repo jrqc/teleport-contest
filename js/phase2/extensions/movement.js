@@ -3,23 +3,13 @@
 // any monster of the hero's level, whoever owns it.
 import { svl, u } from '../../nh/decl.js';
 import { newsym } from '../../nh/display.js';
-import { COLNO, ROWNO } from '../../nh/global.h.js';
 import { TELEDS } from '../../nh/hack.h.js';
 import { hurtle as nativeHurtle } from '../../nh/dothrow.js';
-import { DEADMONSTER } from '../../nh/monst.macros.js';
 import { ACCESSIBLE, IS_DOOR, m_at } from '../../nh/rm.macros.js';
 import { goodpos, rloc_to, teleds } from '../../nh/teleport.js';
 import { place_monster } from '../../nh/steed.js';
+import { liveMonster, onMap } from './records.js';
 import { floatingAt } from './water.js';
-
-/** Whether <x, y> are integers on the map. */
-const onMap = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 1 && x < COLNO && y >= 0 && y < ROWNO;
-
-/** The live monster `mid` of the hero's level, or null. */
-function liveMonster(mid) {
-    for (let monster = svl.level.monlist; monster; monster = monster.nmon) if (!DEADMONSTER(monster) && monster.m_id === mid) return monster;
-    return null;
-}
 
 /** Whether NetHack would not let a module move `monster`: a long worm, trapped, ridden or holding the hero. */
 const held = (monster) => !!monster.wormno || !!monster.mtrapped || monster === u.usteed || monster === u.ustuck;

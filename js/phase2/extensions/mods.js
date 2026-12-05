@@ -1,4 +1,4 @@
-// js/phase2/mods.js: which extension modules a game enables (phase2/extensions/API.md,
+// js/phase2/extensions/mods.js: which extension modules a game enables (phase2/extensions/API.md,
 // "Module identity and loading" and "The mods option").
 //
 // `installed` lists the session's modules (config.jsModules, listed by extensions/modules.js).

@@ -3,12 +3,11 @@
 // is an integer map square [x, y] on the hero's level, NetHack treats that square of water as
 // dry support. It is read from the module's state, so it saves and undoes with it.
 import { is_pool } from '../../nh/dbridge.js';
-import { COLNO, ROWNO } from '../../nh/global.h.js';
 import { heroLevelId } from './levels.js';
 import { loaded } from './loaded.js';
 import { moduleStates } from './persistence.js';
 
-/** Whether <x, y> is the floating support of the hero's level. */
+/** Whether square <x, y> of the hero's level (on the map) is its floating support. */
 export function floatingAt(x, y) {
     const id = heroLevelId();
     if (id === null) return false;
@@ -16,9 +15,7 @@ export function floatingAt(x, y) {
         const level = exports.definition?.levels.find((candidate) => candidate.id === id);
         if (!level?.floatState) continue;
         const support = moduleStates.get(listing.id)?.get(level.floatState);
-        return Array.isArray(support) && support.length === 2 && support.every(Number.isInteger)
-            && support[0] >= 1 && support[0] < COLNO && support[1] >= 0 && support[1] < ROWNO
-            && support[0] === x && support[1] === y;
+        return Array.isArray(support) && support.length === 2 && support[0] === x && support[1] === y;
     }
     return false;
 }

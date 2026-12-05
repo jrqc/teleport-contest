@@ -11,24 +11,20 @@
 //                    'prompt' for any other wait, 'terminal' once the process has ended;
 //   turn             the turn counter, svm.moves.
 //
-// Every key goes to the undo history first (history.js), which may answer it itself (undo)
-// and which records each command boundary.
+// Every key goes to the undo history first (js/phase2/undo/), which may answer it itself
+// (undo) and which records each command boundary. The extension host (js/phase2/extensions/)
+// answers the C side's calls for the modules.
 //
 // The engine keeps its state in module variables, so a process holds one live Game: a new
 // one ends the old (close), and every boot resets all modules.
 import { bootProcess, encodeScreen } from '../nhprocess.js';
 import { svm } from '../nh/decl.js';
 import { host, resetHost } from './bridge.js';
-import { buildLevel } from './extensions/levels.js';
-import { descriptionAt, describeSquare } from './extensions/descriptions.js';
-import * as hooks from './extensions/hooks.js';
-import { reflectionSource, reflectionTarget } from './extensions/map.js';
-import { floatingSupport } from './extensions/water.js';
-import { drawnMonster, drawnObject, monsterCount, objectCount } from './extensions/types.js';
-import { loadModules, resetExtensions } from './extensions/loading.js';
-import { History } from './history.js';
-import { resetMods } from './mods.js';
+import { extensionHost, resetExtensions, startExtensions } from './extensions/index.js';
 import { decodeScreen } from './screen.js';
+import { History } from './undo/index.js';
+
+const ESCAPE = '\x1b', RETURN = '\r', LINE_FEED = 10;
 
 let live = null;
 
@@ -47,48 +43,48 @@ export class Game {
         this.wake = null;            // resolves observe() when the engine waits or ends
         this.atBoundary = false;     // the last observation was at a command boundary
         const history = this.history = new History(config.historyLimit ?? 100, { check: !!config.$undoCheck });
-        host.boundary = () => { this.atCommand = true; };
-        host.extcmd = (n) => history.extcmd(n);
-        host.extcmdCancel = () => history.extcmdCancel();
-        host.undoCmd = (dir) => history.undoCmd(dir);
-        host.modulesLoad = loadModules;
-        host.levelBuild = buildLevel;
-        host.describeSquare = describeSquare;
-        host.descriptionAt = descriptionAt;
-        Object.assign(host, { drawnMonster, drawnObject, monsterCount, objectCount, hooks, reflectionSource, reflectionTarget,
-            floatingSupport });
-        resetMods(modules);
-        resetExtensions();
+        Object.assign(host, extensionHost, {
+            boundary: () => { this.atCommand = true; },
+            extendedCommand: (count) => history.extendedCommand(count),
+            extendedCommandCancelled: () => history.extendedCommandCancelled(),
+            undoCommand: (direction) => history.undoCommand(direction),
+        });
+        startExtensions(modules);
         this.run = bootProcess({
             seed: config.seed, datetime: config.datetime, tzOffset: config.tzOffset, nethackrc: config.nethackrc,
             configfile_path: config.configfile_path, unix_username: config.unix_username, storage,
-            onMarker: (m) => {
+            onMarker: (marker) => {
                 // as recorded: the judge's Base screens are scripts/record-session.mjs recordings,
                 // which write a blank run of 5 or more as a cursor move (painting nothing, so an
                 // inverse run of spaces reads back plain) and drop trailing blanks
-                const s = decodeScreen(encodeScreen(m.payload), m.cx, m.cy);
-                if (m.kind === 'anim') this.frames.push(s);
-                else if (m.kind === 'input') this.screen = s;
+                const screen = decodeScreen(encodeScreen(marker.payload), marker.cx, marker.cy);
+                if (marker.kind === 'anim') this.frames.push(screen);
+                else if (marker.kind === 'input') this.screen = screen;
             },
             onRng: config.$rngTags ? (call, full) => this.rng.push(full) : (call) => this.rng.push(call),   // $rngTags: tools only
             readKey: () => new Promise((resolve) => { this.giveKey = resolve; this.settle(); }),
         });
-        this.run.done.then((r) => {
+        this.run.done.then((result) => {
             this.ended = true;
-            this.error = r.error ?? null;
+            this.error = result.error ?? null;
             this.run.flush();
             this.settle();
         });
         this.settled = new Promise((resolve) => { this.wake = resolve; });
     }
 
-    settle() { const w = this.wake; this.wake = null; if (w) w(); }
+    /** The engine waits for a key or has ended: observe() may go on. */
+    settle() {
+        const wake = this.wake;
+        this.wake = null;
+        if (wake) wake();
+    }
 
     /** The observation once the engine waits for a key or has ended; a boundary goes to the history. */
     async observe(record = true) {
         await this.settled;
         if (this.error) throw this.error;
-        let obs = {
+        let observation = {
             phase: this.ended ? 'terminal' : this.atCommand ? 'command' : 'prompt',
             turn: Number(svm.moves),
             screen: this.screen ?? decodeScreen('', 0, 0),
@@ -97,25 +93,25 @@ export class Game {
         };
         this.rng = [];
         this.frames = [];
-        if (obs.phase === 'command' && record) obs = await this.history.boundary(obs);
-        this.atBoundary = obs.phase === 'command';
+        if (observation.phase === 'command' && record) observation = this.history.boundary(observation);
+        this.atBoundary = observation.phase === 'command';
         this.dropHistoryLog();
-        return obs;
+        return observation;
     }
 
     /** One key (a one-character string, 8-bit) in; the observation after it. */
     async step(key) {
         if (this.ended) return this.observe();
-        const r = this.history.route(key, this.atBoundary);
-        if (r.undo) {
+        const route = this.history.route(key, this.atBoundary);
+        if (route.undo) {
             // a count typed at the boundary is still being read: Esc ends it, back at the boundary
             // (with altmeta, Esc waits for a key to make Meta+key, and Esc Esc reads as Esc)
-            for (let i = 0; r.counting && !this.atCommand && i < 2; i++) await this.feed('\x1b', false);
-            if (r.counting && !this.atCommand) throw new Error('undo: Esc did not end the count');
-            const obs = await this.history.go(-r.undo, r.counting);
+            for (let tries = 0; route.counting && !this.atCommand && tries < 2; tries++) await this.feed(ESCAPE, false);
+            if (route.counting && !this.atCommand) throw new Error('undo: Esc did not end the count');
+            const observation = this.history.go(-route.undo, route.counting);
             this.atBoundary = true;
             this.dropHistoryLog();
-            return obs;
+            return observation;
         }
         return this.feed(key, true);
     }
@@ -130,7 +126,7 @@ export class Game {
         this.atCommand = false;
         const give = this.giveKey;
         this.giveKey = null;
-        give(key === '\r' ? 10 : key.charCodeAt(0) & 0xff);   // the recorder's tty maps CR to LF
+        give(key === RETURN ? LINE_FEED : key.charCodeAt(0) & 0xff);   // the recorder's tty maps CR to LF
         return this.observe(record);
     }
 

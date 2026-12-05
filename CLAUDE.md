@@ -136,14 +136,15 @@ and `derivations.json`). In short:
   - `^Z` undoes (`^Y` with `number_pad:-1`). `#undo [N]` and `#redo [N]` are also available.
   - The `undo` option is saved as `settings.historyEnabled`.
   - Undo conduct is kept in `conduct.reserved1`.
-- **Current state (M1, 2026-12-04):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
-  which plays Base games key by key (`js/phase2/game.js`, `screen.js`; phases from the C patch
+- **Current state (M2, 2026-12-05):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
+  which plays games key by key (`js/phase2/game.js`, `screen.js`; phases from the C patch
   `transpiler/c-patches/001-p2-boundary.patch`; after a prefix such as `F` the phase is
-  `'prompt'`, D36).
-  - **Undo/redo** (D35): `js/phase2/history.js` (keys, counts, `#undo`/`#redo`, cancel rules,
-    conduct) and `js/phase2/state.js`. A point captures the whole module state, registered by
-    every module through `$c.statics`, and restores it in place. The C side is patch 003
-    (commands, `#` line hooks, conduct line).
+  `'prompt'`, D36). Each part has one entry module: `js/phase2/undo/index.js`,
+  `js/phase2/extensions/index.js`, `js/phase2/livesnap/index.js`.
+  - **Undo/redo** (D35): `js/phase2/undo/index.js` (keys, counts, `#undo`/`#redo`, cancel
+    rules, conduct) and `js/phase2/undo/state.js`. A point captures the whole module state,
+    registered by every module through `$c.statics`, and restores it in place. The C side is
+    patch 003 (commands, `#` line hooks, conduct line). Timing: `tools/undo/timing.mjs`.
   - **Undo gate:**
     - `node tools/undo/fuzz.mjs --n 100 --jobs 6`: 700 differential cases in 7 kinds (play,
       deep, meta, opts, saves, special, bones; it compares the port with itself).
@@ -155,8 +156,9 @@ and `derivations.json`). In short:
     - Diagnosis: `tools/undo/statediff.mjs`; memory: `tools/undo/memory.mjs` (D35's
       historyLimit 250 measurement).
   - **The `mods` option** works (`transpiler/c-patches/002-p2-mods-option.patch`,
-    `js/phase2/mods.js`). No module is installed yet, so any listed id is an option error.
-  - **Refused with an error for now:** `exportLivesnap`, `importLivesnap`, `jsModules`.
+    `js/phase2/extensions/mods.js`).
+  - **Extension host** (M2, in progress): `js/phase2/extensions/`, C hooks in c-patches 007-016.
+  - **Refused with an error for now:** `exportLivesnap`, `importLivesnap` (`js/phase2/livesnap/`).
   - `run-example.mjs` plays game 1 and stops at the first export checkpoint (boundary 6).
     Base check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
 

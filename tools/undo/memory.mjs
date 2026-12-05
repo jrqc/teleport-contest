@@ -18,8 +18,8 @@ const opt = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 
 const file = process.argv[2], limit = Number(opt('limit', 250)), noCapture = process.argv.includes('--no-capture');
 const { createSession } = await import('../../phase2-adapter.mjs');
 if (noCapture) {
-    const { History } = await import('../../js/phase2/history.js');
-    History.prototype.capture = (obs) => ({ state: null, obs: { screen: obs.screen, turn: obs.turn } });
+    const { History } = await import('../../js/phase2/undo/index.js');
+    History.prototype.capture = (observation) => ({ state: null, observation: { screen: observation.screen, turn: observation.turn } });
 }
 
 const MiB = (x) => (x / 2 ** 20).toFixed(1);
@@ -72,8 +72,8 @@ function drop(what, f) {
     console.log(`  ${what.padEnd(50)} ${MiB(left - now).padStart(7)} MiB`);
     left = now;
 }
-drop('observation screens', (p) => { p.obs = null; });
-drop('Lua heap copies', (p) => { if (p.state.heap !== current.state.heap) p.state.heap = null; });
+drop('observation screens', (p) => { p.observation = null; });
+drop('Lua heap copies', (p) => { if (p.state.luaHeap !== current.state.luaHeap) p.state.luaHeap = null; });
 drop('statics lists', (p) => { p.state.statics = null; });
 const entries = older.reduce((n, p) => n + p.state.copies.size, 0);
 drop(`copy maps (${(entries / older.length).toFixed(0)} entries a point) and their copies`, (p) => { p.state.copies = null; });

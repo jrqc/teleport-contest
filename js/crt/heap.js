@@ -244,7 +244,7 @@ const resetHooks = [];
 /** f runs after every reset (runtime state that lives in the heap: libc cells). */
 export function onReset(f) { resetHooks.push(f); }
 
-// ---------- the undo history (js/phase2/state.js) ----------
+// ---------- the undo history (js/phase2/undo/state.js) ----------
 // The heap is in a state named by `version`. Heap-world code running (a frame entered) or an
 // allocation may change it, which gives it a new name; a state put back takes its old name.
 // So a history point whose heap state has the current name shares the last copy.

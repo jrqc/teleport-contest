@@ -6,7 +6,6 @@ import { lit } from '../../crt/mem.js';
 import { gi, svl } from '../../nh/decl.js';
 import { newsym } from '../../nh/display.js';
 import { $G } from '../../nh/globals.js';
-import { COLNO, ROWNO } from '../../nh/global.h.js';
 import { freeinv, hold_another_object, update_inventory, useup, useupf } from '../../nh/invent.js';
 import { bless, curse, mksobj, obj_extract_self, place_object, splitobj, uncurse, weight } from '../../nh/mkobj.js';
 import { Is_box } from '../../nh/obj.macros.js';
@@ -16,11 +15,9 @@ import { The, aobjnam } from '../../nh/objnam.js';
 import { W } from '../../nh/prop.h.js';
 import { ACCESSIBLE } from '../../nh/rm.macros.js';
 import { obfree } from '../../nh/shk.js';
+import { chain, onMap } from './records.js';
 import { moduleObjects, objectType } from './types.js';
 import { objectView } from './views.js';
-
-/** Whether <x, y> are integers on the map. */
-const onMap = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 1 && x < COLNO && y >= 0 && y < ROWNO;
 
 /** An object spec's explicit fields, as api.createObject and create's inventory take them. */
 const BUC = { blessed: bless, cursed: curse, uncursed: uncurse };
@@ -46,32 +43,28 @@ export async function makeObject(spec) {
 
 /** The object `oid` in the chain from `first`, or inside a container there at any depth; or null. */
 function findIn(first, oid) {
-    for (let obj = first; obj; obj = obj.nobj) {
+    for (const obj of chain(first)) {
         if (obj.o_id === oid) return obj;
-        const inside = obj.cobj && findIn(obj.cobj, oid);
+        const inside = findIn(obj.cobj, oid);
         if (inside) return inside;
     }
     return null;
 }
 
-/** The places an object is looked for, in this order. */
+/** The places an object is looked for, in this order: the first object of each list there. */
 const PLACES = {
-    hero: () => gi.invent,
-    floor: () => svl.level.objlist,
-    buried: () => svl.level.buriedobjlist,
-    monsters: () => {
-        const packs = [];
-        for (let monster = svl.level.monlist; monster; monster = monster.nmon) if (monster.minvent) packs.push(monster.minvent);
-        return packs;
-    },
+    hero: () => [gi.invent],
+    floor: () => [svl.level.objlist],
+    buried: () => [svl.level.buriedobjlist],
+    monsters: () => [...chain(svl.level.monlist, 'nmon')].map((monster) => monster.minvent),
 };
 
 /** Object `oid` in the places asked for ({ hero, floor, buried, monsters }: true), or null. */
 export function findObject(oid, places) {
     if (!Number.isInteger(oid)) return null;
-    for (const [place, chains] of Object.entries(PLACES)) {
+    for (const [place, lists] of Object.entries(PLACES)) {
         if (!places[place]) continue;
-        for (const first of [chains()].flat()) {
+        for (const first of lists()) {
             const obj = findIn(first, oid);
             if (obj) return obj;
         }
@@ -114,8 +107,12 @@ export async function createObject(spec, x = undefined, y = undefined) {
     return held ? objectView(held) : null;
 }
 
-/** The lock states api.setLock sets: olocked, obroken. */
-const LOCKS = { locked: [1, 0], unlocked: [0, 0], broken: [0, 1] };
+/** The lock states api.setLock sets. */
+const LOCKS = {
+    locked: { olocked: 1, obroken: 0 },
+    unlocked: { olocked: 0, obroken: 0 },
+    broken: { olocked: 0, obroken: 1 },
+};
 
 /** api.setLock(oid, lock, known?) for module `module`: a box of its own types, wherever it is. */
 export async function setLock(module, oid, lock, known = null) {
@@ -123,7 +120,7 @@ export async function setLock(module, oid, lock, known = null) {
     if (known !== null && typeof known !== 'boolean') throw new TypeError('api.setLock: known is true, false or null');
     const obj = findObject(oid, { hero: true, floor: true, buried: true, monsters: true });
     if (!obj || !Is_box(obj) || moduleObjects.get(obj.otyp)?.module !== module) return false;
-    [obj.olocked, obj.obroken] = LOCKS[lock];
+    Object.assign(obj, LOCKS[lock]);
     if (known !== null) obj.lknown = known ? 1 : 0;
     let top = obj;
     while (top.where === OBJ.CONTAINED) top = top.ocontainer;

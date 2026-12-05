@@ -3,21 +3,23 @@
 //
 // Listeners run one at a time: the enabled modules in config.jsModules order, and each
 // module's listeners in the order it registered them. Every listener gets its own copy of
-// the payload. Each event ends its loop by one of four rules; only the rule's answers end it,
-// and any other return value passes to the next listener.
+// the payload. Each event ends its loop by its rule; only the rule's answers end it, and any
+// other return value passes to the next listener.
 import { statics } from '../../crt/statics.js';
 
-/** How an event's loop of listeners ends. */
+/** How an event's loop of listeners ends: whether a listener's answer stops it. */
 export const StopRule = Object.freeze({
-    firstFalse: 'the first false stops it (an admission)',
-    firstTrue: 'the first true stops it',
-    firstText: 'the first non-empty string stops it',
-    everyListener: 'every listener runs, and what they return is ignored',
+    firstFalse: (answer) => answer === false,   // an admission
+    firstFalseOrHandled: (answer) => answer === false || answer === 'handled',
+    firstTrue: (answer) => answer === true,
+    firstTrueOrUsedUp: (answer) => answer === true || answer === 'used_up',
+    firstText: (answer) => typeof answer === 'string' && answer !== '',
+    everyListener: () => false,   // every listener runs, and what they return is ignored
 });
 
 /** Every event a module may listen to, with its rule (object_used's depends on its `how`). */
 export const EVENTS = Object.freeze({
-    cmd_before: StopRule.firstFalse,   // which "handled" also stops
+    cmd_before: StopRule.firstFalseOrHandled,
     hero_step: StopRule.firstFalse,
     hero_kick: StopRule.firstFalse,
     hero_climb: StopRule.firstFalse,
@@ -28,7 +30,7 @@ export const EVENTS = Object.freeze({
     hero_attack_monster: StopRule.firstFalse,
     monster_lifesave: StopRule.firstTrue,
     chat: StopRule.firstTrue,
-    object_used: StopRule.firstTrue,   // for apply, dip, invoke and read ("used_up" also stops); every listener for loot and broken
+    object_used: StopRule.firstTrueOrUsedUp,   // for apply, dip, invoke and read; every listener for loot and broken
     door_message: StopRule.firstText,
     hero_bump: StopRule.everyListener,
     pickup: StopRule.everyListener,
@@ -60,28 +62,18 @@ export function onApi(id) {
 }
 
 /** Whether any module listens to `event`. */
-export const hasListeners = (event) => [...listeners.values()].some((list) => list.some((l) => l.event === event));
-
-/** Whether `answer` ends the loop of an event with this rule. */
-function stops(rule, answer, event) {
-    switch (rule) {
-    case StopRule.firstFalse: return answer === false || (event === 'cmd_before' && answer === 'handled');
-    case StopRule.firstTrue: return answer === true || (event === 'object_used' && answer === 'used_up');
-    case StopRule.firstText: return typeof answer === 'string' && answer !== '';
-    default: return false;
-    }
-}
+export const hasListeners = (event) => [...listeners.values()].some((list) => list.some((listener) => listener.event === event));
 
 /**
- * Runs the listeners of `event` with copies of `payload`, under `rule` (the event's own, but
- * object_used's depends on its `how`). Returns the answer that ended the loop, or undefined
+ * Runs the listeners of `event` with copies of `payload`, under rule `stops` (the event's own,
+ * but object_used's depends on its `how`). Returns the answer that ended the loop, or undefined
  * when none did.
  */
-export async function dispatch(event, payload, rule = EVENTS[event]) {
-    const called = [...listeners.values()].flat().filter((l) => l.event === event);
+export async function dispatch(event, payload, stops = EVENTS[event]) {
+    const called = [...listeners.values()].flat().filter((listener) => listener.event === event);
     for (const { callback } of called) {
         const answer = await callback(structuredClone(payload));
-        if (stops(rule, answer, event)) return answer;
+        if (stops(answer)) return answer;
     }
     return undefined;
 }

@@ -15,8 +15,8 @@ import { endReflections } from './map.js';
 import { moduleMonsters } from './types.js';
 import { monsterView } from './views.js';
 
-/** A step's payload: from <x0, y0> to <x, y> on the hero's level. */
-const step = (x0, y0, x, y) => ({ from: { x: x0, y: y0 }, to: { x, y }, level: heroLevelId() });
+/** A step's payload: from <fromX, fromY> to <x, y> on the hero's level. */
+const stepPayload = (fromX, fromY, x, y) => ({ from: { x: fromX, y: fromY }, to: { x, y }, level: heroLevelId() });
 
 /** The answer of an admission hook (the first false stops it): P2.VETO or P2.RUN. */
 const admission = (answer) => (answer === false ? P2.VETO : P2.RUN);
@@ -31,20 +31,20 @@ export async function p2_cmd_before(name) {
  * C (domove_core): hero_step, the step test_move admitted. A listener that moved the hero
  * (api.teleport) ends the step where the hero is now.
  */
-export async function p2_hero_step(x0, y0, x, y) {
-    const answer = await dispatch('hero_step', step(x0, y0, x, y));
+export async function p2_hero_step(fromX, fromY, x, y) {
+    const answer = await dispatch('hero_step', stepPayload(fromX, fromY, x, y));
     if (answer === false) return P2.VETO;
-    return u.ux !== x0 || u.uy !== y0 ? P2.MOVED : P2.RUN;
+    return u.ux !== fromX || u.uy !== fromY ? P2.MOVED : P2.RUN;
 }
 
 /** C (domove_core): hero_bump, a step test_move refused. The listeners only look. */
-export async function p2_hero_bump(x0, y0, x, y) {
-    await dispatch('hero_bump', step(x0, y0, x, y));
+export async function p2_hero_bump(fromX, fromY, x, y) {
+    await dispatch('hero_bump', stepPayload(fromX, fromY, x, y));
 }
 
-/** C (dokick): hero_kick, a kick from <x0, y0> at <x, y>. P2.VETO: no kick, but its turn. */
-export async function p2_hero_kick(x0, y0, x, y) {
-    return admission(await dispatch('hero_kick', step(x0, y0, x, y)));
+/** C (dokick): hero_kick, a kick from <fromX, fromY> at <x, y>. P2.VETO: no kick, but its turn. */
+export async function p2_hero_kick(fromX, fromY, x, y) {
+    return admission(await dispatch('hero_kick', stepPayload(fromX, fromY, x, y)));
 }
 
 /** C (doup): hero_climb, `<` where nothing leads up. P2.VETO: a turn instead of the refusal. */

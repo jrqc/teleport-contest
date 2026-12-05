@@ -1,13 +1,12 @@
 // js/phase2/extensions/core.js: the core operations of a module's api (phase2/extensions/
 // API.md section 5, "Core & Inventory Operations"). Each is NetHack's own function where the
 // API names one; the queries read NetHack's records and change nothing.
-import { Ptr, cstrFromText, cstrToText, lit } from '../../crt/mem.js';
+import { charArrayText, cstrFromText, cstrToText, lit } from '../../crt/mem.js';
 import { ACURR } from '../../nh/attrib.macros.js';
 import { A } from '../../nh/attrib.h.js';
 import { flags, gi, gu, svd, svl, u } from '../../nh/decl.js';
 import { canspotmon } from '../../nh/display.macros.js';
 import { In_endgame, In_sokoban, Is_sanctum, Is_wiz1_level, Is_wiz2_level, Is_wiz3_level } from '../../nh/dungeon.macros.js';
-import { COLNO, ROWNO } from '../../nh/global.h.js';
 import { DEADMONSTER } from '../../nh/monst.macros.js';
 import { OBJ } from '../../nh/obj.h.js';
 import { yn_function } from '../../nh/cmd.js';
@@ -16,12 +15,8 @@ import { m_at } from '../../nh/rm.macros.js';
 import { rn2_on_display_rng } from '../../nh/rnd.js';
 import { Blind, Hallucination } from '../../nh/youprop.macros.js';
 import { heroLevelId } from './levels.js';
+import { chain, liveMonsters, onMap } from './records.js';
 import { monsterView, objectView } from './views.js';
-
-/** The objects of a chain linked by `next` (nobj, nexthere or cobj), in chain order. */
-function* chain(first, next = 'nobj') {
-    for (let obj = first; obj; obj = obj[next]) yield obj;
-}
 
 /** Whether object `oid` is in the chain from `first`, or inside a container there at any depth. */
 function holds(first, oid) {
@@ -57,7 +52,7 @@ export function hero(oid = null) {
         role: cstrToText(gu.urole.name.m),
         inventory: [...chain(gi.invent)].map((obj) => ({ ...objectView(obj), lit: !!obj.lamplit })),
         amulet: !!u.uhave.amulet,
-        dungeon: cstrToText(new Ptr(svd.dungeons[u.uz.dnum].dname, 0)),
+        dungeon: charArrayText(svd.dungeons[u.uz.dnum].dname),
         level: heroLevelId(),
         place: `dungeon:${u.uz.dnum}:${u.uz.dlevel}`,
         zone: zone(),
@@ -68,15 +63,8 @@ export function hero(oid = null) {
 
 /** api.monsters(): the living monsters of the level the hero can spot, in fmon order. */
 export function monsters() {
-    const seen = [];
-    for (let monster = svl.level.monlist; monster; monster = monster.nmon) {
-        if (!DEADMONSTER(monster) && canspotmon(monster)) seen.push(monsterView(monster));
-    }
-    return seen;
+    return [...liveMonsters()].filter((monster) => canspotmon(monster)).map(monsterView);
 }
-
-/** Whether <x, y> are integers on the map. */
-const onMap = (x, y) => Number.isInteger(x) && Number.isInteger(y) && x >= 1 && x < COLNO && y >= 0 && y < ROWNO;
 
 /** api.monsterAt(x, y): the live monster at <x, y>, or null. */
 export function monsterAt(x, y) {
