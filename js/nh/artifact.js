@@ -30,11 +30,11 @@ import { losexp } from './exper.js';
 import { FALSE, LL, TRUE } from './global.h.js';
 import { strcmpi } from './global.macros.js';
 import { invocation_pos, losehp, nomul, spoteffects } from './hack.js';
-import { AFTER_LAST_ARTIFACT, DISMOUNT, ECMD, ENL, GETOBJ, GETOBJ_PROMPT, KILLED, MAGICENLIGHTENMENT, NECK, NOTELL, NROFARTIFACTS, ONAME_BONES, ONAME_GIFT, ONAME_KNOW_ARTI, ONAME_LEVEL_DEF, ONAME_NO_FLAGS, ONAME_RANDOM, ONAME_VIA_DIP, ONAME_VIA_NAMING, ONAME_WISH } from './hack.h.js';
+import { DISMOUNT, ECMD, ENL, GETOBJ, GETOBJ_PROMPT, KILLED, MAGICENLIGHTENMENT, NECK, NOTELL, NROFARTIFACTS, ONAME_BONES, ONAME_GIFT, ONAME_KNOW_ARTI, ONAME_LEVEL_DEF, ONAME_NO_FLAGS, ONAME_RANDOM, ONAME_VIA_DIP, ONAME_VIA_NAMING, ONAME_WISH } from './hack.h.js';
 import { Maybe_Half_Phys, max, verbalize1 } from './hack.macros.js';
 import { eos, fuzzymatch, nh_snprintf, s_suffix, sgn, strncmpi, upstart } from './hacklib.js';
 import { align_str, enlightenment } from './insight.js';
-import { freeinv, getobj, hold_another_object, nxtobj, p2_used_by_module, update_inventory } from './invent.js';
+import { freeinv, fully_identify_obj, getobj, hold_another_object, nxtobj, p2_used_by_module, update_inventory } from './invent.js';
 import { nhUse } from './lint.macros.js';
 import { monhp_per_lvl } from './makemon.js';
 import { bcsign, mksobj, obj_extract_self, uncurse, weight } from './mkobj.js';
@@ -55,6 +55,7 @@ import { NUM_OBJECTS, SILVER } from './objclass.h.js';
 import { obj_descr, objects } from './objects.js';
 import { ACID_VENOM, AMULET_OF_ESP, ARROW, ATHAME, BATTLE_AXE, BELL_OF_OPENING, BLACK_DRAGON_SCALES, BLINDING_VENOM, BLUE_DRAGON_SCALES, BOW, BROADSWORD, CREDIT_CARD, CRYSTAL_BALL, ELVEN_BROADSWORD, ELVEN_DAGGER, FAKE_AMULET_OF_YENDOR, GOLD_DRAGON_SCALES, GOLD_DRAGON_SCALE_MAIL, GRAY_DRAGON_SCALES, GRAY_DRAGON_SCALE_MAIL, GREEN_DRAGON_SCALES, HELM_OF_BRILLIANCE, KATANA, LEASH, LENSES, LONG_SWORD, LUCKSTONE, MACE, MIRROR, MORNING_STAR, ORANGE_DRAGON_SCALES, ORCISH_DAGGER, QUARTERSTAFF, RED_DRAGON_SCALES, RIN_INCREASE_DAMAGE, RUNESWORD, SCR_TAMING, SILVER_MACE, SILVER_SABER, SKELETON_KEY, SPE_CONE_OF_COLD, SPE_FIREBALL, STRANGE_OBJECT, TSURUGI, WAR_HAMMER, WHITE_DRAGON_SCALES, YELLOW_DRAGON_SCALES } from './objects.h.js';
 import { The, Tobjnam, aobjnam, bare_artifactname, distant_name, killer_xname, otense, simple_typename, the, vtense, xname, yname } from './objnam.js';
+import { P2_ARTIFACTS } from './p2.h.js';
 import { NON_PM } from './permonst.h.js';
 import { You, You_cant, You_feel, Your, impossible, livelog_printf, pline, pline_The } from './pline.js';
 import { body_part, mbodypart } from './polyself.js';
@@ -104,7 +105,8 @@ const abil_to_spfx$abil2spfx = $c.recArray($T.abil2spfx_tag, 12);   // static in
 const glow_verb$resbuf = new Int8Array(20);   // static in glow_verb()
 let retouch_equipment$nesting = 0;   // static in retouch_equipment()
 const mkot_trap_warn$heat = $c.nulls(7);   // static in mkot_trap_warn()
-const artilist = $c.recArray($T.artifact, 35);
+const p2_reset_artifacts$no_artifact = new $T.artifact();   // static in p2_reset_artifacts()
+const artilist = $c.recArray($T.artifact, 67);
 /* The amount added to the victim's total hit points to insure that the
    victim will be killed even after damage bonus/penalty adjustments.
    Most such penalties are small, and 200 is plenty; the exception is
@@ -117,10 +119,10 @@ const artilist = $c.recArray($T.artifact, 35);
 /* arti_info struct definition moved to artifact.h */
 /* array of flags tracking which artifacts exist, indexed by ART_xx;
    ART_xx values are 1..N, element [0] isn't used; no terminator needed */
-const artiexist = $c.recArray($T.arti_info, 34);
+const artiexist = $c.recArray($T.arti_info, 66);   /* Phase 2: and module artifacts */
 /* discovery list; for N discovered artifacts, the first N entries are ART_xx
    values in discovery order, the remaining (NROFARTIFACTS-N) slots are 0 */
-const artidisco = new Int16Array(33);
+const artidisco = new Int16Array(65);   /* Phase 2: and module artifacts */
 /* note: artiexist[] and artidisco[] don't need to be in struct ga; they
  * get explicitly initialized at game start so don't need to be part of
  * bulk re-init if game restart ever gets implemented.  They are saved
@@ -135,6 +137,9 @@ let touch_blasted = 0;   /* for retouch_object() */
 const mb_verb = $c.arrayOf(2, () => $c.nulls(4));
 /* glow verb; [0] holds the value used when blind */
 const glow_verbs = $c.nulls(4);
+/* Phase 2: module artifacts (p2.h) */
+let p2_module_artifacts = 0;
+const p2_identified = new Int8Array(32);
 /* handle some special cases; must be called after u_init() */
 function hack_artifacts() {   // artifact.c:87
     let art = null;
@@ -158,8 +163,8 @@ function hack_artifacts() {   // artifact.c:87
 }
 /* zero out the artifact existence list */
 export function init_artifacts() {   // artifact.c:111
-    $c.memset(artiexist[0], 0, 136);
-    $c.memset(new $c.Ptr(artidisco, 0), 0, 66);
+    $c.memset(artiexist[0], 0, 264);
+    $c.memset(new $c.Ptr(artidisco, 0), 0, 130);
     hack_artifacts();
 }
 /**
@@ -168,10 +173,10 @@ export function init_artifacts() {   // artifact.c:111
  */
 export async function save_artifacts(nhfp) {   // artifact.c:119
     let i = 0;
-    for (i = 0; i < NROFARTIFACTS + 1; i = i + 1) {
+    for (i = 0; i < (p2_artifacts() + 1 | 0); i = i + 1) {   /* Phase 2: and module artifacts */
         await Sfo_arti_info(nhfp, $c.relem(artiexist, i), $C`artiexist`);
     }
-    for (i = 0; i < NROFARTIFACTS; i = i + 1) {
+    for (i = 0; i < p2_artifacts(); i = i + 1) {
         await Sfo_xint16(nhfp, new $c.Ptr(artidisco, i), $C`artidisco`);
     }
 }
@@ -182,10 +187,10 @@ export async function save_artifacts(nhfp) {   // artifact.c:119
  */
 export async function restore_artifacts(nhfp) {   // artifact.c:133
     let i = 0;
-    for (i = 0; i < NROFARTIFACTS + 1; i = i + 1) {
+    for (i = 0; i < (p2_artifacts() + 1 | 0); i = i + 1) {   /* Phase 2: and module artifacts */
         await Sfi_arti_info(nhfp, $c.relem(artiexist, i), $C`artiexist`);
     }
-    for (i = 0; i < NROFARTIFACTS; i = i + 1) {
+    for (i = 0; i < p2_artifacts(); i = i + 1) {
         await Sfi_short(nhfp, new $c.Ptr(artidisco, i), $C`artidisco`);
     }
     hack_artifacts();   /* redo non-saved special cases */
@@ -195,7 +200,7 @@ export async function restore_artifacts(nhfp) {   // artifact.c:133
  * @returns {$c.Ptr | null} const char *
  */
 export function artiname(artinum) {   // artifact.c:151
-    if (artinum <= 0 || artinum > NROFARTIFACTS) {
+    if (artinum <= 0 || artinum > p2_artifacts()) {   /* Phase 2: and module artifacts */
         return $C``;
     }
     return artilist[artinum].name;
@@ -465,7 +470,7 @@ export async function artifact_exists(otmp, name, mod, flgs) {   // artifact.c:3
  * @returns {Promise<void>}
  */
 export async function found_artifact(a) {   // artifact.c:409
-    if (a < 1 || a > NROFARTIFACTS) {
+    if (a < 1 || a > p2_artifacts()) {   /* Phase 2: and module artifacts */
         await impossible($C`found_artifact: invalid artifact index! (%d)`, a);
     } else if (!artiexist[a].exists) {
         await impossible($C`found_artifact: artifact doesn't exist yet? (%d)`, a);
@@ -519,7 +524,7 @@ export async function find_artifact(otmp) {   // artifact.c:422
 export function nartifact_exist() {   // artifact.c:462
     let i = 0;
     let a = 0;
-    for (i = 1; i <= NROFARTIFACTS; i = i + 1) {
+    for (i = 1; i <= p2_artifacts(); i = i + 1 | 0) {   /* Phase 2: and module artifacts */
         if (artiexist[i].exists) {
             a = a + 1 | 0;
         }
@@ -1225,7 +1230,7 @@ export async function discover_artifact(m) {   // artifact.c:1113
     let i = 0;
     /* look for this artifact in the discoveries list;
        if we hit an empty slot then it's not present, so add it */
-    for (i = 0; i < NROFARTIFACTS; i = i + 1) {
+    for (i = 0; i < p2_artifacts(); i = i + 1) {   /* Phase 2: and module artifacts */
         if (artidisco[i] === 0 || artidisco[i] === m) {
             artidisco[i] = m;
             return;
@@ -1244,7 +1249,7 @@ export function undiscovered_artifact(m) {   // artifact.c:1131
     let i = 0;
     /* look for this artifact in the discoveries list;
        if we hit an empty slot then it's undiscovered */
-    for (i = 0; i < NROFARTIFACTS; i = i + 1) {
+    for (i = 0; i < p2_artifacts(); i = i + 1) {   /* Phase 2: and module artifacts */
         if (artidisco[i] === m) {
             return FALSE;
         } else if (artidisco[i] === 0) {
@@ -1261,7 +1266,8 @@ export function undiscovered_artifact(m) {   // artifact.c:1131
 export async function disp_artifact_discoveries(tmpwin) {   // artifact.c:1147
     let i = 0, buf = new Int8Array(256);
     /* supplied by dodiscover(); type is NHW_TEXT */
-    for (i = 0; i < NROFARTIFACTS; i = i + 1) {
+    for (i = 0; i < p2_artifacts(); i = i + 1) {
+        /* Phase 2: and module artifacts */
         if (artidisco[i] === 0) {
             break;   /* empty slot implies end of list */
         }
@@ -1291,7 +1297,8 @@ export async function dump_artifact_info(tmpwin) {   // artifact.c:1177
     let m = 0, buf = new Int8Array(256), buf2 = new Int8Array(256);
     /* not a menu, but header uses same bold or whatever attribute as such */
     await putstr()(tmpwin, iflags.menu_headings.attr, $C`Artifacts`);
-    for (m = 1; m <= NROFARTIFACTS; m = m + 1) {
+    for (m = 1; m <= p2_artifacts(); m = m + 1 | 0) {
+        /* Phase 2: and module artifacts */
         nh_snprintf($C`dump_artifact_info`, 1197, new $c.Ptr(buf2, 0), 256, $C`[%s%s%s%s%s%s%s%s%s]`, artiexist[m].exists ? $C`exists;` : $C``, artiexist[m].found ? $C` hero knows;` : $C``, artiexist[m].gift ? $C` gift` : $C``, artiexist[m].wish ? $C` wish` : $C``, artiexist[m].named ? $C` named` : $C``, artiexist[m].viadip ? $C` viadip` : $C``, artiexist[m].lvldef ? $C` lvldef` : $C``, artiexist[m].bones ? $C` bones` : $C``, artiexist[m].rndm ? $C` random` : $C``);
         /* 9 bits overall */
         /* .exists and .found have different punctuation because
@@ -2936,7 +2943,7 @@ function get_artifact(obj) {   // artifact.c:2824
         /* skip 0, 1st artifact at 1 */
         /* SIZE(artilist) would include the terminator,
            so use AFTER_LAST_ARTIFACT instead */
-        if (artidx > 0 && artidx < AFTER_LAST_ARTIFACT) {
+        if (artidx > 0 && artidx <= p2_artifacts()) {   /* Phase 2: and module artifacts */
             return $c.relem(artilist, artidx);
         }
     }
@@ -2950,9 +2957,103 @@ function get_artifact(obj) {   // artifact.c:2824
 export function permapoisoned(obj) {   // artifact.c:2840
     return obj && is_art(obj, ART.GRIMTOOTH) ? 1 : 0;
 }
+/**
+ * @returns {number} int
+ */
+export function p2_artifacts() {   // artifact.c:2850
+    return NROFARTIFACTS + p2_module_artifacts | 0;
+}
+/* A module artifact of object type otyp named name, priced cost, put where
+   the terminator was (which moves up): never generated at random or by
+   #name, no powers, no alignment, role or race (extensions/API.md
+   "Artifacts"); the terminator gives those last three. */
+/**
+ * @param {number} otyp short
+ * @param {$c.Ptr | null} name const char *
+ * @param {number | bigint} cost long
+ * @param {number} identified boolean
+ * @returns {number} int
+ */
+export function p2_add_artifact(otyp, name, cost, identified) {   // artifact.c:2860
+    let $t1;
+    const art = p2_artifacts() + 1 | 0;
+    const a = $c.relem(artilist, art);
+    if (p2_module_artifacts === P2_ARTIFACTS) {
+        return 0;
+    }
+    artilist[art + 1 | 0].$copyFrom(a);
+    a.otyp = otyp;
+    a.name = name;
+    a.spfx = SPFX.NOGEN | SPFX.RESTR;
+    a.cost = cost;
+    p2_identified[($t1 = p2_module_artifacts, p2_module_artifacts = $t1 + 1 | 0, $t1)] = identified;
+    return art;
+}
+/* NetHack's own artifacts only: the terminator moves back down */
+export function p2_reset_artifacts() {   // artifact.c:2878
+    while (p2_module_artifacts) {
+        const art = p2_artifacts();
+        artilist[art].$copyFrom(artilist[art + 1 | 0]);
+        artilist[art + 1 | 0].$copyFrom(p2_reset_artifacts$no_artifact);
+        p2_identified[p2_module_artifacts = p2_module_artifacts - 1 | 0] = FALSE;
+    }
+}
+/**
+ * @param {number} art int
+ * @returns {number} boolean
+ */
+export function p2_artifact_identified(art) {   // artifact.c:2892
+    return art > NROFARTIFACTS && art <= p2_artifacts()
+        && p2_identified[(art - NROFARTIFACTS | 0) - 1 | 0] ? 1 : 0;
+}
+/* oname() made obj an artifact: an identified module artifact is
+   identified, all but its curse status (no RNG: its type is known and met
+   from the start) */
+/**
+ * @param {$T.obj | null} obj struct obj *
+ * @returns {Promise<void>}
+ */
+export async function p2_identify_artifact(obj) {   // artifact.c:2902
+    const bknown = obj.bknown;
+    if (!p2_artifact_identified(obj.oartifact)) {
+        return;
+    }
+    await fully_identify_obj(obj);
+    obj.bknown = (bknown >>> 0) & 1;
+}
+/**
+ * @param {number} art int
+ * @returns {number} boolean
+ */
+export function p2_artifact_found(art) {   // artifact.c:2913
+    return artiexist[art].found;
+}
+/* api.consume() used up module artifact art: its module keeps it (it
+   exists, found as it was, with no origin), or no longer (keep FALSE, as
+   api.createObject() makes it again) */
+/**
+ * @param {number} art int
+ * @param {number} keep boolean
+ * @param {number} found boolean
+ */
+export function p2_keep_artifact(art, keep, found) {   // artifact.c:2922
+    artiexist[art].$copyFrom(zero_artiexist);
+    artiexist[art].exists = (keep >>> 0) & 1;
+    artiexist[art].found = (keep && found ? 1 : 0) & 1;
+}
+/* kept: it exists without an origin, which artifact_origin() always sets */
+/**
+ * @param {number} art int
+ * @returns {number} boolean
+ */
+export function p2_artifact_kept(art) {   // artifact.c:2931
+    const a = $c.relem(artiexist, art);
+    return a.exists && !(a.gift || a.wish || a.named || a.viadip
+        || a.lvldef || a.bones || a.rndm) ? 1 : 0;
+}
 
 export function $init() {
-    for (let $i0 = 0; $i0 < 35; $i0++) {
+    for (let $i0 = 0; $i0 < 67; $i0++) {
         artilist[$i0].$copyFrom(new $T.artifact());
     }
     $c.init(artilist, [
@@ -3160,7 +3261,7 @@ export function $init() {
         /* artilist[] (or artifact_names[]) */
         /*artilist.h*/
     ]);
-    for (let $i0 = 0; $i0 < 34; $i0++) {
+    for (let $i0 = 0; $i0 < 66; $i0++) {
         artiexist[$i0].$copyFrom(new $T.arti_info());
     }
     artidisco.fill(0);
@@ -3181,6 +3282,8 @@ export function $init() {
         $C`glimmer`,
         $C`gleam`
     ]);
+    p2_module_artifacts = 0;
+    p2_identified.fill(0);
     artifact_hit$you.fill(0);
     artifact_hit$you.set([121, 111, 117]);   // "you"
     artifact_hit$behead_msg.fill(null);
@@ -3217,11 +3320,13 @@ export function $init() {
         $C`very hot`,
         $C`like fire`
     ]);
+    p2_reset_artifacts$no_artifact.$copyFrom(new $T.artifact());
 }
 
 // the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("artifact", () => ({
-    glow_verb$resbuf, retouch_equipment$nesting, artilist, artiexist, artidisco, touch_blasted
+    glow_verb$resbuf, retouch_equipment$nesting, artilist, artiexist, artidisco, touch_blasted,
+    p2_module_artifacts, p2_identified
 }), (s) => ({
-    retouch_equipment$nesting, touch_blasted
+    retouch_equipment$nesting, touch_blasted, p2_module_artifacts
 } = s));

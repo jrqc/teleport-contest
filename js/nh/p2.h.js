@@ -16,3 +16,4 @@ export const P2 = $c.cenum([
     'MOVED',
     'REDRAW'
 ]);
+export const P2_ARTIFACTS = 32;

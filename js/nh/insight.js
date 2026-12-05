@@ -2340,8 +2340,8 @@ export async function record_achievement(achidx) {   // insight.c:2414
         /* note: OBJ_NAME() works here because both "bag of holding" and
            "amulet of reflection" are fully named in their objects[] entry
            but that's not true in the general case */
-        await livelog_printf(achieve_msg[achidx].llflag, $C`%s %s`,
-            achieve_msg[achidx].msg, obj_descr[objects[otyp].oc_name_idx].oc_name);
+        await livelog_printf(achieve_msg[achidx].llflag, $C`%s`,
+            $c.p2_prize_line(achidx, achieve_msg[achidx].msg, obj_descr[objects[otyp].oc_name_idx].oc_name));
     } else {
         await livelog_printf(achieve_msg[absidx].llflag, absidx === ACH.SOKO ? $C`entered %s` : $C`%s`,
             absidx === ACH.SOKO ? $c.p2_branch_name(FALSE) : achieve_msg[absidx].msg);

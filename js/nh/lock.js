@@ -26,7 +26,7 @@ import { can_reach_floor, cant_reach_floor } from './engrave.js';
 import { AUTOUNLOCK } from './flag.h.js';
 import { FALSE, TRUE } from './global.h.js';
 import { in_rooms } from './hack.js';
-import { COST, CQ_CANNED, ECMD, FINGER, SHOP } from './hack.h.js';
+import { COST, CQ_CANNED, ECMD, FINGER, NROFARTIFACTS, SHOP } from './hack.h.js';
 import { distu, pline1, y_n, ynq } from './hack.macros.js';
 import { s_suffix, sgn } from './hacklib.js';
 import { currency, delobj, stackobj, useup } from './invent.js';
@@ -45,6 +45,7 @@ import { FLESH, GLASS, PAPER, VEGGY, WAX, WOOD } from './objclass.h.js';
 import { objects } from './objects.js';
 import { CHEST, CORPSE, CREDIT_CARD, ICE_BOX, LOCK_PICK, SKELETON_KEY, SPE_FORCE_BOLT, SPE_KNOCK, SPE_POLYMORPH, SPE_WIZARD_LOCK, WAN_LOCKING, WAN_OPENING, WAN_POLYMORPH, WAN_STRIKING } from './objects.h.js';
 import { An, an, ansimpleoname, doname, safe_qbuf, simple_typename, singular, the, xname, yname, ysimple_name } from './objnam.js';
+import { P2 } from './p2.h.js';
 import { container_at, doloot } from './pickup.js';
 import { There, You, You_cant, You_hear, impossible, pline, pline_The, set_msg_xy, verbalize } from './pline.js';
 import { bottlename, potionbreathe } from './potion.js';
@@ -318,11 +319,13 @@ async function forcelock() {   // lock.c:218
     /* breakchestlock() might destroy xlock.box; if so, xlock context will
        be cleared (delobj -> obfree -> maybe_reset_pick); but it might not,
        so explicitly clear that manually */
-    await breakchestlock(gx.xlock.box, !gx.xlock.picktyp && !await rn2(3) ? 1 : 0);
+    /* Phase 2: a module artifact's lock only breaks */
+    await breakchestlock(gx.xlock.box, !gx.xlock.picktyp && !await rn2(3)
+        && gx.xlock.box.oartifact <= NROFARTIFACTS ? 1 : 0);
     reset_pick();   /* lock-picking context is no longer valid */
     return 0;
 }
-export function reset_pick() {   // lock.c:261
+export function reset_pick() {   // lock.c:262
     let $t1, $t2;
     $t2 = ($t1 = gx.xlock.picktyp = 0, gx.xlock.chance = $t1), gx.xlock.usedtime = $t2;
     gx.xlock.magic_key = FALSE;
@@ -333,7 +336,7 @@ export function reset_pick() {   // lock.c:261
 /**
  * @param {$T.obj | null} container struct obj *
  */
-export function maybe_reset_pick(container) {   // lock.c:271
+export function maybe_reset_pick(container) {   // lock.c:272
     /* passed from obfree() */
     /*
      * If a specific container, only clear context if it is for that
@@ -356,7 +359,7 @@ export function maybe_reset_pick(container) {   // lock.c:271
  * @param {number} opening boolean
  * @returns {$T.obj | null} struct obj *
  */
-export function autokey(opening) {   // lock.c:291
+export function autokey(opening) {   // lock.c:292
     let o = null, pick = null, card = null, apick = null, acard = null;
     /* True: key, pick, or card; False: key or pick */
     /* mundane item or regular artifact or own role's quest artifact */
@@ -435,7 +438,7 @@ export function autokey(opening) {   // lock.c:291
  * @param {$T.obj | null} container struct obj *
  * @returns {Promise<number>} int
  */
-export async function pick_lock(pick, rx, ry, container) {   // lock.c:360
+export async function pick_lock(pick, rx, ry, container) {   // lock.c:361
     let dummypick = new $T.obj(), c = 0, cc = new $T.nhcoord(), otmp = null, qbuf = new Int8Array(128), verb = null, qsfx = new Int8Array(128), $t1, $t2;
     /* coordinates of door/container, for autounlock:
      * doesn't prompt for direction if these are set */
@@ -576,6 +579,8 @@ export async function pick_lock(pick, rx, ry, container) {   // lock.c:360
                     && !await touch_artifact(pick, gy.youmonst)) {
                     /* note: for !autounlock, apply already did touch check */
                     return PICKLOCK_DID_SOMETHING;
+                } else if (await $c.p2_pick_lock(pick, u.ux, u.uy, otmp) !== P2.RUN) {
+                    return PICKLOCK_DID_NOTHING;   /* Phase 2: a module refused */
                 }
                 switch (picktyp) {
                     case CREDIT_CARD:
@@ -690,6 +695,11 @@ export async function pick_lock(pick, rx, ry, container) {   // lock.c:360
                 if (autounlock && !await touch_artifact(pick, gy.youmonst)) {
                     return PICKLOCK_DID_SOMETHING;
                 }
+                /* Phase 2: a module may refuse the attempt */
+                if (await $c.p2_pick_lock(pick !== dummypick ? pick : null,
+                    cc.x, cc.y, null) !== P2.RUN) {
+                    return PICKLOCK_DID_NOTHING;
+                }
                 switch (picktyp) {
                     case CREDIT_CARD:
                         ch = Math.imul(2, ACURR(A.DEX)) + 20 * Role_if(PM.ROGUE);
@@ -719,7 +729,7 @@ export async function pick_lock(pick, rx, ry, container) {   // lock.c:360
 /**
  * @returns {number} boolean
  */
-export function u_have_forceable_weapon() {   // lock.c:667
+export function u_have_forceable_weapon() {   // lock.c:674
     /* proper type test */
     if (!$G.uwep
         || ($G.uwep.oclass === WEAPON_CLASS || is_weptool($G.uwep)
@@ -735,7 +745,7 @@ export function u_have_forceable_weapon() {   // lock.c:667
 /**
  * @returns {Promise<number>} int
  */
-export async function doforce() {   // lock.c:683
+export async function doforce() {   // lock.c:690
     let otmp = null, qbuf = new Int8Array(128);
     /*
      * TODO?
@@ -816,7 +826,7 @@ export async function doforce() {   // lock.c:683
  * @param {number} y coordxy
  * @returns {Promise<number>} boolean
  */
-export async function stumble_on_door_mimic(x, y) {   // lock.c:767
+export async function stumble_on_door_mimic(x, y) {   // lock.c:774
     let mtmp = null;
     if ((mtmp = svl.level.monsters[x][y]) && is_door_mappear(mtmp)
         && !Protection_from_shape_changers()) {
@@ -829,7 +839,7 @@ export async function stumble_on_door_mimic(x, y) {   // lock.c:767
 /**
  * @returns {Promise<number>} int
  */
-export async function doopen() {   // lock.c:781
+export async function doopen() {   // lock.c:788
     return await doopen_indir(0, 0);
 }
 /* try to open a door in direction u.dx/u.dy */
@@ -838,7 +848,7 @@ export async function doopen() {   // lock.c:781
  * @param {number} y coordxy
  * @returns {Promise<number>} int
  */
-export async function doopen_indir(x, y) {   // lock.c:788
+export async function doopen_indir(x, y) {   // lock.c:795
     let cc = new $T.nhcoord(), mesg = null, unlocktool = null;
     let res = ECMD.OK;
     if (nohands(gy.youmonst.data)) {
@@ -975,7 +985,7 @@ export async function doopen_indir(x, y) {   // lock.c:788
  * @param {number} quietly boolean
  * @returns {Promise<number>} boolean
  */
-export async function obstructed(x, y, quietly) {   // lock.c:934
+export async function obstructed(x, y, quietly) {   // lock.c:941
     let mtmp = null, Mn = null, $goto = null;
     D1: for (;;) {
         switch ($goto) {
@@ -1015,7 +1025,7 @@ export async function obstructed(x, y, quietly) {   // lock.c:934
 /**
  * @returns {Promise<number>} int
  */
-export async function doclose() {   // lock.c:965
+export async function doclose() {   // lock.c:972
     let x = 0, y = 0, door = null, portcullis = 0, res = 0, oldglyph = 0, oldlastseentyp = 0, $goto = null;
     D1: for (;;) {
         switch ($goto) {
@@ -1113,7 +1123,7 @@ export async function doclose() {   // lock.c:965
  * @param {$T.obj | null} otmp struct obj *
  * @returns {Promise<number>} boolean
  */
-export async function boxlock(obj, otmp) {   // lock.c:1064
+export async function boxlock(obj, otmp) {   // lock.c:1071
     /* obj *is* a box */
     let res = 0;
     switch (otmp.otyp) {
@@ -1168,7 +1178,7 @@ export async function boxlock(obj, otmp) {   // lock.c:1064
  * @param {number} y coordxy
  * @returns {Promise<number>} boolean
  */
-export async function doorlock(otmp, x, y) {   // lock.c:1111
+export async function doorlock(otmp, x, y) {   // lock.c:1118
     let sawit = 0, seeit = 0;
     const door = $c.relem(svl.level.locations[x], y);
     let res = TRUE;
@@ -1340,7 +1350,7 @@ export async function doorlock(otmp, x, y) {   // lock.c:1111
  * @param {$T.obj | null} otmp struct obj *
  * @returns {Promise<void>}
  */
-async function chest_shatter_msg(otmp) {   // lock.c:1284
+async function chest_shatter_msg(otmp) {   // lock.c:1291
     let disposition = null, save_HBlinded = 0, save_BBlinded = 0;
     if (otmp.oclass === POTION_CLASS) {
         await You($C`%s %s shatter!`, Blind() ? $C`hear` : $C`see`, await an(await bottlename()));

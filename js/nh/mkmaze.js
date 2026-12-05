@@ -25,7 +25,7 @@ import { panic } from './end.js';
 import { debugcore } from './files.js';
 import { wizard } from './flag.macros.js';
 import { COLNO, FALSE, ROWNO, TRUE } from './global.h.js';
-import { CONS, CORPSTAT, MKTRAP, MM, NO, RLOC } from './hack.h.js';
+import { CONS, CORPSTAT, MKTRAP, MM, NO, RLOC, TELEDS } from './hack.h.js';
 import { distu, max, min, release_data, rn1, update_file } from './hack.macros.js';
 import { distmin, nh_snprintf, sgn, upstart } from './hacklib.js';
 import { stackobj } from './invent.js';
@@ -60,7 +60,7 @@ import { load_special } from './sp_lev.js';
 import { stairway_find_dir } from './stairs.js';
 import { Strlen_ } from './strutil.js';
 import { MAXTCHARS } from './sym.h.js';
-import { goodpos, rloc } from './teleport.js';
+import { goodpos, rloc, teleds } from './teleport.js';
 import { spot_stop_timers } from './timeout.js';
 import { MELT_ICE_AWAY } from './timeout.h.js';
 import { deltrap, maketrap, t_at } from './trap.js';
@@ -100,6 +100,8 @@ const orcfruit = $c.nulls(2);
 /* bubble movement boundaries */
 /* the bubble hero is in */
 let hero_bubble = null;
+/* Phase 2: 1 while p2_teleport_rndspot() places the hero, 2 once he landed */
+let p2_teleds_landing = 0;
 /* adjust a coordinate one step in the specified direction */
 /* used to determine if wall spines can join this location */
 /**
@@ -580,7 +582,7 @@ async function put_lregion_here(x, y, nlx, nly, nhx, nhy, rtype, oneshot, lev) {
                     return FALSE;
                 }
             }
-            await u_on_newpos(x, y);
+            await p2_land_hero(x, y);   /* Phase 2: u_on_newpos(), or teleds() */
             break;
         case LR.PORTAL:
             await mkportal(x, y, lev.dnum, lev.dlevel);
@@ -2234,6 +2236,36 @@ async function mv_bubble(b, dx, dy, ini) {   // mkmaze.c:1958
             }
     }
 }
+/* Phase 2: the hero lands at <x, y> for place_lregion(), as an arrival by
+   u_on_newpos(), or by teleds() for p2_teleport_rndspot(). */
+/**
+ * @param {number} x coordxy
+ * @param {number} y coordxy
+ * @returns {Promise<void>}
+ */
+export async function p2_land_hero(x, y) {   // mkmaze.c:2121
+    if (!p2_teleds_landing) {
+        await u_on_newpos(x, y);
+        return;
+    }
+    await teleds(x, y, TELEDS.NO_FLAGS);
+    p2_teleds_landing = 2;
+}
+/* Phase 2: api.teleport() with no square (extensions/API.md section 5):
+   u_on_rndspot(1) without its Wizard's Tower case, landing by teleds();
+   whether a square was found (else place_lregion() said it couldn't). */
+/**
+ * @returns {Promise<number>} boolean
+ */
+export async function p2_teleport_rndspot() {   // mkmaze.c:2135
+    p2_teleds_landing = 1;
+    await place_lregion(svu.updest.lx, svu.updest.ly, svu.updest.hx, svu.updest.hy,
+        svu.updest.nlx, svu.updest.nly, svu.updest.nhx, svu.updest.nhy,
+        LR.UPTELE, null);
+    const landed = p2_teleds_landing === 2 ? 1 : 0;
+    p2_teleds_landing = 0;
+    return landed;
+}
 function gbxmin() {
     return svx.xmin + 1 | 0;
 }
@@ -2254,6 +2286,7 @@ export function $init() {
         $C`dwarven root`
     ]);
     hero_bubble = null;
+    p2_teleds_landing = 0;
     fix_wall_spines$spine_array.fill(0);
     $c.init(fix_wall_spines$spine_array, [
         VWALL,
@@ -2366,7 +2399,7 @@ export function $init() {
 
 // the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("mkmaze", () => ({
-    fix_wall_spines$spine_array, movebubbles$up, hero_bubble
+    fix_wall_spines$spine_array, movebubbles$up, hero_bubble, p2_teleds_landing
 }), (s) => ({
-    movebubbles$up, hero_bubble
+    movebubbles$up, hero_bubble, p2_teleds_landing
 } = s));

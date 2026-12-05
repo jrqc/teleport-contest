@@ -9,7 +9,7 @@ import * as $T from './types.js';
 import { $G } from './globals.js';
 import { alloc, dupstr, fmt_ptr } from './alloc.js';
 import { beautiful } from './apply.js';
-import { artifact_exists, artifact_name, exist_artifact, restrict_name, set_artifact_intrinsic, undiscovered_artifact } from './artifact.js';
+import { artifact_exists, artifact_name, exist_artifact, p2_identify_artifact, restrict_name, set_artifact_intrinsic, undiscovered_artifact } from './artifact.js';
 import { ART } from './artilist.h.js';
 import { rank_of } from './botl.js';
 import { cmdq_clear, cmdq_pop, isok } from './cmd.js';
@@ -478,6 +478,7 @@ export async function oname(obj, name, oflgs) {   // do_name.c:372
     if (lth) {
         await artifact_exists(obj, name, TRUE, oflgs);
     }
+    await p2_identify_artifact(obj);   /* Phase 2: a module artifact declared identified */
     if (obj.oartifact) {
         /* can't dual-wield with artifact as secondary weapon */
         if (obj === $G.uswapwep) {
@@ -513,7 +514,7 @@ export async function oname(obj, name, oflgs) {   // do_name.c:372
  * @param {number} i int
  * @returns {number} boolean
  */
-export function objtyp_is_callable(i) {   // do_name.c:429
+export function objtyp_is_callable(i) {   // do_name.c:430
     if (objects[i].oc_uname) {
         return TRUE;
     }
@@ -553,7 +554,7 @@ export function objtyp_is_callable(i) {   // do_name.c:429
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} int
  */
-export function name_ok(obj) {   // do_name.c:467
+export function name_ok(obj) {   // do_name.c:468
     if (!obj || obj.oclass === COIN_CLASS) {
         return GETOBJ.EXCLUDE;
     }
@@ -567,7 +568,7 @@ export function name_ok(obj) {   // do_name.c:467
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} int
  */
-export function call_ok(obj) {   // do_name.c:480
+export function call_ok(obj) {   // do_name.c:481
     if (!obj || !objtyp_is_callable(obj.otyp)) {
         return GETOBJ.EXCLUDE;
     }
@@ -586,7 +587,7 @@ export function call_ok(obj) {   // do_name.c:480
 /**
  * @returns {Promise<number>} int
  */
-export async function docallcmd() {   // do_name.c:499
+export async function docallcmd() {   // do_name.c:500
     let obj = null, win = 0, any = new $T.any(), pick_list = [null], cq = new $T._cmd_queue(), cmdq = null, ch = 0, abc = 0, clr = 0;
     pick_list[0] = null;
     ch = 0;
@@ -693,7 +694,7 @@ export async function docallcmd() {   // do_name.c:499
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-async function docall_xname(obj) {   // do_name.c:605
+async function docall_xname(obj) {   // do_name.c:606
     let otemp = new $T.obj(), $t1;
     otemp.$copyFrom(obj);
     otemp.oextra = null;
@@ -724,7 +725,7 @@ async function docall_xname(obj) {   // do_name.c:605
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-export async function docall(obj) {   // do_name.c:636
+export async function docall(obj) {   // do_name.c:637
     let buf = new Int8Array(256), qbuf = new Int8Array(128), $t1;
     let had_name = FALSE;
     if (!obj.dknown) {
@@ -765,7 +766,7 @@ export async function docall(obj) {   // do_name.c:636
 /**
  * @returns {Promise<void>}
  */
-async function namefloorobj() {   // do_name.c:679
+async function namefloorobj() {   // do_name.c:680
     let cc = new $T.nhcoord(), buf = new Int8Array(256), obj = [null], unames = $c.nulls(6), tmpbuf = new Int8Array(256), $t1, $t2, $t3;
     obj[0] = null;
     let fakeobj = FALSE;
@@ -839,7 +840,7 @@ async function namefloorobj() {   // do_name.c:679
 /**
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function rndghostname() {   // do_name.c:772
+export async function rndghostname() {   // do_name.c:773
     return await rn2(7) ? ghostnames[await rn2(34)]
         : new $c.Ptr(svp.plname, 0);
 }
@@ -898,7 +899,7 @@ export async function rndghostname() {   // do_name.c:772
  * @param {number} called boolean
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function x_monnam(mtmp, article, adjective, suppress, called) {   // do_name.c:827
+export async function x_monnam(mtmp, article, adjective, suppress, called) {   // do_name.c:828
     let pm_name = null, name_at_start = 0, bp = null, buf2 = new Int8Array(256), rnamecode = Int8Array.of(0), pbuf = new Int8Array(256), pbuf$2 = new Int8Array(256);
     const buf = nextmbuf();
     const mdat = mtmp.data;
@@ -1080,7 +1081,7 @@ export async function x_monnam(mtmp, article, adjective, suppress, called) {   /
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function l_monnam(mtmp) {   // do_name.c:1035
+export async function l_monnam(mtmp) {   // do_name.c:1036
     return await x_monnam(mtmp, ARTICLE.NONE, null,
         mtmp.mextra && mtmp.mextra.mgivenname ? SUPPRESS.SADDLE : 0, TRUE);
 }
@@ -1088,7 +1089,7 @@ export async function l_monnam(mtmp) {   // do_name.c:1035
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function mon_nam(mtmp) {   // do_name.c:1042
+export async function mon_nam(mtmp) {   // do_name.c:1043
     return await x_monnam(mtmp, ARTICLE.THE, null,
         mtmp.mextra && mtmp.mextra.mgivenname ? SUPPRESS.SADDLE : 0, FALSE);
 }
@@ -1101,7 +1102,7 @@ export async function mon_nam(mtmp) {   // do_name.c:1042
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function noit_mon_nam(mtmp) {   // do_name.c:1054
+export async function noit_mon_nam(mtmp) {   // do_name.c:1055
     return await x_monnam(mtmp, ARTICLE.YOUR, null,
         has_mgivenname(mtmp) ? SUPPRESS.SADDLE | SUPPRESS.IT
         : SUPPRESS.IT,
@@ -1111,7 +1112,7 @@ export async function noit_mon_nam(mtmp) {   // do_name.c:1054
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function noit_or_your_mon_nam(mtmp) {   // do_name.c:1063
+export async function noit_or_your_mon_nam(mtmp) {   // do_name.c:1064
     return await x_monnam(mtmp, ARTICLE.THE, null,
         has_mgivenname(mtmp) ? SUPPRESS.SADDLE | SUPPRESS.IT
         : SUPPRESS.IT,
@@ -1123,7 +1124,7 @@ export async function noit_or_your_mon_nam(mtmp) {   // do_name.c:1063
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function some_mon_nam(mtmp) {   // do_name.c:1074
+export async function some_mon_nam(mtmp) {   // do_name.c:1075
     return await x_monnam(mtmp, ARTICLE.THE, null,
         has_mgivenname(mtmp) ? SUPPRESS.SADDLE | AUGMENT_IT
         : AUGMENT_IT,
@@ -1133,7 +1134,7 @@ export async function some_mon_nam(mtmp) {   // do_name.c:1074
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Monnam(mtmp) {   // do_name.c:1083
+export async function Monnam(mtmp) {   // do_name.c:1084
     let $t1;
     const bp = await mon_nam(mtmp);
     $t1 = highc(bp.get(0)), bp.set(0, $t1);
@@ -1143,7 +1144,7 @@ export async function Monnam(mtmp) {   // do_name.c:1083
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function noit_Monnam(mtmp) {   // do_name.c:1092
+export async function noit_Monnam(mtmp) {   // do_name.c:1093
     let $t1;
     const bp = await noit_mon_nam(mtmp);
     $t1 = highc(bp.get(0)), bp.set(0, $t1);
@@ -1153,7 +1154,7 @@ export async function noit_Monnam(mtmp) {   // do_name.c:1092
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function noit_or_your_Monnam(mtmp) {   // do_name.c:1101
+export async function noit_or_your_Monnam(mtmp) {   // do_name.c:1102
     let $t1;
     const bp = await noit_or_your_mon_nam(mtmp);
     $t1 = highc(bp.get(0)), bp.set(0, $t1);
@@ -1163,7 +1164,7 @@ export async function noit_or_your_Monnam(mtmp) {   // do_name.c:1101
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Some_Monnam(mtmp) {   // do_name.c:1110
+export async function Some_Monnam(mtmp) {   // do_name.c:1111
     let $t1;
     const bp = await some_mon_nam(mtmp);
     $t1 = highc(bp.get(0)), bp.set(0, $t1);
@@ -1175,7 +1176,7 @@ export async function Some_Monnam(mtmp) {   // do_name.c:1110
  * @param {number} article int
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function noname_monnam(mtmp, article) {   // do_name.c:1120
+export async function noname_monnam(mtmp, article) {   // do_name.c:1121
     return await x_monnam(mtmp, article, null, SUPPRESS_NAME, FALSE);
 }
 /* monster's own name -- overrides hallucination and [in]visibility
@@ -1184,7 +1185,7 @@ export async function noname_monnam(mtmp, article) {   // do_name.c:1120
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function m_monnam(mtmp) {   // do_name.c:1128
+export async function m_monnam(mtmp) {   // do_name.c:1129
     return await x_monnam(mtmp, ARTICLE.NONE, null, EXACT_NAME, FALSE);
 }
 /* pet name: "your little dog" */
@@ -1192,7 +1193,7 @@ export async function m_monnam(mtmp) {   // do_name.c:1128
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function y_monnam(mtmp) {   // do_name.c:1135
+export async function y_monnam(mtmp) {   // do_name.c:1136
     const prefix = mtmp.mtame ? ARTICLE.YOUR : ARTICLE.THE;
     /* "saddled" is redundant when mounted */
     const suppression_flag = has_mgivenname(mtmp)
@@ -1206,7 +1207,7 @@ export async function y_monnam(mtmp) {   // do_name.c:1135
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function YMonnam(mtmp) {   // do_name.c:1151
+export async function YMonnam(mtmp) {   // do_name.c:1152
     let $t1;
     const bp = await y_monnam(mtmp);
     $t1 = highc(bp.get(0)), bp.set(0, $t1);
@@ -1217,7 +1218,7 @@ export async function YMonnam(mtmp) {   // do_name.c:1151
  * @param {$c.Ptr | null} adj const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Adjmonnam(mtmp, adj) {   // do_name.c:1160
+export async function Adjmonnam(mtmp, adj) {   // do_name.c:1161
     let $t1;
     const bp = await x_monnam(mtmp, ARTICLE.THE, adj,
         has_mgivenname(mtmp) ? SUPPRESS.SADDLE : 0, FALSE);
@@ -1228,7 +1229,7 @@ export async function Adjmonnam(mtmp, adj) {   // do_name.c:1160
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function a_monnam(mtmp) {   // do_name.c:1170
+export async function a_monnam(mtmp) {   // do_name.c:1171
     return await x_monnam(mtmp, ARTICLE.A, null,
         has_mgivenname(mtmp) ? SUPPRESS.SADDLE : 0, FALSE);
 }
@@ -1236,7 +1237,7 @@ export async function a_monnam(mtmp) {   // do_name.c:1170
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Amonnam(mtmp) {   // do_name.c:1177
+export async function Amonnam(mtmp) {   // do_name.c:1178
     let $t1;
     const bp = await a_monnam(mtmp);
     $t1 = highc(bp.get(0)), bp.set(0, $t1);
@@ -1250,7 +1251,7 @@ export async function Amonnam(mtmp) {   // do_name.c:1177
  * @param {$c.Ptr | null} outbuf char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function distant_monnam(mon, article, outbuf) {   // do_name.c:1188
+export async function distant_monnam(mon, article, outbuf) {   // do_name.c:1189
     /* only ARTICLE_NONE and ARTICLE_THE are handled here */
     /* high priest(ess)'s identity is concealed on the Astral Plane,
        unless you're adjacent (overridden for hallucination which does
@@ -1271,7 +1272,7 @@ export async function distant_monnam(mon, article, outbuf) {   // do_name.c:1188
  * @param {$T.monst | null} other_mon struct monst *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function mon_nam_too(mon, other_mon) {   // do_name.c:1209
+export async function mon_nam_too(mon, other_mon) {   // do_name.c:1210
     let outbuf = null;
     if (mon !== other_mon) {
         outbuf = await mon_nam(mon);
@@ -1305,7 +1306,7 @@ export async function mon_nam_too(mon, other_mon) {   // do_name.c:1209
  * @param {$c.Ptr | null} othertext const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function monverbself(mon, monnamtext, verb, othertext) {   // do_name.c:1239
+export async function monverbself(mon, monnamtext, verb, othertext) {   // do_name.c:1240
     let selfbuf = new Int8Array(40), $t1;
     /* modifiable 'mbuf' with adequate room at end */
     /* sizeof "themselves" suffices */
@@ -1339,7 +1340,7 @@ export async function monverbself(mon, monnamtext, verb, othertext) {   // do_na
  * @param {number} ckloc boolean
  * @returns {$c.Ptr | null} char *
  */
-export function minimal_monnam(mon, ckloc) {   // do_name.c:1272
+export function minimal_monnam(mon, ckloc) {   // do_name.c:1273
     let ptr = null;
     const outbuf = nextmbuf();
     if (!mon) {
@@ -1365,7 +1366,7 @@ export function minimal_monnam(mon, ckloc) {   // do_name.c:1272
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {number} int
  */
-export function Mgender(mtmp) {   // do_name.c:1307
+export function Mgender(mtmp) {   // do_name.c:1308
     let mgender = MALE;
     if (mtmp === gy.youmonst) {
         if (Upolyd() ? u.mfemale : flags.female) {
@@ -1381,7 +1382,7 @@ export function Mgender(mtmp) {   // do_name.c:1307
  * @param {number} mgender int
  * @returns {$c.Ptr | null} const char *
  */
-export function pmname(pm, mgender) {   // do_name.c:1321
+export function pmname(pm, mgender) {   // do_name.c:1322
     if (mgender < MALE || mgender >= NUM_MGENDERS || !pm.pmnames[mgender]) {
         mgender = NEUTRAL;
     }
@@ -1393,7 +1394,7 @@ export function pmname(pm, mgender) {   // do_name.c:1321
  * @param {$T.monst | null} mon struct monst *
  * @returns {$c.Ptr | null} const char *
  */
-export function mon_pmname(mon) {   // do_name.c:1331
+export function mon_pmname(mon) {   // do_name.c:1332
     /* for neuter, mon->data->pmnames[MALE] will be Null and use [NEUTRAL] */
     return pmname(mon.data, Mgender(mon));
 }
@@ -1402,7 +1403,7 @@ export function mon_pmname(mon) {   // do_name.c:1331
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function obj_pmname(obj) {   // do_name.c:1339
+export async function obj_pmname(obj) {   // do_name.c:1340
     /* ignore saved montraits even when they're available; they determine
      * what a corpse would revive as if resurrected (human corpse from
      * slain vampire revives as vampire rather than as human, for example)
@@ -1438,7 +1439,7 @@ export async function obj_pmname(obj) {   // do_name.c:1339
  * @param {$c.Ptr | null} code char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function bogusmon(buf, code) {   // do_name.c:1387
+export async function bogusmon(buf, code) {   // do_name.c:1388
     let mnam = buf;
     if (code) {
         code.set(0, 0);
@@ -1461,7 +1462,7 @@ export async function bogusmon(buf, code) {   // do_name.c:1387
  * @param {$c.Ptr | null} code char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function rndmonnam(code) {   // do_name.c:1407
+export async function rndmonnam(code) {   // do_name.c:1408
     let mnam = null, name = 0;
     /* arbitrary */
     if (code) {
@@ -1483,7 +1484,7 @@ export async function rndmonnam(code) {   // do_name.c:1407
  * @param {number} code char
  * @returns {number} boolean
  */
-export function bogon_is_pname(code) {   // do_name.c:1433
+export function bogon_is_pname(code) {   // do_name.c:1434
     if (!code) {
         return FALSE;
     }
@@ -1493,7 +1494,7 @@ export function bogon_is_pname(code) {   // do_name.c:1433
 /**
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function roguename() {   // do_name.c:1442
+export async function roguename() {   // do_name.c:1443
     let i = null, opts = null, j = null;
     if ((opts = nh_getenv($C`ROGUEOPTS`)) !== null) {
         for (i = opts; i.get(0); i = i.add(1)) {
@@ -1512,7 +1513,7 @@ export async function roguename() {   // do_name.c:1442
  * @param {$c.Ptr | null} colorpref const char *
  * @returns {$c.Ptr | null} const char *
  */
-export function hcolor(colorpref) {   // do_name.c:1479
+export function hcolor(colorpref) {   // do_name.c:1480
     return Hallucination() || !colorpref
         ? hcolors[rn2_on_display_rng(74)]
         : colorpref;
@@ -1521,7 +1522,7 @@ export function hcolor(colorpref) {   // do_name.c:1479
 /**
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function rndcolor() {   // do_name.c:1488
+export async function rndcolor() {   // do_name.c:1489
     const k = await rn2(CLR.MAX);
     return Hallucination() ? hcolor(null)
         : k === NO_COLOR ? $C`colorless`
@@ -1532,7 +1533,7 @@ export async function rndcolor() {   // do_name.c:1488
  * @param {$c.Ptr | null} liquidpref const char *
  * @returns {$c.Ptr | null} const char *
  */
-export function hliquid(liquidpref) {   // do_name.c:1511
+export function hliquid(liquidpref) {   // do_name.c:1512
     /* use as-is when not hallucintg (unless empty) */
     const hallucinate = Hallucination() && !program_state.gameover ? 1 : 0;
     if (hallucinate || !liquidpref || !liquidpref.get(0)) {
@@ -1554,7 +1555,7 @@ export function hliquid(liquidpref) {   // do_name.c:1511
  * @param {$c.Ptr | null} buf char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function coyotename(mtmp, buf) {   // do_name.c:1544
+export async function coyotename(mtmp, buf) {   // do_name.c:1545
     if (mtmp && buf) {
         $c.sprintf(buf, $C`%s - %s`, await x_monnam(mtmp, ARTICLE.NONE, null, 0, TRUE), mtmp.mcan ? coynames[21] : coynames[$c.remu32(mtmp.m_id, 21)]);
     }
@@ -1564,7 +1565,7 @@ export async function coyotename(mtmp, buf) {   // do_name.c:1544
  * @param {$c.Ptr | null} s char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function rndorcname(s) {   // do_name.c:1556
+export async function rndorcname(s) {   // do_name.c:1557
     let i = 0;
     const iend = await rn1(2, 3);
     let vstart = await rn2(2);
@@ -1583,7 +1584,7 @@ export async function rndorcname(s) {   // do_name.c:1556
  * @param {$c.Ptr | null} other const char *
  * @returns {Promise<$T.monst | null>} struct monst *
  */
-export async function christen_orc(mtmp, gang, other) {   // do_name.c:1575
+export async function christen_orc(mtmp, gang, other) {   // do_name.c:1576
     let buf = new Int8Array(256), buf2 = new Int8Array(256), gbuf = new Int8Array(256);
     let sz = 0;
     const orcname = await rndorcname(new $c.Ptr(buf2, 0));
@@ -1613,7 +1614,7 @@ export async function christen_orc(mtmp, gang, other) {   // do_name.c:1575
  * @param {*} novidx int *
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function noveltitle(novidx) {   // do_name.c:1629
+export async function noveltitle(novidx) {   // do_name.c:1630
     const k = 41;
     let j = await rn2(k);
     if (novidx) {
@@ -1631,7 +1632,7 @@ export async function noveltitle(novidx) {   // do_name.c:1629
  * @param {*} idx int *
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function lookup_novel(lookname, idx) {   // do_name.c:1645
+export async function lookup_novel(lookname, idx) {   // do_name.c:1646
     let k = 0;
     /*
      * Accept variant spellings:
