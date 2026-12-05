@@ -70,6 +70,9 @@ export function addExpanded(root, out, fnOnly) {
             if (sl._f && !path.isAbsolute(sl._f)) { const nm = bodyOf(sl._f, sl.offset); if (nm) out.add(nm); }
         }
         for (const c of x.inner || []) visit(c);
+        // an initializer list with a filler (a sized array, not every element given) holds its
+        // items there, after the filler (tu.mjs initItems)
+        for (const c of x.array_filler || []) visit(c);
     };
     if (!fnOnly) visit(root);
     else for (const d of root.inner || []) if (d.kind === 'FunctionDecl') for (const c of d.inner || []) if (c.kind === 'CompoundStmt') visit(c);
