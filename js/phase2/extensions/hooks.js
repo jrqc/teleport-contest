@@ -9,11 +9,11 @@
 import { cstrToJs } from '../../crt/mem.js';
 import { u } from '../../nh/decl.js';
 import { P2 } from '../../nh/p2.h.js';
-import { dispatch, hasListeners } from './events.js';
+import { StopRule, dispatch, hasListeners } from './events.js';
 import { heroLevelId } from './levels.js';
 import { endReflections } from './map.js';
 import { moduleMonsters } from './types.js';
-import { monsterView } from './views.js';
+import { monsterView, objectView } from './views.js';
 
 /** A step's payload: from <fromX, fromY> to <x, y> on the hero's level. */
 const stepPayload = (fromX, fromY, x, y) => ({ from: { x: fromX, y: fromY }, to: { x, y }, level: heroLevelId() });
@@ -101,4 +101,26 @@ export async function p2_attack_monster(monster, kind, heroHook) {
 export async function p2_monster_lifesave(monster) {
     if (!hasListeners('monster_lifesave')) return P2.RUN;
     return await dispatch('monster_lifesave', monsterView(monster)) === true ? P2.HANDLED : P2.RUN;
+}
+
+/**
+ * How object_used's listeners end, by its `how`: at the first that uses the object, or, for a
+ * box looted or its lock broken, after every listener, as they only watch.
+ */
+const OBJECT_USED_RULES = Object.freeze({
+    apply: StopRule.firstTrueOrUsedUp, dip: StopRule.firstTrueOrUsedUp, invoke: StopRule.firstTrueOrUsedUp,
+    read: StopRule.firstTrueOrUsedUp, loot: StopRule.everyListener, broken: StopRule.everyListener,
+});
+
+/**
+ * C (doapply, dodip, arti_invoke, doread, seffects, use_container, tipcontainer,
+ * breakchestlock; c-patch 017): object_used, `obj` used as `how` says. P2.HANDLED: a listener
+ * used it; P2.USED_UP: and NetHack uses it up (C p2_used_by_module).
+ */
+export async function p2_object_used(obj, how) {
+    if (!hasListeners('object_used')) return P2.RUN;
+    const kind = cstrToJs(how);
+    const answer = await dispatch('object_used', { ...objectView(obj), how: kind }, OBJECT_USED_RULES[kind]);
+    if (answer === 'used_up') return P2.USED_UP;
+    return answer === true ? P2.HANDLED : P2.RUN;
 }

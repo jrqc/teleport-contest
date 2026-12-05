@@ -1,0 +1,8 @@
+{
+  "id": "objtest",
+  "version": 1,
+  "name": "Object test",
+  "description": "Object types with fixed, holds and invokable, and object_used listeners (tests/phase2/objects.test.mjs).",
+  "defaultEnabled": false,
+  "entry": "index.mjs"
+}

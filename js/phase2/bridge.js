@@ -23,13 +23,14 @@ const run = () => P2_RUN;
 const noModuleHooks = {
     p2_cmd_before: run, p2_hero_step: run, p2_hero_bump() {}, p2_hero_kick: run, p2_hero_climb: run,
     p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: run, p2_attack_monster: run, p2_monster_lifesave: run,
+    p2_object_used: run,
 };
 
 const defaults = {
     boundary() {}, extendedCommand() {}, extendedCommandCancelled() {}, undoCommand() {},
     async loadModules() {}, async buildLevel() { return 0; },
     describeSquare() { return 'map_description: no module is building this level'; }, descriptionAt() { return undefined; },
-    drawnMonster(index) { return index; }, drawnObject(index) { return index; },
+    monsterLike(index) { return index; }, objectLike(index) { return index; }, objectSpec() { return undefined; },
     monsterCount() { return NUMMONS; }, objectCount() { return NUM_OBJECTS; },
     reflectionSource() { return -1; }, reflectionTarget() { return -1; }, floatingSupport() { return false; },
     hooks: noModuleHooks,
@@ -130,9 +131,24 @@ export function p2_nummons() { return host.monsterCount(); }
 /** C: how many object types there are, module types included. */
 export function p2_numobjects() { return host.objectCount(); }
 /** C (display.h glyph macros): the monster type whose glyph draws monster type `index`. */
-export function p2_drawn_monster(index) { return index < NUMMONS ? index : host.drawnMonster(index); }
+export function p2_drawn_monster(index) { return index < NUMMONS ? index : host.monsterLike(index); }
 /** C: the object type whose glyph draws object type `index`. */
-export function p2_drawn_object(index) { return index < NUM_OBJECTS ? index : host.drawnObject(index); }
+export function p2_drawn_object(index) { return index < NUM_OBJECTS ? index : host.objectLike(index); }
+
+// What a module's object type declares beyond its `like` (patch 017).
+/** C: whether object type `otyp` is a module's. */
+export function p2_module_object(otyp) { return otyp >= NUM_OBJECTS ? 1 : 0; }
+/** C (obj.h Is_box, xname, doread): the native type object type `otyp` is made like; itself if native. */
+export function p2_object_like(otyp) { return otyp < NUM_OBJECTS ? otyp : host.objectLike(otyp); }
+/** C (lift_object, can_carry, meatobj, autopick_testobj): a fixture's line (C string), or null. */
+export function p2_fixed_line(otyp) {
+    const line = host.objectSpec(otyp)?.fixed;
+    return line === undefined ? null : lit(line);
+}
+/** C (in_container, tipcontainer_gettarget, doname): whether `otyp` is a box that holds nothing. */
+export function p2_holds_nothing(otyp) { return host.objectSpec(otyp)?.holds === false ? 1 : 0; }
+/** C (invoke_ok, arti_invoke): whether #invoke offers object type `otyp` to its module. */
+export function p2_invokable(otyp) { return host.objectSpec(otyp)?.invokable === true ? 1 : 0; }
 
 /** C: the # line just looked up, or the extmenu choice (cmd.c p2_extcmds_match, p2_extcmd_menu):
  *  #undo or #redo with count n; -1 for #? or #, which prompt again; 0 for any other command, a
@@ -159,7 +175,8 @@ const hook = (name) => async (...args) => host.hooks[name](...args);
 export const p2_cmd_before = hook('p2_cmd_before'), p2_hero_step = hook('p2_hero_step'),
     p2_hero_bump = hook('p2_hero_bump'), p2_hero_kick = hook('p2_hero_kick'), p2_hero_climb = hook('p2_hero_climb'),
     p2_level_leave = hook('p2_level_leave'), p2_level_travel = hook('p2_level_travel'), p2_end_turn = hook('p2_end_turn'),
-    p2_attack_monster = hook('p2_attack_monster'), p2_monster_lifesave = hook('p2_monster_lifesave');
+    p2_attack_monster = hook('p2_attack_monster'), p2_monster_lifesave = hook('p2_monster_lifesave'),
+    p2_object_used = hook('p2_object_used');
 
 // The kinds of attack in the payloads of attack_monster and hero_attack_monster (patch 015).
 /** The effects bhitm (zap.c) gives a monster, by the wand, spell or potion that has it. */

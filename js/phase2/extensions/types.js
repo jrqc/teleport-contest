@@ -17,7 +17,7 @@ import { materialnm, svm } from '../../nh/decl.js';
 import { mstrength } from '../../nh/mondata.js';
 import { mons } from '../../nh/monst.js';
 import { NODIR, NUM_OBJECTS } from '../../nh/objclass.h.js';
-import { HEAVY_IRON_BALL, IRON_CHAIN, SPE_NOVEL } from '../../nh/objects.h.js';
+import { CHEST, HEAVY_IRON_BALL, IRON_CHAIN, LARGE_BOX, SPE_NOVEL } from '../../nh/objects.h.js';
 import { obj_descr, objects } from '../../nh/objects.js';
 import { NUMMONS } from '../../nh/permonst.h.js';
 import * as T from '../../nh/types.js';
@@ -40,9 +40,15 @@ export function resetTypes() {
     moduleMonsters.clear();
 }
 
-/** The native type a module type is drawn as (display.h's glyph macros, patch 011). */
-export const drawnObject = (index) => moduleObjects.get(index)?.like ?? index;
-export const drawnMonster = (index) => moduleMonsters.get(index)?.like ?? index;
+/**
+ * The native type a module type is made like: drawn with its glyph (display.h's glyph macros,
+ * patch 011), and a box when it is a large box or a chest (obj.h, patch 017).
+ */
+export const objectLike = (index) => moduleObjects.get(index)?.like ?? index;
+export const monsterLike = (index) => moduleMonsters.get(index)?.like ?? index;
+
+/** The spec a module declared object type `index` with, or undefined for a native type. */
+export const objectSpec = (index) => moduleObjects.get(index)?.spec;
 
 /** The number of object and monster types, module types included. */
 export const objectCount = () => objects.length - 1;
@@ -89,6 +95,17 @@ function materialIndex(word) {
     return materialnm.findIndex((name) => name && cstrToText(name) === word);
 }
 
+/** The rules a spec may add: fixed (a fixture's line), holds (a box's) and invokable. */
+function checkObjectRules(spec, like, refuse) {
+    const { fixed, holds, invokable } = spec;
+    if (fixed !== undefined && !(typeof fixed === 'string' && fixed.length <= 80 && PLAIN.test(fixed))) {
+        refuse(`${spec.id}: fixed is a line of 1 to 80 printable characters`);
+    }
+    if (holds !== undefined && typeof holds !== 'boolean') refuse(`${spec.id}: holds is true or false`);
+    if (holds !== undefined && like !== LARGE_BOX && like !== CHEST) refuse(`${spec.id}: only a type made like 'large box' or 'chest' says what it holds`);
+    if (invokable !== undefined && typeof invokable !== 'boolean') refuse(`${spec.id}: invokable is true or false`);
+}
+
 function buildObject(spec, index, taken, refuse) {
     const like = [...Array(NUM_OBJECTS).keys()].find((otyp) => printedObjectName(otyp) === spec.like);
     if (like === undefined) refuse(`${spec.id}: like '${spec.like}' is no NetHack object`);
@@ -103,6 +120,7 @@ function buildObject(spec, index, taken, refuse) {
     checkRange(spec, 'cost', 0, 30000, refuse);
     const material = spec.material === undefined ? prototype.oc_material : materialIndex(spec.material);
     if (material < 0) refuse(`${spec.id}: material '${spec.material}' is no NetHack material`);
+    checkObjectRules(spec, like, refuse);
     taken.add(name.toLowerCase());
 
     const record = new T.objclass();

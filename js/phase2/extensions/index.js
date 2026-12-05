@@ -23,7 +23,7 @@ import { ModuleRefused } from './modules.js';
 import { enabled, resetMods } from './mods.js';
 import { resetStates } from './persistence.js';
 import { replaceSokoban } from './sokoban.js';
-import { buildTypes, drawnMonster, drawnObject, monsterCount, objectCount, resetTypes } from './types.js';
+import { buildTypes, monsterCount, monsterLike, objectCount, objectLike, objectSpec, resetTypes } from './types.js';
 import { floatingSupport } from './water.js';
 
 export { listModules } from './modules.js';
@@ -31,7 +31,7 @@ export { listModules } from './modules.js';
 /** The host's handlers of the C side (bridge.js `host`): loading, levels, map squares, types, hooks. */
 export const extensionHost = {
     loadModules, buildLevel, describeSquare, descriptionAt, reflectionSource, reflectionTarget, floatingSupport,
-    drawnMonster, drawnObject, monsterCount, objectCount, hooks,
+    monsterLike, objectLike, objectSpec, monsterCount, objectCount, hooks,
 };
 
 /** A new session: `modules` (listModules) are configured, none loaded yet. */
