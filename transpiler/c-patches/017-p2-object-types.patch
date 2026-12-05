@@ -25,7 +25,11 @@ section 3, "object_used":
   box it used or looked into, when #tip finds it empty, and after #tip;
   "broken" in breakchestlock() when the lock breaks and the box stays.
   p2_used_by_module() (invent.c) asks the listeners and calls useup() when
-  one answers "used_up".
+  one answers "used_up"; p2_book_read() and p2_scroll_read() (read.c) read
+  a module's book and scroll.
+
+A hunk followed in its file by a line-numbered call (assert, Snprintf:
+their __LINE__ is in the generated code) adds as many lines as it removes.
 
 --- a/include/obj.h
 +++ b/include/obj.h
@@ -45,7 +49,7 @@ section 3, "object_used":
  /* usually waterproof; random chance to be subjected to leakage if cursed;
 --- a/include/p2.h
 +++ b/include/p2.h
-@@ -160,4 +160,23 @@
+@@ -160,4 +160,25 @@
     and a hurtle may land on it. */
  extern boolean p2_floating_support(int, int);
  
@@ -67,6 +71,8 @@ section 3, "object_used":
 +   asks it and uses the object up when a listener says so. */
 +extern int p2_object_used(struct obj *, const char *);
 +extern boolean p2_used_by_module(struct obj *, const char *);
++extern int p2_book_read(struct obj *);   /* read.c */
++extern int p2_scroll_read(struct obj *); /* read.c */
 +
  #endif /* P2_H */
 --- a/src/apply.c
@@ -152,25 +158,24 @@ section 3, "object_used":
          struct monst *shkp = (*u.ushops && costly_spot(u.ux, u.uy))
 --- a/src/mon.c
 +++ b/src/mon.c
-@@ -1558,7 +1558,8 @@
+@@ -1558,7 +1558,7 @@
          /* avoid special items; once hero picks them up, they'll cease
             being special, becoming eligible for engulf and devore if
             dropped again */
 -        if (is_mines_prize(otmp) || is_soko_prize(otmp))
-+        if (is_mines_prize(otmp) || is_soko_prize(otmp)
-+            || p2_fixed_line(otmp->otyp)) /* Phase 2: a module's fixture */
++        if (is_mines_prize(otmp) || is_soko_prize(otmp) || p2_fixed_line(otmp->otyp)) /* Phase 2 */
              continue;
  
          /* touch sensitive items */
-@@ -2008,6 +2009,8 @@
+@@ -2006,7 +2006,7 @@
+     struct permonst *mdat = mtmp->data;
+     short nattk = 0;
  
-     if (notake(mdat))
+-    if (notake(mdat))
++    if (notake(mdat) || p2_fixed_line(otyp)) /* Phase 2: or a module's fixture */
          return 0; /* can't carry anything */
-+    if (p2_fixed_line(otyp)) /* Phase 2: a module's fixture */
-+        return 0;
  
      if (!can_touch_safely(mtmp, otmp))
-         return 0;
 --- a/src/objnam.c
 +++ b/src/objnam.c
 @@ -879,7 +879,7 @@
@@ -182,41 +187,39 @@ section 3, "object_used":
              if (!dknown)
                  Strcpy(buf, "book");
              else if (nn)
-@@ -1314,7 +1314,8 @@
+@@ -1314,7 +1314,7 @@
               /* not a bag of tricks or horn of plenty: it's empty if
                  it is a container that has no contents */
               : ((Is_container(obj) || obj->otyp == STATUE)
 -                && !Has_contents(obj))))
-+                && !Has_contents(obj)
-+                && !p2_holds_nothing(obj->otyp)))) /* Phase 2: never empty */
++                && !Has_contents(obj) && !p2_holds_nothing(obj->otyp)))) /* Phase 2 */
          Strcat(prefix, "empty ");
  
      if (bknown && obj->oclass != COIN_CLASS
 --- a/src/pickup.c
 +++ b/src/pickup.c
-@@ -944,6 +944,9 @@
+@@ -943,7 +943,7 @@
+     if (costly && !otmp->no_charge)
          return FALSE;
      /* or if it's in use, such as a bag of holding blowing up */
-     if (otmp->in_use)
-+        return FALSE;
-+    /* Phase 2: or if it's a module's fixture */
-+    if (p2_fixed_line(otmp->otyp))
+-    if (otmp->in_use)
++    if (otmp->in_use || p2_fixed_line(otmp->otyp)) /* Phase 2: or a module's fixture */
          return FALSE;
  
      /* pickup_thrown/pickup_stolen/nopick_dropped override pickup_types and
-@@ -1720,6 +1723,11 @@
-     if (obj->otyp == BOULDER && Sokoban) {
-         You("cannot get your %s around this %s.", body_part(HAND),
+@@ -1722,6 +1722,11 @@
              xname(obj));
-+        return -1;
-+    }
+         return -1;
+     }
 +    /* Phase 2: a module's fixture stays where it is */
 +    if (p2_fixed_line(obj->otyp)) {
 +        pline("%s", p2_fixed_line(obj->otyp));
-         return -1;
-     }
++        return -1;
++    }
      /* override weight consideration for loadstone picked up by anybody
-@@ -2622,9 +2630,13 @@
+        and for boulder picked up by hero poly'd into a giant; override
+        availability of open inventory slot iff not already carrying one */
+@@ -2622,9 +2627,13 @@
      if (fatal_corpse_mistake(obj, FALSE))
          return -1;
  
@@ -233,7 +236,7 @@ section 3, "object_used":
          /* consumes multiple obufs but not enough to overwrite the result */
          Strcpy(buf, the(xname(obj)));
          You("cannot fit %s into %s.", buf, the(xname(gc.current_container)));
-@@ -2992,6 +3004,7 @@
+@@ -2992,6 +3001,7 @@
      struct obj *otmp, *obj = *objp;
      boolean quantum_cat, cursed_mbag, loot_out, loot_in, loot_in_first,
          stash_one, inokay, outokay, outmaybe;
@@ -241,7 +244,7 @@ section 3, "object_used":
      char c, emptymsg[BUFSZ], qbuf[QBUFSZ], pbuf[QBUFSZ], xbuf[QBUFSZ];
      int used = ECMD_OK;
      long loss;
-@@ -3135,6 +3148,7 @@
+@@ -3135,6 +3145,7 @@
              if (!gc.current_container->cknown)
                  used = ECMD_TIME; /* gaining info */
              container_contents(gc.current_container, FALSE, FALSE, TRUE);
@@ -249,7 +252,7 @@ section 3, "object_used":
          } else
              break;
      } /* loop until something other than '?' or ':' is picked */
-@@ -3237,6 +3251,9 @@
+@@ -3237,6 +3248,9 @@
          gc.current_container = 0; /* avoid hanging on to stale pointer */
      else
          ga.abort_looting = TRUE;
@@ -259,7 +262,7 @@ section 3, "object_used":
      return used;
  }
  
-@@ -3873,6 +3890,9 @@
+@@ -3873,6 +3887,9 @@
  
      if (srcheld || dstheld)
          update_inventory();
@@ -269,7 +272,7 @@ section 3, "object_used":
  }
  
  #if 0
-@@ -3969,7 +3989,8 @@
+@@ -3969,7 +3986,8 @@
                 only include it if it isn't known to be a bag of tricks */
              if (!Is_container(otmp)
                  || (otmp->otyp == BAG_OF_TRICKS && otmp->dknown
@@ -279,7 +282,7 @@ section 3, "object_used":
                  continue;
              if (!n_conts++)
                  hands_available = u_handsy(); /* might issue message */
-@@ -4116,6 +4137,8 @@
+@@ -4116,6 +4134,8 @@
      } else if (!allowempty && !Has_contents(box)) {
          box->cknown = 1;
          pline("%s is empty.", upstart(thesimpleoname(box)));
@@ -290,16 +293,15 @@ section 3, "object_used":
      }
 --- a/src/potion.c
 +++ b/src/potion.c
-@@ -2281,6 +2281,9 @@
+@@ -2281,7 +2281,7 @@
          return ECMD_CANCEL;
      if (inaccessible_equipment(obj, "dip", FALSE))
          return ECMD_OK;
-+    /* Phase 2: a module's object may be dipped by its module (object_used) */
-+    if (p2_module_object(obj->otyp) && p2_used_by_module(obj, "dip"))
-+        return ECMD_TIME;
- 
+-
++    if (p2_module_object(obj->otyp) && p2_used_by_module(obj, "dip")) return ECMD_TIME; /* Phase 2 */
      is_hands = (obj == &hands_obj);
      shortestname = (is_hands || is_plural(obj) || pair_of(obj)) ? "them"
+                                                                 : "it";
 --- a/src/read.c
 +++ b/src/read.c
 @@ -562,7 +562,7 @@
@@ -311,32 +313,48 @@ section 3, "object_used":
              /* unseen novels are already distinguishable from unseen
                 spellbooks so this isn't revealing any extra information */
              what = "words";
-@@ -607,6 +607,13 @@
+@@ -607,7 +607,7 @@
                               : something);
  
      if (scroll->oclass == SPBOOK_CLASS) {
-+        /* Phase 2: a module's book is read by its module (object_used);
-+           when no listener reads it, NetHack's line and the turn */
-+        if (p2_module_object(otyp)) {
-+            if (!p2_used_by_module(scroll, "read"))
-+                strange_feeling((struct obj *) 0, (char *) 0);
-+            return ECMD_TIME;
-+        }
-         return study_book(scroll) ? ECMD_TIME : ECMD_OK;
+-        return study_book(scroll) ? ECMD_TIME : ECMD_OK;
++        return p2_module_object(otyp) ? p2_book_read(scroll) : study_book(scroll) ? ECMD_TIME : ECMD_OK; /* Phase 2 */
      }
      scroll->in_use = TRUE; /* scroll, not spellbook, now being read */
-@@ -2200,6 +2207,14 @@
+     if (otyp != SCR_BLANK_PAPER) {
+@@ -2199,7 +2199,7 @@
+ 
      if (objects[otyp].oc_magic)
          exercise(A_WIS, TRUE);                       /* just for trying */
- 
-+    /* Phase 2: a module's scroll is read by its module (object_used);
-+       when no listener reads it, NetHack's line; doread() uses it up */
-+    if (p2_module_object(otyp)) {
-+        if (p2_object_used(sobj, "read") == P2_RUN)
-+            strange_feeling((struct obj *) 0, (char *) 0);
-+        return 0;
-+    }
-+
+-
++    if (p2_module_object(otyp)) return p2_scroll_read(sobj); /* Phase 2 */
      switch (otyp) {
  #ifdef MAIL_STRUCTURES
      case SCR_MAIL:
+@@ -3406,6 +3406,26 @@
+         return create_particular_creation(&d);
+ 
+     return FALSE;
++}
++
++/* Phase 2: a module's book or scroll is read by its module (object_used
++   "read").  When no listener reads it, NetHack's line for a read with no
++   effect.  A book's read takes the turn; doread() uses a scroll up after
++   seffects()'s 0. */
++int
++p2_book_read(struct obj *book)
++{
++    if (!p2_used_by_module(book, "read"))
++        strange_feeling((struct obj *) 0, (char *) 0);
++    return ECMD_TIME;
+ }
+ 
++int
++p2_scroll_read(struct obj *scroll)
++{
++    if (p2_object_used(scroll, "read") == P2_RUN)
++        strange_feeling((struct obj *) 0, (char *) 0);
++    return 0;
++}
++
+ /*read.c*/

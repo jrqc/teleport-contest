@@ -1,0 +1,144 @@
+Phase 2: the monster hooks, chat and pickup.
+
+phase2/extensions/API.md section 3:
+
+- monster_action around a module's monster's turn: dochugw() calls
+  p2_dochug() (monmove.c), which asks "before" (a false answer takes the
+  turn from NetHack: dochug()'s 0), runs dochug(), and asks "after" while
+  the monster is alive and on the map.  NetHack's other dochug() caller is
+  a shopkeeper's extra move, and a module's monster is no shopkeeper.
+- monster_attack_hero in mattacku(), for each attack slot of a module's
+  monster after the slot's skips and before its switch: a false answer
+  skips the slot; a listener that kills the attacker ends mattacku().
+- monster_killed at the end of xkilled() ("hero") and of monkilled()
+  ("other"); a life-saved monster returns before either.
+- chat in dochat() just before domonnoise(): a listener that answers true
+  spoke, and the chat takes the turn.
+- pickup in pickup_object() after the inventory line, before
+  fix_ghostly_obj().
+
+No anonymous struct moves.  mon.c's and sounds.c's hunks add as many lines
+as they remove: line-numbered calls (assert, Snprintf) follow them.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -181,4 +181,19 @@
+ extern int p2_book_read(struct obj *);   /* read.c */
+ extern int p2_scroll_read(struct obj *); /* read.c */
+ 
++/* The monster hooks.  p2_module_monster: whether monster type (pmidx) is a
++   module's.  monster_action around a module's monster's turn, "before" or
++   "after" (P2_VETO before: the listener took the turn; p2_dochug in
++   monmove.c); monster_attack_hero for attack slot N (1-based) of a module's
++   monster (P2_VETO: the slot is skipped); monster_killed, how "hero" or
++   "other"; chat (P2_HANDLED: the monster spoke); pickup, the stack an object
++   picked up from the floor joined, and how many were picked up. */
++extern boolean p2_module_monster(int);
++extern int p2_monster_action(struct monst *, const char *);
++extern int p2_dochug(struct monst *);
++extern int p2_monster_attack_hero(struct monst *, int);
++extern void p2_monster_killed(struct monst *, const char *);
++extern int p2_chat(struct monst *);
++extern void p2_pickup(struct obj *, long);
++
+ #endif /* P2_H */
+--- a/src/mhitu.c
++++ b/src/mhitu.c
+@@ -789,6 +789,16 @@
+             || (gs.skipdrin && mattk->aatyp == AT_TENT
+                 && mattk->adtyp == AD_DRIN))
+             continue;
++        /* Phase 2: monster_attack_hero, for a module's monster's attack:
++           a listener may skip it, or kill the attacker */
++        if (mattk->aatyp != AT_NONE && p2_module_monster(mtmp->data->pmidx)) {
++            boolean skip = p2_monster_attack_hero(mtmp, i + 1) == P2_VETO;
++
++            if (DEADMONSTER(mtmp))
++                return 1;
++            if (skip)
++                continue;
++        }
+ 
+         switch (mattk->aatyp) {
+         case AT_CLAW: /* "hand to hand" attacks */
+--- a/src/mon.c
++++ b/src/mon.c
+@@ -3434,7 +3434,7 @@
+         if (rxt)
+             pline("May %s %s in peace.", noit_mon_nam(mdef), rxt);
+     }
+-    return;
++    p2_monster_killed(mdef, "other"); /* Phase 2 */
+ }
+ 
+ void
+@@ -3745,7 +3745,7 @@
+ 
+     /* malign was already adjusted for u.ualign.type and randomization */
+     adjalign(mtmp->malign);
+-
++    p2_monster_killed(mtmp, "hero"); /* Phase 2 */
+ #if 0  /* HARDFOUGHT-only at present */
+ #ifdef LIVELOG
+     if (has_ebones(mtmp)) {
+--- a/src/monmove.c
++++ b/src/monmove.c
+@@ -211,7 +211,7 @@
+     coordxy x = mtmp->mx, y = mtmp->my; /* 'mtmp's location before dochug() */
+     /* skip canspotmon() if occupation is Null */
+     boolean already_saw_mon = (chug && go.occupation) ? canspotmon(mtmp) : 0;
+-    int rd = chug ? dochug(mtmp) : 0;
++    int rd = chug ? p2_dochug(mtmp) : 0; /* Phase 2: dochug() and the hook */
+ 
+     /*
+      * A similar check is in monster_nearby() in hack.c.
+@@ -2393,6 +2393,28 @@
+         display_nhwindow(WIN_MESSAGE, FALSE);
+     }
+     return reslt;
++}
++
++/* Phase 2: monster_action (extensions/API.md section 3) around dochug() for a
++   module's monster.  When a "before" listener takes the turn, dochug()'s 0
++   (nothing happened) stands for it; a monster a listener killed has done its
++   turn.  "after" follows NetHack's turn while the monster is alive and on
++   the map. */
++int
++p2_dochug(struct monst *mtmp)
++{
++    int result;
++
++    if (!p2_module_monster(mtmp->data->pmidx))
++        return dochug(mtmp);
++    if (p2_monster_action(mtmp, "before") == P2_VETO)
++        return 0;
++    if (DEADMONSTER(mtmp))
++        return 1;
++    result = dochug(mtmp);
++    if (!DEADMONSTER(mtmp) && !mon_offmap(mtmp))
++        (void) p2_monster_action(mtmp, "after");
++    return result;
+ }
+ 
+ /*monmove.c*/
+--- a/src/pickup.c
++++ b/src/pickup.c
+@@ -1893,6 +1893,7 @@
+     if (uwep && uwep == obj)
+         gm.mrg_to_wielded = TRUE;
+     pickup_prinv(obj, count, "lifting");
++    p2_pickup(obj, count); /* Phase 2 */
+     if (obj->ghostly)
+         fix_ghostly_obj(obj);
+     gm.mrg_to_wielded = FALSE;
+--- a/src/sounds.c
++++ b/src/sounds.c
+@@ -1407,7 +1407,7 @@
+               xresponse);
+         return ECMD_OK;
+     }
+-    return domonnoise(mtmp);
++    return p2_chat(mtmp) == P2_HANDLED ? ECMD_TIME : domonnoise(mtmp); /* Phase 2 */
+ }
+ 
+ /* is there a monster at <x,y> that can see the hero and react? */
