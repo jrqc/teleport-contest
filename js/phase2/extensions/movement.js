@@ -1,14 +1,23 @@
 // js/phase2/extensions/movement.js: the operations that move a monster or the hero (phase2/
-// extensions/API.md section 5: api.step, api.shove, api.teleport, api.hurtle). They work on
-// any monster of the hero's level, whoever owns it.
-import { svl, u } from '../../nh/decl.js';
+// extensions/API.md section 5: api.step, api.shove, api.teleport, api.hurtle, api.transfer).
+// They work on any monster of the hero's level, whoever owns it.
+import { cstrFromText, lit } from '../../crt/mem.js';
+import { statics } from '../../crt/statics.js';
+import { gv, svl, u } from '../../nh/decl.js';
 import { newsym } from '../../nh/display.js';
+import { schedule_goto } from '../../nh/do.js';
+import { on_level, u_on_newpos } from '../../nh/dungeon.js';
 import { TELEDS } from '../../nh/hack.h.js';
 import { p2_teleport_rndspot } from '../../nh/mkmaze.js';
 import { hurtle as nativeHurtle } from '../../nh/dothrow.js';
+import { impossible } from '../../nh/pline.js';
 import { ACCESSIBLE, IS_DOOR, m_at } from '../../nh/rm.macros.js';
-import { goodpos, rloc_to, teleds } from '../../nh/teleport.js';
+import { enexto, goodpos, rloc_to, teleds } from '../../nh/teleport.js';
 import { place_monster } from '../../nh/steed.js';
+import * as T from '../../nh/types.js';
+import { vision_recalc } from '../../nh/vision.js';
+import { UTOTYPE } from '../../nh/you.h.js';
+import { namedLevel } from './levels.js';
 import { liveMonster, onMap } from './records.js';
 import { floatingAt } from './water.js';
 
@@ -68,4 +77,54 @@ export async function teleport(x = undefined, y = undefined) {
 /** api.hurtle(dx, dy, distance): native hurtle(dx, dy, distance, FALSE). */
 export async function hurtle(dx, dy, distance) {
     await nativeHurtle(dx, dy, distance, 0);
+}
+
+/** The square api.transfer lands the hero on, while its move is pending: { dnum, dlevel, at: [x, y] | null }, or null. */
+let pendingTransfer = null;
+statics('extensions/movement', () => ({ pendingTransfer }), (saved) => { pendingTransfer = saved.pendingTransfer; });
+
+/**
+ * api.transfer(levelId, message, at?): at the end of the command the hero moves to level
+ * `levelId` as a level teleport takes him (schedule_goto, then deferred_goto's goto_level), is
+ * put on square `at` if given (transferLanding), and `message` is printed ("" prints nothing).
+ * False while another transfer is pending.
+ */
+export async function transfer(levelId, message, at = undefined) {
+    const level = namedLevel('api.transfer', levelId);
+    if (on_level(level, u.uz)) throw new TypeError(`api.transfer: ${JSON.stringify(levelId)} is the hero's level`);
+    if (typeof message !== 'string') throw new TypeError('api.transfer: message is a string');
+    if (at !== undefined && !(Array.isArray(at) && at.length === 2 && onMap(at[0], at[1]))) {
+        throw new TypeError('api.transfer: at is [x, y], a square of the map');
+    }
+    if (pendingTransfer && u.utotype) return false;
+    pendingTransfer = { dnum: level.dnum, dlevel: level.dlevel, at: at === undefined ? null : [at[0], at[1]] };
+    await schedule_goto(level, UTOTYPE.NONE, null, message ? cstrFromText(message) : null);
+    return true;
+}
+
+/**
+ * C (deferred_goto, c-patch 022): after goto_level() and its level_travel listeners, the hero
+ * moves to the square api.transfer asked for, if no monster is there and the hero can stand
+ * there, else to the nearest square that will do (enexto); both squares are redrawn and vision
+ * recomputed.
+ */
+export async function transferLanding() {
+    const transfer = pendingTransfer;
+    pendingTransfer = null;
+    if (!transfer?.at || u.uz.dnum !== transfer.dnum || u.uz.dlevel !== transfer.dlevel) return;
+    let [x, y] = transfer.at;
+    if (m_at(x, y) || !(ACCESSIBLE(svl.level.locations[x][y].typ) || floatingAt(x, y))) {
+        const nearest = new T.nhcoord();
+        if (!await enexto(nearest, x, y, null)) {
+            await impossible(lit('extension hero transfer could not use its requested landing'));
+            return;
+        }
+        [x, y] = [nearest.x, nearest.y];
+    }
+    const [fromX, fromY] = [u.ux, u.uy];
+    await u_on_newpos(x, y);
+    await newsym(fromX, fromY);
+    await newsym(x, y);
+    gv.vision_full_recalc = 1;
+    await vision_recalc(0);
 }

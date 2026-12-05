@@ -108,9 +108,33 @@ const STEPS = [
         ];
         await api.pline(`(sent ${results.join(' ')})`);
     },
+    // api.transfer: what it refuses, then to the upper level, asking for a square of its west
+    // wall, so the hero lands beside it; a second transfer while that one is pending
+    async (api) => {
+        const results = [
+            await refused(() => api.transfer('test-low', '')),   // the hero's level
+            await refused(() => api.transfer('nowhere', '')),
+            await refused(() => api.transfer('test-high', 7)),
+            await refused(() => api.transfer('test-high', '', [0, 2])),
+            await api.transfer('test-high', 'You climb into the upper room.', [1, 2]),
+            await api.transfer('test-high', ''),
+        ];
+        await api.pline(`(transfer ${results.join(' ')})`);
+    },
+    // api.transfer to a free floor square: the hero lands on it
+    (api) => api.transfer('test-high', '', [5, 2]),
 ];
 
 export function install(api) {
+    // door lines: "This door is locked." reworded with what the hook is told; before the others,
+    // which are kept, a line of the module's own
+    api.on('door_message', async (door) => {
+        if (door.action === 'is_locked') {
+            return `(door ${door.command} ${door.action} at ${door.x},${door.y} on ${door.level}: ${door.message})`;
+        }
+        await api.pline(`(door ${door.command} ${door.action})`);
+        return undefined;
+    });
     // a door's first unlocking is refused, the next is not
     api.on('pick_lock', async (attempt) => {
         const refused = !api.state.get('door tried');

@@ -332,6 +332,13 @@ export function cstrFromText(text) {
     b.set(bytes);
     return new Ptr(b, 0);
 }
+/** Writes `text` (UTF-8) into the C buffer at `p` as a NUL-terminated string of at most `size` - 1 bytes. */
+export function cstrInto(p, text, size) {
+    const bytes = utf8(text).subarray(0, size - 1);
+    p.buf.set(bytes, p.off);
+    p.buf[p.off + bytes.length] = 0;
+    return p;
+}
 const dec = new TextDecoder();
 /** The text of a NUL-terminated C string read as UTF-8 (cstrFromText's inverse). */
 export const cstrToText = (p) => dec.decode(p.buf.subarray(p.off, p.off + cstrlen(p)));

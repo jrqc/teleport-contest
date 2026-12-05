@@ -7,7 +7,7 @@ import { displayRn2, hero, message, monsterAt, monsters, objectsAt, passage, yn 
 import { onApi } from './events.js';
 import { mapApi } from './map.js';
 import { monsterApi } from './monsters.js';
-import { hurtle, shove, step, teleport } from './movement.js';
+import { hurtle, shove, step, teleport, transfer } from './movement.js';
 import { consume, createObject, markPrize, moveObject, sendObject, setLock } from './objects.js';
 import { desApi, selectionApi } from './levels.js';
 import { stateApi } from './persistence.js';
@@ -46,6 +46,7 @@ export function moduleApi(listing) {
         step,
         shove,
         teleport,
+        transfer,
         hurtle,
     };
 }

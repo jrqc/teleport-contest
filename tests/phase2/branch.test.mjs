@@ -1,6 +1,7 @@
 // tests/phase2/branch.test.mjs: the operations on a module's branch in place of Sokoban
 // (phase2/extensions/API.md section 5: api.teleport() with no square, api.map.setTerrain,
-// api.markPrize, api.sendObject; c-patch 019; the pick_lock hook on a door, c-patch 021), played
+// api.markPrize, api.sendObject, api.transfer; c-patches 019 and 022; the pick_lock and
+// door_message hooks on a door, c-patches 021 and 023), played
 // through the adapter with the module tests/phase2/fixtures/branchtest. The game is the kit's
 // Quendor game with that module instead;
 // the hero level-teleports to the branch's lower level, landing on its one arrival square, and
@@ -94,4 +95,34 @@ test('pick_lock on a door: autounlock\'s key, refused once with no time passing,
     assert.match(log, /: go\)/);
     assert.match(log, /You succeed in unlocking the door\./);
     assert.equal(screen[1 + DOOR.y][DOOR.x - 1], '+');   // still closed, now unlocked
+});
+
+test('door_message: a door line reworded, told its square, level, command and action; the others kept', async () => {
+    const { log } = await play('b,hyhy');
+    assert.match(log, new RegExp(`\\(door open is_locked at ${DOOR.x},${DOOR.y} on test-low: This door is locked\\.\\)`));
+    // NetHack's own line nowhere: not at the start of a top line, nor after another message
+    assert.doesNotMatch(log, /(^| \| |  )This door is locked\./);
+    assert.match(log, /\(door lock unlocked\)(--More-- \| |  )You succeed in unlocking the door\./);
+});
+
+/** The dungeon level the status line of `screen` shows. */
+const depth = (screen) => Number(/Dlvl:(\d+)/.exec(screen[23])[1]);
+
+test('api.transfer: refusals, then to the upper level beside the wall square asked for, and its message', async () => {
+    const lower = depth((await play('')).screen);
+    const { log, hero, screen } = await play(SEARCH.repeat(6));
+    assert.match(log, /\(transfer TypeError TypeError TypeError TypeError true false\)/);
+    assert.match(log, /You climb into the upper room\./);
+    assert.equal(depth(screen), lower - 1);
+    assert.equal(hero.x, 2, screen.join('\n'));   // the nearest floor to the wall at 1,2
+    assert.ok(Math.abs(hero.y - 2) <= 1, screen.join('\n'));
+});
+
+test('api.transfer to a free floor square: the hero lands on it', async () => {
+    // after the first transfer, ^V back to the lower level (a space for the window of what lies
+    // on the arrival square) and its seventh search
+    const lower = depth((await play('')).screen);
+    const { hero, screen } = await play(`${SEARCH.repeat(6)}${TO_LOWER_LEVEL} ${SEARCH}`);
+    assert.equal(depth(screen), lower - 1);
+    assert.deepEqual(hero, { x: 5, y: 2 }, screen.join('\n'));
 });

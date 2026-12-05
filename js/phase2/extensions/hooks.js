@@ -6,7 +6,7 @@
 // name of include/p2.h's enum p2_answer, P2.RUN (go on as without modules), P2.VETO (do not do
 // it), P2.HANDLED (a listener did it in NetHack's place), P2.MOVED (a listener moved the hero)
 // or P2.REDRAW (bring the screen up to date). The C compares with the same names (P2_RUN, ...).
-import { cstrToJs } from '../../crt/mem.js';
+import { cstrInto, cstrToJs, cstrToText } from '../../crt/mem.js';
 import { u } from '../../nh/decl.js';
 import { P2 } from '../../nh/p2.h.js';
 import { StopRule, dispatch, hasListeners } from './events.js';
@@ -174,4 +174,32 @@ export async function p2_pick_lock(tool, x, y, box) {
     const attempt = { tool: tool ? objectView(tool) : null, target: box ? 'box' : 'door', x, y };
     if (box) attempt.object = objectView(box);
     return admission(await dispatch('pick_lock', attempt));
+}
+
+/** The door line a door line's statement is printing (c-patch 023): { x, y, command, action }, or null. */
+let doorLine = null;
+
+/** C (a door line's statement): the line about to be printed is about the door at <x, y>, unless `command` is null. */
+export function p2_door_begin(x, y, command, action) {
+    doorLine = command ? { x, y, command: cstrToJs(command), action: cstrToJs(action) } : null;
+}
+
+/** C (a door line's statement): the door line is printed, or NetHack did not print it. */
+export function p2_door_end() {
+    doorLine = null;
+}
+
+/**
+ * C (vpline): door_message about `line`, formatted, when it is the door line. The first
+ * listener's non-empty text replaces it in vpline's `buffer` of `size` bytes. Whether it did.
+ */
+export async function p2_door_line(line, buffer, size) {
+    const door = doorLine;
+    doorLine = null;   // the listeners' own lines are no door lines
+    if (!door || !hasListeners('door_message')) return false;
+    const { x, y, action, command } = door;
+    const replacement = await dispatch('door_message', { x, y, level: heroLevelId(), action, command, message: cstrToText(line) });
+    if (replacement === undefined) return false;
+    cstrInto(buffer, replacement, size);
+    return true;
 }
