@@ -1,0 +1,138 @@
+Phase 2: a save keeps the game's extension modules.
+
+extensions/API.md, "Loading": "A restored game loads the modules its save
+records (the ones enabled in it) before it reads the save, in the same
+way."  Modules were loaded only in newgame(), and their api.state was in
+no save: restoring a game saved with a module read the module's types'
+entries (artifacts, objects, monster vitals) against tables without them,
+and failed ("Read 43065 instead of 285212680 bytes"; found by
+tools/extensions/crash-fuzz.mjs).
+
+dosave0() now writes, right after the player's name and before the
+current level, one text the host gives (p2_modules_text: the modules and
+their api.state; length first), and dorecover() reads it back at the
+same place, so that p2_modules_restore() loads the save's modules (their
+object, monster and artifact types) and replaces their state before any
+of the save's objects or monsters is read.  dorecover() reads the save's
+start a second time, after the other levels, to read the current level
+again: there the text is read past and nothing is loaded.  The three
+hunks keep their line counts (a comment gives up a line); the new
+functions are at the ends of their files.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -260,5 +260,19 @@
+ extern boolean p2_artifact_found(int);
+ extern void p2_keep_artifact(int, boolean, boolean);
+ extern boolean p2_artifact_kept(int);
++
++/* A save keeps the game's extension modules (extensions/API.md "Loading":
++   a restored game loads the modules its save records before it reads the
++   save): right after the player's name, p2_save_modules() writes the text
++   p2_modules_text() gives (the modules and their api.state), and
++   p2_restore_modules() reads it back before the current level, so that
++   p2_modules_restore() loads the modules (their object, monster and
++   artifact types) before any object or monster of the save is read.
++   dorecover() reads the save's start twice: the second time, load is
++   FALSE and the text is only read past. */
++extern void p2_save_modules(NHFILE *);
++extern void p2_restore_modules(NHFILE *, boolean);
++extern const char *p2_modules_text(void);
++extern void p2_modules_restore(const char *);
+ 
+ #endif /* P2_H */
+--- a/src/save.c
++++ b/src/save.c
+@@ -159,13 +159,13 @@
+     nhfp->mode = WRITING | FREEING;
+     store_version(nhfp);
+     store_plname_in_file(nhfp);
++    p2_save_modules(nhfp); /* Phase 2: the game's extension modules */
+     /* savelev() might save uball and uchain, releasing their memory if
+        FREEING, so we need to check their status now; if hero is swallowed,
+        uball and uchain will persist beyond saving map floor and inventory
+        so these copies of their pointers will be valid and savegamestate()
+        will know to save them separately (from floor and invent); when not
+-       swallowed, uchain will be stale by then, and uball will be too if
+-       ball is on the floor rather than carried */
++       swallowed, uchain will be stale by then, and uball too if on floor */
+     gl.looseball = BALL_IN_MON ? uball : 0;
+     gl.loosechain = CHAIN_IN_MON ? uchain : 0;
+     savelev(nhfp, ledger_no(&u.uz));
+@@ -1240,6 +1240,18 @@
+     /* last, because it frees data that might be used by panic() to provide
+        feedback to the user; conceivably other freeing might trigger panic */
+     sysopt_release(); /* SYSCF strings */
++}
++
++/* Phase 2: the game's extension modules and their state, as one text
++   (p2.h), its length first */
++void
++p2_save_modules(NHFILE *nhfp)
++{
++    const char *modules = p2_modules_text();
++    int length = (int) strlen(modules);
++
++    Sfo_int(nhfp, &length, "p2-modules-length");
++    Sfo_char(nhfp, (char *) modules, "p2-modules", length);
+ }
+ 
+ /*save.c*/
+--- a/src/restore.c
++++ b/src/restore.c
+@@ -822,16 +822,16 @@
+     /*
+      * The position in the save file is now here:
+      *
+-     *     format indicator                (1 byte)
+-     *     n = count of critical size list (1 byte)
++     *     format indicator, n = count of critical size list (1 byte each)
+      *     n bytes of critical sizes       (n bytes)
+      *     version info
+      *     plnametmp = player name size (int, 2 bytes)
+      *     player name (PL_NSIZ_PLUS)
+-     * --> current level (including pets)
++     * --> extension modules (Phase 2), then current level (including pets)
+      *     (non-level-based) game state
+      *     other levels
+      */
++    p2_restore_modules(nhfp, TRUE); /* Phase 2: loads the save's modules */
+     getlev(nhfp, 0, (xint8) 0);
+     if (!restgamestate(nhfp)) {
+         NHFILE *tnhfp = get_freeing_nhfile();
+@@ -916,9 +916,9 @@
+         plnabort(plnres);
+     Snprintf(svp.plname, sizeof(svp.plname), "%s", plname);
+ 
+-    /* not 0 nor REST_GSTATE nor REST_LEVELS */
+-    program_state.restoring = REST_CURRENT_LEVEL;
++    program_state.restoring = REST_CURRENT_LEVEL; /* not 0, REST_GSTATE or REST_LEVELS */
+ 
++    p2_restore_modules(nhfp, FALSE); /* Phase 2: past the save's modules (loaded) */
+     getlev(nhfp, 0, (xint8) 0);
+     close_nhfile(nhfp);
+     restlevelstate();
+@@ -1756,6 +1756,23 @@
+     return (ch > 0) ? 1 : ch;
+ }
+ #endif /* SELECTSAVED */
++/* Phase 2: the save's extension modules (p2.h): loaded, with their
++   state, before the save's objects and monsters are read (if load) */
++void
++p2_restore_modules(NHFILE *nhfp, boolean load)
++{
++    int length = 0;
++    char *modules;
++
++    Sfi_int(nhfp, &length, "p2-modules-length");
++    modules = (char *) alloc(length + 1);
++    Sfi_char(nhfp, modules, "p2-modules", length);
++    modules[length] = '\0';
++    if (load)
++        p2_modules_restore(modules);
++    free(modules);
++}
++
+ #endif /* !SFCTOOL */
+ 
+ /*restore.c*/
