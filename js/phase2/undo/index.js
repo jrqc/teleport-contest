@@ -14,7 +14,7 @@
 //     with moves waiting it goes back to the point before '#'; otherwise its screen becomes
 //     the current point's;
 //   - the first key of a move that drops waiting moves raises the undo conduct
-//     (u.uconduct.reserved1) by one before the game sees it.
+//     (undoConduct) by one before the game sees it.
 import { iflags, u } from '../../nh/decl.js';
 import { EngineState } from './state.js';
 
@@ -29,9 +29,23 @@ const copyScreen = (screen) => ({
 });
 const isDigit = (key) => key >= '0' && key <= '9';
 
-/** What route() does with a key: give it to the game, or undo instead. */
-const FEED = Object.freeze({ feed: true });
-const undoMoves = (moves, counting) => ({ undo: moves, counting });
+/** What route() does with a key: give it to the game, or undo `moves` moves instead. */
+const KEY_TO_GAME = Object.freeze({ undo: 0 });
+const undoInstead = (moves, counting) => ({ undo: moves, counting });
+
+/** p2_extcmd's count (c-patch 003) for a # line that runs a command (a move), and for #? or a bare # (the prompt again). */
+const LINE_IS_A_MOVE = 0, PROMPT_AGAIN = -1;
+/** What a # line typed at a boundary turned out to be (History.commandLine), or { count } for #undo or #redo. */
+const LINE = Object.freeze({ MOVE: 'move', CANCELLED: 'cancelled' });
+
+/**
+ * The undo conduct (UNDO.md): how many times a move replaced undone moves. The engine keeps it
+ * in u.uconduct.reserved1 (c-patch 003), so it is saved, shown and restored with the conducts.
+ */
+export const undoConduct = {
+    get count() { return u.uconduct.reserved1; },
+    set count(value) { u.uconduct.reserved1 = value; },
+};
 
 export class History {
     /** limit: config.historyLimit, the moves kept behind the current point (1..250); check: see state.js. */
@@ -57,17 +71,17 @@ export class History {
         if (this.newest > this.current) {
             this.newest = this.current;
             this.points.length = this.current + 1;
-            u.uconduct.reserved1 += 1;
+            undoConduct.count += 1;
         }
     }
 
     // ---- C hooks (bridge.js) ----
-    /** The # line: count >= 1 for #undo or #redo with that count, -1 for #?, 0 for any other command. */
+    /** The # line: count >= 1 for #undo or #redo with that count, PROMPT_AGAIN, or LINE_IS_A_MOVE. */
     extendedCommand(count) {
-        this.commandLine = count === 0 ? 'move' : count < 0 ? null : { count };
-        if (count === 0) this.startMove();
+        this.commandLine = count === LINE_IS_A_MOVE ? LINE.MOVE : count === PROMPT_AGAIN ? null : { count };
+        if (count === LINE_IS_A_MOVE) this.startMove();
     }
-    extendedCommandCancelled() { this.commandLine = 'cancelled'; }
+    extendedCommandCancelled() { this.commandLine = LINE.CANCELLED; }
     /** #undo (direction -1) or #redo (+1); while the undo option is off a bare one changes nothing. */
     undoCommand(direction) {
         const moves = !iflags.undo ? 0 : this.commandLine?.count ?? 1;
@@ -76,27 +90,27 @@ export class History {
 
     /**
      * Before `key` reaches the game, standing at a boundary (atBoundary) or in a count typed
-     * there: FEED to give the key to the game, or undoMoves(n) to undo n moves instead (the
+     * there: KEY_TO_GAME, or undoInstead(n) to undo n moves instead of giving the key (the
      * game has a count to end first if `counting`).
      */
     route(key, atBoundary) {
         const undo = this.undoKey();
         if (this.count !== null) {
             const count = this.count;
-            if (isDigit(key)) { this.count += key; return FEED; }
+            if (isDigit(key)) { this.count += key; return KEY_TO_GAME; }
             this.count = null;
-            if (undo !== null && key === undo && !(count.length && /^0+$/.test(count))) return undoMoves(count.length ? Number(count) : 1, true);
-            if (key === '#') { this.commandLine = null; return FEED; }
+            if (undo !== null && key === undo && !(count.length && /^0+$/.test(count))) return undoInstead(count.length ? Number(count) : 1, true);
+            if (key === '#') { this.commandLine = null; return KEY_TO_GAME; }
             this.startMove();
-            return FEED;
+            return KEY_TO_GAME;
         }
-        if (!atBoundary) return FEED;
-        if (undo !== null && key === undo) return undoMoves(1, false);
-        if (!iflags.num_pad && isDigit(key)) { this.count = key; return FEED; }
-        if (iflags.num_pad && key === 'n') { this.count = ''; return FEED; }
-        if (key === '#') { this.commandLine = null; return FEED; }
+        if (!atBoundary) return KEY_TO_GAME;
+        if (undo !== null && key === undo) return undoInstead(1, false);
+        if (!iflags.num_pad && isDigit(key)) { this.count = key; return KEY_TO_GAME; }
+        if (iflags.num_pad && key === 'n') { this.count = ''; return KEY_TO_GAME; }
+        if (key === '#') { this.commandLine = null; return KEY_TO_GAME; }
         this.startMove();
-        return FEED;
+        return KEY_TO_GAME;
     }
 
     // ---- points ----
@@ -116,7 +130,7 @@ export class History {
         const commandLine = this.commandLine, request = this.request;
         this.commandLine = null; this.request = null; this.count = null;
         if (request) return this.go(request.direction * request.moves, true);
-        if (commandLine === 'cancelled' && this.current >= 0) {
+        if (commandLine === LINE.CANCELLED && this.current >= 0) {
             if (this.newest > this.current) return this.go(0, true);
             this.points[this.current] = this.capture(observation);   // the keys join the move before
             return observation;

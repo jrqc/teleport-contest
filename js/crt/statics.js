@@ -7,5 +7,8 @@
 // (js/phase2/undo/state.js) saves and restores them through this list.
 export const staticsList = [];
 
-/** Generated code: module name, () => ({ name: value, ... }), (s) => assign from s. */
+/**
+ * Generated code: module name, () => ({ name: value, ... }), (s) => assign from s. Without set,
+ * every binding is an object changed in place (js/phase2 registers its Maps this way, as undoable).
+ */
 export function statics(module, get, set) { staticsList.push({ module, get, set }); }
