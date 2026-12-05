@@ -8,7 +8,7 @@ import { MGIVENNAME, has_mgivenname } from '../../nh/mextra.macros.js';
 import { MALE, NEUTRAL } from '../../nh/monflag.h.js';
 import { ONAME, has_oname } from '../../nh/obj.macros.js';
 import { obj_descr, objects } from '../../nh/objects.js';
-import { moduleMonsters, moduleObjects } from './types.js';
+import { moduleArtifacts, moduleMonsters, moduleObjects } from './types.js';
 
 /** An object type's own name, objects[otyp].oc_name ("bag of holding"; a module type's name). */
 export const objectTypeName = (otyp) => cstrToText(obj_descr[objects[otyp].oc_name_idx].oc_name);
@@ -25,7 +25,7 @@ export function objectView(obj) {
         material: cstrToText(materialnm[objects[obj.otyp].oc_material]),
         called: has_oname(obj) ? cstrToText(ONAME(obj)) : null,
         eroded: obj.oeroded,
-        artifact: null,   // module artifacts come with content.artifacts
+        artifact: moduleArtifacts.get(obj.oartifact)?.spec.id ?? null,
         locked: !!obj.olocked,
         broken: !!obj.obroken,
     };

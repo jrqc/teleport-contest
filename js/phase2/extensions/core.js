@@ -13,6 +13,8 @@ import { yn_function } from '../../nh/cmd.js';
 import { pline } from '../../nh/pline.js';
 import { m_at } from '../../nh/rm.macros.js';
 import { rn2_on_display_rng } from '../../nh/rnd.js';
+import { create_nhwindow, destroy_nhwindow, display_nhwindow, putstr } from '../../nh/winprocs.macros.js';
+import { NHW } from '../../nh/wintype.h.js';
 import { Blind, Hallucination } from '../../nh/youprop.macros.js';
 import { heroLevelId } from './levels.js';
 import { chain, liveMonsters, onMap } from './records.js';
@@ -94,4 +96,41 @@ export async function message(text) {
 export async function yn(question) {
     const answer = await yn_function(cstrFromText(String(question)), lit('yn'), 'n'.charCodeAt(0), 0);
     return answer === 'y'.charCodeAt(0) ? 'y' : 'n';
+}
+
+/** The longest line of a passage, and the most text api.passage takes. */
+const PASSAGE_WIDTH = 76, PASSAGE_LIMIT = 65536;
+const PASSAGE_TEXT = /^[\x20-\x7e\n]*$/;
+
+/**
+ * The lines of a passage: one trailing newline dropped, split at newlines, and each line longer
+ * than PASSAGE_WIDTH broken at its last space within the first PASSAGE_WIDTH + 1 characters (the
+ * space dropped), or else at PASSAGE_WIDTH, again and again.
+ */
+export function passageLines(text) {
+    const lines = [];
+    for (let rest of text.replace(/\n$/, '').split('\n')) {
+        while (rest.length > PASSAGE_WIDTH) {
+            const space = rest.lastIndexOf(' ', PASSAGE_WIDTH);
+            const end = space < 0 ? PASSAGE_WIDTH : space;
+            lines.push(rest.slice(0, end));
+            rest = rest.slice(space < 0 ? end : end + 1);
+        }
+        lines.push(rest);
+    }
+    return lines;
+}
+
+/**
+ * api.passage(text): a text window as read_tribute() (files.c) shows a novel's passage, then
+ * gone; unlike read_tribute(), nothing goes into the message history.
+ */
+export async function passage(text) {
+    if (typeof text !== 'string' || text.length > PASSAGE_LIMIT || !PASSAGE_TEXT.test(text)) {
+        throw new TypeError(`api.passage: text is printable ASCII and newlines, at most ${PASSAGE_LIMIT} bytes`);
+    }
+    const window = await create_nhwindow()(NHW.MENU);
+    for (const line of passageLines(text)) await putstr()(window, 0, cstrFromText(line));
+    await display_nhwindow()(window, 0);
+    await destroy_nhwindow()(window);
 }

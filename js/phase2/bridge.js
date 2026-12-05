@@ -12,7 +12,8 @@ import { POT_POLYMORPH, SPE_CANCELLATION, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE
     WAN_PROBING, WAN_SLEEP, WAN_SLOW_MONSTER, WAN_SPEED_MONSTER, WAN_STRIKING, WAN_TELEPORTATION,
     WAN_UNDEAD_TURNING } from '../nh/objects.h.js';
 import { NUMMONS } from '../nh/permonst.h.js';
-import { branchName, dungeonName, levelName, rulesName } from './extensions/names.js';
+import { ACH } from '../nh/you.h.js';
+import { branchName, dungeonName, levelName, prizeLine, rulesName } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './extensions/mods.js';
 
 // The extension hooks' answers while no session is installed (the Phase 1 runSegment path,
@@ -24,7 +25,7 @@ const noModuleHooks = {
     p2_cmd_before: run, p2_hero_step: run, p2_hero_bump() {}, p2_hero_kick: run, p2_hero_climb: run,
     p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: run, p2_attack_monster: run, p2_monster_lifesave: run,
     p2_object_used: run, p2_monster_action: run, p2_monster_attack_hero: run, p2_monster_killed() {}, p2_chat: run,
-    p2_pickup() {},
+    p2_pickup() {}, p2_pick_lock: run,
 };
 
 const defaults = {
@@ -94,6 +95,11 @@ export function p2_level_name(proto) {
 export function p2_branch_name(beforeNoun) { return lit(branchName(!!beforeNoun)); }
 /** C: the branch's rules name, or "". */
 export function p2_rules_name() { return lit(rulesName()); }
+/** C (record_achievement): the #chronicle line of achievement `achievement`'s prize. */
+export function p2_prize_line(achievement, message, objectName) {
+    const [text, name] = [cstrToText(message), cstrToText(objectName)];
+    return cstrFromText(achievement === ACH.SOKO_PRIZE ? prizeLine(text, name) : `${text} ${name}`);
+}
 
 // A module's descriptions of map squares (patch 010; extensions/descriptions.js).
 /** C (des.map_description): describe absolute <x, y> of the level being built; why not (C string), or null. */
@@ -181,7 +187,7 @@ export const p2_cmd_before = hook('p2_cmd_before'), p2_hero_step = hook('p2_hero
     p2_attack_monster = hook('p2_attack_monster'), p2_monster_lifesave = hook('p2_monster_lifesave'),
     p2_object_used = hook('p2_object_used'), p2_monster_action = hook('p2_monster_action'),
     p2_monster_attack_hero = hook('p2_monster_attack_hero'), p2_monster_killed = hook('p2_monster_killed'),
-    p2_chat = hook('p2_chat'), p2_pickup = hook('p2_pickup');
+    p2_chat = hook('p2_chat'), p2_pickup = hook('p2_pickup'), p2_pick_lock = hook('p2_pick_lock');
 
 // The kinds of attack in the payloads of attack_monster and hero_attack_monster (patch 015).
 /** The effects bhitm (zap.c) gives a monster, by the wand, spell or potion that has it. */

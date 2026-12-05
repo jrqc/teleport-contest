@@ -1,0 +1,9 @@
+{
+  "id": "branchtest",
+  "version": 1,
+  "name": "Branch test",
+  "description": "A two-level branch in place of Sokoban, and the operations on it (tests/phase2/branch.test.mjs).",
+  "defaultEnabled": false,
+  "entry": "index.mjs",
+  "replaces": "sokoban"
+}

@@ -30,5 +30,13 @@ export function branchName(beforeNoun) {
     return name.replace(/^The /, beforeNoun ? '' : 'the ');
 }
 
+/**
+ * The #chronicle line of Sokoban's prize: NetHack's ("acquired the Sokoban bag of holding"), or for
+ * a replacement "acquired the jeweled egg of Quendor".
+ */
+export function prizeLine(message, objectName) {
+    return replacement() ? `acquired the ${objectName} of ${branchName(false)}` : `${message} ${objectName}`;
+}
+
 /** The name of the branch's boulder rules in the conduct disclosure, or '' for NetHack's wording. */
 export const rulesName = () => replacement()?.rulesName ?? '';

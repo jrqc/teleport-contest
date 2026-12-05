@@ -12,11 +12,14 @@ import { statics } from '../../crt/statics.js';
 import { levltyp_to_name } from '../../nh/cmd.js';
 import { gf, gv, svl, u } from '../../nh/decl.js';
 import { skip_premap_detect } from '../../nh/detect.js';
+import { liquid_flow } from '../../nh/dig.js';
 import { map_background, map_object, map_trap, newsym, show_glyph } from '../../nh/display.js';
 import { COLNO, ROWNO } from '../../nh/global.h.js';
+import { pooleffects } from '../../nh/hack.js';
 import { sobj_at } from '../../nh/invent.js';
 import { obstructed } from '../../nh/lock.js';
 import { set_levltyp } from '../../nh/mkmaze.js';
+import { minliquid } from '../../nh/mon.js';
 import { splev_typ2chr } from '../../nh/nhlua.js';
 import { BOULDER } from '../../nh/objects.h.js';
 import { AM } from '../../nh/align.h.js';
@@ -164,6 +167,37 @@ export async function setStructure(x, y, kind) {
     return true;
 }
 
+/** The terrain each kind of api.map.setTerrain makes, and the terrains it converts. */
+const TERRAINS = { floor: ROOM, pool: POOL, moat: MOAT };
+const CONVERTIBLE = new Set([STONE, ROOM, CORR, POOL, MOAT, VWALL, HWALL]);
+
+/**
+ * api.map.setTerrain(x, y, kind): make the square floor, pool or moat, and run NetHack's water
+ * handling there as liquid_flow() (dig.c) runs it for a hole that fills; whether it did.
+ */
+export async function setTerrain(x, y, kind) {
+    const location = square('setTerrain', x, y);
+    if (!Object.hasOwn(TERRAINS, kind)) throw new TypeError(`api.map.setTerrain: no terrain kind ${JSON.stringify(kind)}`);
+    const typ = TERRAINS[kind];
+    if (!CONVERTIBLE.has(location.typ) || location.typ === typ) return false;
+    await set_levltyp(x, y, typ);
+    location.flags = 0;
+    location.horizontal = 0;
+    recalc_block_point(x, y);
+    gv.vision_full_recalc = 1;
+    const monster = m_at(x, y);
+    if (typ !== ROOM) {
+        await liquid_flow(x, y, typ, null, null);
+    } else if (u.ux === x && u.uy === y) {
+        await pooleffects(0);
+    } else if (monster) {
+        await minliquid(monster);
+    }
+    await vision_recalc(0);
+    await newsym(x, y);
+    return true;
+}
+
 // ---- mirrors ----
 
 /** The hero's level's mirrors: target square -> source square. */
@@ -197,5 +231,5 @@ export async function unreflect(tx, ty) {
 
 /** api.map for a module. */
 export function mapApi() {
-    return { getmap, canSee, isLit, reveal, setDescription: describe, setStructure, reflect, unreflect, permuteRectangles };
+    return { getmap, canSee, isLit, reveal, setDescription: describe, setStructure, setTerrain, reflect, unreflect, permuteRectangles };
 }

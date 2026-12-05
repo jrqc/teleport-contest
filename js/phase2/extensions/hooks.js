@@ -163,3 +163,15 @@ export async function p2_pickup(obj, count) {
     if (!hasListeners('pickup')) return;
     await dispatch('pickup', { ...objectView(obj), quantity: count });
 }
+
+/**
+ * C (pick_lock, c-patch 021): pick_lock, an attempt with `tool` (null: autounlock with no tool)
+ * on `box` at <x, y>, the hero's square, or on the door at <x, y> (`box` null). P2.VETO: a
+ * listener refused it.
+ */
+export async function p2_pick_lock(tool, x, y, box) {
+    if (!hasListeners('pick_lock')) return P2.RUN;
+    const attempt = { tool: tool ? objectView(tool) : null, target: box ? 'box' : 'door', x, y };
+    if (box) attempt.object = objectView(box);
+    return admission(await dispatch('pick_lock', attempt));
+}

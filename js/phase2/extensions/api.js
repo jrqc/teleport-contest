@@ -3,12 +3,12 @@
 // own. The operations are added here as the host comes to provide them.
 import { svm } from '../../nh/decl.js';
 import { p2_rn2 } from '../../nh/rnd.js';
-import { displayRn2, hero, message, monsterAt, monsters, objectsAt, yn } from './core.js';
+import { displayRn2, hero, message, monsterAt, monsters, objectsAt, passage, yn } from './core.js';
 import { onApi } from './events.js';
 import { mapApi } from './map.js';
 import { monsterApi } from './monsters.js';
 import { hurtle, shove, step, teleport } from './movement.js';
-import { consume, createObject, moveObject, setLock } from './objects.js';
+import { consume, createObject, markPrize, moveObject, sendObject, setLock } from './objects.js';
 import { desApi, selectionApi } from './levels.js';
 import { stateApi } from './persistence.js';
 
@@ -36,10 +36,13 @@ export function moduleApi(listing) {
         displayRn2,
         pline: message,
         yn,
+        passage,
         createObject,
         setLock: (oid, lock, known) => setLock(listing.id, oid, lock, known),
         consume,
         moveObject,
+        markPrize: (oid) => markPrize(listing.id, oid),
+        sendObject: (oid, levelId) => sendObject(listing.id, oid, levelId),
         step,
         shove,
         teleport,

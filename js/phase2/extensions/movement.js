@@ -4,6 +4,7 @@
 import { svl, u } from '../../nh/decl.js';
 import { newsym } from '../../nh/display.js';
 import { TELEDS } from '../../nh/hack.h.js';
+import { p2_teleport_rndspot } from '../../nh/mkmaze.js';
 import { hurtle as nativeHurtle } from '../../nh/dothrow.js';
 import { ACCESSIBLE, IS_DOOR, m_at } from '../../nh/rm.macros.js';
 import { goodpos, rloc_to, teleds } from '../../nh/teleport.js';
@@ -52,9 +53,12 @@ export async function shove(mid, x, y) {
     return true;
 }
 
-/** api.teleport(x, y): the hero teleports within the level as teleds(x, y, TELEDS_NO_FLAGS). */
+/**
+ * api.teleport(x, y): the hero teleports within the level as teleds(x, y, TELEDS_NO_FLAGS).
+ * api.teleport(): to where an arrival from below lands (c-patch 019, p2_teleport_rndspot).
+ */
 export async function teleport(x = undefined, y = undefined) {
-    if (x === undefined && y === undefined) throw new TypeError('api.teleport(): a random landing is not supported by this host yet');
+    if (x === undefined && y === undefined) return !!await p2_teleport_rndspot();
     if (!onMap(x, y)) throw new TypeError(`api.teleport(${x}, ${y}): the square is off the map`);
     if (!(ACCESSIBLE(svl.level.locations[x][y].typ) || floatingAt(x, y)) || m_at(x, y)) return false;
     await teleds(x, y, TELEDS.NO_FLAGS);
