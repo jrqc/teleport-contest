@@ -197,13 +197,13 @@ export async function dosave0() {   // save.c:74
         nhfp.mode = WRITING | FREEING;
         await store_version(nhfp);
         await store_plname_in_file(nhfp);
+        await p2_save_modules(nhfp);   /* Phase 2: the game's extension modules */
         /* savelev() might save uball and uchain, releasing their memory if
            FREEING, so we need to check their status now; if hero is swallowed,
            uball and uchain will persist beyond saving map floor and inventory
            so these copies of their pointers will be valid and savegamestate()
            will know to save them separately (from floor and invent); when not
-           swallowed, uchain will be stale by then, and uball will be too if
-           ball is on the floor rather than carried */
+           swallowed, uchain will be stale by then, and uball too if on floor */
         gl.looseball = BALL_IN_MON() ? $G.uball : null;
         gl.loosechain = CHAIN_IN_MON() ? $G.uchain : null;
         await savelev(nhfp, $c.i8(ledger_no(u.uz)));
@@ -1275,6 +1275,19 @@ export async function freedynamicdata() {   // save.c:1131
     /* last, because it frees data that might be used by panic() to provide
        feedback to the user; conceivably other freeing might trigger panic */
     sysopt_release();   /* SYSCF strings */
+}
+/* Phase 2: the game's extension modules and their state, as one text
+   (p2.h), its length first */
+/**
+ * @param {$T.nh_file | null} nhfp NHFILE *
+ * @returns {Promise<void>}
+ */
+export async function p2_save_modules(nhfp) {   // save.c:1248
+    let length = Int32Array.of(0);
+    const modules = $c.p2_modules_text();
+    length[0] = $c.i32($c.strlen(modules));
+    await Sfo_int(nhfp, new $c.Ptr(length, 0), $C`p2-modules-length`);
+    await Sfo_char(nhfp, modules, $C`p2-modules`, length[0]);
 }
 async function free_animals() {
     await mon_animal_list(FALSE);

@@ -781,16 +781,16 @@ export async function dorecover(nhfp) {   // restore.c:809
     /*
      * The position in the save file is now here:
      *
-     *     format indicator                (1 byte)
-     *     n = count of critical size list (1 byte)
+     *     format indicator, n = count of critical size list (1 byte each)
      *     n bytes of critical sizes       (n bytes)
      *     version info
      *     plnametmp = player name size (int, 2 bytes)
      *     player name (PL_NSIZ_PLUS)
-     * --> current level (including pets)
+     * --> extension modules (Phase 2), then current level (including pets)
      *     (non-level-based) game state
      *     other levels
      */
+    await p2_restore_modules(nhfp, TRUE);   /* Phase 2: loads the save's modules */
     await getlev(nhfp, 0, 0);
     if (!await restgamestate(nhfp)) {
         const tnhfp = await get_freeing_nhfile();
@@ -839,8 +839,8 @@ export async function dorecover(nhfp) {   // restore.c:809
         await plnabort(plnres);
     }
     nh_snprintf($C`dorecover`, 917, new $c.Ptr(svp.plname, 0), 32, $C`%s`, new $c.Ptr(plname, 0));
-    /* not 0 nor REST_GSTATE nor REST_LEVELS */
-    program_state.restoring = REST.CURRENT_LEVEL;
+    program_state.restoring = REST.CURRENT_LEVEL;   /* not 0, REST_GSTATE or REST_LEVELS */
+    await p2_restore_modules(nhfp, FALSE);   /* Phase 2: past the save's modules (loaded) */
     await getlev(nhfp, 0, 0);
     await close_nhfile(nhfp);
     restlevelstate();
@@ -1627,6 +1627,26 @@ export async function restore_menu(bannerwin) {   // restore.c:1675
     }
     free_saved_games(saved);
     return ch > 0 ? 1 : ch;
+}
+/* SELECTSAVED */
+/* Phase 2: the save's extension modules (p2.h): loaded, with their
+   state, before the save's objects and monsters are read (if load) */
+/**
+ * @param {$T.nh_file | null} nhfp NHFILE *
+ * @param {number} load boolean
+ * @returns {Promise<void>}
+ */
+export async function p2_restore_modules(nhfp, load) {   // restore.c:1762
+    let length = Int32Array.of(0);
+    length[0] = 0;
+    await sfi_int(nhfp, new $c.Ptr(length, 0), $C`p2-modules-length`);
+    const modules = $c.asArr(await alloc((length[0] + 1 | 0) >>> 0), Int8Array);
+    await Sfi_char(nhfp, modules, $C`p2-modules`, length[0]);
+    modules.set(length[0], 0);
+    if (load) {
+        await $c.p2_modules_restore(modules);
+    }
+    $c.free(modules);
 }
 function Is_IceBox(o) {
     return o.otyp === ICE_BOX ? TRUE : FALSE;
