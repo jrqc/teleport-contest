@@ -7,8 +7,8 @@
 // The reference is one list of screens (animation frames, then the settled screen, per
 // observation) and one list of RNG calls for all four segments together, and segments 2 and 4
 // are Livesnap imports. A game that starts from a launch config (segment 1 or 3, the default)
-// is aligned by its own start: its RNG at the first place where the reference has its first
-// 40 calls, its screens at the first reference screen equal to its first (compared as the judge
+// is aligned by its own start: its RNG at the place where the reference has its first 40
+// calls (of several, the one that stays equal longest), its screens at the first reference screen equal to its first (compared as the judge
 // compares them: a row's text from "Version" onward is ignored). Then it reports how
 // far both stay equal, and the first difference (--show K: K RNG calls of context, and the
 // screens' differing rows; --rng-from I aligns the RNG at reference call I instead, for a game
@@ -77,16 +77,22 @@ const screens = observations.flatMap((o) => [...o.animationFrames, o.screen]);
 const rng = observations.flatMap((o) => o.rng);
 const reference = example.reference;
 const head = JSON.stringify(rng.slice(0, 40));
-let rngStart = option('rng-from') === undefined ? -1 : Number(option('rng-from'));
-if (rngStart < 0) for (let i = 0; i + 40 <= reference.rng.length && rngStart < 0; i++) if (JSON.stringify(reference.rng.slice(i, i + 40)) === head) rngStart = i;
-const screenStart = screens.length ? reference.screens.findIndex((s) => screensEqual(screens[0], s)) : -1;
-
 const firstDifference = (ours, theirs, start, equal) => {
     if (start < 0) return 0;
     let i = 0;
     while (i < ours.length && start + i < theirs.length && equal(ours[i], theirs[start + i])) i++;
     return i;
 };
+// Games of one seed (segments 1 and 3 of the kit) start with the same calls: of the places
+// where the reference has our first 40, take the one that stays equal longest.
+let rngStart = option('rng-from') === undefined ? -1 : Number(option('rng-from'));
+if (rngStart < 0) {
+    for (let i = 0; i + 40 <= reference.rng.length; i++) {
+        if (JSON.stringify(reference.rng.slice(i, i + 40)) !== head) continue;
+        if (rngStart < 0 || firstDifference(rng, reference.rng, i, (a, b) => a === b) > firstDifference(rng, reference.rng, rngStart, (a, b) => a === b)) rngStart = i;
+    }
+}
+const screenStart = screens.length ? reference.screens.findIndex((s) => screensEqual(screens[0], s)) : -1;
 const rngEqual = firstDifference(rng, reference.rng, rngStart, (a, b) => a === b);
 const screensMatched = firstDifference(screens, reference.screens, screenStart, screensEqual);
 const keysPlayed = observations.length - 1;
