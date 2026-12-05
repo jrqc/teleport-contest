@@ -925,8 +925,8 @@ async function xname_flags(obj, cxn_flags) {   // objnam.c:581
                     }
                     break;
                 case SPBOOK_CLASS:
-                    if (typ === SPE_NOVEL) {
-                        /* 3.6 tribute */
+                    if ($c.p2_object_like(typ) === SPE_NOVEL) {
+                        /* 3.6 tribute; Phase 2: a module's novel too */
                         if (!dknown) {
                             $c.strcpy(buf, $C`book`);
                         } else if (nn) {
@@ -1367,7 +1367,8 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
         && (obj.otyp === BAG_OF_TRICKS || obj.otyp === HORN_OF_PLENTY
         ? obj.spe === 0 && !known
         : (Is_container(obj) || obj.otyp === STATUE)
-        && !Has_contents(obj))) {
+        && !Has_contents(obj)
+        && !$c.p2_holds_nothing(obj.otyp))) {   /* Phase 2: never empty */
         $c.strcat(new $c.Ptr(prefix, 0), $C`empty `);
     }
     if (bknown && obj.oclass !== COIN_CLASS
@@ -1430,7 +1431,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
            everything out if no merges occur */
         itemcount = await count_contents(obj, FALSE, FALSE, TRUE, FALSE);
         do {
-            nh_snprintf($C`doname_base`, 1381, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` containing %ld item%s`, itemcount, itemcount === 1 ? $C`` : $C`s`);
+            nh_snprintf($C`doname_base`, 1382, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` containing %ld item%s`, itemcount, itemcount === 1 ? $C`` : $C`s`);
             bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
         } while (0);
     }
@@ -1475,7 +1476,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                            'else if' after uarmg+Glib */
                         if (!Blind() && obj.lamplit && artifact_light(obj)) {
                             do {
-                                nh_snprintf($C`doname_base`, 1415, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %s lit)`, arti_light_description(obj));
+                                nh_snprintf($C`doname_base`, 1416, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %s lit)`, arti_light_description(obj));
                                 bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                             } while (0);
                         }
@@ -1504,7 +1505,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                     mlsh = find_mid(obj.corpsenm >>> 0, FM.FMON);
                     if (mlsh && !DEADMONSTER(mlsh)) {
                         do {
-                            nh_snprintf($C`doname_base`, 1437, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (attached to %s)`, await noit_mon_nam(mlsh));
+                            nh_snprintf($C`doname_base`, 1438, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (attached to %s)`, await noit_mon_nam(mlsh));
                             bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                         } while (0);
                     } else {
@@ -1524,7 +1525,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                     /* separately formatted suffix avoids need for ConcatF3() */
                     $c.sprintf(new $c.Ptr(suffix, 0), $C`%s%s`, obj.spe === 1 ? $C`` : $C`s`, !obj.lamplit ? $C` attached` : $C`, lit`);
                     do {
-                        nh_snprintf($C`doname_base`, 1455, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%d of 7 candle%s)`, obj.spe, new $c.Ptr(suffix, 0));
+                        nh_snprintf($C`doname_base`, 1456, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%d of 7 candle%s)`, obj.spe, new $c.Ptr(suffix, 0));
                         bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                     } while (0);
                     break;
@@ -1565,7 +1566,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                 $goto = null;   // charges:
                 if (known) {
                     do {
-                        nh_snprintf($C`doname_base`, 1488, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%d:%d)`, obj.recharged, obj.spe);
+                        nh_snprintf($C`doname_base`, 1489, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%d:%d)`, obj.recharged, obj.spe);
                         bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                     } while (0);
                 }
@@ -1596,7 +1597,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                 }
                 if ($c.and64(obj.owornmask, W_RING)) {   /* either left or right */
                     do {
-                        nh_snprintf($C`doname_base`, 1501, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C`%s)`, await body_part(HAND));
+                        nh_snprintf($C`doname_base`, 1502, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C`%s)`, await body_part(HAND));
                         bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                     } while (0);
                 }
@@ -1653,7 +1654,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                 add_erosion_words(obj, new $c.Ptr(prefix, 0));
                 if ($c.and64(obj.owornmask, W.BALL | W.CHAIN)) {
                     do {
-                        nh_snprintf($C`doname_base`, 1555, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s to you)`, $c.and64(obj.owornmask, W.BALL) ? $C`chained` : $C`attached`);
+                        nh_snprintf($C`doname_base`, 1556, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s to you)`, $c.and64(obj.owornmask, W.BALL) ? $C`chained` : $C`attached`);
                         bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                     } while (0);
                 }
@@ -1668,7 +1669,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
             : cgend === CORPSTAT.FEMALE ? FEMALE
             : NEUTRAL;
         do {
-            nh_snprintf($C`doname_base`, 1568, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s)`, cgend !== CORPSTAT.RANDOM ? genders[mgend].adj : $C`unspecified gender`);
+            nh_snprintf($C`doname_base`, 1569, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s)`, cgend !== CORPSTAT.RANDOM ? genders[mgend].adj : $C`unspecified gender`);
             bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
         } while (0);
     }
@@ -1703,7 +1704,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
             /* note: Sting's glow message, if added, will insert text
                in front of "(weapon in hand)"'s closing paren */
             do {
-                nh_snprintf($C`doname_base`, 1605, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s %s)`, tethered ? $C`tethered to` : twoweap_primary ? $C`wielded in` : $C`weapon in`, hand_s);
+                nh_snprintf($C`doname_base`, 1606, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s %s)`, tethered ? $C`tethered to` : twoweap_primary ? $C`wielded in` : $C`weapon in`, hand_s);
                 bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
             } while (0);
             /* we just added a parenthesized phrase, but the right paren
@@ -1712,12 +1713,12 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                 if (gw.warn_obj_cnt && obj === $G.uwep
                     && $c.and64(u.uprops[WARN_OF_MON].extrinsic, W.WEP) !== 0) {   /* we know bp[] ends with ')'; overwrite that */
                     do {
-                        nh_snprintf($C`doname_base`, 1615, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %s %s)`, glow_verb(gw.warn_obj_cnt, TRUE), glow_color(obj.oartifact));
+                        nh_snprintf($C`doname_base`, 1616, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %s %s)`, glow_verb(gw.warn_obj_cnt, TRUE), glow_color(obj.oartifact));
                         bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                     } while (0);
                 } else if (obj.lamplit && artifact_light(obj)) {   /* as above, overwrite known closing paren */
                     do {
-                        nh_snprintf($C`doname_base`, 1619, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %s lit)`, arti_light_description(obj));
+                        nh_snprintf($C`doname_base`, 1620, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %s lit)`, arti_light_description(obj));
                         bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
                     } while (0);
                 }
@@ -1727,13 +1728,13 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
     if ($c.and64(obj.owornmask, W.SWAPWEP)) {
         if (u.twoweap) {
             do {
-                nh_snprintf($C`doname_base`, 1626, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (wielded in %s %s)`, u.uhandedness === RIGHT_HANDED ? $C`left` : $C`right`, await body_part(HAND));
+                nh_snprintf($C`doname_base`, 1627, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (wielded in %s %s)`, u.uhandedness === RIGHT_HANDED ? $C`left` : $C`right`, await body_part(HAND));
                 bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
             } while (0);
         } else {
             /* TODO: rephrase this when obj isn't a weapon or weptool */
             do {
-                nh_snprintf($C`doname_base`, 1630, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (alternate weapon%s; not wielded)`, obj.quan === 1 ? $C`` : $C`s`);
+                nh_snprintf($C`doname_base`, 1631, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (alternate weapon%s; not wielded)`, obj.quan === 1 ? $C`` : $C`s`);
                 bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
             } while (0);
         }
@@ -1760,7 +1761,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
                 break;
         }
         do {
-            nh_snprintf($C`doname_base`, 1655, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s)`, Qtyp === 1 ? $C`in quiver` : Qtyp === 2 ? $C`in quiver pouch` : $C`at the ready`);
+            nh_snprintf($C`doname_base`, 1656, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s)`, Qtyp === 1 ? $C`in quiver` : Qtyp === 2 ? $C`in quiver pouch` : $C`at the ready`);
             bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
         } while (0);
     }
@@ -1776,7 +1777,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
         /* separately formatted suffix avoids need for ConcatF3() */
         $c.sprintf(new $c.Ptr(pricebuf, 0), $C`%ld %s`, quotedprice, await currency(quotedprice));
         do {
-            nh_snprintf($C`doname_base`, 1671, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s, %s)`, obj.unpaid ? $C`unpaid` : $C`contents`, new $c.Ptr(pricebuf, 0));
+            nh_snprintf($C`doname_base`, 1672, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s, %s)`, obj.unpaid ? $C`unpaid` : $C`contents`, new $c.Ptr(pricebuf, 0));
             bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
         } while (0);
         record_price_quote(obj.otyp, $c.u64($c.div64(quotedprice, obj.quan)), TRUE);
@@ -1787,7 +1788,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
         if (price > 0) {
             $c.sprintf(new $c.Ptr(pricebuf$2, 0), $C`%ld %s`, price, await currency(price));
             do {
-                nh_snprintf($C`doname_base`, 1683, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s, %s)`, nochrg[0] ? $C`contents` : $C`for sale`, new $c.Ptr(pricebuf$2, 0));
+                nh_snprintf($C`doname_base`, 1684, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%s, %s)`, nochrg[0] ? $C`contents` : $C`for sale`, new $c.Ptr(pricebuf$2, 0));
                 bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
             } while (0);
         } else if (nochrg[0] > 0) {
@@ -1818,12 +1819,12 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
         /* wizard mode user has asked to see object weights */
         if (with_price && bp_eos[0].get(-1) === 41) {
             do {
-                nh_snprintf($C`doname_base`, 1710, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %u aum)`, obj.owt);
+                nh_snprintf($C`doname_base`, 1711, bp_eos[0].add(-1), $c.addu64(bpspaceleft, 1), $C`, %u aum)`, obj.owt);
                 bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
             } while (0);
         } else {
             do {
-                nh_snprintf($C`doname_base`, 1712, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%u aum)`, obj.owt);
+                nh_snprintf($C`doname_base`, 1713, bp_eos[0].add(-0), $c.addu64(bpspaceleft, 0), $C` (%u aum)`, obj.owt);
                 bp_eos[0] = eos(bp), bpspaceleft = $c.u64($c.pdiff(bp_end, bp_eos[0]));
             } while (0);
         }
@@ -1873,7 +1874,7 @@ async function doname_base(obj, doname_flags) {   // objnam.c:1224
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function doname(obj) {   // objnam.c:1764
+export async function doname(obj) {   // objnam.c:1765
     return await doname_base(obj, 0);
 }
 /* Name of object including price. */
@@ -1881,7 +1882,7 @@ export async function doname(obj) {   // objnam.c:1764
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function doname_with_price(obj) {   // objnam.c:1771
+export async function doname_with_price(obj) {   // objnam.c:1772
     return await doname_base(obj, DONAME_WITH_PRICE);
 }
 /* Name of object including corpse genders. */
@@ -1889,7 +1890,7 @@ export async function doname_with_price(obj) {   // objnam.c:1771
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function doname_with_cgender(obj) {   // objnam.c:1778
+export async function doname_with_cgender(obj) {   // objnam.c:1779
     return await doname_base(obj, DONAME_FORCE_GENDER);
 }
 /* doname with both price and corpse gender */
@@ -1897,7 +1898,7 @@ export async function doname_with_cgender(obj) {   // objnam.c:1778
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function doname_with_price_and_cgender(obj) {   // objnam.c:1785
+export async function doname_with_price_and_cgender(obj) {   // objnam.c:1786
     return await doname_base(obj, DONAME_WITH_PRICE | DONAME_FORCE_GENDER);
 }
 /* "some" instead of precise quantity if obj->dknown not set */
@@ -1905,7 +1906,7 @@ export async function doname_with_price_and_cgender(obj) {   // objnam.c:1785
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function doname_vague_quan(obj) {   // objnam.c:1792
+export async function doname_vague_quan(obj) {   // objnam.c:1793
     /* Used by farlook.
      * If it hasn't been seen up close and quantity is more than one,
      * use "some" instead of the quantity: "some gold pieces" rather
@@ -1925,7 +1926,7 @@ export async function doname_vague_quan(obj) {   // objnam.c:1792
  * @param {$T.obj | null} otmp struct obj *
  * @returns {number} boolean
  */
-export function not_fully_identified(otmp) {   // objnam.c:1811
+export function not_fully_identified(otmp) {   // objnam.c:1812
     /* gold doesn't have any interesting attributes [yet?] */
     if (otmp.oclass === COIN_CLASS) {
         return FALSE;   /* always fully ID'd */
@@ -1968,7 +1969,7 @@ export function not_fully_identified(otmp) {   // objnam.c:1811
  * @param {number} cxn_flags unsigned int
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function corpse_xname(otmp, adjective, cxn_flags) {   // objnam.c:1848
+export async function corpse_xname(otmp, adjective, cxn_flags) {   // objnam.c:1849
     let mnam = null, obufp = null, $t1;
     /* bitmask of CXN_xxx values */
     const omndx = otmp.corpsenm;
@@ -2070,7 +2071,7 @@ export async function corpse_xname(otmp, adjective, cxn_flags) {   // objnam.c:1
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function cxname(obj) {   // objnam.c:1953
+export async function cxname(obj) {   // objnam.c:1954
     if (obj.otyp === CORPSE) {
         return await corpse_xname(obj, null, CXN.NORMAL);
     }
@@ -2081,7 +2082,7 @@ export async function cxname(obj) {   // objnam.c:1953
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function cxname_singular(obj) {   // objnam.c:1962
+export async function cxname_singular(obj) {   // objnam.c:1963
     if (obj.otyp === CORPSE) {
         return await corpse_xname(obj, null, CXN.SINGULAR);
     }
@@ -2092,7 +2093,7 @@ export async function cxname_singular(obj) {   // objnam.c:1962
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function killer_xname(obj) {   // objnam.c:1971
+export async function killer_xname(obj) {   // objnam.c:1972
     let save_obj = new $T.obj(), buf = null, $t1, $t2, $t3, $t4;
     let save_oname = null;
     /* bypass object twiddling for artifacts */
@@ -2162,7 +2163,7 @@ export async function killer_xname(obj) {   // objnam.c:1971
  * @param {number} lenlimit unsigned int
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function short_oname(obj, func, altfunc, lenlimit) {   // objnam.c:2038
+export async function short_oname(obj, func, altfunc, lenlimit) {   // objnam.c:2039
     let save_obj = new $T.obj(), unamebuf = new Int8Array(12), onamebuf = new Int8Array(12), $t1, $t2, $t3;
     /* main formatting routine */
     /* alternate for shortest result */
@@ -2242,7 +2243,7 @@ export async function short_oname(obj, func, altfunc, lenlimit) {   // objnam.c:
  * @param {Function | null} func char *(*)(struct obj *)
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function singular(otmp, func) {   // objnam.c:2120
+export async function singular(otmp, func) {   // objnam.c:2121
     /* using xname for corpses does not give the monster type */
     if (otmp.otyp === CORPSE && func === xname) {
         func = cxname;
@@ -2259,7 +2260,7 @@ export async function singular(otmp, func) {   // objnam.c:2120
  * @param {$c.Ptr | null} str const char *
  * @returns {$c.Ptr | null} char *
  */
-export function just_an(outbuf, str) {   // objnam.c:2138
+export function just_an(outbuf, str) {   // objnam.c:2139
     outbuf.set(0, 0);
     const c0 = lowc(str.get(0));
     if (!str.get(1) || str.get(1) === 32) {
@@ -2297,20 +2298,20 @@ export function just_an(outbuf, str) {   // objnam.c:2138
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function an(str) {   // objnam.c:2174
+export async function an(str) {   // objnam.c:2175
     const buf = nextobuf();
     if (!str || !str.get(0)) {
         await impossible($C`Alphabet soup: 'an(%s)'.`, str ? $C`""` : $C`<null>`);
         return $c.strcpy(buf, $C`an []`);
     }
     just_an(buf, str);
-    return $c.strncat(buf, str, BUFSZ - 1 - await Strlen_(buf, $C`an`, 2183) >>> 0);
+    return $c.strncat(buf, str, BUFSZ - 1 - await Strlen_(buf, $C`an`, 2184) >>> 0);
 }
 /**
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function An(str) {   // objnam.c:2187
+export async function An(str) {   // objnam.c:2188
     let $t1;
     const tmp = await an(str);
     $t1 = highc(tmp.get(0)), tmp.set(0, $t1);
@@ -2324,7 +2325,7 @@ export async function An(str) {   // objnam.c:2187
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function the(str) {   // objnam.c:2200
+export async function the(str) {   // objnam.c:2201
     let aname = null, tmp = null, l = 0, $t1;
     const buf = nextobuf();
     let insert_the = FALSE;
@@ -2367,7 +2368,7 @@ export async function the(str) {   // objnam.c:2200
             }
             if (tmp && (!named || $c.pcmp(tmp, named) < 0)) {   /* found an "of" */
                 insert_the = TRUE;
-            } else if (!named && (l = await Strlen_(str, $C`the`, 2249) | 0) >= 31
+            } else if (!named && (l = await Strlen_(str, $C`the`, 2250) | 0) >= 31
                 && !$c.strcmp(str.add(l - 31 | 0),
                 $C`Platinum Yendorian Express Card`)) {
                 /* stupid special case: lacks "of" but needs "the" */
@@ -2380,13 +2381,13 @@ export async function the(str) {   // objnam.c:2200
     } else {
         buf.set(0, 0);
     }
-    return $c.strncat(buf, str, BUFSZ - 1 - await Strlen_(buf, $C`the`, 2259) >>> 0);
+    return $c.strncat(buf, str, BUFSZ - 1 - await Strlen_(buf, $C`the`, 2260) >>> 0);
 }
 /**
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function The(str) {   // objnam.c:2263
+export async function The(str) {   // objnam.c:2264
     let $t1;
     const tmp = await the(str);
     $t1 = highc(tmp.get(0)), tmp.set(0, $t1);
@@ -2398,7 +2399,7 @@ export async function The(str) {   // objnam.c:2263
  * @param {$c.Ptr | null} verb const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function aobjnam(otmp, verb) {   // objnam.c:2273
+export async function aobjnam(otmp, verb) {   // objnam.c:2274
     let prefix = new Int8Array(80);
     let bp = await cxname(otmp);
     if (otmp.quan !== 1) {
@@ -2411,7 +2412,7 @@ export async function aobjnam(otmp, verb) {   // objnam.c:2273
         /* the name can fill its obuf right to the end, leaving no room
            for the verb there; build the result in a fresh obuf instead,
            shortening the name if necessary so that the verb fits */
-        nh_snprintf($C`aobjnam`, 2290, outbuf, BUFSZ, $C`%.*s %s`, $c.i32($c.subu64(BUFSZ - 2, $c.strlen(vt))), bp, vt);
+        nh_snprintf($C`aobjnam`, 2291, outbuf, BUFSZ, $C`%.*s %s`, $c.i32($c.subu64(BUFSZ - 2, $c.strlen(vt))), bp, vt);
         bp = outbuf;
     }
     return bp;
@@ -2422,14 +2423,14 @@ export async function aobjnam(otmp, verb) {   // objnam.c:2273
  * @param {$c.Ptr | null} verb const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function yobjnam(obj, verb) {   // objnam.c:2298
+export async function yobjnam(obj, verb) {   // objnam.c:2299
     let s = await aobjnam(obj, verb);
     /* leave off "your" for most of your artifacts, but prepend
      * "your" for unique objects and "foo of bar" quest artifacts */
     if (!carried(obj) || !obj_is_pname(obj)
         || obj.oartifact >= ART.ORB_OF_DETECTION) {
         const outbuf = await shk_your(nextobuf(), obj);
-        const space_left = BUFSZ - 1 - await Strlen_(outbuf, $C`yobjnam`, 2307) >>> 0 | 0;
+        const space_left = BUFSZ - 1 - await Strlen_(outbuf, $C`yobjnam`, 2308) >>> 0 | 0;
         s = $c.strncat(outbuf, s, $c.u64(space_left));
     }
     return s;
@@ -2440,7 +2441,7 @@ export async function yobjnam(obj, verb) {   // objnam.c:2298
  * @param {$c.Ptr | null} verb const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Yobjnam2(obj, verb) {   // objnam.c:2316
+export async function Yobjnam2(obj, verb) {   // objnam.c:2317
     let $t1;
     const s = await yobjnam(obj, verb);
     $t1 = highc(s.get(0)), s.set(0, $t1);
@@ -2452,7 +2453,7 @@ export async function Yobjnam2(obj, verb) {   // objnam.c:2316
  * @param {$c.Ptr | null} verb const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Tobjnam(otmp, verb) {   // objnam.c:2326
+export async function Tobjnam(otmp, verb) {   // objnam.c:2327
     const bp = await The(await xname(otmp));
     if (verb) {
         $c.strcat(bp, $C` `);
@@ -2465,7 +2466,7 @@ export async function Tobjnam(otmp, verb) {   // objnam.c:2326
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Doname2(obj) {   // objnam.c:2339
+export async function Doname2(obj) {   // objnam.c:2340
     let $t1;
     const s = await doname(obj);
     $t1 = highc(s.get(0)), s.set(0, $t1);
@@ -2476,7 +2477,7 @@ export async function Doname2(obj) {   // objnam.c:2339
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function paydoname(obj) {   // objnam.c:2349
+export async function paydoname(obj) {   // objnam.c:2350
     const save_cknown = obj.cknown;
     const save_wizweight = iflags.wizweight;
     if (Has_contents(obj)) {
@@ -2521,14 +2522,14 @@ export async function paydoname(obj) {   // objnam.c:2349
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function yname(obj) {   // objnam.c:2395
+export async function yname(obj) {   // objnam.c:2396
     let s = await cxname(obj);
     /* leave off "your" for most of your artifacts, but prepend
      * "your" for unique objects and "foo of bar" quest artifacts */
     if (!carried(obj) || !obj_is_pname(obj)
         || obj.oartifact >= ART.ORB_OF_DETECTION) {
         const outbuf = await shk_your(nextobuf(), obj);
-        const space_left = BUFSZ - 1 - await Strlen_(outbuf, $C`yname`, 2404) >>> 0 | 0;
+        const space_left = BUFSZ - 1 - await Strlen_(outbuf, $C`yname`, 2405) >>> 0 | 0;
         s = $c.strncat(outbuf, s, $c.u64(space_left));
     }
     return s;
@@ -2538,7 +2539,7 @@ export async function yname(obj) {   // objnam.c:2395
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Yname2(obj) {   // objnam.c:2414
+export async function Yname2(obj) {   // objnam.c:2415
     let $t1;
     const s = await yname(obj);
     $t1 = highc(s.get(0)), s.set(0, $t1);
@@ -2552,10 +2553,10 @@ export async function Yname2(obj) {   // objnam.c:2414
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function ysimple_name(obj) {   // objnam.c:2427
+export async function ysimple_name(obj) {   // objnam.c:2428
     const outbuf = nextobuf();
     const s = await shk_your(outbuf, obj);   /* assert( s == outbuf ); */
-    const space_left = BUFSZ - 1 - await Strlen_(s, $C`ysimple_name`, 2431) >>> 0 | 0;
+    const space_left = BUFSZ - 1 - await Strlen_(s, $C`ysimple_name`, 2432) >>> 0 | 0;
     return $c.strncat(s, await minimal_xname(obj), $c.u64(space_left));
 }
 /* capitalized variant of ysimple_name() */
@@ -2563,7 +2564,7 @@ export async function ysimple_name(obj) {   // objnam.c:2427
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function Ysimple_name2(obj) {   // objnam.c:2438
+export async function Ysimple_name2(obj) {   // objnam.c:2439
     let $t1;
     const s = await ysimple_name(obj);
     $t1 = highc(s.get(0)), s.set(0, $t1);
@@ -2589,7 +2590,7 @@ export async function Ysimple_name2(obj) {   // objnam.c:2438
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function simpleonames(obj) {   // objnam.c:2464
+export async function simpleonames(obj) {   // objnam.c:2465
     let obufp = null;
     const simpleoname = await minimal_xname(obj);
     if (obj.quan !== 1) {
@@ -2608,7 +2609,7 @@ export async function simpleonames(obj) {   // objnam.c:2464
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function ansimpleoname(obj) {   // objnam.c:2482
+export async function ansimpleoname(obj) {   // objnam.c:2483
     let obufp = null;
     const simpleoname = await simpleonames(obj);
     let otyp = obj.otyp;
@@ -2638,7 +2639,7 @@ export async function ansimpleoname(obj) {   // objnam.c:2482
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function thesimpleoname(obj) {   // objnam.c:2510
+export async function thesimpleoname(obj) {   // objnam.c:2511
     const simpleoname = await simpleonames(obj);
     /* the() will allocate another obuf[]; we want to avoid using two */
     const obufp = await the(simpleoname);
@@ -2654,7 +2655,7 @@ export async function thesimpleoname(obj) {   // objnam.c:2510
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function actualoname(obj) {   // objnam.c:2526
+export async function actualoname(obj) {   // objnam.c:2527
     iflags.override_ID = TRUE;
     const res = await minimal_xname(obj);
     iflags.override_ID = FALSE;
@@ -2665,7 +2666,7 @@ export async function actualoname(obj) {   // objnam.c:2526
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function bare_artifactname(obj) {   // objnam.c:2538
+export async function bare_artifactname(obj) {   // objnam.c:2539
     let outbuf = null, $t1;
     if (obj.oartifact) {
         outbuf = nextobuf();
@@ -2684,7 +2685,7 @@ export async function bare_artifactname(obj) {   // objnam.c:2538
  * @param {$c.Ptr | null} verb const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function otense(otmp, verb) {   // objnam.c:2567
+export async function otense(otmp, verb) {   // objnam.c:2568
     /*
      * verb is given in plural (without trailing s).  Return as input
      * if the result of xname(otmp) would be plural.  Don't bother
@@ -2703,7 +2704,7 @@ export async function otense(otmp, verb) {   // objnam.c:2567
  * @param {$c.Ptr | null} verb const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function vtense(subj, verb) {   // objnam.c:2599
+export async function vtense(subj, verb) {   // objnam.c:2600
     let buf = null, bspot = null, len = 0, ltmp = 0, sp = null, spot = null, spec = null;
     buf = nextobuf();
     sing$: {
@@ -2749,7 +2750,7 @@ export async function vtense(subj, verb) {   // objnam.c:2599
                 /* check for special cases to avoid false matches */
                 len = $c.i32($c.pdiff(spot, subj)) + 1 | 0;
                 for (spec = new $c.Ptr(special_subjs, 0); spec.get(0); spec = spec.add(1)) {
-                    ltmp = await Strlen_(spec.get(0), $C`vtense`, 2646) | 0;
+                    ltmp = await Strlen_(spec.get(0), $C`vtense`, 2647) | 0;
                     if (len === ltmp && !strncmpi(spec.get(0), subj, len)) {
                         break sing$;
                     }
@@ -2800,12 +2801,12 @@ export async function vtense(subj, verb) {   // objnam.c:2599
  * @param {*} alt_as_is const char *const *
  * @returns {Promise<number>} boolean
  */
-async function singplur_lookup(basestr, endstring, to_plural, alt_as_is) {   // objnam.c:2744
+async function singplur_lookup(basestr, endstring, to_plural, alt_as_is) {   // objnam.c:2745
     let sp = null, as = null, al = 0;
     /* base string, pointer to eos(string) */
     /* true => makeplural, false => makesingular */
     /* another set like as_is[] */
-    const baselen = await Strlen_(basestr, $C`singplur_lookup`, 2752) | 0;
+    const baselen = await Strlen_(basestr, $C`singplur_lookup`, 2753) | 0;
     for (as = new $c.Ptr(as_is, 0); as.get(0); as = as.add(1)) {
         al = $c.i32($c.strlen(as.get(0)));
         if (!($c.pcmp(endstring.add(-al), basestr) < 0 || strncmpi(endstring.add(-al), as.get(0), -1))) {
@@ -2878,7 +2879,7 @@ async function singplur_lookup(basestr, endstring, to_plural, alt_as_is) {   // 
  * @param {$c.Ptr | null} str char *
  * @returns {$c.Ptr | null} char *
  */
-function singplur_compound(str) {   // objnam.c:2819
+function singplur_compound(str) {   // objnam.c:2820
     let cmpd = null, p = null;
     /* if new entries are added, be sure to keep compound_start[] in sync */
     /* list of first characters for all compounds[] entries */
@@ -2921,7 +2922,7 @@ function singplur_compound(str) {   // objnam.c:2819
  * @param {$c.Ptr | null} oldstr const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function makeplural(oldstr) {   // objnam.c:2872
+export async function makeplural(oldstr) {   // objnam.c:2873
     let spot = null, lo_c = 0, str = null, excess = null, len = 0, i = 0, $t1;
     str = nextobuf();
     excess = null;
@@ -2980,7 +2981,7 @@ export async function makeplural(oldstr) {   // objnam.c:2872
         }
         spot.add(1).set(0, 0);
         /* Now spot is the last character of the string */
-        len = await Strlen_(str, $C`makeplural`, 2931) | 0;
+        len = await Strlen_(str, $C`makeplural`, 2932) | 0;
         /* Single letters */
         if (len === 1 || !letter(spot.get(0))) {
             $c.strcpy(spot.add(1), $C`'s`);
@@ -3114,7 +3115,7 @@ export async function makeplural(oldstr) {   // objnam.c:2872
  * @param {$c.Ptr | null} oldstr const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function makesingular(oldstr) {   // objnam.c:3073
+export async function makesingular(oldstr) {   // objnam.c:3074
     let p = null, bp = null, excess = null, str = null, $t1;
     excess = null;
     str = nextobuf();
@@ -3257,7 +3258,7 @@ export async function makesingular(oldstr) {   // objnam.c:3073
  * @param {$c.Ptr | null} basestr const char *
  * @returns {number} boolean
  */
-function ch_ksound(basestr) {   // objnam.c:3204
+function ch_ksound(basestr) {   // objnam.c:3205
     let i = 0;
     /* these are some *ch words/suffixes that make a k-sound. They pluralize by
        adding 's' rather than 'es' */
@@ -3278,7 +3279,7 @@ function ch_ksound(basestr) {   // objnam.c:3204
  * @param {number} to_plural boolean
  * @returns {number} boolean
  */
-function badman(basestr, to_plural) {   // objnam.c:3230
+function badman(basestr, to_plural) {   // objnam.c:3231
     let i = 0, al = 0, spot = null;
     /* True: makeplural, False: makesingular */
     /* these are all the prefixes for *man that don't have a *men plural */
@@ -3315,7 +3316,7 @@ function badman(basestr, to_plural) {   // objnam.c:3230
  * @param {number} retry_inverted boolean
  * @returns {Promise<number>} boolean
  */
-async function wishymatch(u_str, o_str, retry_inverted) {   // objnam.c:3279
+async function wishymatch(u_str, o_str, retry_inverted) {   // objnam.c:3280
     let p = null, buf = new Int8Array(256);
     /* from user, so might be variant spelling */
     /* from objects[], so is in canonical form */
@@ -3413,7 +3414,7 @@ async function wishymatch(u_str, o_str, retry_inverted) {   // objnam.c:3279
  * @param {number} skill schar
  * @returns {Promise<number>} short
  */
-async function rnd_otyp_by_wpnskill(skill) {   // objnam.c:3474
+async function rnd_otyp_by_wpnskill(skill) {   // objnam.c:3475
     let i = 0;
     let n = 0;
     let otyp = STRANGE_OBJECT;
@@ -3441,7 +3442,7 @@ async function rnd_otyp_by_wpnskill(skill) {   // objnam.c:3474
  * @param {number} xtra_prob int
  * @returns {Promise<number>} short
  */
-async function rnd_otyp_by_namedesc(name, oclass, xtra_prob) {   // objnam.c:3497
+async function rnd_otyp_by_namedesc(name, oclass, xtra_prob) {   // objnam.c:3498
     let i = 0, validobjs = new Int16Array(481), zn = null, of = null, lo = 0, hi = 0, $t1;
     /* add to item's chance of being chosen; non-zero causes
      * 0% random generation items to also be considered */
@@ -3519,14 +3520,14 @@ async function rnd_otyp_by_namedesc(name, oclass, xtra_prob) {   // objnam.c:349
  * @param {number} oclass char
  * @returns {Promise<number>} int
  */
-export async function shiny_obj(oclass) {   // objnam.c:3574
+export async function shiny_obj(oclass) {   // objnam.c:3575
     return await rnd_otyp_by_namedesc($C`shiny`, oclass, 0);
 }
 /* set wall under hero undiggable/unphaseable from string */
 /**
  * @param {$c.Ptr | null} bp char *
  */
-function set_wallprop_from_str(bp) {   // objnam.c:3581
+function set_wallprop_from_str(bp) {   // objnam.c:3582
     let wall_prop = 0;
     if ($c.strstr(bp, $C`undiggable `) || $c.strstr(bp, $C`nondiggable `)) {
         wall_prop = wall_prop | W.NONDIGGABLE;
@@ -3544,7 +3545,7 @@ function set_wallprop_from_str(bp) {   // objnam.c:3581
  * @param {$T._readobjnam_data | null} d struct _readobjnam_data *
  * @returns {Promise<$T.obj | null>} struct obj *
  */
-async function wizterrainwish(d) {   // objnam.c:3596
+async function wizterrainwish(d) {   // objnam.c:3597
     let trap = 0, ltyp = 0, t = null, icebuf = new Int8Array(40), al = 0, dbuf = new Int8Array(40), t$2 = null, $t1, $t2, $t3, $t4;
     let madeterrain = FALSE;
     let badterrain = FALSE;
@@ -3912,7 +3913,7 @@ async function wizterrainwish(d) {   // objnam.c:3596
  * @param {number} y coordxy
  * @returns {Promise<void>}
  */
-async function dbterrainmesg(newtype, x, y) {   // objnam.c:3962
+async function dbterrainmesg(newtype, x, y) {   // objnam.c:3963
     await pline($C`%s %s the drawbridge.`, newtype,
         svl.level.locations[x][y].typ === DRAWBRIDGE_UP ? $C`in front of` : $C`under`);
 }
@@ -3920,7 +3921,7 @@ async function dbterrainmesg(newtype, x, y) {   // objnam.c:3962
  * @param {$c.Ptr | null} bp char *
  * @param {$T._readobjnam_data | null} d struct _readobjnam_data *
  */
-function readobjnam_init(bp, d) {   // objnam.c:3975
+function readobjnam_init(bp, d) {   // objnam.c:3976
     let $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30;
     d.otmp = null;
     $t3 = ($t2 = ($t1 = d.typ = 0, d.spesgn = $t1), d.spe = $t2), d.cnt = $t3;
@@ -3951,7 +3952,7 @@ function readobjnam_init(bp, d) {   // objnam.c:3975
  * @param {$T._readobjnam_data | null} d struct _readobjnam_data *
  * @returns {Promise<number>} int
  */
-async function readobjnam_preparse(d) {   // objnam.c:4008
+async function readobjnam_preparse(d) {   // objnam.c:4009
     let l = 0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31;
     let save_bp = null;
     let more_l = 0;
@@ -4165,7 +4166,7 @@ async function readobjnam_preparse(d) {   // objnam.c:4008
 /**
  * @param {$T._readobjnam_data | null} d struct _readobjnam_data *
  */
-function readobjnam_parse_charges(d) {   // objnam.c:4220
+function readobjnam_parse_charges(d) {   // objnam.c:4221
     let $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
     if ($c.strlen(d.bp) > 1 && ($t1 = $c.strrchr(d.bp, 40), d.p = $t1) !== null) {
         let keeptrailingchars = TRUE;
@@ -4232,7 +4233,7 @@ function readobjnam_parse_charges(d) {   // objnam.c:4220
  * @param {$T._readobjnam_data | null} d struct _readobjnam_data *
  * @returns {Promise<number>} int
  */
-async function readobjnam_postparse1(d) {   // objnam.c:4282
+async function readobjnam_postparse1(d) {   // objnam.c:4283
     let i = 0, rest = [null], amubuf = new Int8Array(256), $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
     /* now we have the actual name, as delivered by xname, say
      *  green potions called whisky
@@ -4560,7 +4561,7 @@ async function readobjnam_postparse1(d) {   // objnam.c:4282
         && strncmpi(d.bp, $C`food ration`, 11)
         && strncmpi(d.bp, $C`meat ring`, 9)) {
         for (i = 0; i < 13; i = i + 1) {
-            const j = await Strlen_(wrp[i], $C`readobjnam_postparse1`, 4610) | 0;
+            const j = await Strlen_(wrp[i], $C`readobjnam_postparse1`, 4611) | 0;
             /* check for "<class> [ of ] something" */
             if (!strncmpi(d.bp, wrp[i], j)) {
                 d.oclass = wrpsym[i];
@@ -4659,7 +4660,7 @@ async function readobjnam_postparse1(d) {   // objnam.c:4282
  * @param {$T._readobjnam_data | null} d struct _readobjnam_data *
  * @returns {Promise<number>} int
  */
-async function readobjnam_postparse2(d) {   // objnam.c:4708
+async function readobjnam_postparse2(d) {   // objnam.c:4709
     let i = 0, tbuf = new Int8Array(256), $t1, $t2, $t3;
     /* "grey stone" check must be before general "stone" */
     for (i = 0; i < 19; i = i + 1) {
@@ -4722,7 +4723,7 @@ async function readobjnam_postparse2(d) {   // objnam.c:4708
  * @param {$T._readobjnam_data | null} d struct _readobjnam_data *
  * @returns {Promise<number>} int
  */
-async function readobjnam_postparse3(d) {   // objnam.c:4769
+async function readobjnam_postparse3(d) {   // objnam.c:4770
     let i = 0, zn = null, l = 0, iscursedf = 0, uncursedf = 0, halfeatenf = 0, f = null, objtyp = Int16Array.of(0), $t1, $t2, $t3, $t4, $t5;
     /* check real names of gems first */
     if (!d.oclass && d.actualn) {
@@ -4893,7 +4894,7 @@ async function readobjnam_postparse3(d) {   // objnam.c:4769
  * @param {$T.obj | null} no_wish struct obj *
  * @returns {Promise<$T.obj | null>} struct obj *
  */
-export async function readobjnam(bp, no_wish) {   // objnam.c:4952
+export async function readobjnam(bp, no_wish) {   // objnam.c:4953
     let d = new $T._readobjnam_data(), rn1cnt = 0, P$ = null, humanwere = 0, aname = null, novelname = null, objtyp = Int16Array.of(0), nut = 0, $goto = null, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
     D1: for (;;) {
         switch ($goto) {
@@ -5412,7 +5413,7 @@ export async function readobjnam(bp, no_wish) {   // objnam.c:4952
  * @param {number} last int
  * @returns {Promise<number>} int
  */
-export async function rnd_class(first, last) {   // objnam.c:5445
+export async function rnd_class(first, last) {   // objnam.c:5446
     let i = 0;
     let sum = 0;
     if (last > first) {
@@ -5436,7 +5437,7 @@ export async function rnd_class(first, last) {   // objnam.c:5445
  * @param {$c.Ptr | null} ordinaryname const char *
  * @returns {$c.Ptr | null} const char *
  */
-export function Japanese_item_name(i, ordinaryname) {   // objnam.c:5464
+export function Japanese_item_name(i, ordinaryname) {   // objnam.c:5465
     let j = Japanese_items[0];
     while (j.item) {
         if (i === j.item) {
@@ -5450,7 +5451,7 @@ export function Japanese_item_name(i, ordinaryname) {   // objnam.c:5464
  * @param {$T.obj | null} armor struct obj *
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function armor_simple_name(armor) {   // objnam.c:5477
+export async function armor_simple_name(armor) {   // objnam.c:5478
     let result = null;
     const armcat = objects[armor.otyp].oc_subtyp >>> 0;
     switch (armcat) {
@@ -5486,7 +5487,7 @@ export async function armor_simple_name(armor) {   // objnam.c:5477
  * @param {$T.obj | null} suit struct obj *
  * @returns {$c.Ptr | null} const char *
  */
-export function suit_simple_name(suit) {   // objnam.c:5513
+export function suit_simple_name(suit) {   // objnam.c:5514
     if (suit) {
         if (Is_dragon_mail(suit)) {
             return $C`dragon mail`;   /* <color> dragon scale mail */
@@ -5508,7 +5509,7 @@ export function suit_simple_name(suit) {   // objnam.c:5513
  * @param {$T.obj | null} cloak struct obj *
  * @returns {$c.Ptr | null} const char *
  */
-export function cloak_simple_name(cloak) {   // objnam.c:5534
+export function cloak_simple_name(cloak) {   // objnam.c:5535
     if (cloak) {
         switch (cloak.otyp) {
             case ROBE:
@@ -5530,7 +5531,7 @@ export function cloak_simple_name(cloak) {   // objnam.c:5534
  * @param {$T.obj | null} helmet struct obj *
  * @returns {$c.Ptr | null} const char *
  */
-export function helm_simple_name(helmet) {   // objnam.c:5555
+export function helm_simple_name(helmet) {   // objnam.c:5556
     /*
      *  There is some wiggle room here; the result has been chosen
      *  for consistency with the "protected by hard helmet" messages
@@ -5550,7 +5551,7 @@ export function helm_simple_name(helmet) {   // objnam.c:5555
  * @param {$T.obj | null} gloves struct obj *
  * @returns {$c.Ptr | null} const char *
  */
-export function gloves_simple_name(gloves) {   // objnam.c:5574
+export function gloves_simple_name(gloves) {   // objnam.c:5575
     if (gloves && gloves.dknown) {
         const otyp = gloves.otyp;
         const ocl = $c.relem(objects, otyp);
@@ -5568,7 +5569,7 @@ export function gloves_simple_name(gloves) {   // objnam.c:5574
  * @param {$T.obj | null} boots struct obj *
  * @returns {$c.Ptr | null} const char *
  */
-export function boots_simple_name(boots) {   // objnam.c:5593
+export function boots_simple_name(boots) {   // objnam.c:5594
     if (boots && boots.dknown) {
         const otyp = boots.otyp;
         const ocl = $c.relem(objects, otyp);
@@ -5586,7 +5587,7 @@ export function boots_simple_name(boots) {   // objnam.c:5593
  * @param {$T.obj | null} shield struct obj *
  * @returns {$c.Ptr | null} const char *
  */
-export function shield_simple_name(shield) {   // objnam.c:5612
+export function shield_simple_name(shield) {   // objnam.c:5613
     if (shield) {
         /* xname() describes unknown (unseen) reflection as smooth */
         if (shield.otyp === SHIELD_OF_REFLECTION) {
@@ -5613,14 +5614,14 @@ export function shield_simple_name(shield) {   // objnam.c:5612
  * @param {$T.obj | null} shirt struct obj *
  * @returns {$c.Ptr | null} const char *
  */
-export function shirt_simple_name(shirt) {   // objnam.c:5642
+export function shirt_simple_name(shirt) {   // objnam.c:5643
     return $C`shirt`;
 }
 /**
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$c.Ptr | null>} const char *
  */
-export async function mimic_obj_name(mtmp) {   // objnam.c:5648
+export async function mimic_obj_name(mtmp) {   // objnam.c:5649
     if (M_AP_TYPE(mtmp) === M_AP.OBJECT) {
         if (mtmp.mappearance === GOLD_PIECE) {
             return $C`gold`;
@@ -5647,7 +5648,7 @@ export async function mimic_obj_name(mtmp) {   // objnam.c:5648
  * @param {$c.Ptr | null} lastR const char *
  * @returns {Promise<$c.Ptr | null>} char *
  */
-export async function safe_qbuf(qbuf, qprefix, qsuffix, obj, func, altfunc, lastR) {   // objnam.c:5666
+export async function safe_qbuf(qbuf, qprefix, qsuffix, obj, func, altfunc, lastR) {   // objnam.c:5667
     /* output buffer */
     /* convert size_t (or int for ancient systems) to ordinary unsigned */
     const len_qpfx = $c.u32(qprefix ? $c.strlen(qprefix) : 0);
@@ -5655,7 +5656,7 @@ export async function safe_qbuf(qbuf, qprefix, qsuffix, obj, func, altfunc, last
     const len_lastR = $c.u32($c.strlen(lastR));
     const lenlimit = QBUFSZ - 1;
     const endp = qbuf.add(lenlimit);
-    (!!$c.peq(endp, $c.asArr(null, Int8Array)) ? 1 : 0) ? $c.__assert_rtn($C`safe_qbuf`, $C`objnam.c`, 5684, $C`endp != NULL`) : 0;   /* workaround for static analyzer issue */
+    (!!$c.peq(endp, $c.asArr(null, Int8Array)) ? 1 : 0) ? $c.__assert_rtn($C`safe_qbuf`, $C`objnam.c`, 5685, $C`endp != NULL`) : 0;   /* workaround for static analyzer issue */
     /* sanity check, aimed mainly at paniclog (it's conceivable for
        the result of short_oname() to be shorter than the length of
        the last resort string, but we ignore that possibility here) */

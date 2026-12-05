@@ -58,6 +58,7 @@ import { obj_descr, objects } from './objects.js';
 import { AKLYS, AMULET_OF_YENDOR, BAG_OF_TRICKS, BELL_OF_OPENING, BOULDER, BUGLE, CANDELABRUM_OF_INVOCATION, CORPSE, CRYSKNIFE, DRUM_OF_EARTHQUAKE, EGG, FAKE_AMULET_OF_YENDOR, FIGURINE, FIRE_HORN, FIRST_OBJECT, FIRST_REAL_GEM, FIRST_SPELL, FROST_HORN, GOLD_PIECE, HORN_OF_PLENTY, LAST_GLASS_GEM, LAST_SPELL, LEASH, LEATHER_DRUM, LOADSTONE, MAGIC_FLUTE, MAGIC_HARP, POT_OIL, POT_WATER, ROCK, SCR_BLANK_PAPER, SCR_MAIL, SCR_SCARE_MONSTER, SLIME_MOLD, SPE_BOOK_OF_THE_DEAD, SPE_NOVEL, STATUE, TIN, TOOLED_HORN, TOWEL, WOODEN_FLUTE, WOODEN_HARP } from './objects.h.js';
 import { an, ansimpleoname, corpse_xname, cxname_singular, distant_name, doname, doname_with_cgender, doname_with_price, doname_with_price_and_cgender, erosion_matters, killer_xname, makeplural, maybereleaseobuf, not_fully_identified, safe_qbuf, simpleonames, vtense, xname, yname } from './objnam.js';
 import { hide_unhide_msgtypes, set_option_mod_status } from './options.js';
+import { P2 } from './p2.h.js';
 import { ice_descr } from './pager.js';
 import { LOW_PM, NON_PM, NUMMONS } from './permonst.h.js';
 import { add_valid_menu_class, allow_all, allow_category, collect_obj_classes, container_gone, count_justpicked, encumber_msg, force_decor, menu_class_present, query_category, query_objlist, reset_justpicked, u_safe_from_fatal_corpse } from './pickup.js';
@@ -5859,6 +5860,26 @@ export async function perm_invent_toggled(negated) {   // invent.c:5712
     }
     gp.perm_invent_toggling_direction = toggling_not;
     in_perm_invent_toggled = FALSE;
+}
+/* Phase 2: object_used (extensions/API.md section 3) for how "apply",
+   "dip", "invoke" or a book's "read": whether a module's listener used obj
+   in NetHack's place, which takes the hero's turn.  NetHack uses it up when
+   the listener says so. */
+/**
+ * @param {$T.obj | null} obj struct obj *
+ * @param {$c.Ptr | null} how const char *
+ * @returns {Promise<number>} boolean
+ */
+export async function p2_used_by_module(obj, how) {   // invent.c:5735
+    switch (await $c.p2_object_used(obj, how)) {
+        case P2.USED_UP:
+            await useup(obj);
+            return TRUE;
+        case P2.HANDLED:
+            return TRUE;
+        default:
+            return FALSE;
+    }
 }
 function inv_rank(o) {
     return o.invlet ^ 32;

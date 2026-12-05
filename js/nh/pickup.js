@@ -1028,6 +1028,10 @@ export async function autopick_testobj(otmp, calc_costly) {   // pickup.c:930
     if (otmp.in_use) {
         return FALSE;
     }
+    /* Phase 2: or if it's a module's fixture */
+    if ($c.p2_fixed_line(otmp.otyp)) {
+        return FALSE;
+    }
     /* pickup_thrown/pickup_stolen/nopick_dropped override pickup_types and
        exceptions */
     if (flags.pickup_thrown && otmp.how_lost === LOST.THROWN
@@ -1062,7 +1066,7 @@ export async function autopick_testobj(otmp, calc_costly) {   // pickup.c:930
  * @param {*} pick_list menu_item **
  * @returns {Promise<number>} int
  */
-async function autopick(olist, follow, pick_list) {   // pickup.c:978
+async function autopick(olist, follow, pick_list) {   // pickup.c:981
     let pi = null, curr = null, n = 0, $t1;
     /* the object list */
     /* how to follow the object list */
@@ -1116,7 +1120,7 @@ async function autopick(olist, follow, pick_list) {   // pickup.c:978
  * @param {Function | null} allow boolean (*)(struct obj *)
  * @returns {Promise<number>} int
  */
-export async function query_objlist(qstr, olist_p, qflags, pick_list, how, allow) {   // pickup.c:1028
+export async function query_objlist(qstr, olist_p, qflags, pick_list, how, allow) {   // pickup.c:1031
     let i = 0, n = 0, tmpglyph = 0, curr = null, last = null, fake_hero_object = new $T.obj(), olist = [null], packbuf = new Int8Array(19), any = new $T.any(), tmpglyphinfo = new $T.glyphinfo(), sortedolist = [null], srtoli = null, buf = new Int8Array(256), mi = null, k = 0, $t1, $t2;
     /* query string */
     /* the list to pick from */
@@ -1308,7 +1312,7 @@ export async function query_objlist(qstr, olist_p, qflags, pick_list, how, allow
  * @param {number} how int
  * @returns {Promise<number>} int
  */
-export async function query_category(qstr, olist, qflags, pick_list, how) {   // pickup.c:1233
+export async function query_category(qstr, olist, qflags, pick_list, how) {   // pickup.c:1236
     let n = 0, win = 0, curr = null, pack = null, packbuf = new Int8Array(19), any = new $T.any(), collected_type_name = 0, invlet = 0, ccount = 0, ofilter = null, show_a = 0, do_unpaid = 0, do_usedup = 0, do_blessed = 0, do_cursed = 0, do_uncursed = 0, do_buc_unknown = 0, do_worn = 0, verify_All = 0, num_buc_types = 0, num_justpicked = 0, clr = 0, save_plnmsg = 0, oclass = 0, tmpbuf = new Int8Array(256), i = 0, j = 0, $t1, $t2, $t3, $t4;
     /* query string */
     /* the list to pick from */
@@ -1531,7 +1535,7 @@ export async function query_category(qstr, olist, qflags, pick_list, how) {   //
         await end_menu()(win, qstr);
         n = await select_menu(win, how, pick_list);
         if (n > 0) {
-            (!(pick_list.get(0) !== $c.asRec(null, $T.mi, 24)) ? 1 : 0) ? $c.__assert_rtn($C`query_category`, $C`pickup.c`, 1458, $C`*pick_list != NULL`) : 0;
+            (!(pick_list.get(0) !== $c.asRec(null, $T.mi, 24)) ? 1 : 0) ? $c.__assert_rtn($C`query_category`, $C`pickup.c`, 1461, $C`*pick_list != NULL`) : 0;
         }
         /* handle ParanoidAutoAll by confirming 'A' choice if present */
         if (n > 0 && verify_All) {
@@ -1593,7 +1597,7 @@ export async function query_category(qstr, olist, qflags, pick_list, how) {   //
  * @param {number} qflags int
  * @returns {number} int
  */
-function count_categories(olist, qflags) {   // pickup.c:1518
+function count_categories(olist, qflags) {   // pickup.c:1521
     let curr = null;
     let ccount = 0;
     const do_worn = (qflags & WORN_TYPES) !== 0 ? 1 : 0;
@@ -1625,7 +1629,7 @@ function count_categories(olist, qflags) {   // pickup.c:1518
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function delta_cwt(container, obj) {   // pickup.c:1551
+async function delta_cwt(container, obj) {   // pickup.c:1554
     let prev = null, nwt = 0;
     if (container.otyp !== BAG_OF_HOLDING) {
         return obj.owt | 0;
@@ -1657,7 +1661,7 @@ async function delta_cwt(container, obj) {   // pickup.c:1551
  * @param {*} wt_after int *
  * @returns {Promise<number | bigint>} long
  */
-async function carry_count(obj, container, count, telekinesis, wt_before, wt_after) {   // pickup.c:1577
+async function carry_count(obj, container, count, telekinesis, wt_before, wt_after) {   // pickup.c:1580
     let ow = 0, qq = 0, verb = null, prefx1 = null, prefx2 = null, suffx = null, obj_nambuf = new Int8Array(256), where = new Int8Array(256), $t1, $t2, $t3;
     /* object to pick up... */
     /* ...bag it is coming out of */
@@ -1793,13 +1797,18 @@ async function carry_count(obj, container, count, telekinesis, wt_before, wt_aft
  * @param {number} telekinesis boolean
  * @returns {Promise<number>} int
  */
-async function lift_object(obj, container, cnt_p, telekinesis) {   // pickup.c:1712
+async function lift_object(obj, container, cnt_p, telekinesis) {   // pickup.c:1715
     let result = 0, old_wt = Int32Array.of(0), new_wt = Int32Array.of(0), qbuf = new Int8Array(256), $t1;
     /* object to pick up... */
     /* ...bag it's coming out of */
     if (obj.otyp === BOULDER && Sokoban()) {
         await You($C`cannot get your %s around this %s.`, await body_part(HAND),
             await xname(obj));
+        return -1;
+    }
+    /* Phase 2: a module's fixture stays where it is */
+    if ($c.p2_fixed_line(obj.otyp)) {
+        await pline($C`%s`, $c.p2_fixed_line(obj.otyp));
         return -1;
     }
     /* override weight consideration for loadstone picked up by anybody
@@ -1885,7 +1894,7 @@ async function lift_object(obj, container, cnt_p, telekinesis) {   // pickup.c:1
  * @param {number} telekinesis boolean
  * @returns {Promise<number>} int
  */
-export async function pickup_object(obj, count$in, telekinesis) {   // pickup.c:1810
+export async function pickup_object(obj, count$in, telekinesis) {   // pickup.c:1818
     const count = [count$in];
     let old_wt = Int32Array.of(0), new_wt = Int32Array.of(0);
     /* if non-zero, pick up a subset of this amount */
@@ -1981,7 +1990,7 @@ export async function pickup_object(obj, count$in, telekinesis) {   // pickup.c:
  * @param {$T.obj | null} otmp struct obj *
  * @returns {Promise<$T.obj | null>} struct obj *
  */
-export async function pick_obj(otmp) {   // pickup.c:1904
+export async function pick_obj(otmp) {   // pickup.c:1912
     let ox = Int16Array.of(0), oy = Int16Array.of(0), saveushops = new Int8Array(5), fakeshop = new Int8Array(2), $t1;
     const fromfloor = otmp.where === OBJ.FLOOR ? 1 : 0;
     /* otmp is either on the floor or in an engulfer's inventory; for the
@@ -2029,7 +2038,7 @@ export async function pick_obj(otmp) {   // pickup.c:1904
  * @param {$c.Ptr | null} verb const char *
  * @returns {Promise<void>}
  */
-async function pickup_prinv(obj, count, verb) {   // pickup.c:1955
+async function pickup_prinv(obj, count, verb) {   // pickup.c:1963
     let pbuf = new Int8Array(128), prefix = null;
     const nearload = near_capacity();
     pbuf[0] = 0;
@@ -2054,7 +2063,7 @@ async function pickup_prinv(obj, count, verb) {   // pickup.c:1955
 /**
  * @returns {Promise<void>}
  */
-export async function encumber_msg() {   // pickup.c:1985
+export async function encumber_msg() {   // pickup.c:1993
     const newcap = near_capacity();
     if (go.oldcap < newcap) {
         switch (newcap) {
@@ -2101,7 +2110,7 @@ export async function encumber_msg() {   // pickup.c:1985
  * @param {number} countem boolean
  * @returns {number} int
  */
-export function container_at(x, y, countem) {   // pickup.c:2031
+export function container_at(x, y, countem) {   // pickup.c:2039
     let cobj = null, nobj = null;
     let container_count = 0;
     for (cobj = svl.level.objects[x][y]; cobj; cobj = nobj) {
@@ -2121,7 +2130,7 @@ export function container_at(x, y, countem) {   // pickup.c:2031
  * @param {number} looting boolean
  * @returns {Promise<number>} boolean
  */
-async function able_to_loot(x, y, looting) {   // pickup.c:2048
+async function able_to_loot(x, y, looting) {   // pickup.c:2056
     /* loot vs tip */
     const verb = looting ? $C`loot` : $C`tip`;
     const t = t_at(x, y);
@@ -2153,7 +2162,7 @@ async function able_to_loot(x, y, looting) {   // pickup.c:2048
  * @param {number} y coordxy
  * @returns {number} boolean
  */
-function mon_beside(x, y) {   // pickup.c:2079
+function mon_beside(x, y) {   // pickup.c:2087
     let i = 0, j = 0;
     for (i = -1; i <= 1; i = i + 1) {
         for (j = -1; j <= 1; j = j + 1) {
@@ -2172,7 +2181,7 @@ function mon_beside(x, y) {   // pickup.c:2079
  * @param {number} ccount int
  * @returns {Promise<number>} int
  */
-async function do_loot_cont(cobjp, cindex, ccount) {   // pickup.c:2095
+async function do_loot_cont(cobjp, cindex, ccount) {   // pickup.c:2103
     let otmp = null;
     /* index of this container (1..N)... */
     /* ...number of them (N) */
@@ -2244,7 +2253,7 @@ async function do_loot_cont(cobjp, cindex, ccount) {   // pickup.c:2095
 /**
  * @returns {Promise<number>} int
  */
-export async function doloot() {   // pickup.c:2173
+export async function doloot() {   // pickup.c:2181
     gl.loot_reset_justpicked = TRUE;
     const res = await doloot_core();
     gl.loot_reset_justpicked = FALSE;
@@ -2254,7 +2263,7 @@ export async function doloot() {   // pickup.c:2173
 /**
  * @returns {Promise<number>} int
  */
-async function doloot_core() {   // pickup.c:2185
+async function doloot_core() {   // pickup.c:2193
     let cobj = [null], nobj = null, c = 0, timepassed = 0, cc = new $T.nhcoord(), underfoot = 0, dont_find_anything = null, mtmp = null, prev_inquiry = Int32Array.of(0), prev_loot = Int8Array.of(0), num_conts = 0, clr = 0, anyfound = 0, n = 0, i = 0, tmpglyph = 0, tmpglyphinfo = new $T.glyphinfo(), win = 0, any = new $T.any(), pick_list = [null], looted_mon = 0, $goto = null, $t1;
     D1: for (;;) {
         switch ($goto) {
@@ -2427,7 +2436,7 @@ async function doloot_core() {   // pickup.c:2185
 /**
  * @returns {Promise<number>} boolean
  */
-async function reverse_loot() {   // pickup.c:2360
+async function reverse_loot() {   // pickup.c:2368
     let coffers = null, otmp = null, boxdummy = new $T.obj(), mon = null, n = 0, $t1;
     let goldob = null;
     const x = u.ux;
@@ -2514,7 +2523,7 @@ async function reverse_loot() {   // pickup.c:2360
  * @param {$c.Ptr | null} prev_loot boolean *
  * @returns {Promise<number>} int
  */
-export async function loot_mon(mtmp, passed_info, prev_loot) {   // pickup.c:2441
+export async function loot_mon(mtmp, passed_info, prev_loot) {   // pickup.c:2449
     let otmp = null, qbuf = new Int8Array(128);
     let c = -1;
     let timepassed = 0;
@@ -2571,7 +2580,7 @@ export async function loot_mon(mtmp, passed_info, prev_loot) {   // pickup.c:244
  * @param {number} depthin int
  * @returns {Promise<number>} boolean
  */
-async function mbag_explodes(obj, depthin) {   // pickup.c:2498
+async function mbag_explodes(obj, depthin) {   // pickup.c:2506
     let otmp = null;
     /* these won't cause an explosion when they're empty */
     if ((obj.otyp === WAN_CANCELLATION || obj.otyp === BAG_OF_TRICKS)
@@ -2594,7 +2603,7 @@ async function mbag_explodes(obj, depthin) {   // pickup.c:2498
 /**
  * @returns {Promise<number>} boolean
  */
-async function is_boh_item_gone() {   // pickup.c:2520
+async function is_boh_item_gone() {   // pickup.c:2528
     return !await rn2(13) ? 1 : 0;
 }
 /* Scatter most of Bag of holding contents around.  Some items will be
@@ -2604,7 +2613,7 @@ async function is_boh_item_gone() {   // pickup.c:2520
  * @param {number} on_floor boolean
  * @returns {Promise<void>}
  */
-async function do_boh_explosion(boh, on_floor) {   // pickup.c:2528
+async function do_boh_explosion(boh, on_floor) {   // pickup.c:2536
     let otmp = null, nobj = null;
     boh.in_use = 1;   /* in case scatter() leads to bones creation */
     for (otmp = boh.cobj; otmp; otmp = nobj) {
@@ -2624,7 +2633,7 @@ async function do_boh_explosion(boh, on_floor) {   // pickup.c:2528
  * @param {number} held boolean
  * @returns {Promise<number | bigint>} long
  */
-async function boh_loss(container, held) {   // pickup.c:2547
+async function boh_loss(container, held) {   // pickup.c:2555
     let curr = null, otmp = null;
     /* sometimes toss objects if a cursed magic bag */
     if (Is_mbag(container) && container.cursed && Has_contents(container)) {
@@ -2645,7 +2654,7 @@ async function boh_loss(container, held) {   // pickup.c:2547
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function in_container(obj) {   // pickup.c:2568
+async function in_container(obj) {   // pickup.c:2576
     let buf = new Int8Array(256), save_no_charge = new $T.obj(), $t1;
     const floor_container = !carried(gc.current_container) ? 1 : 0;
     let was_unpaid = FALSE;
@@ -2700,9 +2709,13 @@ async function in_container(obj) {   // pickup.c:2568
     if (await fatal_corpse_mistake(obj, FALSE)) {
         return -1;
     }
-    /* boxes, boulders, and big statues can't fit into any container */
-    if (obj.otyp === ICE_BOX || Is_box(obj) || obj.otyp === BOULDER
-        || obj.otyp === STATUE && bigmonst($c.relem(mons, obj.corpsenm))) {
+    /* boxes, boulders, and big statues can't fit into any container;
+       Phase 2: a module's box that holds nothing is no box to another
+       container, and nothing fits into it */
+    if (obj.otyp === ICE_BOX || Is_box(obj) && !$c.p2_holds_nothing(obj.otyp)
+        || obj.otyp === BOULDER
+        || obj.otyp === STATUE && bigmonst($c.relem(mons, obj.corpsenm))
+        || $c.p2_holds_nothing(gc.current_container.otyp)) {
         /* consumes multiple obufs but not enough to overwrite the result */
         $c.strcpy(new $c.Ptr(buf, 0), await the(await xname(obj)));
         await You($C`cannot fit %s into %s.`, new $c.Ptr(buf, 0), await the(await xname(gc.current_container)));
@@ -2809,7 +2822,7 @@ async function in_container(obj) {   // pickup.c:2568
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} int
  */
-export function ck_bag(obj) {   // pickup.c:2735
+export function ck_bag(obj) {   // pickup.c:2747
     return gc.current_container && obj !== gc.current_container ? 1 : 0;
 }
 /* Returns: -1 to stop, 1 item was removed, 0 item was not removed. */
@@ -2817,7 +2830,7 @@ export function ck_bag(obj) {   // pickup.c:2735
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function out_container(obj) {   // pickup.c:2742
+async function out_container(obj) {   // pickup.c:2754
     let res = 0, count = [0], $t1, $t2;
     const is_gold = obj.oclass === COIN_CLASS ? 1 : 0;
     if (!gc.current_container) {
@@ -2866,7 +2879,7 @@ async function out_container(obj) {   // pickup.c:2742
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-export async function removed_from_icebox(obj) {   // pickup.c:2796
+export async function removed_from_icebox(obj) {   // pickup.c:2808
     if (!age_is_relative(obj)) {
         obj.age = $c.sub64(svm.moves, obj.age);   /* actual age */
         if (obj.otyp === CORPSE) {
@@ -2890,7 +2903,7 @@ export async function removed_from_icebox(obj) {   // pickup.c:2796
  * @param {number} silent boolean
  * @returns {Promise<number | bigint>} long
  */
-async function mbag_item_gone(held, item, silent) {   // pickup.c:2818
+async function mbag_item_gone(held, item, silent) {   // pickup.c:2830
     let shkp = null;
     let loss = 0;
     if (!silent) {
@@ -2916,7 +2929,7 @@ async function mbag_item_gone(held, item, silent) {   // pickup.c:2818
  * @param {number} givemsg boolean
  * @returns {Promise<void>}
  */
-export async function observe_quantum_cat(box, makecat, givemsg) {   // pickup.c:2841
+export async function observe_quantum_cat(box, makecat, givemsg) {   // pickup.c:2853
     let ox = Int16Array.of(0), oy = Int16Array.of(0), $t1;
     let livecat = null;
     const itsalive = !await rn2(2) ? 1 : 0;
@@ -2989,7 +3002,7 @@ export async function observe_quantum_cat(box, makecat, givemsg) {   // pickup.c
  * @param {Function | null} fn int (*)(struct obj *)
  * @returns {number} boolean
  */
-export function container_gone(fn) {   // pickup.c:2918
+export function container_gone(fn) {   // pickup.c:2930
     /* result is only meaningful while use_container() is executing */
     return (fn === in_container || fn === out_container)
         && !gc.current_container ? 1 : 0;
@@ -2998,7 +3011,7 @@ export function container_gone(fn) {   // pickup.c:2918
  * @param {number} more_containers boolean
  * @returns {Promise<void>}
  */
-async function explain_container_prompt(more_containers) {   // pickup.c:2926
+async function explain_container_prompt(more_containers) {   // pickup.c:2938
     let txtpp = null, win = 0;
     /* "Do what with <container>? [:oibrsq or ?] (q)" */
     if ((win = await create_nhwindow()(NHW.TEXT)) !== WIN_ERR) {
@@ -3015,7 +3028,7 @@ async function explain_container_prompt(more_containers) {   // pickup.c:2926
 /**
  * @returns {Promise<number>} boolean
  */
-export async function u_handsy() {   // pickup.c:2958
+export async function u_handsy() {   // pickup.c:2970
     if (nohands(gy.youmonst.data)) {
         await You($C`have no hands!`);   /* not `body_part(HAND)' */
         return FALSE;
@@ -3030,7 +3043,7 @@ export async function u_handsy() {   // pickup.c:2958
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} int
  */
-function stash_ok(obj) {   // pickup.c:2972
+function stash_ok(obj) {   // pickup.c:2984
     if (!obj) {
         return GETOBJ.EXCLUDE;
     }
@@ -3048,10 +3061,11 @@ function stash_ok(obj) {   // pickup.c:2972
  * @param {number} more_containers boolean
  * @returns {Promise<number>} int
  */
-export async function use_container(objp, held, more_containers) {   // pickup.c:2987
-    let otmp = null, obj = null, quantum_cat = 0, cursed_mbag = 0, loot_out = 0, loot_in = 0, loot_in_first = 0, stash_one = 0, inokay = 0, outokay = 0, outmaybe = 0, c = 0, emptymsg = new Int8Array(256), qbuf = new Int8Array(128), pbuf = new Int8Array(128), xbuf = new Int8Array(128), used = 0, loss = 0, $t1;
+export async function use_container(objp, held, more_containers) {   // pickup.c:2999
+    let otmp = null, obj = null, quantum_cat = 0, cursed_mbag = 0, loot_out = 0, loot_in = 0, loot_in_first = 0, stash_one = 0, inokay = 0, outokay = 0, outmaybe = 0, inspected = 0, c = 0, emptymsg = new Int8Array(256), qbuf = new Int8Array(128), pbuf = new Int8Array(128), xbuf = new Int8Array(128), used = 0, loss = 0, $t1;
     /* True iff #loot multiple and this isn't last */
     obj = objp.get(0);
+    inspected = FALSE;   /* Phase 2: looked inside (':') */
     used = ECMD.OK;
     ga.abort_looting = FALSE;
     gs.sellobj_first = TRUE;   /* in_container() should call sellobj_state() */
@@ -3197,6 +3211,7 @@ export async function use_container(objp, held, more_containers) {   // pickup.c
                 used = ECMD.TIME;   /* gaining info */
             }
             await container_contents(gc.current_container, FALSE, FALSE, TRUE);
+            inspected = TRUE;
         } else {
             break;
         }
@@ -3304,6 +3319,10 @@ export async function use_container(objp, held, more_containers) {   // pickup.c
     } else {
         ga.abort_looting = TRUE;
     }
+    /* Phase 2: a module's box, kept, and used or looked into */
+    if (objp.get(0) && $c.p2_module_object(objp.get(0).otyp) && (used !== ECMD.OK || inspected)) {
+        await $c.p2_object_used(objp.get(0), $C`loot`);
+    }
     return used;
 }
 /* loot current_container (take things out or put things in), by prompting */
@@ -3311,7 +3330,7 @@ export async function use_container(objp, held, more_containers) {   // pickup.c
  * @param {number} put_in boolean
  * @returns {Promise<number>} int
  */
-async function traditional_loot(put_in) {   // pickup.c:3245
+async function traditional_loot(put_in) {   // pickup.c:3262
     let actionfunc = null, checkfunc = null, objlist = null, selection = new Int8Array(28), action = null, one_by_one = Int8Array.of(0), allflag = Int8Array.of(0), menu_on_request = Int32Array.of(0);
     /* +10: room for B,U,C,X plus slop */
     let used = ECMD.OK;
@@ -3345,7 +3364,7 @@ async function traditional_loot(put_in) {   // pickup.c:3245
  * @param {number} put_in boolean
  * @returns {Promise<number>} int
  */
-async function menu_loot(retry, put_in) {   // pickup.c:3280
+async function menu_loot(retry, put_in) {   // pickup.c:3297
     let n = 0, i = 0, buf = new Int8Array(256), otmp = null, otmp2 = null, pick_list = [null], mflags = 0, res = 0, inout_func = null, firstobj = null;
     let n_looted = 0;
     let all_categories = TRUE;
@@ -3448,7 +3467,7 @@ async function menu_loot(retry, put_in) {   // pickup.c:3280
             n_looted = n;
             for (i = 0; i < n; i = i + 1) {
                 otmp = $c.radd(pick_list[0], i).item.a_obj;
-                (!(otmp !== null) ? 1 : 0) ? $c.__assert_rtn($C`menu_loot`, $C`pickup.c`, 3385, $C`otmp != 0`) : 0;
+                (!(otmp !== null) ? 1 : 0) ? $c.__assert_rtn($C`menu_loot`, $C`pickup.c`, 3402, $C`otmp != 0`) : 0;
                 count = $c.radd(pick_list[0], i).count;
                 if (count > 0 && count < otmp.quan) {
                     otmp = await splitobj(otmp, count);
@@ -3483,7 +3502,7 @@ async function menu_loot(retry, put_in) {   // pickup.c:3280
  * @param {number} more_containers boolean
  * @returns {Promise<number>} char
  */
-async function in_or_out_menu(prompt, obj, outokay, inokay, alreadyused, more_containers) {   // pickup.c:3412
+async function in_or_out_menu(prompt, obj, outokay, inokay, alreadyused, more_containers) {   // pickup.c:3429
     let any = new $T.any(), pick_list = [null], buf = new Int8Array(256);
     /* can take out */
     /* can put in */
@@ -3556,7 +3575,7 @@ async function in_or_out_menu(prompt, obj, outokay, inokay, alreadyused, more_co
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} int
  */
-function tip_ok(obj) {   // pickup.c:3496
+function tip_ok(obj) {   // pickup.c:3513
     if (!obj || obj.oclass === COIN_CLASS) {
         return GETOBJ.EXCLUDE;
     }
@@ -3579,7 +3598,7 @@ function tip_ok(obj) {   // pickup.c:3496
 /**
  * @returns {Promise<number>} int
  */
-async function choose_tip_container_menu() {   // pickup.c:3520
+async function choose_tip_container_menu() {   // pickup.c:3537
     let i = 0, tmpglyphinfo = new $T.glyphinfo(), any = new $T.any(), pick_list = [null], dummyobj = new $T.obj(), otmp = null, $t1;
     pick_list[0] = null;
     const clr = NO_COLOR;
@@ -3636,7 +3655,7 @@ async function choose_tip_container_menu() {   // pickup.c:3520
 /**
  * @returns {Promise<number>} int
  */
-export async function dotip() {   // pickup.c:3580
+export async function dotip() {   // pickup.c:3597
     let cobj = null, nobj = null, cc = new $T.nhcoord(), buf = new Int8Array(256), qbuf = new Int8Array(256), res = 0, target_count = Int32Array.of(0), dum = Int8Array.of(0), prompt_part2 = new Int8Array(256);
     let spillage = null;
     /*
@@ -3758,7 +3777,7 @@ export async function dotip() {   // pickup.c:3580
  * @param {$T.obj | null} box struct obj *
  * @returns {Promise<void>}
  */
-async function tipcontainer(box) {   // pickup.c:3721
+async function tipcontainer(box) {   // pickup.c:3738
     let ox = Int16Array.of(0), oy = Int16Array.of(0), cancelled = Int8Array.of(0), otmp = null, nobj = null, $t1, $t2;
     /* or bag */
     ox[0] = u.ux;
@@ -3915,6 +3934,10 @@ async function tipcontainer(box) {   // pickup.c:3721
     if (srcheld || dstheld) {
         await update_inventory();
     }
+    /* Phase 2: a module's box, tipped and kept */
+    if ($c.p2_module_object(box.otyp) && box.where !== OBJ.FREE) {
+        await $c.p2_object_used(box, $C`loot`);
+    }
 }
 /* returns number of containers in object chain; does not recurse into
    containers; skips bags of tricks when they're known */
@@ -3930,7 +3953,7 @@ async function tipcontainer(box) {   // pickup.c:3721
  * @param {*} only_count_targets int *
  * @returns {Promise<$T.obj | null>} struct obj *
  */
-async function tipcontainer_gettarget(box, cancelled, only_count_targets) {   // pickup.c:3906
+async function tipcontainer_gettarget(box, cancelled, only_count_targets) {   // pickup.c:3926
     let n = 0, looppass = 0, tmpglyphinfo = new $T.glyphinfo(), any = new $T.any(), buf = new Int8Array(256), on_the_surface = new Int8Array(256), pick_list = [null], dummyobj = new $T.obj(), otmp = null, $t1, $t2;
     let n_conts = 0;
     let count_tiptargets = 0;
@@ -3981,7 +4004,8 @@ async function tipcontainer_gettarget(box, cancelled, only_count_targets) {   //
                only include it if it isn't known to be a bag of tricks */
             if (!Is_container(otmp)
                 || otmp.otyp === BAG_OF_TRICKS && otmp.dknown
-                && objects[otmp.otyp].oc_name_known) {
+                && objects[otmp.otyp].oc_name_known
+                || $c.p2_holds_nothing(otmp.otyp)) {   /* Phase 2 */
                 continue;
             }
             if (!($t1 = n_conts, n_conts = $t1 + 1 | 0, $t1)) {
@@ -4040,7 +4064,7 @@ async function tipcontainer_gettarget(box, cancelled, only_count_targets) {   //
  * @param {number} allowempty boolean
  * @returns {Promise<number>} int
  */
-async function tipcontainer_checks(box, targetbox, allowempty) {   // pickup.c:4023
+async function tipcontainer_checks(box, targetbox, allowempty) {   // pickup.c:4044
     let seencount = Int32Array.of(0), seen = Int32Array.of(0), totseen = 0, ox = Int16Array.of(0), oy = Int16Array.of(0), yourbuf = new Int8Array(256);
     /* container player wants to tip */
     /* destination (used here for horn of plenty) */
@@ -4135,6 +4159,9 @@ async function tipcontainer_checks(box, targetbox, allowempty) {   // pickup.c:4
     } else if (!allowempty && !Has_contents(box)) {
         box.cknown = 1;
         await pline($C`%s is empty.`, upstart(await thesimpleoname(box)));
+        if ($c.p2_module_object(box.otyp)) {   /* Phase 2 */
+            await $c.p2_object_used(box, $C`loot`);
+        }
         return TIPCHECK.EMPTY;
     }
     return TIPCHECK.OK;

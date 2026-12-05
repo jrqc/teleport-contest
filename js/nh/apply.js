@@ -44,7 +44,7 @@ import { ARTICLE, CORPSTAT, COST, CQ_CANNED, DIGCHECK, ECMD, FACE, FLASHED_LIGHT
 import { Maybe_Half_Phys, distu, makeknown, max, pline1, plur, rn1, y_n } from './hack.macros.js';
 import { copynchars, dist2, eos, highc, isqrt, nh_snprintf, s_suffix, sgn, strstri, upstart } from './hacklib.js';
 import { mstatusline, ustatusline } from './insight.js';
-import { addinv, addinv_nomerge, any_obj_ok, carrying, consume_obj_charge, delobj, freeinv, getobj, hold_another_object, nxtobj, prinv, sobj_at, stackobj, update_inventory, useup, useupall, useupf } from './invent.js';
+import { addinv, addinv_nomerge, any_obj_ok, carrying, consume_obj_charge, delobj, freeinv, getobj, hold_another_object, nxtobj, p2_used_by_module, prinv, sobj_at, stackobj, update_inventory, useup, useupall, useupf } from './invent.js';
 import { find_mid, obj_merge_light_sources, transient_light_cleanup } from './light.js';
 import { pick_lock } from './lock.js';
 import { bagotricks, makemon, mkclass } from './makemon.js';
@@ -68,7 +68,7 @@ import { mon_reflects } from './muse.js';
 import { do_play_instrument } from './music.js';
 import { objdescr_is, observe_object } from './o_init.js';
 import { OBJ } from './obj.h.js';
-import { Has_contents, Is_candle, age_is_relative, bimanual, carried, ignitable, is_axe, is_boots, is_flimsy, is_gloves, is_graystone, is_pick, is_pole, is_wet_towel, u_wield_art } from './obj.macros.js';
+import { Has_contents, Is_candle, Is_container, age_is_relative, bimanual, carried, ignitable, is_axe, is_boots, is_flimsy, is_gloves, is_graystone, is_pick, is_pole, is_wet_towel, u_wield_art } from './obj.macros.js';
 import { CLOTH, GEMSTONE, GLASS, GOLD, LIQUID, MINERAL, NUM_OBJECTS, RANDOM_CLASS, SILVER, WAX, WOOD } from './objclass.h.js';
 import { objects } from './objects.js';
 import { BAG_OF_HOLDING, BAG_OF_TRICKS, BANANA, BEARTRAP, BELL, BELL_OF_OPENING, BLINDFOLD, BOULDER, BRASS_LANTERN, BUGLE, BULLWHIP, CANDELABRUM_OF_INVOCATION, CAN_OF_GREASE, CHEST, CORPSE, CREAM_PIE, CREDIT_CARD, CRYSTAL_BALL, DRUM_OF_EARTHQUAKE, DWARVISH_MATTOCK, EGG, EUCALYPTUS_LEAF, EXPENSIVE_CAMERA, FIGURINE, FIRE_HORN, FIRST_OBJECT, FIRST_REAL_GEM, FIRST_SPELL, FLINT, FROST_HORN, GRAPPLING_HOOK, HORN_OF_PLENTY, ICE_BOX, LAND_MINE, LARGE_BOX, LAST_GLASS_GEM, LAST_SPELL, LEASH, LEATHER_DRUM, LENSES, LOADSTONE, LOCK_PICK, LUCKSTONE, LUMP_OF_ROYAL_JELLY, MAGIC_FLUTE, MAGIC_HARP, MAGIC_LAMP, MAGIC_MARKER, MAGIC_WHISTLE, MIRROR, OILSKIN_SACK, OIL_LAMP, PICK_AXE, POT_OIL, SACK, SADDLE, SKELETON_KEY, SLIME_MOLD, SPE_BLANK_PAPER, SPE_BOOK_OF_THE_DEAD, SPE_JUMPING, SPE_NOVEL, STATUE, STETHOSCOPE, TALLOW_CANDLE, TIN, TINNING_KIT, TIN_OPENER, TIN_WHISTLE, TOOLED_HORN, TOUCHSTONE, TOWEL, UNICORN_HORN, WAN_CANCELLATION, WAN_COLD, WAN_CREATE_MONSTER, WAN_DEATH, WAN_DIGGING, WAN_ENLIGHTENMENT, WAN_FIRE, WAN_LIGHT, WAN_LIGHTNING, WAN_LOCKING, WAN_MAGIC_MISSILE, WAN_NOTHING, WAN_OPENING, WAN_POLYMORPH, WAN_PROBING, WAN_SECRET_DOOR_DETECTION, WAN_STASIS, WAN_STRIKING, WAN_TELEPORTATION, WAN_UNDEAD_TURNING, WAN_WISHING, WAX_CANDLE, WOODEN_FLUTE, WOODEN_HARP } from './objects.h.js';
@@ -4246,6 +4246,18 @@ export async function doapply() {   // apply.c:4215
     }
     /* evading your grasp costs a turn; just be
        grateful that you don't drop it as well */
+    /* Phase 2: object_used; a module's object no listener uses is a box
+       to open, or nothing NetHack knows how to use */
+    if (await p2_used_by_module(obj[0], $C`apply`)) {
+        return ECMD.TIME;
+    }
+    if ($c.p2_module_object(obj[0].otyp)) {
+        if (Is_container(obj[0])) {
+            return await use_container(new $c.Ptr(obj, 0), TRUE, FALSE);
+        }
+        await pline($C`Sorry, I don't know how to use that.`);
+        return ECMD.OK;
+    }
     if (obj[0].oclass === WAND_CLASS) {
         return await do_break_wand(obj[0]);
     }
@@ -4447,7 +4459,7 @@ export async function doapply() {   // apply.c:4215
  * @param {number} is_horn boolean
  * @returns {number} int
  */
-export function unfixable_trouble_count(is_horn) {   // apply.c:4432
+export function unfixable_trouble_count(is_horn) {   // apply.c:4443
     let unfixable_trbl = 0;
     if (Stoned()) {
         unfixable_trbl = unfixable_trbl + 1 | 0;
@@ -4498,7 +4510,7 @@ export function unfixable_trouble_count(is_horn) {   // apply.c:4432
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function flip_through_book(obj) {   // apply.c:4474
+async function flip_through_book(obj) {   // apply.c:4485
     if (Underwater()) {
         await You($C`don't want to get the pages even more soggy, do you?`);
         return ECMD.OK;
@@ -4541,7 +4553,7 @@ async function flip_through_book(obj) {   // apply.c:4474
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function flip_coin(obj) {   // apply.c:4528
+async function flip_coin(obj) {   // apply.c:4539
     let otmp = obj;
     let lose_coin = FALSE;
     await You($C`flip %s.`, await an(await singular(obj, xname)));

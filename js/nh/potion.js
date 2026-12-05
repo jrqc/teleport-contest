@@ -40,7 +40,7 @@ import { ARTICLE, BOLT_LIM, COST, CQ_CANNED, ECMD, ENL, EYE, FACE, FOOT, GETOBJ,
 import { Maybe_Half_Phys, makeknown, min, pline1, rn1, y_n } from './hack.macros.js';
 import { dist2, nh_snprintf, s_suffix, upstart } from './hacklib.js';
 import { enlightenment } from './insight.js';
-import { freeinv, getobj, hold_another_object, learn_unseen_invent, prinv, update_inventory, useup, useupall } from './invent.js';
+import { freeinv, getobj, hold_another_object, learn_unseen_invent, p2_used_by_module, prinv, update_inventory, useup, useupall } from './invent.js';
 import { nhUse } from './lint.macros.js';
 import { clone_mon, makemon, set_malign } from './makemon.js';
 import { paralyze_monst, sleep_monst, slept_monst } from './mhitm.js';
@@ -2444,6 +2444,10 @@ export async function dodip() {   // potion.c:2267
     if (await inaccessible_equipment(obj, $C`dip`, FALSE)) {
         return ECMD.OK;
     }
+    /* Phase 2: a module's object may be dipped by its module (object_used) */
+    if ($c.p2_module_object(obj.otyp) && await p2_used_by_module(obj, $C`dip`)) {
+        return ECMD.TIME;
+    }
     const is_hands = obj === hands_obj ? 1 : 0;
     const shortestname = is_hands || is_plural(obj) || pair_of(obj) ? $C`them`
         : $C`it`;
@@ -2458,7 +2462,7 @@ export async function dodip() {   // potion.c:2267
      * getobj: "What do you want to dip <the object> into? [xyz or ?*] "
      */
     if (is_hands) {
-        nh_snprintf($C`dodip`, 2299, new $c.Ptr(obuf, 0), 128, $C`your %s`, await makeplural(await body_part(HAND)));
+        nh_snprintf($C`dodip`, 2302, new $c.Ptr(obuf, 0), 128, $C`your %s`, await makeplural(await body_part(HAND)));
     } else {
         $c.strcpy(new $c.Ptr(obuf, 0), await short_oname(obj, doname, thesimpleoname, 50));
         /* 128 - (24 + 54 + 1) leaves 49 for
@@ -2471,7 +2475,7 @@ export async function dodip() {   // potion.c:2267
         if (!can_reach_floor(FALSE)) {
             /* can't dip something into fountain or pool if can't reach */
         } else if (at_fountain) {
-            nh_snprintf($C`dodip`, 2316, new $c.Ptr(qbuf, 0), 128, $C`%s%s into the fountain?`, new $c.Ptr(dodip$Dip_, 0), flags.verbose ? new $c.Ptr(obuf, 0) : shortestname);
+            nh_snprintf($C`dodip`, 2319, new $c.Ptr(qbuf, 0), 128, $C`%s%s into the fountain?`, new $c.Ptr(dodip$Dip_, 0), flags.verbose ? new $c.Ptr(obuf, 0) : shortestname);
             /* "Dip <the object> into the fountain?" */
             if (await y_n(new $c.Ptr(qbuf, 0)) === 121) {
                 if (!is_hands) {
@@ -2482,7 +2486,7 @@ export async function dodip() {   // potion.c:2267
             }
             drink_ok_extra = drink_ok_extra + 1 | 0;
         } else if (at_sink) {
-            nh_snprintf($C`dodip`, 2327, new $c.Ptr(qbuf, 0), 128, $C`%s%s into the sink?`, new $c.Ptr(dodip$Dip_, 0), flags.verbose ? new $c.Ptr(obuf, 0) : shortestname);
+            nh_snprintf($C`dodip`, 2330, new $c.Ptr(qbuf, 0), 128, $C`%s%s into the sink?`, new $c.Ptr(dodip$Dip_, 0), flags.verbose ? new $c.Ptr(obuf, 0) : shortestname);
             if (await y_n(new $c.Ptr(qbuf, 0)) === 121) {
                 if (!is_hands) {
                     obj.pickup_prev = 0;
@@ -2493,7 +2497,7 @@ export async function dodip() {   // potion.c:2267
             drink_ok_extra = drink_ok_extra + 1 | 0;
         } else if (at_pool) {
             const pooltype = waterbody_name(u.ux, u.uy);
-            nh_snprintf($C`dodip`, 2339, new $c.Ptr(qbuf, 0), 128, $C`%s%s into the %s?`, new $c.Ptr(dodip$Dip_, 0), flags.verbose ? new $c.Ptr(obuf, 0) : shortestname, pooltype);
+            nh_snprintf($C`dodip`, 2342, new $c.Ptr(qbuf, 0), 128, $C`%s%s into the %s?`, new $c.Ptr(dodip$Dip_, 0), flags.verbose ? new $c.Ptr(obuf, 0) : shortestname, pooltype);
             /* "Dip <the object> into the {pool, moat, &c}?" */
             if (await y_n(new $c.Ptr(qbuf, 0)) === 121) {
                 if (Levitation()) {
@@ -2522,7 +2526,7 @@ export async function dodip() {   // potion.c:2267
         }
     }
     /* "What do you want to dip <the object> into? [xyz or ?*] " */
-    nh_snprintf($C`dodip`, 2367, new $c.Ptr(qbuf, 0), 128, $C`dip %s into`, flags.verbose ? new $c.Ptr(obuf, 0) : shortestname);
+    nh_snprintf($C`dodip`, 2370, new $c.Ptr(qbuf, 0), 128, $C`dip %s into`, flags.verbose ? new $c.Ptr(obuf, 0) : shortestname);
     const potion = await getobj(new $c.Ptr(qbuf, 0), drink_ok, GETOBJ.NOFLAGS);
     if (!potion) {
         return ECMD.CANCEL;
@@ -2536,7 +2540,7 @@ export async function dodip() {   // potion.c:2267
 /**
  * @returns {Promise<number>} int
  */
-export async function dip_into() {   // potion.c:2379
+export async function dip_into() {   // potion.c:2382
     let qbuf = new Int8Array(128);
     if (!cmdq_peek(CQ_CANNED)) {
         await impossible($C`dip_into: where is potion?`);
@@ -2552,7 +2556,7 @@ export async function dip_into() {   // potion.c:2379
         return ECMD.CANCEL;
     }
     /* "What do you want to dip into <the potion>? [abc or ?*] " */
-    nh_snprintf($C`dip_into`, 2398, new $c.Ptr(qbuf, 0), 128, $C`dip into %s%s`, potion.quan !== 1 || potion.oartifact === ART.EYES_OF_THE_OVERWORLD && !undiscovered_artifact(ART.EYES_OF_THE_OVERWORLD) ? $C`one of ` : $C``, await thesimpleoname(potion));
+    nh_snprintf($C`dip_into`, 2401, new $c.Ptr(qbuf, 0), 128, $C`dip into %s%s`, potion.quan !== 1 || potion.oartifact === ART.EYES_OF_THE_OVERWORLD && !undiscovered_artifact(ART.EYES_OF_THE_OVERWORLD) ? $C`one of ` : $C``, await thesimpleoname(potion));
     const obj = await getobj(new $c.Ptr(qbuf, 0), dip_ok, GETOBJ_PROMPT);
     if (!obj) {
         return ECMD.CANCEL;
@@ -2566,7 +2570,7 @@ export async function dip_into() {   // potion.c:2379
  * @param {$T.obj | null} potion struct obj *
  * @returns {Promise<void>}
  */
-async function poof(potion) {   // potion.c:2408
+async function poof(potion) {   // potion.c:2411
     if (potion.dknown) {
         await trycall(potion);
     }
@@ -2578,7 +2582,7 @@ async function poof(potion) {   // potion.c:2408
  * @param {number} dmg int
  * @returns {Promise<number>} boolean
  */
-async function dip_potion_explosion(obj, dmg) {   // potion.c:2417
+async function dip_potion_explosion(obj, dmg) {   // potion.c:2420
     if (obj.cursed || obj.otyp === POT_ACID
         || obj.otyp === POT_OIL && obj.lamplit
         || !await rn2($G.uarmc && $G.uarmc.otyp === ALCHEMY_SMOCK ? 30 : 10)) {
@@ -2607,7 +2611,7 @@ async function dip_potion_explosion(obj, dmg) {   // potion.c:2417
  * @param {$T.obj | null} potion struct obj *
  * @returns {Promise<number>} int
  */
-async function potion_dip(obj, potion) {   // potion.c:2442
+async function potion_dip(obj, potion) {   // potion.c:2445
     let singlepotion = null, qbuf = new Int8Array(128), mixture = 0, useeit = 0, obj_glows = null, save_otyp = 0, amt = 0, magic = 0, otmp = null, buf = new Int8Array(256), wisx = 0, oldbuf = new Int8Array(256), newbuf = new Int8Array(256), old_otyp = 0, old_dknown = 0, more_than_one = 0, fakeobj = new $T.obj(), $t1, $t2, $t3, $t4;
     if (potion === obj && potion.quan === 1) {
         await pline($C`That is a potion bottle, not a Klein bottle!`);
@@ -2947,7 +2951,7 @@ async function potion_dip(obj, potion) {   // potion.c:2442
  * @param {*} monp struct monst **
  * @returns {Promise<void>}
  */
-export async function mongrantswish(monp) {   // potion.c:2796
+export async function mongrantswish(monp) {   // potion.c:2799
     const mon = monp.get(0);
     const mx = mon.mx;
     const my = mon.my;
@@ -2968,7 +2972,7 @@ export async function mongrantswish(monp) {   // potion.c:2796
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-export async function djinni_from_bottle(obj) {   // potion.c:2815
+export async function djinni_from_bottle(obj) {   // potion.c:2818
     let mtmp = [null];
     if (!(mtmp[0] = await makemon(mons[PM.DJINNI], u.ux, u.uy, MM.NOMSG))) {
         await pline($C`It turns out to be empty.`);
@@ -3024,7 +3028,7 @@ export async function djinni_from_bottle(obj) {   // potion.c:2815
  * @param {$T.monst | null} mtmp struct monst *
  * @returns {Promise<$T.monst | null>} struct monst *
  */
-export async function split_mon(mon, mtmp) {   // potion.c:2873
+export async function split_mon(mon, mtmp) {   // potion.c:2876
     let mtmp2 = null, reason = new Int8Array(256);
     /* monster being split */
     /* optional attacker whose heat triggered it */
@@ -3052,7 +3056,7 @@ export async function split_mon(mon, mtmp) {   // potion.c:2873
         }
         mtmp2 = mon.mhp > 1 ? await clone_mon(mon, 0, 0) : null;
         if (mtmp2) {
-            (!(mon.mhpmax >= mon.mhp) ? 1 : 0) ? $c.__assert_rtn($C`split_mon`, $C`potion.c`, 2904, $C`mon->mhpmax >= mon->mhp`) : 0;   /* mon->mhpmax > 1 */
+            (!(mon.mhpmax >= mon.mhp) ? 1 : 0) ? $c.__assert_rtn($C`split_mon`, $C`potion.c`, 2907, $C`mon->mhpmax >= mon->mhp`) : 0;   /* mon->mhpmax > 1 */
             /* mtmp2 has been created with mhpmax = mon->mhpmax,
                mhp = mon->mhp / 2, and mon->mh -= mtmp2->mhp;
                dividing max by 2 can't result in it exceeding current */
@@ -3070,7 +3074,7 @@ export async function split_mon(mon, mtmp) {   // potion.c:2873
  * @param {number | bigint} duration long
  * @returns {Promise<void>}
  */
-export async function speed_up(duration) {   // potion.c:2919
+export async function speed_up(duration) {   // potion.c:2922
     if (!Very_fast()) {
         await You($C`are suddenly moving %sfaster.`, Fast() ? $C`` : $C`much `);
     } else {

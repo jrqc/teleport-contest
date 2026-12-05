@@ -34,7 +34,7 @@ import { AFTER_LAST_ARTIFACT, DISMOUNT, ECMD, ENL, GETOBJ, GETOBJ_PROMPT, KILLED
 import { Maybe_Half_Phys, max, verbalize1 } from './hack.macros.js';
 import { eos, fuzzymatch, nh_snprintf, s_suffix, sgn, strncmpi, upstart } from './hacklib.js';
 import { align_str, enlightenment } from './insight.js';
-import { freeinv, getobj, hold_another_object, nxtobj, update_inventory } from './invent.js';
+import { freeinv, getobj, hold_another_object, nxtobj, p2_used_by_module, update_inventory } from './invent.js';
 import { nhUse } from './lint.macros.js';
 import { monhp_per_lvl } from './makemon.js';
 import { bcsign, mksobj, obj_extract_self, uncurse, weight } from './mkobj.js';
@@ -1800,7 +1800,8 @@ function invoke_ok(obj) {   // artifact.c:1727
     }
     /* artifacts and other special items */
     if (obj.oartifact || objects[obj.otyp].oc_unique
-        || obj.otyp === FAKE_AMULET_OF_YENDOR && !obj.known) {
+        || obj.otyp === FAKE_AMULET_OF_YENDOR && !obj.known
+        || $c.p2_invokable(obj.otyp)) {   /* Phase 2 */
         return GETOBJ.SUGGEST;
     }
     /* synonym for apply, though actually invoking it will do different things
@@ -1816,7 +1817,7 @@ function invoke_ok(obj) {   // artifact.c:1727
 /**
  * @returns {Promise<number>} int
  */
-export async function doinvoke() {   // artifact.c:1749
+export async function doinvoke() {   // artifact.c:1750
     let obj = [null];
     obj[0] = await getobj($C`invoke`, invoke_ok, GETOBJ_PROMPT);
     if (!obj[0]) {
@@ -1831,7 +1832,7 @@ export async function doinvoke() {   // artifact.c:1749
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<void>}
  */
-async function nothing_special(obj) {   // artifact.c:1762
+async function nothing_special(obj) {   // artifact.c:1763
     if (carried(obj)) {
         await You_feel($C`a surge of power, but nothing seems to happen.`);
     }
@@ -1840,7 +1841,7 @@ async function nothing_special(obj) {   // artifact.c:1762
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_taming(obj) {   // artifact.c:1769
+async function invoke_taming(obj) {   // artifact.c:1770
     let pseudo = new $T.obj();
     pseudo.$copyFrom(cg.zeroobj);   /* neither cursed nor blessed, zero oextra too */
     pseudo.otyp = SCR_TAMING;
@@ -1851,7 +1852,7 @@ async function invoke_taming(obj) {   // artifact.c:1769
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_healing(obj) {   // artifact.c:1780
+async function invoke_healing(obj) {   // artifact.c:1781
     let healamt = $c.div32((u.uhpmax + 1 | 0) - u.uhp | 0, 2);
     const creamed = u.ucreamed;
     if (Upolyd()) {
@@ -1895,7 +1896,7 @@ async function invoke_healing(obj) {   // artifact.c:1780
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_energy_boost(obj) {   // artifact.c:1818
+async function invoke_energy_boost(obj) {   // artifact.c:1819
     let epboost = $c.div32((u.uenmax + 1 | 0) - u.uen | 0, 2);
     if (epboost > 120) {
         epboost = 120;   /* arbitrary */
@@ -1916,7 +1917,7 @@ async function invoke_energy_boost(obj) {   // artifact.c:1818
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_untrap(obj) {   // artifact.c:1838
+async function invoke_untrap(obj) {   // artifact.c:1839
     if (!await untrap(TRUE, 0, 0, null)) {
         obj.age = 0;   /* don't charge for changing their mind */
         return ECMD.CANCEL;
@@ -1927,7 +1928,7 @@ async function invoke_untrap(obj) {   // artifact.c:1838
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_charge_obj(obj) {   // artifact.c:1848
+async function invoke_charge_obj(obj) {   // artifact.c:1849
     const oart = get_artifact(obj);
     const otmp = await getobj($C`charge`, charge_ok,
         GETOBJ_PROMPT | GETOBJ.ALLOWCNT);
@@ -1945,7 +1946,7 @@ async function invoke_charge_obj(obj) {   // artifact.c:1848
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_create_portal(obj) {   // artifact.c:1867
+async function invoke_create_portal(obj) {   // artifact.c:1868
     let i = 0, num_ok_dungeons = 0, newlev = new $T.d_level(), any = new $T.any(), selected = [null];
     let last_ok_dungeon = 0;
     const tmpwin = await create_nhwindow()(NHW.MENU);
@@ -2011,7 +2012,7 @@ async function invoke_create_portal(obj) {   // artifact.c:1867
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_create_ammo(obj) {   // artifact.c:1934
+async function invoke_create_ammo(obj) {   // artifact.c:1935
     let $t1, $t2, $t3, $t4;
     let otmp = await mksobj(ARROW, TRUE, FALSE);
     if (!otmp) {
@@ -2044,7 +2045,7 @@ async function invoke_create_ammo(obj) {   // artifact.c:1934
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_banish(obj) {   // artifact.c:1963
+async function invoke_banish(obj) {   // artifact.c:1964
     let mtmp = null, mtmp2 = null, dest = new $T.d_level(), subject = new Int8Array(7), $t1, $t2, $t3;
     let nvanished = 0;
     let nstayed = 0;
@@ -2106,7 +2107,7 @@ async function invoke_banish(obj) {   // artifact.c:1963
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_fling_poison(obj) {   // artifact.c:2022
+async function invoke_fling_poison(obj) {   // artifact.c:2023
     if (await getdir(null)) {
         const venom = await rn2(2) ? BLINDING_VENOM : ACID_VENOM;
         const otmp = await mksobj(venom, TRUE, FALSE);
@@ -2124,7 +2125,7 @@ async function invoke_fling_poison(obj) {   // artifact.c:2022
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_storm_spell(obj) {   // artifact.c:2040
+async function invoke_storm_spell(obj) {   // artifact.c:2041
     const oart = get_artifact(obj);
     const storm = oart.inv_prop === SNOWSTORM ? SPE_CONE_OF_COLD : SPE_FIREBALL;
     const skill = spell_skilltype(storm);
@@ -2138,7 +2139,7 @@ async function invoke_storm_spell(obj) {   // artifact.c:2040
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-async function invoke_blinding_ray(obj) {   // artifact.c:2054
+async function invoke_blinding_ray(obj) {   // artifact.c:2055
     if (await getdir(null)) {
         if (u.dx || u.dy) {
             await do_blinding_ray(obj);
@@ -2177,7 +2178,7 @@ async function invoke_blinding_ray(obj) {   // artifact.c:2054
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} int
  */
-function arti_invoke_cost_pw(obj) {   // artifact.c:2091
+function arti_invoke_cost_pw(obj) {   // artifact.c:2092
     const oart = get_artifact(obj);
     if (oart.inv_prop === FLING_POISON
         || oart.inv_prop === BLINDING_RAY) {
@@ -2191,7 +2192,7 @@ function arti_invoke_cost_pw(obj) {   // artifact.c:2091
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} boolean
  */
-async function arti_invoke_cost(obj) {   // artifact.c:2106
+async function arti_invoke_cost(obj) {   // artifact.c:2107
     let $t1, $t2;
     if (obj.age > svm.moves) {
         const pw_cost = arti_invoke_cost_pw(obj);
@@ -2217,7 +2218,7 @@ async function arti_invoke_cost(obj) {   // artifact.c:2106
  * @param {$T.obj | null} obj$in struct obj *
  * @returns {Promise<number>} int
  */
-async function arti_invoke(obj$in) {   // artifact.c:2131
+async function arti_invoke(obj$in) {   // artifact.c:2132
     const obj = [obj$in];
     let $t1, $t2;
     let res = ECMD.OK;
@@ -2229,7 +2230,9 @@ async function arti_invoke(obj$in) {   // artifact.c:2131
     if (oart === artilist[ART.NONARTIFACT] || !oart.inv_prop) {
         if (obj[0].otyp === CRYSTAL_BALL) {
             await use_crystal_ball(new $c.Ptr(obj, 0));
-        } else {
+        } else if (!$c.p2_invokable(obj[0].otyp) || !await p2_used_by_module(obj[0], $C`invoke`)) {
+            /* Phase 2: a module's invokable object is invoked by its module
+               (object_used) */
             await pline($C`%s`, c_common_strings.c_nothing_happens);
         }
         return ECMD.TIME;
@@ -2348,7 +2351,7 @@ async function arti_invoke(obj$in) {   // artifact.c:2131
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} boolean
  */
-export function finesse_ahriman(obj) {   // artifact.c:2236
+export function finesse_ahriman(obj) {   // artifact.c:2239
     let oart = null, save_Lev = new $T.prop();
     /* if we aren't levitating or this isn't an artifact which confers
        levitation via #invoke then freeinv() won't toggle levitation */
@@ -2374,7 +2377,7 @@ export function finesse_ahriman(obj) {   // artifact.c:2236
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} boolean
  */
-export function artifact_light(obj) {   // artifact.c:2264
+export function artifact_light(obj) {   // artifact.c:2267
     /* not artifacts but treat them as if they were because they emit
        light without burning */
     if (obj && (obj.otyp === GOLD_DRAGON_SCALE_MAIL
@@ -2390,7 +2393,7 @@ export function artifact_light(obj) {   // artifact.c:2264
  * @param {$T.obj | null} obj struct obj *
  * @returns {Promise<number>} int
  */
-export async function arti_speak(obj) {   // artifact.c:2279
+export async function arti_speak(obj) {   // artifact.c:2282
     let buf = new Int8Array(256);
     const oart = get_artifact(obj);
     /* Is this a speaking artifact? */
@@ -2410,7 +2413,7 @@ export async function arti_speak(obj) {   // artifact.c:2279
  * @param {number} inv_prop uchar
  * @returns {number} boolean
  */
-export function artifact_has_invprop(otmp, inv_prop) {   // artifact.c:2299
+export function artifact_has_invprop(otmp, inv_prop) {   // artifact.c:2302
     const arti = get_artifact(otmp);
     return arti !== artilist[ART.NONARTIFACT]
         && arti.inv_prop === inv_prop ? 1 : 0;
@@ -2420,7 +2423,7 @@ export function artifact_has_invprop(otmp, inv_prop) {   // artifact.c:2299
  * @param {$T.obj | null} otmp struct obj *
  * @returns {number | bigint} long
  */
-export function arti_cost(otmp) {   // artifact.c:2309
+export function arti_cost(otmp) {   // artifact.c:2312
     if (!otmp.oartifact) {
         return objects[otmp.otyp].oc_cost;
     } else if (artilist[otmp.oartifact].cost) {
@@ -2433,7 +2436,7 @@ export function arti_cost(otmp) {   // artifact.c:2309
  * @param {*} abil long *
  * @returns {number} uchar
  */
-function abil_to_adtyp(abil) {   // artifact.c:2320
+function abil_to_adtyp(abil) {   // artifact.c:2323
     let abil2adtyp = $c.recArray($T.abil2adtyp_tag, 7), k = 0;
     for (let $i4 = 0; $i4 < 7; $i4++) {
         abil2adtyp[$i4].$copyFrom(new $T.abil2adtyp_tag());
@@ -2463,7 +2466,7 @@ function abil_to_adtyp(abil) {   // artifact.c:2320
  * @param {*} abil long *
  * @returns {number | bigint} unsigned long
  */
-function abil_to_spfx(abil) {   // artifact.c:2344
+function abil_to_spfx(abil) {   // artifact.c:2347
     let k = 0;
     for (k = 0; k < 12; k = k + 1) {
         if ($c.peq(abil_to_spfx$abil2spfx[k].abil, abil)) {
@@ -2479,7 +2482,7 @@ function abil_to_spfx(abil) {   // artifact.c:2344
  * @param {*} abil long *
  * @returns {$T.obj | null} struct obj *
  */
-export function what_gives(abil) {   // artifact.c:2376
+export function what_gives(abil) {   // artifact.c:2379
     let obj = null;
     let wornmask = W.ARM | W.ARMC | W.ARMH | W.ARMS | W.ARMG | W.ARMF | W.ARMU | W.AMUL | W.RINGL | W.RINGR | W.TOOL | W.ART | W.ARTI;
     if (u.twoweap) {
@@ -2529,7 +2532,7 @@ export function what_gives(abil) {   // artifact.c:2376
  * @param {number} arti_indx int
  * @returns {$c.Ptr | null} const char *
  */
-export function glow_color(arti_indx) {   // artifact.c:2427
+export function glow_color(arti_indx) {   // artifact.c:2430
     const colornum = artilist[arti_indx].acolor;
     const colorstr = clr2colorname(colornum);
     return hcolor(colorstr);
@@ -2539,7 +2542,7 @@ export function glow_color(arti_indx) {   // artifact.c:2427
  * @param {number} count int
  * @returns {number} int
  */
-function glow_strength(count) {   // artifact.c:2442
+function glow_strength(count) {   // artifact.c:2445
     /* glow strength should also be proportional to proximity and
        probably difficulty, but we don't have that information and
        gathering it is more trouble than this would be worth */
@@ -2550,7 +2553,7 @@ function glow_strength(count) {   // artifact.c:2442
  * @param {number} ingsfx boolean
  * @returns {$c.Ptr | null} const char *
  */
-export function glow_verb(count, ingsfx) {   // artifact.c:2451
+export function glow_verb(count, ingsfx) {   // artifact.c:2454
     /* 0 means blind rather than no applicable creatures */
     $c.strcpy(new $c.Ptr(glow_verb$resbuf, 0), glow_verbs[glow_strength(count)]);
     /* ing_suffix() will double the last consonant for all the words
@@ -2565,7 +2568,7 @@ export function glow_verb(count, ingsfx) {   // artifact.c:2451
  * @param {number} orc_count int
  * @returns {Promise<void>}
  */
-export async function Sting_effects(orc_count) {   // artifact.c:2466
+export async function Sting_effects(orc_count) {   // artifact.c:2469
     /* new count (warn_obj_cnt is old count);
      * -1 is a flag value */
     if (u_wield_art(ART.STING)
@@ -2608,7 +2611,7 @@ export async function Sting_effects(orc_count) {   // artifact.c:2466
  * @param {number} loseit boolean
  * @returns {Promise<number>} int
  */
-export async function retouch_object(objp, loseit) {   // artifact.c:2508
+export async function retouch_object(objp, loseit) {   // artifact.c:2511
     let buf = new Int8Array(256), tmp = 0, otmp = null, $t1, $t2;
     /* might be destroyed or unintentionally dropped */
     /* whether to drop it if hero can longer touch it */
@@ -2699,7 +2702,7 @@ export async function retouch_object(objp, loseit) {   // artifact.c:2508
  * @param {number} drop_untouchable boolean
  * @returns {Promise<number>} boolean
  */
-async function untouchable(obj$in, drop_untouchable) {   // artifact.c:2598
+async function untouchable(obj$in, drop_untouchable) {   // artifact.c:2601
     const obj = [obj$in];
     let art = null, carryeffect = 0, invoked = 0;
     /* object to test; in invent or is steed's saddle */
@@ -2741,7 +2744,7 @@ async function untouchable(obj$in, drop_untouchable) {   // artifact.c:2598
  * @param {number} dropflag int
  * @returns {Promise<void>}
  */
-export async function retouch_equipment(dropflag) {   // artifact.c:2640
+export async function retouch_equipment(dropflag) {   // artifact.c:2643
     let obj = null, $t1;
     /* 0==don't drop, 1==drop all, 2==drop weapon */
     /* recursion control */
@@ -2811,7 +2814,7 @@ export async function retouch_equipment(dropflag) {   // artifact.c:2640
  * @param {number} y coordxy
  * @returns {number} int
  */
-function count_surround_traps(x, y) {   // artifact.c:2708
+function count_surround_traps(x, y) {   // artifact.c:2711
     let o = null, dx = 0, dy = 0;
     let ret = 0;
     for (dx = $c.i16(x - 1); dx < x + 2; dx = $c.i16(dx + 1)) {
@@ -2857,7 +2860,7 @@ function count_surround_traps(x, y) {   // artifact.c:2708
 /**
  * @returns {Promise<void>}
  */
-export async function mkot_trap_warn() {   // artifact.c:2753
+export async function mkot_trap_warn() {   // artifact.c:2756
     if (!$G.uarmg && u_wield_art(ART.MASTER_KEY_OF_THIEVERY)) {
         const ntraps = count_surround_traps(u.ux, u.uy);
         if (ntraps !== gm.mkot_trap_warn_count) {
@@ -2876,7 +2879,7 @@ export async function mkot_trap_warn() {   // artifact.c:2753
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} boolean
  */
-export function is_magic_key(mon, obj) {   // artifact.c:2775
+export function is_magic_key(mon, obj) {   // artifact.c:2778
     /* if null, non-rogue is assumed */
     if (is_art(obj, ART.MASTER_KEY_OF_THIEVERY)) {
         if (mon === gy.youmonst ? Role_if(PM.ROGUE)
@@ -2893,7 +2896,7 @@ export function is_magic_key(mon, obj) {   // artifact.c:2775
  * @param {$T.monst | null} mon struct monst *
  * @returns {$T.obj | null} struct obj *
  */
-export function has_magic_key(mon) {   // artifact.c:2790
+export function has_magic_key(mon) {   // artifact.c:2793
     let o = null;
     /* if null, hero assumed */
     const key = artilist[ART.MASTER_KEY_OF_THIEVERY].otyp;
@@ -2913,7 +2916,7 @@ export function has_magic_key(mon) {   // artifact.c:2790
  * @param {number} art int
  * @returns {number} boolean
  */
-export function is_art(obj, art) {   // artifact.c:2808
+export function is_art(obj, art) {   // artifact.c:2811
     if (obj && obj.oartifact === art) {
         return TRUE;
     }
@@ -2927,7 +2930,7 @@ export function is_art(obj, art) {   // artifact.c:2808
  * @param {$T.obj | null} obj struct obj *
  * @returns {$T.artifact | null} struct artifact *
  */
-function get_artifact(obj) {   // artifact.c:2821
+function get_artifact(obj) {   // artifact.c:2824
     if (obj) {
         const artidx = obj.oartifact;
         /* skip 0, 1st artifact at 1 */
@@ -2944,7 +2947,7 @@ function get_artifact(obj) {   // artifact.c:2821
  * @param {$T.obj | null} obj struct obj *
  * @returns {number} boolean
  */
-export function permapoisoned(obj) {   // artifact.c:2837
+export function permapoisoned(obj) {   // artifact.c:2840
     return obj && is_art(obj, ART.GRIMTOOTH) ? 1 : 0;
 }
 

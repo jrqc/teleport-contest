@@ -163,10 +163,10 @@ export function Has_contents(o) {
     return o.cobj !== null ? 1 : 0;
 }
 export function Is_container(o) {
-    return o.otyp >= LARGE_BOX && o.otyp <= BAG_OF_TRICKS ? 1 : 0;
+    return o.otyp >= LARGE_BOX && o.otyp <= BAG_OF_TRICKS || ($c.p2_object_like(o.otyp) === LARGE_BOX || $c.p2_object_like(o.otyp) === CHEST) ? 1 : 0;
 }
 export function Is_box(o) {
-    return o.otyp === LARGE_BOX || o.otyp === CHEST ? 1 : 0;
+    return $c.p2_object_like(o.otyp) === LARGE_BOX || $c.p2_object_like(o.otyp) === CHEST ? 1 : 0;
 }
 export function Is_mbag(o) {
     return o.otyp === BAG_OF_HOLDING || o.otyp === BAG_OF_TRICKS ? 1 : 0;
@@ -175,7 +175,7 @@ export function SchroedingersBox(o) {
     return o.otyp === LARGE_BOX && o.spe === 1 ? 1 : 0;
 }
 export function Waterproof_container(o) {
-    return o.otyp === OILSKIN_SACK || o.otyp === ICE_BOX || (o.otyp === LARGE_BOX || o.otyp === CHEST) ? 1 : 0;
+    return o.otyp === OILSKIN_SACK || o.otyp === ICE_BOX || ($c.p2_object_like(o.otyp) === LARGE_BOX || $c.p2_object_like(o.otyp) === CHEST) ? 1 : 0;
 }
 export function Is_dragon_scales(obj) {
     return obj.otyp >= GRAY_DRAGON_SCALES && obj.otyp <= YELLOW_DRAGON_SCALES ? 1 : 0;
