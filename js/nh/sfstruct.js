@@ -2129,7 +2129,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("sfstruct", () => ({
     historical_sfo_procs, historical_sfi_procs, restoreinfo, bw_sticky, bw_buffered, bw_FILE
 }), null);

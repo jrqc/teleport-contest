@@ -3769,7 +3769,7 @@ export function $init() {
     complex_dump$buf.fill(0);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("sfbase", () => ({
     sfvalue_char$buf, sfvalue_boolean$buf, sfvalue_schar$buf, sfvalue_aligntyp$buf,
     sfvalue_any$buf, sfvalue_genericptr$buf, sfvalue_int16$buf, sfvalue_int32$buf,

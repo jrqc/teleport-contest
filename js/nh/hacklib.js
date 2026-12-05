@@ -1137,7 +1137,7 @@ export function $init() {
     what_datamodel_is_this$unknown = $C`Unknown`;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("hacklib", () => ({
     s_suffix$buf, ing_suffix$buf, visctrl$visctrl_bufs, visctrl$nbuf, sitoa$buf, datamodel$unknown,
     what_datamodel_is_this$unknown, nh_qsort_base, nh_qsort_size, nh_qsort_cmp_fn, dm

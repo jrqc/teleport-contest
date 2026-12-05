@@ -4393,7 +4393,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("botl", () => ({
     get_strength_str$buf, do_statusline1$newbot1, do_statusline2$newbot2, do_statusline2$dloc,
     do_statusline2$hlth, do_statusline2$expr, do_statusline2$tmmv, do_statusline2$cond,

@@ -1787,7 +1787,7 @@ export function $init() {
     NH_abort$aborting = 0;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("end", () => ({
     NH_abort$aborting, deaths, ends, Schroedingers_cat
 }), (s) => ({

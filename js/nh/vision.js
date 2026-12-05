@@ -2447,7 +2447,7 @@ export function $init() {
     vision_recalc$colbump.fill(0);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("vision", () => ({
     vision_recalc$colbump, could_see, cs_rows0, cs_rows1, cs_rmin0, cs_rmax0, cs_rmin1, cs_rmax1,
     viz_clear, viz_clear_rows, left_ptrs, right_ptrs, start_row, start_col, step, cs_rows, cs_left,

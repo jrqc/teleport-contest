@@ -765,7 +765,7 @@ export function $init() {
     tty_putmsghistory$initd = 0;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("topl", () => ({
     tty_getmsghistory$nxtidx, tty_putmsghistory$initd, snapshot_mesgs
 }), (s) => ({

@@ -553,7 +553,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("mdlib", () => ({
     date_via_env, idxopttext, done_runtime_opt_init_once, opttext, optbuf, version, window_opts,
     soundlib_opts, save_bones_compat_buf

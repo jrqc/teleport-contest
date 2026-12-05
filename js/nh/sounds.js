@@ -1882,7 +1882,7 @@ export function $init() {
     base_soundname_to_filename$suffix.set([46, 119, 97, 118]);   // ".wav"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("sounds", () => ({
     soundprocs, nosound_procs, soundlib_choices
 }), null);

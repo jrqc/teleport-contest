@@ -3216,7 +3216,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("artifact", () => ({
     glow_verb$resbuf, retouch_equipment$nesting, artilist, artiexist, artidisco, touch_blasted
 }), (s) => ({

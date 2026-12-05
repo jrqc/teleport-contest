@@ -2456,7 +2456,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("earlyarg", () => ({
     ArgVal_novalue, monsdump, objdump, defsym_cmap_dump, defsym_mon_syms_dump,
     defsym_mon_defchars_dump, objclass_defchars_dump, objclass_classes_dump, objclass_syms_dump,

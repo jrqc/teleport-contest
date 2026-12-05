@@ -5983,7 +5983,7 @@ export function $init() {
     sync_perminvent$wri = null;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("invent", () => ({
     loot_classify$def_srt_order, loot_classify$armcat, sortloot$zerosli, xprname$li,
     dfeature_at$altbuf, sync_perminvent$wri, wri_info, perminv_flags, in_perm_invent_toggled,

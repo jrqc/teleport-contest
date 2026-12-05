@@ -2818,7 +2818,7 @@ export function $init() {
     dowhatdoes$once = FALSE;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("pager", () => ({
     waterbody_name$pooltype, do_screen_description$look_buf, dowhatdoes$once, suptext1, suptext2
 }), (s) => ({

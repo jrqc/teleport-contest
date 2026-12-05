@@ -1471,7 +1471,7 @@ export function $init() {
     search_loadsyms$loadsyms_sorted.fill(null);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("symbols", () => ({
     match_sym$alternates, search_loadsyms$first_time, search_loadsyms$loadsyms_sorted
 }), (s) => ({

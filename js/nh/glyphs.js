@@ -1084,7 +1084,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("glyphs", () => ({
     to_custom_symset_entry_callback$glyphnag, to_custom_symset_entry_callback$colornag,
     glyphname_hash_indices_ptr, glyphname_hash_indices_count, to_custom_symbol_find,

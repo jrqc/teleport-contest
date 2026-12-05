@@ -732,7 +732,7 @@ export function $init() {
     get_login_name$buf.fill(0);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("unixmain", () => ({
     get_unix_pw$pw, get_login_name$buf
 }), (s) => ({

@@ -6940,7 +6940,7 @@ export function $init() {
     that_is_a_mimic$generic.set([97, 32, 109, 111, 110, 115, 116, 101, 114]);   // "a monster"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("uhitm", () => ({
     hitum_cleave$clockwise, gulpum$msgbuf, that_is_a_mimic$generic
 }), (s) => ({

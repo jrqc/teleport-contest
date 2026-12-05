@@ -536,7 +536,7 @@ export function $init() {
     crashreport_init$hexdigits.set([48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102]);   // "0123456789abcdef"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("report", () => ({
     crashreport_init$once, bid, url, urem, uend, utmp, mark
 }), (s) => ({

@@ -3985,7 +3985,7 @@ export function $init() {
     t_warn$warn_str.set([119, 97, 108, 108, 95, 97, 110, 103, 108, 101, 58, 32, 37, 115, 58, 32, 99, 97, 115, 101, 32, 37, 100, 58, 32, 115, 101, 101, 110, 118, 32, 61, 32, 48, 120, 37, 120]);   // "wall_angle: %s: case %d: seenv = 0x%x"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("display", () => ({
     tmp_at$tglyph, swallowed$lastx, swallowed$lasty, under_water$lastx, under_water$lasty,
     under_water$dela, under_ground$dela, cls$in_cls, flush_screen$flushing,

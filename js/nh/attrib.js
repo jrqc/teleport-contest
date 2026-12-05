@@ -1642,7 +1642,7 @@ export function $init() {
     from_what$because_of.set([32, 98, 101, 99, 97, 117, 115, 101, 32, 111, 102, 32, 37, 115]);   // " because of %s"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("attrib", () => ({
     from_what$buf
 }), null);

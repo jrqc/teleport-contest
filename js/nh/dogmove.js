@@ -1642,7 +1642,7 @@ export function $init() {
     droppables$dummy.$copyFrom(new $T.obj());
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("dogmove", () => ({
     droppables$dummy
 }), null);

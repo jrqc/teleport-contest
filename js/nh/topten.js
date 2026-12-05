@@ -1375,7 +1375,7 @@ export function $init() {
     get_rnd_toptenentry$tt_buf.$copyFrom(new $T.toptenentry());
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("topten", () => ({
     get_rnd_toptenentry$tt_buf, tt_head, zerott
 }), (s) => ({

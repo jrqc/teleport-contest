@@ -2408,7 +2408,7 @@ export function $init() {
     tport_spell$save_tport.$copyFrom(new $T.tport_hideaway());
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("spell", () => ({
     tport_spell$save_tport
 }), null);

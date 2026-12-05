@@ -1760,7 +1760,7 @@ export function $init() {
     hands_obj.nobj = null;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("decl", () => ({
     nhcb_counts, c_obj_colors, emptystr, flags, iflags, a11y, materialnm, u, urealtime, disp, ga,
     gb, gc, gd, ge, gf, gg, gh, gi, gj, gk, gl, gm, gn, go, gp, gq, gr, gs, gt, gu, gv, gw, gx, gy,

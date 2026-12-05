@@ -3010,7 +3010,7 @@ export function $init() {
     }
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("objects", () => ({
     obj_descr_init, obj_init, obj_descr, objects
 }), null);

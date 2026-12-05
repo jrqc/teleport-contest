@@ -1210,7 +1210,7 @@ export function $init() {
     wc_color_name$hexcolor.fill(0);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("coloratt", () => ({
     color_attr_to_str$buf, wc_color_name$hexcolor, color_256_definitions
 }), null);

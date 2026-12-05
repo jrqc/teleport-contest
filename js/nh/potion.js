@@ -3127,7 +3127,7 @@ export function $init() {
     dodip$Dip_.set([68, 105, 112, 32]);   // "Dip "
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("potion", () => ({
     drink_ok_extra, bottlenames, hbottlenames
 }), (s) => ({

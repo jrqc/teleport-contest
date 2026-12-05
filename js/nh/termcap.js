@@ -1614,7 +1614,7 @@ export function $init() {
     emit256$tcolorbuf.fill(0);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("termcap", () => ({
     tty_decgraphics_termcap_fixup$ctrlN, tty_decgraphics_termcap_fixup$ctrlO,
     tty_decgraphics_termcap_fixup$appMode, tty_decgraphics_termcap_fixup$numMode,

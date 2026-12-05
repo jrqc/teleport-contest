@@ -3097,7 +3097,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("role", () => ({
     root_plselection_prompt$err_ret, randomstr
 }), null);

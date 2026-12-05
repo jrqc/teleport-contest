@@ -1013,7 +1013,7 @@ export function $init() {
     mvl_change = 0;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("allmain", () => ({
     mvl_wtcap, mvl_change
 }), (s) => ({

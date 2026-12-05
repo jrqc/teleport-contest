@@ -2842,7 +2842,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("makemon", () => ({
     align_shift$oldmoves, align_shift$lev, mongen_order, mclass_maxf, mongen_order_init
 }), (s) => ({

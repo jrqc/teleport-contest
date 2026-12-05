@@ -2808,7 +2808,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("polyself", () => ({
     mbodypart$humanoid_parts, mbodypart$jelly_parts, mbodypart$animal_parts, mbodypart$bird_parts,
     mbodypart$horse_parts, mbodypart$sphere_parts, mbodypart$fungus_parts, mbodypart$vortex_parts,

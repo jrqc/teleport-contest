@@ -342,7 +342,7 @@ export function $init() {
     ask_about_panic_save$Instead_prompt.set([83, 116, 97, 114, 116, 32, 97, 32, 110, 101, 119, 32, 103, 97, 109, 101, 32, 105, 110, 115, 116, 101, 97, 100, 63]);   // "Start a new game instead?"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("unixunix", () => ({
     buf
 }), null);

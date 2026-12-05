@@ -10480,7 +10480,7 @@ export function $init() {
     next_opt$buf = null;
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("options", () => ({
     optfn_disclose$valid_settings, optfn_whatis_coord$gpcoords,
     allopt_array_init$options_array_inited_already, parse_role_opt$neg_opt,

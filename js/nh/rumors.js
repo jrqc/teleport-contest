@@ -921,7 +921,7 @@ export function $init() {
     outrumor$fortune_msg.set([84, 104, 105, 115, 32, 99, 111, 111, 107, 105, 101, 32, 104, 97, 115, 32, 97, 32, 115, 99, 114, 97, 112, 32, 111, 102, 32, 112, 97, 112, 101, 114, 32, 105, 110, 115, 105, 100, 101, 46]);   // "This cookie has a scrap of paper inside."
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("rumors", () => ({
     getrumor$cookie_marker, CapMonstCnt, CapBogonCnt, CapMonSiz, CapMons
 }), (s) => ({

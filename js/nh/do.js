@@ -2640,7 +2640,7 @@ export function $init() {
     dowipe$buf.fill(0);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("do", () => ({
     dowipe$buf
 }), null);

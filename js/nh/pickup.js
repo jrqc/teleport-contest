@@ -4188,7 +4188,7 @@ export function $init() {
     in_or_out_menu$abc_chars.set([95, 58, 97, 98, 99, 100, 101, 110, 113]);   // "_:abcdenq"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("pickup", () => ({
     add_valid_menu_class$vmc_count, autopick_testobj$costly
 }), (s) => ({

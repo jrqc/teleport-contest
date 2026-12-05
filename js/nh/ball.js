@@ -1064,7 +1064,7 @@ export function $init() {
     drop_ball$pullmsg.set([84, 104, 101, 32, 98, 97, 108, 108, 32, 112, 117, 108, 108, 115, 32, 121, 111, 117, 32, 111, 117, 116, 32, 111, 102, 32, 116, 104, 101, 32]);   // "The ball pulls you out of the "
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("ball", () => ({
     bcrestriction
 }), (s) => ({

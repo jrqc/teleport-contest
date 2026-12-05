@@ -5734,7 +5734,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("cmd", () => ({
     doc_extcmd_flagstr$Abuf, extcmds_match$retmatchlist, key2extcmddesc$key2cmdbuf,
     cmd_from_ecname$cmdnamebuf, lock_mouse_buttons$mousebtn, reset_commands$back_dir_cmd,

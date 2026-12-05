@@ -4534,7 +4534,7 @@ export function $init() {
     }
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("wintty", () => ({
     compress_str$cbuf, status_sanity_check$in_sanity_check, render_status$once_only,
     p2_extensions_selector$under, tty_procs, wins, erasing_tty_screen, obuf, defmorestr, clipping,

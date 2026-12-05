@@ -2796,7 +2796,7 @@ export function $init() {
     generate_stairs$gen_stairs_panic.set([103, 101, 110, 101, 114, 97, 116, 101, 95, 115, 116, 97, 105, 114, 115, 58, 32, 102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 102, 105, 110, 100, 32, 97, 32, 114, 111, 111, 109, 33, 32, 40, 37, 100, 41]);   // "generate_stairs: failed to find a room! (%d)"
 }
 
-// the undo history (js/phase2/state.js) saves and restores these statics and records
+// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
 $c.statics("mklev", () => ({
     clear_level_structures$zerorm, mktrap$mktrap_err, trap_engravings
 }), (s) => ({
