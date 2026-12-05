@@ -611,7 +611,7 @@ async function dig() {   // dig.c:300
             }
             await feel_newsym(dpx, dpy);
             if (digtxt && !svc.context.digging.quiet) {
-                await pline1(digtxt);   /* after newsym */
+                $c.p2_door_begin(dpx, dpy, digtyp === DIGTYP.DOOR ? $C`dig` : null, $C`broken`), await pline1(digtxt), $c.p2_door_end();   /* after newsym */
             }
             if (dmgtxt) {
                 await pay_for_damage(dmgtxt, FALSE);
@@ -624,7 +624,7 @@ async function dig() {   // dig.c:300
             }
             if (IS_DOOR(lev.typ) && lev.flags & D.TRAPPED) {
                 lev.flags = (D.NODOOR) & 31;
-                await b_trapped($C`door`, NO_PART);
+                $c.p2_door_begin(dpx, dpy, $C`dig`, $C`trapped`), await b_trapped($C`door`, NO_PART), $c.p2_door_end();
                 recalc_block_point(dpx, dpy);
                 await newsym(dpx, dpy);
             }
@@ -1755,7 +1755,7 @@ export async function zap_dig() {   // dig.c:1548
             if (room.typ === SDOOR) {
                 room.typ = DOOR;   /* doormask set below */
             } else if (cansee(zx, zy)) {
-                await pline_The($C`door is razed!`);
+                $c.p2_door_begin(zx, zy, $C`magic`, $C`razed`), await pline_The($C`door is razed!`), $c.p2_door_end();
             }
             await watch_dig(null, zx, zy, TRUE);
             room.flags = (D.NODOOR) & 31;

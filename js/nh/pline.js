@@ -218,6 +218,9 @@ async function vpline(line, the_args) {   // pline.c:153
            strlen(line); that matters for the overflow check; if we avoid
            the extremely-too-long panic then 'ln' will be actual length */
     }
+    if (await $c.p2_door_line(line, new $c.Ptr(pbuf, 0), 1280)) {   /* Phase 2: door_message */
+        line = new $c.Ptr(pbuf, 0), ln = $c.i32($c.strlen(new $c.Ptr(pbuf, 0)));
+    }
     if (ln > 1279) {   /* extremely too long */
         await panic($C`pline attempting to print %d characters!`, ln);
     }
@@ -300,7 +303,7 @@ async function vpline(line, the_args) {   // pline.c:153
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function custompline(pflags, line, ...$va) {   // pline.c:299
+export async function custompline(pflags, line, ...$va) {   // pline.c:301
     let the_args = null;
     the_args = new $c.VaList($va);
     gp.pline_flags = pflags;
@@ -317,7 +320,7 @@ export async function custompline(pflags, line, ...$va) {   // pline.c:299
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function urgent_pline(line, ...$va) {   // pline.c:315
+export async function urgent_pline(line, ...$va) {   // pline.c:317
     let the_args = null;
     the_args = new $c.VaList($va);
     gp.pline_flags = URGENT_MESSAGE;
@@ -330,7 +333,7 @@ export async function urgent_pline(line, ...$va) {   // pline.c:315
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function Norep(line, ...$va) {   // pline.c:327
+export async function Norep(line, ...$va) {   // pline.c:329
     let the_args = null;
     the_args = new $c.VaList($va);
     gp.pline_flags = PLINE_NOREPEAT;
@@ -342,7 +345,7 @@ export async function Norep(line, ...$va) {   // pline.c:327
  * @param {number} siz int
  * @returns {Promise<$c.Ptr | null>} char *
  */
-async function You_buf(siz) {   // pline.c:339
+async function You_buf(siz) {   // pline.c:341
     let $t1;
     if (siz > gy.you_buf_siz) {
         if (gy.you_buf) {
@@ -353,7 +356,7 @@ async function You_buf(siz) {   // pline.c:339
     }
     return gy.you_buf;
 }
-export function free_youbuf() {   // pline.c:351
+export function free_youbuf() {   // pline.c:353
     if (gy.you_buf) {
         $c.free(gy.you_buf), gy.you_buf = null;
     }
@@ -365,7 +368,7 @@ export function free_youbuf() {   // pline.c:351
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function You(line, ...$va) {   // pline.c:366
+export async function You(line, ...$va) {   // pline.c:368
     let the_args = null, tmp = null;
     the_args = new $c.VaList($va);
     await vpline($c.strcat(($c.strcpy(tmp = await You_buf($c.i32($c.addu64($c.strlen(line), 5))), $C`You `), tmp), line), the_args);
@@ -376,7 +379,7 @@ export async function You(line, ...$va) {   // pline.c:366
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function Your(line, ...$va) {   // pline.c:377
+export async function Your(line, ...$va) {   // pline.c:379
     let the_args = null, tmp = null;
     the_args = new $c.VaList($va);
     await vpline($c.strcat(($c.strcpy(tmp = await You_buf($c.i32($c.addu64($c.strlen(line), 6))), $C`Your `), tmp), line), the_args);
@@ -387,7 +390,7 @@ export async function Your(line, ...$va) {   // pline.c:377
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function You_feel(line, ...$va) {   // pline.c:388
+export async function You_feel(line, ...$va) {   // pline.c:390
     let the_args = null, tmp = null;
     the_args = new $c.VaList($va);
     if (Unaware()) {
@@ -403,7 +406,7 @@ export async function You_feel(line, ...$va) {   // pline.c:388
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function You_cant(line, ...$va) {   // pline.c:403
+export async function You_cant(line, ...$va) {   // pline.c:405
     let the_args = null, tmp = null;
     the_args = new $c.VaList($va);
     await vpline($c.strcat(($c.strcpy(tmp = await You_buf($c.i32($c.addu64($c.strlen(line), 11))), $C`You can't `), tmp), line), the_args);
@@ -414,7 +417,7 @@ export async function You_cant(line, ...$va) {   // pline.c:403
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function pline_The(line, ...$va) {   // pline.c:414
+export async function pline_The(line, ...$va) {   // pline.c:416
     let the_args = null, tmp = null;
     the_args = new $c.VaList($va);
     await vpline($c.strcat(($c.strcpy(tmp = await You_buf($c.i32($c.addu64($c.strlen(line), 5))), $C`The `), tmp), line), the_args);
@@ -425,7 +428,7 @@ export async function pline_The(line, ...$va) {   // pline.c:414
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function There(line, ...$va) {   // pline.c:425
+export async function There(line, ...$va) {   // pline.c:427
     let the_args = null, tmp = null;
     the_args = new $c.VaList($va);
     await vpline($c.strcat(($c.strcpy(tmp = await You_buf($c.i32($c.addu64($c.strlen(line), 7))), $C`There `), tmp), line), the_args);
@@ -436,7 +439,7 @@ export async function There(line, ...$va) {   // pline.c:425
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function You_hear(line, ...$va) {   // pline.c:436
+export async function You_hear(line, ...$va) {   // pline.c:438
     let the_args = null, tmp = null;
     if (Deaf() && !Unaware() || !flags.acoustics) {
         return;
@@ -457,7 +460,7 @@ export async function You_hear(line, ...$va) {   // pline.c:436
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function You_see(line, ...$va) {   // pline.c:455
+export async function You_see(line, ...$va) {   // pline.c:457
     let the_args = null, tmp = null;
     the_args = new $c.VaList($va);
     if (Unaware()) {
@@ -479,7 +482,7 @@ export async function You_see(line, ...$va) {   // pline.c:455
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function verbalize(line, ...$va) {   // pline.c:476
+export async function verbalize(line, ...$va) {   // pline.c:478
     let the_args = null;
     the_args = new $c.VaList($va);
     gp.pline_flags = (gp.pline_flags | PLINE_VERBALIZE) >>> 0;
@@ -497,7 +500,7 @@ export async function verbalize(line, ...$va) {   // pline.c:476
  * @param {$c.Ptr | null} str const char *
  * @returns {Promise<void>}
  */
-export async function gamelog_add(glflags, gltime, str) {   // pline.c:495
+export async function gamelog_add(glflags, gltime, str) {   // pline.c:497
     let $t1;
     let lst = gg.gamelog;
     const tmp = $c.asRec(await alloc(32), $T.gamelog_line, 32);
@@ -520,7 +523,7 @@ export async function gamelog_add(glflags, gltime, str) {   // pline.c:495
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function livelog_printf(ll_type, line, ...$va) {   // pline.c:514
+export async function livelog_printf(ll_type, line, ...$va) {   // pline.c:516
     let gamelogbuf = new Int8Array(512), the_args = null;
     the_args = new $c.VaList($va);
     $c.vsnprintf(new $c.Ptr(gamelogbuf, 0), 512, line, the_args);
@@ -534,7 +537,7 @@ export async function livelog_printf(ll_type, line, ...$va) {   // pline.c:514
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function raw_printf(line, ...$va) {   // pline.c:549
+export async function raw_printf(line, ...$va) {   // pline.c:551
     let the_args = null;
     the_args = new $c.VaList($va);
     await vraw_printf(line, the_args);
@@ -548,7 +551,7 @@ export async function raw_printf(line, ...$va) {   // pline.c:549
  * @param {$c.Ptr | null} the_args va_list
  * @returns {Promise<void>}
  */
-async function vraw_printf(line, the_args) {   // pline.c:563
+async function vraw_printf(line, the_args) {   // pline.c:565
     let pbuf = new Int8Array(1280);
     /* will be chopped down to BUFSZ-1 if longer */
     if ($c.strchr(line, 37)) {
@@ -573,7 +576,7 @@ async function vraw_printf(line, the_args) {   // pline.c:563
  * @param {...*} $va the C variable arguments (...)
  * @returns {Promise<void>}
  */
-export async function impossible(s, ...$va) {   // pline.c:584
+export async function impossible(s, ...$va) {   // pline.c:586
     let the_args = null, pbuf = new Int8Array(1280), pbuf2 = new Int8Array(256);
     /* will be chopped down to BUFSZ-1 if longer */
     the_args = new $c.VaList($va);
@@ -619,7 +622,7 @@ export async function impossible(s, ...$va) {   // pline.c:584
  * @param {$c.Ptr | null} line const char *
  * @returns {Promise<void>}
  */
-async function execplinehandler(line) {   // pline.c:641
+async function execplinehandler(line) {   // pline.c:643
     let args = $c.nulls(3), status = Int32Array.of(0);
     if (!use_pline_handler || !sysopt.msghandler) {
         return;
@@ -652,7 +655,7 @@ async function execplinehandler(line) {   // pline.c:641
  * @param {number} line int
  * @returns {Promise<void>}
  */
-export async function nhassert_failed(expression, filepath, line) {   // pline.c:690
+export async function nhassert_failed(expression, filepath, line) {   // pline.c:692
     let p = null;
     /* Attempt to get filename from path.
        TODO: we really need a port provided function to return a filename

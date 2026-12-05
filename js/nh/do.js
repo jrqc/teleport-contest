@@ -2233,6 +2233,7 @@ export async function deferred_goto() {   // do.c:2100
                 await newsym(u.ux, u.uy);
             }
         }
+        await $c.p2_transfer_landing();   /* Phase 2: api.transfer's landing square */
         if (gd.dfr_post_msg && !on_level(u.uz, oldlev)) {
             await pline1(gd.dfr_post_msg);
         }
@@ -2253,7 +2254,7 @@ export async function deferred_goto() {   // do.c:2100
  * @param {$T.obj | null} corpse struct obj *
  * @returns {Promise<number>} boolean
  */
-export async function revive_corpse(corpse) {   // do.c:2136
+export async function revive_corpse(corpse) {   // do.c:2137
     let cname = new Int8Array(256), container_where = Int32Array.of(0), corpsex = Int16Array.of(0), corpsey = Int16Array.of(0), sackname = new Int8Array(256);
     let container = null;
     container_where[0] = 0;
@@ -2379,7 +2380,7 @@ export async function revive_corpse(corpse) {   // do.c:2136
  * @param {number | bigint} timeout long
  * @returns {Promise<void>}
  */
-export async function revive_mon(arg, timeout) {   // do.c:2277
+export async function revive_mon(arg, timeout) {   // do.c:2278
     let mtmp = null, x = Int16Array.of(0), y = Int16Array.of(0), when = 0, action = 0;
     const body = arg.a_obj;
     const mptr = $c.relem(mons, body.corpsenm);
@@ -2428,7 +2429,7 @@ export async function revive_mon(arg, timeout) {   // do.c:2277
  * @param {number | bigint} timeout long
  * @returns {Promise<void>}
  */
-export async function zombify_mon(arg, timeout) {   // do.c:2325
+export async function zombify_mon(arg, timeout) {   // do.c:2326
     const body = arg.a_obj;
     const zmon = zombie_form($c.relem(mons, body.corpsenm));
     if (zmon !== NON_PM && !(svm.mvitals[zmon].mvflags & G_GENOD)) {
@@ -2448,7 +2449,7 @@ export async function zombify_mon(arg, timeout) {   // do.c:2325
 /**
  * @returns {number} boolean
  */
-function danger_uprops() {   // do.c:2345
+function danger_uprops() {   // do.c:2346
     return Stoned() || Slimed() || Strangled() || Sick() ? 1 : 0;
 }
 /**
@@ -2458,7 +2459,7 @@ function danger_uprops() {   // do.c:2345
  * @param {*} flagcounter int *
  * @returns {Promise<number>} boolean
  */
-export async function cmd_safety_prevention(ucverb, cmddesc, act, flagcounter) {   // do.c:2351
+export async function cmd_safety_prevention(ucverb, cmddesc, act, flagcounter) {   // do.c:2352
     let buf = new Int8Array(128), $t1;
     if (flags.safe_wait && !iflags.menu_requested && !gm.multi) {
         buf[0] = 0;
@@ -2481,7 +2482,7 @@ export async function cmd_safety_prevention(ucverb, cmddesc, act, flagcounter) {
 /**
  * @returns {Promise<number>} int
  */
-export async function donull() {   // do.c:2377
+export async function donull() {   // do.c:2378
     if (await cmd_safety_prevention($C`Waiting`, $C`a no-op (to rest)`,
         $C`Are you waiting to get hit?`,
         new $c.FieldRef(gd, "did_nothing_flag", "i32"))) {
@@ -2492,7 +2493,7 @@ export async function donull() {   // do.c:2377
 /**
  * @returns {Promise<number>} int
  */
-async function wipeoff() {   // do.c:2387
+async function wipeoff() {   // do.c:2388
     let udelta = u.ucreamed;
     let ldelta = BlindedTimeout();
     if (udelta > 4) {
@@ -2521,7 +2522,7 @@ async function wipeoff() {   // do.c:2387
 /**
  * @returns {Promise<number>} int
  */
-export async function dowipe() {   // do.c:2416
+export async function dowipe() {   // do.c:2417
     if (u.ucreamed) {
         $c.sprintf(new $c.Ptr(dowipe$buf, 0), $C`wiping off your %s`, await body_part(FACE));
         set_occupation(wipeoff, new $c.Ptr(dowipe$buf, 0), 0);
@@ -2539,7 +2540,7 @@ export async function dowipe() {   // do.c:2416
  * @param {number} by_steed boolean
  * @returns {Promise<void>}
  */
-export async function legs_in_no_shape(for_what, by_steed) {   // do.c:2434
+export async function legs_in_no_shape(for_what, by_steed) {   // do.c:2435
     /* jumping, kicking, riding */
     if (by_steed && u.usteed) {
         await pline($C`%s is in no shape for %s.`, await Monnam(u.usteed), for_what);
@@ -2559,7 +2560,7 @@ export async function legs_in_no_shape(for_what, by_steed) {   // do.c:2434
  * @param {number} timex int
  * @returns {Promise<void>}
  */
-export async function set_wounded_legs(side, timex) {   // do.c:2452
+export async function set_wounded_legs(side, timex) {   // do.c:2453
     /* KMH -- STEED
      * If you are riding, your steed gets the wounded legs instead.
      * You still call this function, but don't lose hp.
@@ -2584,7 +2585,7 @@ export async function set_wounded_legs(side, timex) {   // do.c:2452
  * @param {number} how int
  * @returns {Promise<void>}
  */
-export async function heal_legs(how) {   // do.c:2475
+export async function heal_legs(how) {   // do.c:2476
     let $t1;
     /* 0: ordinary, 1: dismounting steed, 2: limbs turn to stone */
     if (Wounded_legs()) {

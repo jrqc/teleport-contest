@@ -3969,7 +3969,7 @@ async function zap_map(x, y, obj) {   // zap.c:3664
             recalc_block_point(x, y);
             await newsym(x, y);
             if (cansee(x, y)) {
-                await pline($C`Probing reveals a secret door.`);
+                $c.p2_door_begin(x, y, $C`magic`, $C`revealed`), await pline($C`Probing reveals a secret door.`), $c.p2_door_end();
                 learn_it[0] = TRUE;
             } else if (Is_rogue_level(u.uz)) {
                 /* from zap_over_floor() */
@@ -5746,8 +5746,8 @@ export async function zap_over_floor(x, y, type, shopdamage, ignoremon, explodin
            (except on rogue level) */
         await newsym(x, y);
         if (see_it) {
-            await pline($C`%s %s reveals a secret door.`,
-                yourzap ? $C`Your` : $C`The`, zapverb);
+            $c.p2_door_begin(x, y, $C`magic`, $C`revealed`), await pline($C`%s %s reveals a secret door.`,
+                yourzap ? $C`Your` : $C`The`, zapverb), $c.p2_door_end();
         } else if (Is_rogue_level(u.uz)) {
             await draft_message(FALSE);   /* "You feel a draft." (open doorway) */
         }
@@ -5802,13 +5802,13 @@ export async function zap_over_floor(x, y, type, shopdamage, ignoremon, explodin
                            inaccurate for an exploding wand since
                            other adjacent locations still get hit */
                         if (exploding_wand_typ) {
-                            await pline_The($C`door remains intact.`);
+                            $c.p2_door_begin(x, y, $C`magic`, $C`absorbed`), await pline_The($C`door remains intact.`), $c.p2_door_end();
                         } else {
-                            await pline_The($C`door absorbs %s %s!`, yourzap ? $C`your` : $C`the`,
-                                zapverb);
+                            $c.p2_door_begin(x, y, $C`magic`, $C`absorbed`), await pline_The($C`door absorbs %s %s!`, yourzap ? $C`your` : $C`the`,
+                                zapverb), $c.p2_door_end();
                         }
                     } else {
-                        await You_feel($C`vibrations.`);
+                        $c.p2_door_begin(x, y, $C`magic`, $C`absorbed`), await You_feel($C`vibrations.`), $c.p2_door_end();
                     }
                     break;
             }
@@ -5828,12 +5828,12 @@ export async function zap_over_floor(x, y, type, shopdamage, ignoremon, explodin
             lev.flags = (new_doormask >>> 0) & 31;
             recalc_block_point(x, y);   /* vision */
             if (see_it) {
-                await pline1(see_txt);
+                $c.p2_door_begin(x, y, $C`magic`, p2_zap_door_action(damgtype, new_doormask)), await pline1(see_txt), $c.p2_door_end();
                 await newsym(x, y);
             } else if (sense_txt) {
-                await You1(sense_txt);
+                $c.p2_door_begin(x, y, $C`magic`, p2_zap_door_action(damgtype, new_doormask)), await You1(sense_txt), $c.p2_door_end();
             } else if (hear_txt) {
-                await You_hear1(hear_txt);
+                $c.p2_door_begin(x, y, $C`magic`, p2_zap_door_action(damgtype, new_doormask)), await You_hear1(hear_txt), $c.p2_door_end();
             }
             if (picking_at(x, y)) {
                 await stop_occupation();
@@ -6731,6 +6731,27 @@ export async function flash_str(typ, nohallu) {   // zap.c:6475
         $c.strcpy(new $c.Ptr(flash_str$fltxt, 0), flash_types[typ]);
     }
     return new $c.Ptr(flash_str$fltxt, 0);
+}
+/* Phase 2: what a ray of damgtype did to a door it broke (door_message):
+   fire burned it, cold shattered it, lightning splintered it, a breath of
+   death disintegrated it, and an exploding wand of striking crashed it
+   open (zap_over_floor) */
+/**
+ * @param {number} damgtype int
+ * @param {number} new_doormask int
+ * @returns {$c.Ptr | null} const char *
+ */
+export function p2_zap_door_action(damgtype, new_doormask) {   // zap.c:6498
+    switch (damgtype) {
+        case ZT_FIRE:
+            return $C`burned`;
+        case ZT_COLD:
+            return $C`shattered`;
+        case ZT_LIGHTNING:
+            return $C`splintered`;
+        default:
+            return new_doormask === D.NODOOR ? $C`disintegrated` : $C`crashed_open`;
+    }
 }
 function ZT_SPELL(x) {
     return 10 + x;

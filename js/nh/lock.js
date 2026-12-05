@@ -139,18 +139,18 @@ async function picklock() {   // lock.c:68
         }
         switch (gx.xlock.door.flags) {
             case D.NODOOR:
-                await pline($C`This doorway has no door.`);
+                $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), $C`lock`, $C`is_doorway`), await pline($C`This doorway has no door.`), $c.p2_door_end();
                 return gx.xlock.usedtime = 0;
             case D.ISOPEN:
-                await You($C`cannot lock an open door.`);
+                $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), $C`lock`, $C`is_open`), await You($C`cannot lock an open door.`), $c.p2_door_end();
                 return gx.xlock.usedtime = 0;
             case D.BROKEN:
-                await pline($C`This door is broken.`);
+                $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), $C`lock`, $C`is_broken`), await pline($C`This door is broken.`), $c.p2_door_end();
                 return gx.xlock.usedtime = 0;
         }
     }
     if (($t1 = gx.xlock.usedtime, gx.xlock.usedtime = $t1 + 1 | 0, $t1) >= 50 || nohands(gy.youmonst.data)) {
-        await You($C`give up your attempt at %s.`, lock_action());
+        $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), gx.xlock.door ? $C`lock` : null, $C`gave_up`), await You($C`give up your attempt at %s.`, lock_action()), $c.p2_door_end();
         await exercise(A.DEX, TRUE);   /* even if you don't succeed */
         return gx.xlock.usedtime = 0;
     }
@@ -182,19 +182,19 @@ async function picklock() {   // lock.c:68
                 what = gx.xlock.box.otyp === CHEST ? $C`chest` : $C`box`;
                 alreadyunlocked = !gx.xlock.box.olocked ? 1 : 0;
             }
-            await You($C`succeed in disarming the trap.  The %s is still %slocked.`,
-                what, alreadyunlocked ? $C`un` : $C``);
+            $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), gx.xlock.door ? $C`lock` : null, $C`disarmed`), await You($C`succeed in disarming the trap.  The %s is still %slocked.`,
+                what, alreadyunlocked ? $C`un` : $C``), $c.p2_door_end();
             await exercise(A.WIS, TRUE);
         } else {
-            await You($C`stop %s.`, lock_action());
+            $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), gx.xlock.door ? $C`lock` : null, $C`stopped`), await You($C`stop %s.`, lock_action()), $c.p2_door_end();
             await exercise(A.WIS, FALSE);
         }
         return gx.xlock.usedtime = 0;
     }
-    await You($C`succeed in %s.`, lock_action());
+    $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), gx.xlock.door ? $C`lock` : null, p2_lock_result()), await You($C`succeed in %s.`, lock_action()), $c.p2_door_end();
     if (gx.xlock.door) {
         if (gx.xlock.door.flags & D.TRAPPED) {
-            await b_trapped($C`door`, FINGER);
+            $c.p2_door_begin($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), $C`lock`, $C`trapped`), await b_trapped($C`door`, FINGER), $c.p2_door_end();
             gx.xlock.door.flags = (D.NODOOR) & 31;
             unblock_point(u.ux + u.dx | 0, u.uy + u.dy | 0);
             if (in_rooms($c.i16(u.ux + u.dx | 0), $c.i16(u.uy + u.dy | 0), SHOPBASE).get(0)) {
@@ -649,19 +649,19 @@ export async function pick_lock(pick, rx, ry, container) {   // lock.c:361
             if (is_drawbridge_wall(cc.x, cc.y) >= 0) {
                 await You($C`%s no lock on the drawbridge.`, Blind() ? $C`feel` : $C`see`);
             } else {
-                await You($C`%s no door there.`, Blind() ? $C`feel` : $C`see`);
+                $c.p2_door_begin(cc.x, cc.y, $C`lock`, $C`no_door`), await You($C`%s no door there.`, Blind() ? $C`feel` : $C`see`), $c.p2_door_end();
             }
             return res;
         }
         switch (door.flags) {
             case D.NODOOR:
-                await pline($C`This doorway has no door.`);
+                $c.p2_door_begin(cc.x, cc.y, $C`lock`, $C`is_doorway`), await pline($C`This doorway has no door.`), $c.p2_door_end();
                 return PICKLOCK_LEARNED_SOMETHING;
             case D.ISOPEN:
-                await You($C`cannot lock an open door.`);
+                $c.p2_door_begin(cc.x, cc.y, $C`lock`, $C`is_open`), await You($C`cannot lock an open door.`), $c.p2_door_end();
                 return PICKLOCK_LEARNED_SOMETHING;
             case D.BROKEN:
-                await pline($C`This door is broken.`);
+                $c.p2_door_begin(cc.x, cc.y, $C`lock`, $C`is_broken`), await pline($C`This door is broken.`), $c.p2_door_end();
                 return PICKLOCK_LEARNED_SOMETHING;
             default:
                 if ((flags.autounlock & AUTOUNLOCK.UNTRAP) >>> 0 !== 0
@@ -676,7 +676,7 @@ export async function pick_lock(pick, rx, ry, container) {   // lock.c:361
                 }
                 /* credit cards are only good for unlocking */
                 if (picktyp === CREDIT_CARD && !(door.flags & D.LOCKED)) {
-                    await You_cant($C`lock a door with a credit card.`);
+                    $c.p2_door_begin(cc.x, cc.y, $C`lock`, $C`card_refused`), await You_cant($C`lock a door with a credit card.`), $c.p2_door_end();
                     return PICKLOCK_LEARNED_SOMETHING;
                 }
                 if (autounlock) {
@@ -910,7 +910,7 @@ export async function doopen_indir(x, y) {   // lock.c:795
             await pline($C`%s like something lootable over there.`,
                 Blind() ? $C`Feels` : $C`Seems`);
         } else {
-            await You($C`%s no door there.`, Blind() ? $C`feel` : $C`see`);
+            $c.p2_door_begin(cc.x, cc.y, $C`open`, $C`no_door`), await You($C`%s no door there.`, Blind() ? $C`feel` : $C`see`), $c.p2_door_end();
         }
         return res;
     }
@@ -932,7 +932,7 @@ export async function doopen_indir(x, y) {   // lock.c:795
                 break;
         }
         set_msg_xy(cc.x, cc.y);
-        await pline($C`This door%s.`, mesg);
+        $c.p2_door_begin(cc.x, cc.y, $C`open`, locked ? $C`is_locked` : door.flags === D.BROKEN ? $C`is_broken` : door.flags === D.NODOOR ? $C`is_doorway` : $C`is_open`), await pline($C`This door%s.`, mesg), $c.p2_door_end();
         if (locked && flags.autounlock) {
             u.dz = 0;   /* should already be 0 since hero moved toward door */
             if ((flags.autounlock & AUTOUNLOCK.APPLY_KEY) >>> 0 !== 0
@@ -954,15 +954,15 @@ export async function doopen_indir(x, y) {   // lock.c:795
         return res;
     }
     if (verysmall(gy.youmonst.data)) {
-        await pline($C`You're too small to pull the door open.`);
+        $c.p2_door_begin(cc.x, cc.y, $C`open`, $C`too_small`), await pline($C`You're too small to pull the door open.`), $c.p2_door_end();
         return res;
     }
     /* door is known to be CLOSED */
     if (await rnl(20) < $c.div32(ACURRSTR() + ACURR(A.DEX) + ACURR(A.CON), 3)) {
         set_msg_xy(cc.x, cc.y);
-        await pline_The($C`door opens.`);
+        $c.p2_door_begin(cc.x, cc.y, $C`open`, $C`opened`), await pline_The($C`door opens.`), $c.p2_door_end();
         if (door.flags & D.TRAPPED) {
-            await b_trapped($C`door`, FINGER);
+            $c.p2_door_begin(cc.x, cc.y, $C`open`, $C`trapped`), await b_trapped($C`door`, FINGER), $c.p2_door_end();
             door.flags = (D.NODOOR) & 31;
             if (in_rooms(cc.x, cc.y, SHOPBASE).get(0)) {
                 await add_damage(cc.x, cc.y, SHOP.DOOR_COST);
@@ -975,7 +975,7 @@ export async function doopen_indir(x, y) {   // lock.c:795
     } else {
         await exercise(A.STR, TRUE);
         set_msg_xy(cc.x, cc.y);
-        await pline_The($C`door resists!`);
+        $c.p2_door_begin(cc.x, cc.y, $C`open`, $C`resisted`), await pline_The($C`door resists!`), $c.p2_door_end();
     }
     return ECMD.TIME;
 }
@@ -1079,36 +1079,36 @@ export async function doclose() {   // lock.c:972
                     await There($C`is no obvious way to close the drawbridge.`);
                 } else {
                     $goto = null;   // nodoor:
-                    await You($C`%s no door there.`, Blind() ? $C`feel` : $C`see`);
+                    $c.p2_door_begin(x, y, $C`close`, $C`no_door`), await You($C`%s no door there.`, Blind() ? $C`feel` : $C`see`), $c.p2_door_end();
                 }
                 return res;
             }
             if (door.flags === D.NODOOR) {
-                await pline($C`This doorway has no door.`);
+                $c.p2_door_begin(x, y, $C`close`, $C`is_doorway`), await pline($C`This doorway has no door.`), $c.p2_door_end();
                 return res;
             } else if (await obstructed(x, y, FALSE)) {
                 return res;
             } else if (door.flags === D.BROKEN) {
-                await pline($C`This door is broken.`);
+                $c.p2_door_begin(x, y, $C`close`, $C`is_broken`), await pline($C`This door is broken.`), $c.p2_door_end();
                 return res;
             } else if (door.flags & (D.CLOSED | D.LOCKED)) {
-                await pline($C`This door is already closed.`);
+                $c.p2_door_begin(x, y, $C`close`, $C`is_closed`), await pline($C`This door is already closed.`), $c.p2_door_end();
                 return res;
             }
             if (door.flags === D.ISOPEN) {
                 if (verysmall(gy.youmonst.data) && !u.usteed) {
-                    await pline($C`You're too small to push the door closed.`);
+                    $c.p2_door_begin(x, y, $C`close`, $C`too_small`), await pline($C`You're too small to push the door closed.`), $c.p2_door_end();
                     return res;
                 }
                 if (u.usteed
                     || await rn2(25) < $c.div32(ACURRSTR() + ACURR(A.DEX) + ACURR(A.CON), 3)) {
-                    await pline_The($C`door closes.`);
+                    $c.p2_door_begin(x, y, $C`close`, $C`closed`), await pline_The($C`door closes.`), $c.p2_door_end();
                     door.flags = (D.CLOSED) & 31;
                     await feel_newsym(x, y);   /* the hero knows she closed it */
                     block_point(x, y);   /* vision:  no longer see there */
                 } else {
                     await exercise(A.STR, TRUE);
-                    await pline_The($C`door resists!`);
+                    $c.p2_door_begin(x, y, $C`close`, $C`resisted`), await pline_The($C`door resists!`), $c.p2_door_end();
                 }
             }
             return ECMD.TIME;
@@ -1197,7 +1197,7 @@ export async function doorlock(otmp, x, y) {   // lock.c:1118
                 door.flags = (D.CLOSED | door.flags & D.TRAPPED) & 31;
                 await newsym(x, y);
                 if (cansee(x, y)) {
-                    await pline($C`A door appears in the wall!`);
+                    $c.p2_door_begin(x, y, $C`magic`, $C`revealed`), await pline($C`A door appears in the wall!`), $c.p2_door_end();
                 }
                 if (otmp.otyp === WAN_OPENING || otmp.otyp === SPE_KNOCK) {
                     return TRUE;
@@ -1242,8 +1242,8 @@ export async function doorlock(otmp, x, y) {   // lock.c:1118
             /* & trap doors, but is it ever OK for anything else? */
             if (t_at(x, y)) {
                 /* maketrap() clears doormask, so it should be NODOOR */
-                await pline($C`%s springs up in the doorway, but %s.`, dustcloud,
-                    quickly_dissipates);
+                $c.p2_door_begin(x, y, $C`magic`, $C`dissipated`), await pline($C`%s springs up in the doorway, but %s.`, dustcloud,
+                    quickly_dissipates), $c.p2_door_end();
                 return FALSE;
             }
             switch (door.flags & ~D.TRAPPED) {
@@ -1294,11 +1294,11 @@ export async function doorlock(otmp, x, y) {   // lock.c:1118
                         loudness = 40;
                         if (flags.verbose) {
                             if ((sawit || seeit) && !Unaware()) {
-                                await pline($C`KABOOM!!  You see a door explode.`);
+                                $c.p2_door_begin(x, y, $C`magic`, $C`exploded`), await pline($C`KABOOM!!  You see a door explode.`), $c.p2_door_end();
                             } else if (!Deaf()) {
-                                await You_hear($C`a %s explosion.`,
+                                $c.p2_door_begin(x, y, $C`magic`, $C`exploded`), await You_hear($C`a %s explosion.`,
                                     distu(x, y) > 49 ? $C`distant`
-                                    : $C`nearby`);
+                                    : $C`nearby`), $c.p2_door_end();
                             }
                         }
                     }
@@ -1311,9 +1311,9 @@ export async function doorlock(otmp, x, y) {   // lock.c:1118
                 await newsym(x, y);
                 if (flags.verbose) {
                     if ((sawit || seeit) && !Unaware()) {
-                        await pline_The($C`door crashes open!`);
+                        $c.p2_door_begin(x, y, $C`magic`, $C`crashed_open`), await pline_The($C`door crashes open!`), $c.p2_door_end();
                     } else if (!Deaf()) {
-                        await You_hear($C`a crashing sound.`);
+                        $c.p2_door_begin(x, y, $C`magic`, $C`crashed_open`), await You_hear($C`a crashing sound.`), $c.p2_door_end();
                     }
                 }
                 /* force vision recalc before printing more messages */
@@ -1330,7 +1330,7 @@ export async function doorlock(otmp, x, y) {   // lock.c:1118
             break;
     }
     if (msg && cansee(x, y)) {
-        await pline1(msg);
+        $c.p2_door_begin(x, y, $C`magic`, otmp.otyp === WAN_OPENING || otmp.otyp === SPE_KNOCK ? $C`unlocked` : $C`locked`), await pline1(msg), $c.p2_door_end();
     }
     if (loudness > 0) {
         /* door was destroyed */
@@ -1389,6 +1389,23 @@ async function chest_shatter_msg(otmp) {   // lock.c:1291
             break;
     }
     await pline($C`%s %s!`, await An(thing), disposition);
+}
+/* Phase 2: the action of the door line "You succeed in <lock_action()>."
+   (door_message), as lock_action() names it: "locking the door", "picking
+   the lock" (a lock pick or credit card) or "unlocking the door"; null for
+   a box */
+/**
+ * @returns {$c.Ptr | null} const char *
+ */
+export function p2_lock_result() {   // lock.c:1340
+    if (!gx.xlock.door) {
+        return null;
+    }
+    if (!(gx.xlock.door.flags & D.LOCKED)) {
+        return $C`locked`;
+    }
+    return gx.xlock.picktyp === LOCK_PICK || gx.xlock.picktyp === CREDIT_CARD
+        ? $C`picked` : $C`unlocked`;
 }
 
 export function $init() {

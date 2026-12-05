@@ -1016,17 +1016,17 @@ async function kick_door(x, y, avrg_attrib) {   // dokick.c:910
         /* break the door */
         if (gm.maploc.flags & D.TRAPPED) {
             if (flags.verbose) {
-                await You($C`kick the door.`);
+                $c.p2_door_begin(x, y, $C`kick`, $C`kicked`), await You($C`kick the door.`), $c.p2_door_end();
             }
             await exercise(A.STR, FALSE);
             gm.maploc.flags = (D.NODOOR) & 31;
-            await b_trapped($C`door`, FOOT);
+            $c.p2_door_begin(x, y, $C`kick`, $C`trapped`), await b_trapped($C`door`, FOOT), $c.p2_door_end();
         } else if (ACURR(A.STR) > 18 && !await rn2(5) && !shopdoor) {
-            await pline($C`As you kick the door, it shatters to pieces!`);
+            $c.p2_door_begin(x, y, $C`kick`, $C`shattered`), await pline($C`As you kick the door, it shatters to pieces!`), $c.p2_door_end();
             await exercise(A.STR, TRUE);
             gm.maploc.flags = (D.NODOOR) & 31;
         } else {
-            await pline($C`As you kick the door, it crashes open!`);
+            $c.p2_door_begin(x, y, $C`kick`, $C`crashed_open`), await pline($C`As you kick the door, it crashes open!`), $c.p2_door_end();
             await exercise(A.STR, TRUE);
             gm.maploc.flags = (D.BROKEN) & 31;
         }
@@ -1047,7 +1047,7 @@ async function kick_door(x, y, avrg_attrib) {   // dokick.c:910
         /* note: this used to be unconditional "WHAMMM!!!" but that has a
            fairly strong connotation of noise that a deaf hero shouldn't
            hear; we've kept the extra 'm's and one of the extra '!'s */
-        await pline($C`%s!!`, Deaf() || !await rn2(3) ? $C`Thwack` : $C`Whammm`);
+        $c.p2_door_begin(x, y, $C`kick`, $C`resisted`), await pline($C`%s!!`, Deaf() || !await rn2(3) ? $C`Thwack` : $C`Whammm`), $c.p2_door_end();
         if (in_town(x, y)) {
             await get_iter_mons_xy(watchman_door_damage, x, y);
         }
@@ -1067,13 +1067,13 @@ async function kick_nondoor(x, y, avrg_attrib) {   // dokick.c:974
             cvt_sdoor_to_door(gm.maploc);   /* ->typ = DOOR */
             /* don't "kick open" when it's locked
                unless it also happens to be trapped */
-            await pline($C`Crash!  %s a secret door!`,
+            $c.p2_door_begin(x, y, $C`kick`, $C`revealed`), await pline($C`Crash!  %s a secret door!`,
                 (gm.maploc.flags & (D.LOCKED | D.TRAPPED))
-                === D.LOCKED ? $C`Your kick uncovers` : $C`You kick open`);
+                === D.LOCKED ? $C`Your kick uncovers` : $C`You kick open`), $c.p2_door_end();
             await exercise(A.DEX, TRUE);
             if (gm.maploc.flags & D.TRAPPED) {
                 gm.maploc.flags = (D.NODOOR) & 31;
-                await b_trapped($C`door`, FOOT);
+                $c.p2_door_begin(x, y, $C`kick`, $C`trapped`), await b_trapped($C`door`, FOOT), $c.p2_door_end();
             } else if (gm.maploc.flags !== D.NODOOR
                 && !(gm.maploc.flags & D.LOCKED)) {
                 gm.maploc.flags = (D.ISOPEN) & 31;

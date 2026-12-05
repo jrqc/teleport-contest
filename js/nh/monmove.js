@@ -136,10 +136,10 @@ export async function mb_trapped(mtmp, canseeit) {   // monmove.c:54
     let $t1;
     if (flags.verbose) {
         if (canseeit && !Unaware()) {
-            await pline_mon(mtmp, $C`KABOOM!!  You see a door explode.`);
+            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`exploded`), await pline_mon(mtmp, $C`KABOOM!!  You see a door explode.`), $c.p2_door_end();
         } else if (!Deaf()) {
-            await You_hear($C`a %s explosion.`,
-                dist2(mtmp.mx, mtmp.my, u.ux, u.uy) > 49 ? $C`distant` : $C`nearby`);
+            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`exploded`), await You_hear($C`a %s explosion.`,
+                dist2(mtmp.mx, mtmp.my, u.ux, u.uy) > 49 ? $C`distant` : $C`nearby`), $c.p2_door_end();
         }
     }
     await wake_nearto(mtmp.mx, mtmp.my, 49);
@@ -1679,9 +1679,9 @@ async function postmov(mtmp, ptr, omx, omy, mmoved, seenflgs, can_tunnel, can_un
             if ((here.flags & (D.LOCKED | D.CLOSED)) !== 0
                 && amorphous(ptr)) {
                 if (flags.verbose && canseemon(mtmp)) {
-                    await pline_mon(mtmp, $C`%s %s under the door.`, await YMonnam(mtmp),
+                    $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`oozed`), await pline_mon(mtmp, $C`%s %s under the door.`, await YMonnam(mtmp),
                         ptr === mons[PM.FOG_CLOUD]
-                        || ptr.mlet === S.LIGHT ? $C`flows` : $C`oozes`);
+                        || ptr.mlet === S.LIGHT ? $C`flows` : $C`oozes`), $c.p2_door_end();
                 }
             } else if ((here.flags & D.LOCKED) !== 0 && can_unlock) {
                 /* like the vampshift hack, there are sequencing
@@ -1701,12 +1701,12 @@ async function postmov(mtmp, ptr, omx, omy, mmoved, seenflgs, can_tunnel, can_un
                 } else {
                     if (flags.verbose) {
                         if (canseeit && canspotmon(mtmp)) {
-                            await pline_mon(mtmp, $C`%s unlocks and opens a door.`,
-                                await Monnam(mtmp));
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`unlocked`), await pline_mon(mtmp, $C`%s unlocks and opens a door.`,
+                                await Monnam(mtmp)), $c.p2_door_end();
                         } else if (canseeit) {
-                            await You_see($C`a door unlock and open.`);
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`unlocked`), await You_see($C`a door unlock and open.`), $c.p2_door_end();
                         } else if (!Deaf()) {
-                            await You_hear($C`a door unlock and open.`);
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`unlocked`), await You_hear($C`a door unlock and open.`), $c.p2_door_end();
                         }
                     }
                 }
@@ -1725,11 +1725,11 @@ async function postmov(mtmp, ptr, omx, omy, mmoved, seenflgs, can_tunnel, can_un
                 } else {
                     if (flags.verbose) {
                         if (canseeit && canspotmon(mtmp)) {
-                            await pline_mon(mtmp, $C`%s opens a door.`, await Monnam(mtmp));
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`opened`), await pline_mon(mtmp, $C`%s opens a door.`, await Monnam(mtmp)), $c.p2_door_end();
                         } else if (canseeit) {
-                            await You_see($C`a door open.`);
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`opened`), await You_see($C`a door open.`), $c.p2_door_end();
                         } else if (!Deaf()) {
-                            await You_hear($C`a door open.`);
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`opened`), await You_hear($C`a door open.`), $c.p2_door_end();
                         }
                     }
                 }
@@ -1753,12 +1753,12 @@ async function postmov(mtmp, ptr, omx, omy, mmoved, seenflgs, can_tunnel, can_un
                 } else {
                     if (flags.verbose) {
                         if (canseeit && canspotmon(mtmp)) {
-                            await pline_mon(mtmp, $C`%s smashes down a door.`,
-                                await Monnam(mtmp));
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`crashed_open`), await pline_mon(mtmp, $C`%s smashes down a door.`,
+                                await Monnam(mtmp)), $c.p2_door_end();
                         } else if (canseeit) {
-                            await You_see($C`a door crash open.`);
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`crashed_open`), await You_see($C`a door crash open.`), $c.p2_door_end();
                         } else if (!Deaf()) {
-                            await You_hear($C`a door crash open.`);
+                            $c.p2_door_begin(mtmp.mx, mtmp.my, $C`monster`, $C`crashed_open`), await You_hear($C`a door crash open.`), $c.p2_door_end();
                         }
                     }
                 }
