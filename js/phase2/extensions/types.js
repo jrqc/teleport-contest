@@ -9,7 +9,7 @@
 // never genocided, never shuffled and never listed as a discovery. It is drawn with the glyph
 // of its `like` type (patch 011). None of it draws a random number.
 import { andu64, notu64, oru64 } from '../../crt/int.js';
-import { cstrFromText, cstrToText } from '../../crt/mem.js';
+import { adoptElements, cstrFromText, cstrToText } from '../../crt/mem.js';
 import { AD, AT } from '../../nh/monattk.h.js';
 import { G_GENO, G_NOCORPSE, G_NOGEN, G_UNIQ, M1, MR, MS, NEUTRAL } from '../../nh/monflag.h.js';
 import { COIN_CLASS, POTION_CLASS, RING_CLASS, SCROLL_CLASS, SPBOOK_CLASS, VENOM_CLASS, WAND_CLASS } from '../../nh/defsym.h.js';
@@ -28,14 +28,19 @@ import { ModuleRefused } from './modules.js';
 export const moduleObjects = new Map();
 export const moduleMonsters = new Map();
 
-// The tables as NetHack made them: one record past the last type, a terminator.
-const NATIVE_OBJECTS = NUM_OBJECTS + 1, NATIVE_MONSTERS = NUMMONS + 1;
+// The type tables as NetHack made them: its own types, then a terminator record, which follows
+// the module types while there are any. (mvitals has one record per type and no terminator.)
+const TABLES = [[objects, NUM_OBJECTS], [obj_descr, NUM_OBJECTS], [mons, NUMMONS]]
+    .map(([table, count]) => ({ table, count, terminator: table[count] }));
 
 /** A new game, or the session's end: the tables hold NetHack's own types only. */
 export function resetTypes() {
-    for (const table of [objects, obj_descr]) table.length = Math.min(table.length, NATIVE_OBJECTS);
-    mons.length = Math.min(mons.length, NATIVE_MONSTERS);
-    svm.mvitals.length = Math.min(svm.mvitals.length, NUMMONS);
+    for (const { table, count, terminator } of TABLES) {
+        table.length = count;
+        table.push(terminator);
+        adoptElements(table, count);
+    }
+    svm.mvitals.length = NUMMONS;
     moduleObjects.clear();
     moduleMonsters.clear();
 }
@@ -243,7 +248,7 @@ export function buildTypes(loaded) {
     const takenObjects = new Set(obj_descr.slice(0, NUM_OBJECTS).map((descr) => descr.oc_name)
         .filter((name) => name).map((name) => cstrToText(name).toLowerCase()));
     const takenMonsters = new Set(mons.slice(0, NUMMONS).flatMap(monsterNames).map((name) => name.toLowerCase()));
-    const objectTerminator = objects.pop(), descrTerminator = obj_descr.pop(), monsterTerminator = mons.pop();
+    for (const { table } of TABLES) table.pop();   // the terminators go back after the module types
     try {
         for (const { listing, exports } of loaded) {
             const refuse = (rule) => { throw new ModuleRefused(`'${listing.id}'`, rule); };
@@ -263,9 +268,11 @@ export function buildTypes(loaded) {
             }
         }
     } finally {
-        objects.push(objectTerminator);
-        obj_descr.push(descrTerminator);
-        mons.push(monsterTerminator);
+        for (const { table, count, terminator } of TABLES) {
+            table.push(terminator);
+            adoptElements(table, count);
+        }
+        adoptElements(svm.mvitals, NUMMONS);
     }
 }
 

@@ -133,6 +133,13 @@ export function recArray(T, n) {
     return a;
 }
 /**
+ * Makes a[from], a[from + 1], ... elements of record array a (back-references), after the array
+ * grew or shrank there (Phase 2: the type tables, with the types modules declare).
+ */
+export function adoptElements(a, from) {
+    for (let i = from; i < a.length; i++) { a[i].__arr = a; a[i].__idx = i; }
+}
+/**
  * Element i of a record array as a pointer value (&a[i]): the object, or an
  * ElemPtr outside it. Outside a row of a multidimensional array, the position
  * carries into the neighboring rows (contiguous C layout).
