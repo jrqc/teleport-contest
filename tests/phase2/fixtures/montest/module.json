@@ -1,0 +1,8 @@
+{
+  "id": "montest",
+  "version": 1,
+  "name": "Monster test",
+  "description": "A module monster and listeners for the monster hooks, chat and pickup (tests/phase2/monsters.test.mjs).",
+  "defaultEnabled": false,
+  "entry": "index.mjs"
+}

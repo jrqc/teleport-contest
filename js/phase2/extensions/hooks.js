@@ -124,3 +124,42 @@ export async function p2_object_used(obj, how) {
     if (answer === 'used_up') return P2.USED_UP;
     return answer === true ? P2.HANDLED : P2.RUN;
 }
+
+/**
+ * C (p2_dochug, c-patch 018): monster_action, `phase` "before" or "after" a module's monster's
+ * turn. P2.VETO: a "before" listener took the turn. The "after" listeners only watch.
+ */
+export async function p2_monster_action(monster, phase) {
+    if (!hasListeners('monster_action')) return P2.RUN;
+    const when = cstrToJs(phase);
+    const answer = await dispatch('monster_action', { ...monsterView(monster), phase: when },
+        when === 'before' ? StopRule.firstFalse : StopRule.everyListener);
+    return answer === false ? P2.VETO : P2.RUN;
+}
+
+/** C (mattacku): monster_attack_hero, attack slot `slot` (1-based) of a module's monster. P2.VETO: skip it. */
+export async function p2_monster_attack_hero(monster, slot) {
+    if (!hasListeners('monster_attack_hero')) return P2.RUN;
+    return admission(await dispatch('monster_attack_hero', { ...monsterView(monster), slot }));
+}
+
+/** C (xkilled, monkilled): monster_killed, `how` "hero" or "other". The listeners only watch. */
+export async function p2_monster_killed(monster, how) {
+    if (!hasListeners('monster_killed')) return;
+    await dispatch('monster_killed', { ...monsterView(monster), how: cstrToJs(how) });
+}
+
+/** C (dochat): chat with `monster`. P2.HANDLED: a listener spoke, in NetHack's place. */
+export async function p2_chat(monster) {
+    if (!hasListeners('chat')) return P2.RUN;
+    return await dispatch('chat', monsterView(monster)) === true ? P2.HANDLED : P2.RUN;
+}
+
+/**
+ * C (pickup_object): pickup, after the inventory line: the stack `obj` the picked-up object
+ * joined, `count` of them picked up. The listeners only watch.
+ */
+export async function p2_pickup(obj, count) {
+    if (!hasListeners('pickup')) return;
+    await dispatch('pickup', { ...objectView(obj), quantity: count });
+}

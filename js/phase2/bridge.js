@@ -23,7 +23,8 @@ const run = () => P2_RUN;
 const noModuleHooks = {
     p2_cmd_before: run, p2_hero_step: run, p2_hero_bump() {}, p2_hero_kick: run, p2_hero_climb: run,
     p2_level_leave() {}, p2_level_travel() {}, p2_end_turn: run, p2_attack_monster: run, p2_monster_lifesave: run,
-    p2_object_used: run,
+    p2_object_used: run, p2_monster_action: run, p2_monster_attack_hero: run, p2_monster_killed() {}, p2_chat: run,
+    p2_pickup() {},
 };
 
 const defaults = {
@@ -149,6 +150,8 @@ export function p2_fixed_line(otyp) {
 export function p2_holds_nothing(otyp) { return host.objectSpec(otyp)?.holds === false ? 1 : 0; }
 /** C (invoke_ok, arti_invoke): whether #invoke offers object type `otyp` to its module. */
 export function p2_invokable(otyp) { return host.objectSpec(otyp)?.invokable === true ? 1 : 0; }
+/** C (patch 018: p2_dochug, mattacku): whether monster type `pmidx` is a module's. */
+export function p2_module_monster(pmidx) { return pmidx >= NUMMONS ? 1 : 0; }
 
 /** C: the # line just looked up, or the extmenu choice (cmd.c p2_extcmds_match, p2_extcmd_menu):
  *  #undo or #redo with count n; -1 for #? or #, which prompt again; 0 for any other command, a
@@ -176,7 +179,9 @@ export const p2_cmd_before = hook('p2_cmd_before'), p2_hero_step = hook('p2_hero
     p2_hero_bump = hook('p2_hero_bump'), p2_hero_kick = hook('p2_hero_kick'), p2_hero_climb = hook('p2_hero_climb'),
     p2_level_leave = hook('p2_level_leave'), p2_level_travel = hook('p2_level_travel'), p2_end_turn = hook('p2_end_turn'),
     p2_attack_monster = hook('p2_attack_monster'), p2_monster_lifesave = hook('p2_monster_lifesave'),
-    p2_object_used = hook('p2_object_used');
+    p2_object_used = hook('p2_object_used'), p2_monster_action = hook('p2_monster_action'),
+    p2_monster_attack_hero = hook('p2_monster_attack_hero'), p2_monster_killed = hook('p2_monster_killed'),
+    p2_chat = hook('p2_chat'), p2_pickup = hook('p2_pickup');
 
 // The kinds of attack in the payloads of attack_monster and hero_attack_monster (patch 015).
 /** The effects bhitm (zap.c) gives a monster, by the wand, spell or potion that has it. */
