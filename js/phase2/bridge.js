@@ -36,6 +36,7 @@ const defaults = {
     monsterCount() { return NUMMONS; }, objectCount() { return NUM_OBJECTS; },
     reflectionSource() { return -1; }, reflectionTarget() { return -1; }, floatingSupport() { return false; },
     async transferLanding() {},
+    modulesText() { return '[]'; }, async restoreModules() {},
     hooks: noModuleHooks,
 };
 export const host = { ...defaults };
@@ -180,6 +181,11 @@ export function p2_floating_support(x, y) { return host.floatingSupport(x, y) ? 
 
 /** C (deferred_goto, patch 022): put the hero where api.transfer asked (extensions/movement.js). */
 export async function p2_transfer_landing() { await host.transferLanding(); }
+
+/** C (dosave0, patch 024): the game's modules and their state, as its save keeps them (extensions/index.js). */
+export function p2_modules_text() { return cstrFromText(host.modulesText()); }
+/** C (dorecover, patch 024): load the save's modules and give them their state. */
+export async function p2_modules_restore(text) { await host.restoreModules(cstrToText(text)); }
 
 // The extension hooks (patch 012). Each is the function of the same name in extensions/hooks.js,
 // which a session installs as host.hooks: that module reads the engine's records, and this one

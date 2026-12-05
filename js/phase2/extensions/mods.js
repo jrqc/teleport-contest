@@ -51,6 +51,13 @@ export function acceptSelection(picked) {
     mods.chosen = chosen.filter(stays).map((m) => m.id);
 }
 
+/** A restored game: the modules its save names are the enabled ones (a TypeError when one is not installed). */
+export function enableSaved(ids) {
+    const missing = ids.find((id) => !mods.installed.some((m) => m.id === id));
+    if (missing) throw new TypeError(`restore: the save's module '${missing}' is not configured`);
+    mods.chosen = [...ids];
+}
+
 /** The option's value as the game reports it: the enabled ids, or 'none'. */
 export function value() {
     const ids = enabled().map((m) => m.id);

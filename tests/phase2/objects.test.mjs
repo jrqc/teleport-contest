@@ -1,6 +1,7 @@
 // tests/phase2/objects.test.mjs: what a module's object types declare (fixed, holds, invokable,
-// like a box or the novel), the object_used hook, a module's artifacts and the pick_lock hook
-// (phase2/extensions/API.md sections 2 and 3; c-patches 017, 020, 021), played through the
+// like a box or the novel), the object_used hook, a module's artifacts, the pick_lock hook and a
+// save of a game with a module (phase2/extensions/API.md sections 1 to 3; c-patches 017, 020,
+// 021, 024), played through the
 // adapter with the module tests/phase2/fixtures/objtest, which places its objects when the hero
 // searches (s): an anvil (a fixture) at the hero's feet, then a tin egg (a box that holds
 // nothing, invokable), a pamphlet (a novel), a brass token (like a sack) and a leaflet (a novel
@@ -10,6 +11,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createSession } from '../../phase2-adapter.mjs';
+import { InMemoryStorage } from '../../js/storage.js';
 import { p2_artifacts } from '../../js/nh/artifact.js';
 import { NROFARTIFACTS } from '../../js/nh/hack.h.js';
 
@@ -172,4 +174,37 @@ test('an object spec is refused for a bad fixed, holds or invokable', async () =
     await refused({ like: 'large box', fixed: '' }, /fixed is a line/);
     await refused({ like: 'large box', fixed: 'x'.repeat(81) }, /fixed is a line/);
     await refused({ like: 'large box', invokable: 1 }, /invokable is true or false/);
+});
+
+test('a game saved with a module restores with it: its types, its artifact and its api.state', async () => {
+    const storage = new InMemoryStorage();
+    const topLine = (observation) => observation.screen.cells[0].map((cell) => cell.ch).join('').trim();
+    /** Plays one key, then a space for each --More--; returns every top line shown. */
+    const play = async (session, key) => {
+        let observation = await session.step(key);
+        const shown = [topLine(observation)];
+        for (let i = 0; i < 20 && observation.phase === 'prompt' && shown.at(-1).endsWith('--More--'); i++) {
+            observation = await session.step(' ');
+            shown.push(topLine(observation));
+        }
+        return { observation, shown };
+    };
+    // four searches make the Golden Egg; then S y saves the game, which ends the session's game
+    const saving = (await createSession(config(), { storage })).session;
+    for (const key of ' ssss') await play(saving, key);
+    await play(saving, 'S');
+    assert.equal((await play(saving, 'y')).observation.phase, 'terminal');
+    await saving.close();
+    // restored ("welcome back", then debug mode's question whether to keep the save file: no)
+    const { session, observation: restored } = await createSession(config(), { storage });
+    let shown = [topLine(restored)];
+    assert.match(shown[0], /welcome back/);
+    ({ shown } = await play(session, ' '));
+    assert.match(shown.at(-1), /keep the save file/);
+    assert.equal((await play(session, 'n')).observation.phase, 'command');
+    // the fifth search uses the state the first four left (the egg's oid) to use the egg up and
+    // make it again, which needs the module's types and its artifact
+    ({ shown } = await play(session, 's'));
+    await session.close();
+    assert.ok(shown.some((line) => /the unlocked Golden Egg\.  \(consumed true; remade objtest:golden\)$/.test(line)), shown.join('\n'));
 });

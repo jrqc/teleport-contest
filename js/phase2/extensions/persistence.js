@@ -20,6 +20,12 @@ const LONGEST_STRING = 1048576;   // code points
 /** A new game: no module has state yet. */
 export function resetStates() { moduleStates.clear(); }
 
+/** The api.state of module `id` as a save keeps it: its [key, value] pairs. */
+export const savedState = (id) => [...(moduleStates.get(id) ?? [])];
+
+/** A restored game: module `id`'s whole api.state is the save's; keys install(api) set and the save lacks are gone. */
+export function restoreState(id, entries) { moduleStates.set(id, new Map(entries)); }
+
 /** The TypeError a save cannot hold `value` for, or null; `value` is already a JSON clone. */
 function unsaveable(value, level) {
     if (level > DEEPEST_LEVEL) return `nests deeper than a save allows (${DEEPEST_LEVEL} levels)`;

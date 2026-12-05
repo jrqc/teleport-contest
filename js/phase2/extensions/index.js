@@ -20,8 +20,8 @@ import { buildLevel, serveLevelFiles } from './levels.js';
 import { loaded } from './loaded.js';
 import { endReflections, reflectionSource, reflectionTarget } from './map.js';
 import { ModuleRefused } from './modules.js';
-import { enabled, resetMods } from './mods.js';
-import { resetStates } from './persistence.js';
+import { enableSaved, enabled, resetMods } from './mods.js';
+import { resetStates, restoreState, savedState } from './persistence.js';
 import { replaceSokoban } from './sokoban.js';
 import { buildTypes, monsterCount, monsterLike, objectCount, objectLike, objectSpec, resetTypes } from './types.js';
 import { transferLanding } from './movement.js';
@@ -32,7 +32,7 @@ export { listModules } from './modules.js';
 /** The host's handlers of the C side (bridge.js `host`): loading, levels, map squares, types, hooks. */
 export const extensionHost = {
     loadModules, buildLevel, describeSquare, descriptionAt, reflectionSource, reflectionTarget, floatingSupport,
-    monsterLike, objectLike, objectSpec, monsterCount, objectCount, hooks, transferLanding,
+    monsterLike, objectLike, objectSpec, monsterCount, objectCount, hooks, transferLanding, modulesText, restoreModules,
 };
 
 /** A new session: `modules` (listModules) are configured, none loaded yet. */
@@ -74,4 +74,34 @@ export async function loadModules() {
         exports.install(api);
     }
     buildTypes(loaded);
+}
+
+/** C (dosave0, c-patch 024): what a save keeps of the game's modules: each one's identity and api.state. */
+export function modulesText() {
+    return JSON.stringify(loaded.map(({ listing, exports }) => ({
+        id: listing.id, version: listing.version, namespace: exports.content.namespace, state: savedState(listing.id),
+    })));
+}
+
+/**
+ * C (dorecover, c-patch 024): the save's modules are loaded as a new game loads the enabled
+ * ones, then each gets its saved api.state. A module whose version or namespace is not the
+ * save's, or whose saved state has another schema_version, is refused (a TypeError).
+ */
+export async function restoreModules(text) {
+    const saved = JSON.parse(text);
+    enableSaved(saved.map(({ id }) => id));
+    await loadModules();
+    for (const { id, version, namespace, state } of saved) {
+        const { listing, exports } = loaded.find((module) => module.listing.id === id);
+        if (listing.version !== version || exports.content.namespace !== namespace) {
+            throw new TypeError(`restore: '${id}' was saved as version ${version}, namespace '${namespace}'; `
+                + `it is version ${listing.version}, namespace '${exports.content.namespace}'`);
+        }
+        const schema = state.find(([key]) => key === 'schema_version')?.[1];
+        if (schema !== undefined && schema !== listing.version) {
+            throw new TypeError(`restore: '${id}' state has schema_version ${schema}; the module is version ${listing.version}`);
+        }
+        restoreState(id, state);
+    }
 }

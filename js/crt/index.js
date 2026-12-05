@@ -31,6 +31,6 @@ export { p2_boundary, p2_mods_clear, p2_mods_add, p2_mods_value, p2_extcmd, p2_e
     p2_monster_lifesave, p2_ray_kind, p2_zap_kind, p2_floating_support, p2_module_object, p2_object_like,
     p2_fixed_line, p2_holds_nothing, p2_invokable, p2_object_used, p2_module_monster, p2_monster_action,
     p2_monster_attack_hero, p2_monster_killed, p2_chat, p2_pickup, p2_pick_lock, p2_transfer_landing,
-    p2_door_begin, p2_door_end, p2_door_line } from '../phase2/bridge.js';
+    p2_door_begin, p2_door_end, p2_door_line, p2_modules_text, p2_modules_restore } from '../phase2/bridge.js';
 // every module's file-scope and function statics, for the undo history (js/phase2/undo/state.js)
 export { statics } from './statics.js';
