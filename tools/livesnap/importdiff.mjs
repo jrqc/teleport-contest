@@ -63,9 +63,9 @@ const SCRATCH = [
     /^makemon\.align_shift\$lev/,   // the alignment cache's level (the record keeps it only for its own move: command.js)
     /^makemon\.(mongen_order|mclass_maxf|mongen_order_init)$/,   // mkclass()'s order, built from mons[] at first use
     /^decl\.gs\.smeq$/, /^decl\.g[xy]\.[xy]size$/, /^sp_lev\.(splev_init_present|get_unpacked_coord)/, /^rnd\.rng_caller_/,   // level creation's; the PRNG log's caller
-    /^decl\.go\.opt_phase$/, /^decl\.gd\.done_seq$/,   // option-setting phase (O sets play_opt first), the fuzzer's death count: a C load has its boot's
+    /^decl\.go\.opt_(phase|initial|from_file)$/, /^options\.opt_set_in_config$/, /^decl\.gd\.done_seq$/,   // option-setting state (phase, parseoptions()'s flags, #saveoptions' marks), the fuzzer's death count: a C load has its boot's
     /^decl\.gs\.somebody_can_move$/, /^decl\.gl\.last_command_count$/,   // set before every read (movemon(), rhack())
-    /^decl\.iflags\.getloc_travelmode$/,   // instance flags, which no save keeps: a C load has 0
+    /^decl\.iflags\.getloc_travelmode$/, /^decl\.gd\.domove_attempting$/,   // in no record or save (an iflags, a prefix's move bits): a C load has 0
     /^decl\.iflags\.in_lua$/,   // read only while a config file is parsed (cfgfiles.c); a C load leaves the boot's Lua init's TRUE
     /^decl\.gl\.lua_(ver|copyright)$/, /^mail\.laststattime$/, /^decl\.gb\.bl_hilite_moves$/,   // filled at first use; status hilite timing (presentation, reset by a C load)
     /^decl\.gc\.cmd_(key|bind)/, /^mon\.itermon/, /^decl\.gb\.bones$/,   // set before every read
@@ -103,7 +103,7 @@ const ignore = args.includes('--all') ? [] : SCRATCH;
 // and compared only in part: C strings up to their NUL; a level's flags without LFILE_EXISTS (0x04),
 // which only says whether its file has been written yet
 const PARTS = [
-    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
+    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
     [/^decl\.svl\.level_info\.\d+\.flags$/, (v) => v & ~4],
 ];
 if (!args.includes('--all')) {

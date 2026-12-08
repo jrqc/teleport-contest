@@ -8,7 +8,7 @@ import { svr } from '../../../nh/decl.js';
 import { DOORINC } from '../../../nh/global.h.js';
 import { enumeration } from '../ruleset.js';
 import { bool, coord, custom, int64, key, named } from './convert.js';
-import { get } from '../records.js';
+import { get, set } from '../records.js';
 import { Ptr, cstrToText } from '../../../crt/mem.js';
 import { DUST, ENGRAVE, BURN, MARK, ENGR_BLOOD, HEADSTONE, actual_text, remembered_text, pristine_text } from '../../../nh/engrave.h.js';
 import { glyphRecord, recordGlyph } from './glyphs.js';
@@ -81,6 +81,28 @@ function flagColumn(loc, column) {
     return (VALUES[column] ?? BOOLEAN).read((loc.flags & mask) / lowest(mask), terrain);
 }
 
+/** rm.flags of a cell of `terrain`: its residue bits and each of its flag columns' value(column). */
+function flagBits(terrain, residue, value) {
+    let flags = residue;
+    for (const [column, mask] of Object.entries(LAYOUTS[terrain] ?? {})) {
+        flags |= (VALUES[column] ?? BOOLEAN).write(value(column), terrain, mask) * (VALUES[column] ? lowest(mask) : 1);
+    }
+    return flags;
+}
+
+/** TerrainFlagState (a square's terrain and its rm.flags as the map's columns name them): fields `typ` and `flags`. */
+export const terrainFlagState = (typ, flags) => custom(
+    (engine) => {
+        const loc = { typ: get(engine, typ), flags: get(engine, flags) };
+        const state = { terrain: terrainOf(loc), terrainTransitionResidue: CELL.terrainTransitionResidue(loc) };
+        for (const column of Object.keys(LAYOUTS[state.terrain] ?? {})) state[column] = flagColumn(loc, column);
+        return state;
+    },
+    (engine, state) => {
+        set(engine, typ, enumeration('terrain').valueOf(state.terrain));
+        set(engine, flags, flagBits(state.terrain, state.terrainTransitionResidue, (column) => state[column]));
+    });
+
 /** Each column's value at a cell (undefined: the column's default). */
 const CELL = {
     terrain: (loc) => terrainOf(loc),
@@ -138,11 +160,7 @@ export const MAP = custom(
         for (const [loc, x, y] of cells(homes.svl.level.locations)) {
             const terrain = columns.terrain[i];
             loc.typ = enumeration('terrain').valueOf(terrain);
-            let flags = columns.terrainTransitionResidue[i];
-            for (const [column, mask] of Object.entries(LAYOUTS[terrain] ?? {})) {
-                flags |= (VALUES[column] ?? BOOLEAN).write(columns[column][i], terrain, mask) * (VALUES[column] ? lowest(mask) : 1);
-            }
-            loc.flags = flags;
+            loc.flags = flagBits(terrain, columns.terrainTransitionResidue[i], (column) => columns[column][i]);
             loc.horizontal = HORIZONTAL_MEANS[terrain] ? (columns[HORIZONTAL_MEANS[terrain]][i] ? 1 : 0) : (columns.orientation[i] === 'horizontal' ? 1 : 0);
             loc.candig = (terrain === 'secret door' ? columns.arborealSecretDoor[i] : columns.digDownAllowed[i]) ? 1 : 0;
             loc.lit = columns.lit[i] ? 1 : 0;

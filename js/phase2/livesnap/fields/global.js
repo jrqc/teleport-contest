@@ -1,6 +1,5 @@
 // js/phase2/livesnap/fields/global.js: the global part's small records (phase2/state/FIELDS.md
 // 4.2 to 4.6): identities, time, the PRNG streams, the player and the gameplay flags.
-import { def_oc_syms } from '../../../nh/drawing.js';
 import { enumeration } from '../ruleset.js';
 import { get, set } from '../records.js';
 import { bool, constant, custom, int64, key, named, text } from './convert.js';
@@ -84,7 +83,7 @@ export const PLAYER = {
 };
 
 // ---- 4.6 GameplayFlags ----
-// the class orders are object class numbers (flags.inv_order) or symbols (flags.pickup_types)
+// the class orders, flags.inv_order and flags.pickup_types: object class numbers, 0-terminated
 const classOrder = (path) => custom(
     (engine) => Array.from(get(engine, path).subarray(0, get(engine, path).indexOf(0)), (c) => enumeration('objectClass').keyOf(c)),
     (engine, wire) => { const a = get(engine, path); a.fill(0); wire.forEach((k, i) => { a[i] = enumeration('objectClass').valueOf(k); }); });
@@ -139,9 +138,7 @@ export const GAMEPLAY_FLAGS = {
     discoverySort: named({ 'discovery order': 'o'.charCodeAt(0), 'loot order': 's'.charCodeAt(0), 'alphabetical within class': 'c'.charCodeAt(0), 'alphabetical across classes': 'a'.charCodeAt(0) }, 'flags.discosort'),
     lootSort: named({ none: 'n'.charCodeAt(0), loot: 'l'.charCodeAt(0), full: 'f'.charCodeAt(0) }, 'flags.sortloot'),
     inventoryClassOrder: classOrder('flags.inv_order'),
-    pickupClasses: custom(
-        ({ flags: f }) => Array.from(f.pickup_types.subarray(0, f.pickup_types.indexOf(0)), (sym) => classOfSymbol(sym)),
-        ({ flags: f }, wire) => { f.pickup_types.fill(0); wire.forEach((k, i) => { f.pickup_types[i] = symbolOfClass(k); }); }),
+    pickupClasses: classOrder('flags.pickup_types'),
     menuStyle: key('menuStyle', 'flags.menu_style'),
     lootLetterStyle: named({ 'object/inventory/both': 0, 'a/b/c': 1 }, 'flags.lootabc'),
     runDisplayMode: key('runDisplayMode', 'flags.runmode'),
@@ -161,6 +158,3 @@ export const GAMEPLAY_FLAGS = {
     commandAutocompletions: custom(() => [], () => {}),
 };
 
-// flags.pickup_types holds the classes' symbols (def_oc_syms, drawing.c)
-const classOfSymbol = (sym) => enumeration('objectClass').keyOf(Array.from(def_oc_syms, (c) => c.sym).indexOf(sym));
-const symbolOfClass = (wireKey) => def_oc_syms[enumeration('objectClass').valueOf(wireKey)].sym;

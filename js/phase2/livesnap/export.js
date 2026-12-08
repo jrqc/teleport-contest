@@ -1,6 +1,6 @@
 // js/phase2/livesnap/export.js: session.exportLivesnap(): the record (phase2/state/FIELDS.md
 // section 0, mazes-phase2-session-3) of the game standing at a command boundary.
-import { u, gf, gg, gi, gm, gb, gp, gs, gt, iflags, svb, svi, svk, svl, svn, gn, svq, svr, svd, svs, svm, svt } from '../../nh/decl.js';
+import { u, gf, gg, gi, gl, gm, gb, gp, gs, gt, gy, iflags, svb, svi, svk, svl, svn, gn, svq, svr, svd, svs, svm, svt } from '../../nh/decl.js';
 import { $G } from '../../nh/globals.js';
 import { wins } from '../../nh/wintty.js';
 import { glyphRecord } from './fields/glyphs.js';
@@ -14,6 +14,8 @@ import { GAMEPLAY_FLAGS, IDENTITY, PLAYER, RNG, TIME } from './fields/global.js'
 import { HERO } from './fields/hero.js';
 import { objectTable } from './fields/object.js';
 import { MONSTER } from './fields/monster.js';
+import { LIGHT_SOURCE, TIMER, lightIdOf } from './fields/scheduler.js';
+import { LS_OBJECT } from '../../nh/vision.h.js';
 import { LEVEL, ROOM, STAIRWAY, ENGRAVING, COLUMNS_X, ROWS_Y, roomIdOf, trapTable } from './fields/level.js';
 import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED, bubbleTraversal, dungeonKey } from './fields/dungeon.js';
 import { themedRoomsOrder } from './fields/lua.js';
@@ -153,6 +155,7 @@ export function levelPart(state, directory, owned) {
             stairs: Object.fromEntries(stairs.map((stair) => [`stair:${stair.sx}:${stair.sy}`, cx.toWire(STAIRWAY, stair)])),
             traps: Object.fromEntries(traps.map((trap) => [`trap:${trap.tx}:${trap.ty}`, cx.toWire(trapTable(trap.ttyp), trap)])),
             engravings: Object.fromEntries(engravings.map((ep) => [`engraving:${ep.engr_x}:${ep.engr_y}`, cx.toWire(ENGRAVING, ep)])),
+            lightSources: lightRecords(cx),
         },
         ordering: {
             monsters: owned[levelId].monsters.map((mon) => cx.idOf(mon)),
@@ -162,7 +165,7 @@ export function levelPart(state, directory, owned) {
             traps: traps.map((trap) => `trap:${trap.tx}:${trap.ty}`),
             engravings: engravings.map((ep) => `engraving:${ep.engr_x}:${ep.engr_y}`),
             stairs: stairs.map((stair) => `stair:${stair.sx}:${stair.sy}`),
-            regions: [], lightSources: [], worms: [],
+            regions: [], lightSources: lights(cx).filter((l) => l.owner === levelId).map((l) => l.id), worms: [],
         },
         exclusions: [],
         waterLevel: null,
@@ -222,9 +225,23 @@ function globalOrdering(cx) {
         migratingObjects: chain(gm.migrating_objs, 'nobj').map((o) => cx.idOf(o)),
         billObjects: chain(gb.billobjs, 'nobj').map((o) => cx.idOf(o)),
         followersInTransit: chain(gm.mydogs, 'nmon').map((m) => cx.idOf(m)),
-        lightSources: [],
+        lightSources: lights(cx).map((l) => ({ $ref: `${l.owner === 'global' ? '' : l.owner}#/entities/lightSources/${l.id}` })),
     };
 }
+
+/** The light_base chain (FIELDS.md 9.4), each light with the part that owns it: its target's, the global part for the hero's. */
+function lights(cx) {
+    const global = cx.in('global');
+    return chain(gl.light_base, 'next').map((ls) => {
+        const target = ls.type === LS_OBJECT ? ls.id.a_obj : ls.id.a_monst;
+        const owner = target === gy.youmonst ? 'global' : global.ref(target).$ref.split('#')[0] || 'global';
+        return { ls, id: lightIdOf(ls), owner };
+    });
+}
+const lightRecords = (cx) => Object.fromEntries(lights(cx).filter((l) => l.owner === cx.part).map((l) => [l.id, cx.toWire(LIGHT_SOURCE, l.ls)]));
+
+/** The live queue's timers (FIELDS.md 9.5), by id: the export writes the current level only. */
+const timerRecords = (cx) => Object.fromEntries(chain(gt.timer_base, 'next').map((t) => [`timer:${t.tid}`, cx.toWire(TIMER, t)]));
 
 /** The global part (FIELDS.md 4.1), as far as it is written yet. */
 export async function globalPart(state, directory, owned) {
@@ -240,7 +257,7 @@ export async function globalPart(state, directory, owned) {
         player: cx.toWire(PLAYER, homes),
         gameplayFlags: cx.toWire(GAMEPLAY_FLAGS, homes),
         hero: cx.toWire(HERO, u),
-        entities: { objects: objectRecords(owned.global.objects, cx), monsters: {}, timers: {}, lightSources: {} },
+        entities: { objects: objectRecords(owned.global.objects, cx), monsters: {}, timers: timerRecords(cx), lightSources: lightRecords(cx) },
         knowledge: knowledgeState(cx),
         progress: progressState(cx),
         ordering: globalOrdering(cx),
@@ -277,6 +294,13 @@ function ringMessages() {
     return { texts, oldestAtNextWrite: !!(cw.data.get(cw.maxrow) && cw.data.get(cw.maxrow).get(0)) };
 }
 
+/** zap.c's ring of wishes, oldest first: from the next write on, its empty slots skipped. */
+function wishHistory() {
+    const ring = staticValue('zap', 'wish_history');
+    const next = staticValue('zap', 'wish_history_idx');
+    return Array.from(ring, (_, i) => ring[(next + i) % ring.length]).filter(Boolean).map((text) => cstrToText(text));
+}
+
 function historyState() {
     const { texts, oldestAtNextWrite } = ringMessages();
     const pending = cstrToText(new Ptr(gt.toplines, 0));
@@ -290,6 +314,7 @@ function historyState() {
         oldestAtNextWrite,
         repeatSuppressionMessage: cstrToText(new Ptr(gp.prevmsg, 0)),
         gameLog: log,
+        wishHistory: wishHistory(),
     });
 }
 

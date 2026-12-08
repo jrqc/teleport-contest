@@ -7,6 +7,10 @@ import { Ptr, cstrToText } from '../../crt/mem.js';
 import { strcpy } from '../../crt/string.js';
 import { new_mgivenname, new_oname } from '../../nh/do_name.js';
 import { newedog } from '../../nh/dog.js';
+import { newepri } from '../../nh/priest.js';
+import { newemin } from '../../nh/minion.js';
+import { neweshk } from '../../nh/shknam.js';
+import { newegd } from '../../nh/vault.js';
 import { newomid } from '../../nh/mkobj.js';
 import { cmdq_add_dir, cmdq_add_ec, cmdq_add_int, cmdq_add_key, cmdq_add_userinput, cmdq_clear, extcmdlist } from '../../nh/cmd.js';
 import { dupstr } from '../../nh/alloc.js';
@@ -119,7 +123,7 @@ export class ImportContext {
 
     /** The extra record `name` of monster `mon` (newedog() and the like), written by `table`. */
     async attachExtra(mon, name, table, wire) {
-        const ALLOCATE = { edog: newedog };
+        const ALLOCATE = { edog: newedog, epri: newepri, emin: newemin, eshk: neweshk, egd: newegd };
         if (!ALLOCATE[name] || !table) throw new RangeError(`livesnap: monster extra '${name}' is not read yet`);
         await ALLOCATE[name](mon);
         await this.fromWire(table, wire, mon.mextra[name]);

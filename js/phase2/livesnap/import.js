@@ -35,7 +35,7 @@ import { BOULDER } from '../../nh/objects.h.js';
 import { MAX_TYPE } from '../../nh/rm.h.js';
 import { text_states } from '../../nh/engrave.h.js';
 import { gm_levelchange } from '../../nh/display.h.js';
-import { alloc } from '../../nh/alloc.js';
+import { alloc, dupstr } from '../../nh/alloc.js';
 import { newobj } from '../../nh/obj.macros.js';
 import { newmonst } from '../../nh/monst.macros.js';
 import { newtrap } from '../../nh/trap.macros.js';
@@ -53,6 +53,7 @@ import { docrt, reglyph_darkroom, reset_glyphmap, show_glyph, flush_screen } fro
 import { max_rank_sz } from '../../nh/botl.js';
 import { vision_reset } from '../../nh/vision.js';
 import { classify_terrain } from '../../nh/hack.js';
+import { reset_commands } from '../../nh/cmd.js';
 import { clear_level_structures } from '../../nh/mklev.js';
 import { savelev } from '../../nh/save.js';
 import { close_nhfile, create_levelfile, set_savefile_name } from '../../nh/files.js';
@@ -76,6 +77,7 @@ import { GAMEPLAY_FLAGS, IDENTITY, PLAYER, RNG, TIME } from './fields/global.js'
 import { HERO } from './fields/hero.js';
 import { objectTable } from './fields/object.js';
 import { MONSTER } from './fields/monster.js';
+import { LIGHT_SOURCE, TIMER } from './fields/scheduler.js';
 import { LEVEL, ROOM, STAIRWAY, ENGRAVING, trapTable } from './fields/level.js';
 import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED } from './fields/dungeon.js';
 import { setThemedRoomsOrder } from './fields/lua.js';
@@ -209,7 +211,10 @@ async function importGlobal(global, homes, cx) {
     // the player and the flags first: role_init() sets up the role from them, and draws the
     // quest leader's gender, which the quest record below then sets
     await cx.fromWire(PLAYER, global.player, homes);
+    const layout = [iflags.num_pad, iflags.num_pad_mode];
     await cx.fromWire(GAMEPLAY_FLAGS, global.gameplayFlags, homes);
+    // the command keys follow the direction keys, as the number_pad option sets them (options.c)
+    if (iflags.num_pad !== layout[0] || iflags.num_pad_mode !== layout[1]) await reset_commands(0);
     await role_init();
     await cx.fromWire(PLAYER, global.player, homes);   // role_init() names the character after the role
     await cx.fromWire(IDENTITY, global.identity, homes);
@@ -235,7 +240,42 @@ async function importGlobal(global, homes, cx) {
     gb.billobjs = cx.chain(global.ordering.billObjects);
     gm.migrating_mons = linked(global.ordering.migratingMonsters.map((id) => cx.find('monsters', id)), 'nmon');
     gm.mydogs = linked(global.ordering.followersInTransit.map((id) => cx.find('monsters', id)), 'nmon');
-    if (global.ordering.lightSources.length || Object.keys(global.entities.timers).length) throw new RangeError('livesnap: timers and light sources are not read yet');
+}
+
+/**
+ * The timers (FIELDS.md 9.5), made in the scheduler's order (10.3); a function that links the
+ * queue batch of a level: the live queue's (the global part's timers and the current level's),
+ * or an inactive level's, which is the queue while that level's file is written (save.c
+ * savelev() keeps a level's own timers with it).
+ */
+async function importTimers(global, current, cx) {
+    const batches = new Map();
+    for (const id of global.scheduler.timerQueue) {
+        const wire = global.entities.timers[id];
+        const timer = await record($T.fe);
+        await cx.fromWire(TIMER, wire, timer);
+        const owner = wire.kind === 'level' ? wire.target.level : wire.target.$ref.split('#')[0] || 'global';
+        const batch = owner === 'global' ? current : owner;
+        batches.set(batch, [...(batches.get(batch) ?? []), timer]);
+    }
+    return (level) => linked(batches.get(level) ?? [], 'next');
+}
+
+/**
+ * The light sources (FIELDS.md 9.4), made in the global order (10.2), each from its owning
+ * part; a function that links a level's batch, as importTimers() does for timers.
+ */
+async function importLights(global, parts, current, cx) {
+    const batches = new Map();
+    for (const { $ref } of global.ordering.lightSources) {
+        const [, owner, id] = /^(.*)#\/entities\/lightSources\/(.+)$/.exec($ref);
+        const part = owner || 'global';
+        const light = await record($T.ls_t);
+        await cx.in(part).fromWire(LIGHT_SOURCE, parts[part].entities.lightSources[id], light);
+        const batch = part === 'global' ? current : part;
+        batches.set(batch, [...(batches.get(batch) ?? []), light]);
+    }
+    return (level) => linked(batches.get(level) ?? [], 'next');
 }
 
 /** KnowledgeState (FIELDS.md 11.2): objects[]'s knowledge, the discoveries, the overview. */
@@ -347,6 +387,10 @@ async function importHistory(history) {
         const flags = entry.attributes.reduce((bits, name) => bits | (1 << GAME_LOG_ATTRIBUTES.indexOf(name)), 0);
         await gamelog_add(flags, Number(entry.move), new $c.Ptr(cText(entry.text), 0));
     }
+    // zap.c's ring of wishes, oldest first from slot 0; the next wish goes after the newest
+    const wishes = staticValue('zap', 'wish_history');
+    for (const [i, text] of history.wishHistory.entries()) wishes[i] = await dupstr(new $c.Ptr(cText(text), 0));
+    setStatic('zap', 'wish_history_idx', history.wishHistory.length % wishes.length);
 }
 
 // ---- 4. the levels (restore.c's getlev()) ----
@@ -417,7 +461,7 @@ async function importLevel(part, homes, cx, table) {
     const engravings = [];
     for (const id of part.ordering.engravings) engravings.push(await newEngraving(part.entities.engravings[id], cx));
     $G.head_engr = linked(engravings, 'nxt_engr');
-    for (const kind of ['regions', 'lightSources', 'worms']) {
+    for (const kind of ['regions', 'worms']) {
         if (part.ordering[kind].length) throw new RangeError(`livesnap: level ${kind} are not read yet`);
     }
 
@@ -511,14 +555,20 @@ export async function importGame(record, state) {
         linkOwners(parts[id], cx);
     }
     await importGlobal(global, homes, cx);
+    const timerQueue = await importTimers(global, current, cx);
+    const lightChain = await importLights(global, parts, current, cx);
 
     program_state.restoring = REST.LEVELS;
     for (const id of levels.filter((level) => level !== current)) {
         await importLevel(parts[id], homes, cx.in(id), OTHER_LEVEL);
+        gt.timer_base = timerQueue(id);
+        gl.light_base = lightChain(id);
         await saveLevelFile(ledgerOf(id));
     }
     program_state.restoring = REST.CURRENT_LEVEL;
     await importLevel(parts[current], homes, cx.in(current), LEVEL);
+    gt.timer_base = timerQueue(current);
+    gl.light_base = lightChain(current);
 
     // dorecover()'s tail: what follows from the restored game
     await init_oclass_probs();

@@ -37,6 +37,11 @@ const ROOMOFFSET = 3;
 export const roomId = (index) => `room:${index}`;
 export const roomIndex = (id) => Number(id.slice('room:'.length));
 
+/** room-id: a room's C number (its index plus ROOMOFFSET, as levl[][].roomno has it). */
+export const roomNumber = (path) => custom(
+    (engine) => roomId(get(engine, path) - ROOMOFFSET),
+    (engine, id) => set(engine, path, roomIndex(id) + ROOMOFFSET));
+
 /** An array of room ids: a C string of room numbers (u.urooms and its kind). */
 export const roomList = (path) => custom(
     (engine) => {
