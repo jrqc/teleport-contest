@@ -29,8 +29,12 @@ const ESCAPE = '\x1b', RETURN = '\r', LINE_FEED = 10;
 let live = null;
 
 export class Game {
-    /** Boot the engine for `config` (phase2/README.md "Launch config") with the listed modules; then await observe(). */
-    constructor(config, modules, storage) {
+    /**
+     * Boot the engine for `config` (phase2/README.md "Launch config") with the listed modules;
+     * then await observe(). With `importer`, the game is not a new one: main() has it fill the
+     * engine (js/phase2/livesnap/: importLivesnap) where it would restore a save file.
+     */
+    constructor(config, modules, storage, importer = null) {
         if (live) live.close();
         live = this;
         this.rng = [];
@@ -42,12 +46,17 @@ export class Game {
         this.giveKey = null;         // resolves the engine's pending readKey
         this.wake = null;            // resolves observe() when the engine waits or ends
         this.atBoundary = false;     // the last observation was at a command boundary
+        this.config = config;
+        this.livesnap = null;        // what a Livesnap record keeps beside the engine (js/phase2/livesnap/state.js)
         const history = this.history = new History(config.historyLimit ?? 100, { check: !!config.$undoCheck });
         Object.assign(host, extensionHost, {
             boundary: () => { this.atCommand = true; },
             extendedCommand: (count) => history.extendedCommand(count),
             extendedCommandCancelled: () => history.extendedCommandCancelled(),
             undoCommand: (direction) => history.undoCommand(direction),
+            // an import's PRNG calls and frames are no key's (importLivesnap returns rng: [])
+            importGame: async () => { if (!importer) return false; await importer(this); this.dropHistoryLog(); return true; },
+            imported: () => importer !== null,
         });
         startExtensions(modules);
         this.run = bootProcess({

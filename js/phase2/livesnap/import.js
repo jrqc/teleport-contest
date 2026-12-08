@@ -1,0 +1,545 @@
+// js/phase2/livesnap/import.js: importLivesnap()'s engine side (phase2/state/FIELDS.md,
+// derivations.json): the game of a Livesnap record, made as restore.c's dorecover() makes a
+// saved game, with the record in place of the save file. main() calls it through
+// p2_import_game() (c-patch 025) where it would look for a save file.
+//
+// The steps keep dorecover()'s order:
+//   1. the dungeon: a level id is a ledger number, which the dungeons define;
+//   2. the global records, as restgamestate() reads them: the player and the flags, then
+//      role_init(), then the hero, the entities and what the hero knows;
+//   3. every level but the current one, each written to its level file (restlevelfile());
+//   4. the current level (getlev());
+//   5. dorecover()'s tail: the display state derived from the game, docrt(), and the
+//      presentation part's message window and drawn glyphs;
+//   6. last, the PRNG streams. What the steps above drew (role_init(), loading a Lua script)
+//      is undone, and the import's observation logs no call (Game drops the log).
+// Each record is written by its field table (fields/), the table the export reads. This module
+// makes the engine records the tables write into and links them: the derivations
+// "ownership-links", "ordered-chains", "level-occupancy-indexes" and "room-links".
+import * as $T from '../../nh/types.js';
+import * as $c from '../../crt/index.js';
+// the engine: its state, its constants, and the functions a restore calls
+import { u, urealtime, flags, level_status, gb, gf, gg, gi, gl, gm, gn, gp, gr, gs, gt, gv, gy, iflags, svb, svc, svd, svi, svk, svl, svm, svn, svo, svq, svr, svs, svt, program_state } from '../../nh/decl.js';
+import { $G } from '../../nh/globals.js';
+import { objects } from '../../nh/objects.js';
+import { mons } from '../../nh/monst.js';
+import { COLNO, MAXNROFROOMS, ROWNO } from '../../nh/global.h.js';
+import { MAXOCLASSES, NUM_OBJECTS } from '../../nh/objclass.h.js';
+import { REST, WRITING, FREEING } from '../../nh/hack.h.js';
+import { ROGUESET } from '../../nh/sym.h.js';
+import { W } from '../../nh/prop.h.js';
+import { G_NOCORPSE } from '../../nh/monflag.h.js';
+import { NON_PM } from '../../nh/permonst.h.js';
+import { GEM_CLASS } from '../../nh/defsym.h.js';
+import { BOULDER } from '../../nh/objects.h.js';
+import { MAX_TYPE } from '../../nh/rm.h.js';
+import { text_states } from '../../nh/engrave.h.js';
+import { gm_levelchange } from '../../nh/display.h.js';
+import { alloc } from '../../nh/alloc.js';
+import { newobj } from '../../nh/obj.macros.js';
+import { newmonst } from '../../nh/monst.macros.js';
+import { newtrap } from '../../nh/trap.macros.js';
+import { newengr } from '../../nh/engrave.macros.js';
+import { role_init } from '../../nh/role.js';
+import { set_uasmon } from '../../nh/polyself.js';
+import { init_oclass_probs } from '../../nh/o_init.js';
+import { init_artifacts } from '../../nh/artifact.js';
+import { adj_erinys } from '../../nh/mon.js';
+import { place_monster } from '../../nh/steed.js';
+import { gamelog_add } from '../../nh/pline.js';
+import { getnow } from '../../nh/calendar.js';
+import { l_nhcore_init, nhl_init, nhl_loadlua } from '../../nh/nhlua.js';
+import { docrt, reglyph_darkroom, reset_glyphmap, show_glyph, flush_screen } from '../../nh/display.js';
+import { max_rank_sz } from '../../nh/botl.js';
+import { vision_reset } from '../../nh/vision.js';
+import { classify_terrain } from '../../nh/hack.js';
+import { clear_level_structures } from '../../nh/mklev.js';
+import { savelev } from '../../nh/save.js';
+import { close_nhfile, create_levelfile, set_savefile_name } from '../../nh/files.js';
+import { bufon } from '../../nh/sfstruct.js';
+import { clear_nhwindow, cliparound, putmsghistory } from '../../nh/winprocs.macros.js';
+import { wins } from '../../nh/wintty.js';
+import { addtopl, remember_topl } from '../../nh/topl.js';
+import { Is_rogue_level } from '../../nh/dungeon.macros.js';
+import { assign_graphics } from '../../nh/symbols.js';
+// the record: its schema and the field tables that write it into the engine
+import { ImportContext, cText } from './context.js';
+import { engineHomes } from './homes.js';
+import { expand } from './schema.js';
+import { enumeration } from './ruleset.js';
+import { COMMAND_CONTEXT } from './fields/command.js';
+import { staticValue, setStatic } from './fields/engine.js';
+import { ledgerOf, roomIndex, setLevel } from './fields/ids.js';
+import { recordGlyph } from './fields/glyphs.js';
+import { int64 } from './fields/convert.js';
+import { GAMEPLAY_FLAGS, IDENTITY, PLAYER, RNG, TIME } from './fields/global.js';
+import { HERO } from './fields/hero.js';
+import { objectTable } from './fields/object.js';
+import { MONSTER } from './fields/monster.js';
+import { LEVEL, ROOM, STAIRWAY, ENGRAVING, trapTable } from './fields/level.js';
+import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED } from './fields/dungeon.js';
+import { setThemedRoomsOrder } from './fields/lua.js';
+import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, EGG_BIT, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST } from './fields/knowledge.js';
+
+/** A zeroed engine record of type T, allocated as the C code allocates it (alloc.c). */
+const record = async (T) => $c.asRec(await alloc(T.$size), T, T.$size);
+
+/** The record's parts with their defaults filled in (FIELDS.md section 0: a reader expands). */
+function expandedParts(game) {
+    const kind = (id) => (id === 'global' ? 'globalDocument' : id === 'presentation' ? 'presentationDocument' : 'levelDocument');
+    return Object.fromEntries(Object.entries(game.parts).map(([id, part]) => [id, expand(kind(id), part)]));
+}
+
+/** Links `records` by their field `next` in this order; the first (null for none). */
+function linked(records, next) {
+    records.forEach((r, i) => { r[next] = records[i + 1] ?? null; });
+    return records[0] ?? null;
+}
+
+// ---- 1. the dungeon (FIELDS.md 11.1; dungeon.c's restore_dungeon()) ----
+async function importDungeon(wire, cx) {
+    // the dungeons by dnum: dnum order is ledger order (init_dungeons() numbers ledgers in turn)
+    const dungeons = Object.entries(wire.dungeons).sort(([, a], [, b]) => a.ledgerStart - b.ledgerStart);
+    svn.n_dgns = dungeons.length;
+    const dnumOf = new Map(dungeons.map(([key], dnum) => [key, dnum]));
+    for (const [dnum, [, dungeon]] of dungeons.entries()) await cx.fromWire(DUNGEON, dungeon, svd.dungeons[dnum]);
+
+    const branches = [];
+    for (const id of wire.branchOrder) {
+        const branch = await record($T.branch);
+        branch.id = Number(id.slice('branch:'.length));
+        await cx.fromWire(BRANCH, wire.branches[id], branch);
+        branches.push(branch);
+    }
+    svb.branches = linked(branches, 'next');
+    const specials = [];
+    for (const id of wire.specialLevelOrder) {
+        const special = await record($T.s_level);
+        await cx.fromWire(SPECIAL_LEVEL, wire.specialLevels[id], special);
+        specials.push(special);
+    }
+    svs.sp_levchn = linked(specials, 'next');
+
+    for (const generated of Object.values(wire.generatedLevels)) {
+        if (generated.visited) svl.level_info[ledgerOf(generated.level)].flags |= VISITED;
+    }
+    const topology = svd.dungeon_topology;
+    for (const [name, field] of Object.entries(DUNGEON_ROLES)) topology[field] = wire[name] === null ? -1 : dnumOf.get(wire[name]);
+    for (const [name, field] of Object.entries(ANCHORS)) {
+        if (wire.levelAnchors[name] === null) Object.assign(topology[field], { dnum: 0, dlevel: 0 });
+        else await setLevel(topology[field], wire.levelAnchors[name]);
+    }
+    setStatic('mkmaze', 'movebubbles$up', wire.planeBubbleTraversal === 'forward' ? 1 : 0);
+    [svi.inv_pos.x, svi.inv_pos.y] = wire.invocationPosition ?? [0, 0];
+    return dnumOf;
+}
+
+/** The themed-room scripts the record's dungeons had loaded (mklev.c's makerooms() loads one per dungeon), in their alignment order. */
+async function importThemedRooms(wire, dnumOf) {
+    for (const [key, dungeon] of Object.entries(wire.dungeons)) {
+        if (dungeon.themedRoomsAlignmentOrder === null) continue;
+        const dnum = dnumOf.get(key);
+        const sbi = new $T.nhl_sandbox_info();
+        Object.assign(sbi, { flags: 0x80000000 /* NHL_SB_SAFE */, memlimit: 1048576, steps: 0, perpcall: 1048576 });
+        const L = await nhl_init(sbi);
+        if (!L || !await nhl_loadlua(L, new $c.Ptr(svd.dungeons[dnum].themerms, 0))) throw new Error(`livesnap: the themed rooms of ${key} did not load`);
+        gl.luathemes[dnum] = L;
+        await setThemedRoomsOrder(dnum, dungeon.themedRoomsAlignmentOrder);
+    }
+}
+
+/** ScriptState (FIELDS.md 11.5): the quest text's Lua state, if the game had loaded it (questpgr.c com_pager_core()). */
+async function importScriptState(script) {
+    // the callbacks are the tutorial's, registered only while the hero is in it
+    if (Object.values(script.data.callbacks).some((handlers) => handlers.length)) throw new RangeError('livesnap: the tutorial\'s script callbacks are not read yet');
+    if (!script.data.questTextLoaded) return;
+    const sbi = new $T.nhl_sandbox_info();
+    Object.assign(sbi, { flags: 0x80000000 /* NHL_SB_SAFE */, memlimit: 1048576, steps: 0, perpcall: 1048576 });
+    const L = await nhl_init(sbi);
+    if (!L || !await nhl_loadlua(L, new $c.Ptr(cText('quest.lua'), 0))) throw new Error('livesnap: quest.lua did not load');
+    setStatic('questpgr', 'questlua', L);
+}
+
+/**
+ * corpsenm as mkobj.c's mksobj() leaves it where no wire field writes it: NON_PM, but 0 on gems (its
+ * "LOADSTONE hack") and on boulders (next_boulder, neutral at a checkpoint). The type's fields, then
+ * Object.unmodeledState, write over it.
+ */
+const startingCorpsenm = (otyp) => (objects[otyp].oc_class === GEM_CLASS || otyp === BOULDER ? 0 : NON_PM);
+
+// ---- 2. the entities: every part's monsters and objects, then their records ----
+/** Fresh engine records for the monsters and objects of `part`, registered in cx.entities. */
+async function makeEntities(part, cx) {
+    for (const id of Object.keys(part.entities.objects ?? {})) cx.entities.set(`objects/${id}`, await newobj());
+    for (const id of Object.keys(part.entities.monsters ?? {})) cx.entities.set(`monsters/${id}`, await newmonst());
+}
+
+/** Writes the monster and object records of `part` into their engine records. */
+async function fillEntities(part, cx) {
+    for (const [id, wire] of Object.entries(part.entities.objects ?? {})) {
+        const obj = cx.find('objects', id);
+        const otyp = enumeration('object').valueOf(wire.type);
+        obj.corpsenm = startingCorpsenm(otyp);
+        await cx.fromWire(objectTable(otyp), wire, obj);
+        obj.oclass = objects[obj.otyp].oc_class;   // object-class-from-type
+    }
+    for (const [id, wire] of Object.entries(part.entities.monsters ?? {})) {
+        const mon = cx.find('monsters', id);
+        await cx.fromWire(MONSTER, wire, mon);
+        mon.data = mons[mon.mnum];   // monster-template-from-species
+    }
+}
+
+/** The owners' chains (ownership-links): each monster's inventory, each container's contents. */
+function linkOwners(part, cx) {
+    for (const [id, wire] of Object.entries(part.entities.monsters ?? {})) {
+        const mon = cx.find('monsters', id);
+        mon.minvent = cx.chain(wire.inventory);
+        for (let obj = mon.minvent; obj; obj = obj.nobj) obj.v.v_ocarry = mon;
+    }
+    for (const [id, wire] of Object.entries(part.entities.objects ?? {})) {
+        const container = cx.find('objects', id);
+        container.cobj = cx.chain(wire.contents);
+        for (let obj = container.cobj; obj; obj = obj.nobj) obj.v.v_ocontainer = container;
+    }
+}
+
+// ---- 3. the global records (restore.c's restgamestate()) ----
+async function importGlobal(global, homes, cx) {
+    // the player and the flags first: role_init() sets up the role from them, and draws the
+    // quest leader's gender, which the quest record below then sets
+    await cx.fromWire(PLAYER, global.player, homes);
+    await cx.fromWire(GAMEPLAY_FLAGS, global.gameplayFlags, homes);
+    await role_init();
+    await cx.fromWire(PLAYER, global.player, homes);   // role_init() names the character after the role
+    await cx.fromWire(IDENTITY, global.identity, homes);
+    await cx.fromWire(TIME, global.time, homes);
+    await cx.fromWire(COMMAND_CONTEXT, global.commandContext, homes);
+    const warntype = svc.context.warntype;
+    warntype.species = warntype.speciesidx >= 0 ? mons[warntype.speciesidx] : null;
+
+    await cx.fromWire(HERO, global.hero, u);
+    gy.youmonst.cham = u.mcham;
+    await set_uasmon();
+    // worn.c setworn(): an item with no property of its own sets its slot bits in uprops[0]
+    for (let obj = gi.invent; obj; obj = obj.nobj) {
+        if (obj.owornmask && objects[obj.otyp].oc_oprop === 0) u.uprops[0].extrinsic |= Number(obj.owornmask) & ~(W.SWAPWEP | W.QUIVER);
+    }
+    urealtime.start_timing = urealtime.finish_time = getnow();   // restgamestate(): timing restarts at the load
+
+    await importKnowledge(global.knowledge, cx);
+    await importProgress(global.progress, cx);
+    await importOverlays(global.staticOverlays, cx);
+    await importHistory(global.history);
+    gm.migrating_objs = cx.chain(global.ordering.migratingObjects);
+    gb.billobjs = cx.chain(global.ordering.billObjects);
+    gm.migrating_mons = linked(global.ordering.migratingMonsters.map((id) => cx.find('monsters', id)), 'nmon');
+    gm.mydogs = linked(global.ordering.followersInTransit.map((id) => cx.find('monsters', id)), 'nmon');
+    if (global.ordering.lightSources.length || Object.keys(global.entities.timers).length) throw new RangeError('livesnap: timers and light sources are not read yet');
+}
+
+/** KnowledgeState (FIELDS.md 11.2): objects[]'s knowledge, the discoveries, the overview. */
+async function importKnowledge(knowledge, cx) {
+    for (const [key, wire] of Object.entries(knowledge.objectTypeKnowledge)) await cx.fromWire(OBJECT_KNOWLEDGE, wire, objects[enumeration('object').valueOf(key)]);
+    // disco[]: each class's discoveries in order from its bases[] slot (o_init.c discover_object())
+    setObjectBases();
+    svd.disco.fill(0);
+    const next = Int32Array.from(svb.bases);
+    for (const key of knowledge.objectDiscoveries) {
+        const otyp = enumeration('object').valueOf(key);
+        svd.disco[next[objects[otyp].oc_class]++] = otyp;
+    }
+    // the overview, in dungeon.c's init_mapseen() order: by dungeon, then by level
+    const overview = Object.values(knowledge.levelOverview).map((wire) => ({ wire, ledger: ledgerOf(wire.level) }))
+        .sort((a, b) => a.ledger - b.ledger);
+    const records = [];
+    for (const { wire } of overview) {
+        const mapseen = await record($T.mapseen);
+        await setLevel(mapseen.lev, wire.level);
+        await cx.fromWire(LEVEL_MEMORY, wire, mapseen);
+        records.push(mapseen);
+    }
+    svm.mapseenchn = linked(records, 'next');
+    for (const [key, known] of Object.entries(knowledge.eggKnowledge)) if (known) svm.mvitals[enumeration('monster').valueOf(key)].mvflags |= EGG_BIT;
+}
+
+/** ProgressState (FIELDS.md 11.3): the quest, the artifacts, the species, the killers. */
+async function importProgress(progress, cx) {
+    await cx.fromWire(QUEST, progress.quest, svq.quest_status);
+    init_artifacts();   // artifact.c: the role's fix-ups of the artifact table (hack_artifacts())
+    const artiexist = staticValue('artifact', 'artiexist');
+    for (const [key, wire] of Object.entries(progress.artifacts)) await cx.fromWire(ARTIFACT_STATE, wire, artiexist[enumeration('artifact').valueOf(key)]);
+    const artidisco = staticValue('artifact', 'artidisco');
+    artidisco.fill(0);
+    progress.artifactDiscoveryOrder.forEach((key, i) => { artidisco[i] = enumeration('artifact').valueOf(key); });
+    // a species's mvflags start with its static no-corpse flag (u_init.c), the record holds the rest
+    mons.forEach((pm, i) => { if (svm.mvitals[i]) svm.mvitals[i].mvflags = pm.geno & G_NOCORPSE; });
+    for (const [key, wire] of Object.entries(progress.monsterVitality)) await cx.fromWire(MONSTER_VITALITY, wire, svm.mvitals[enumeration('monster').valueOf(key)]);
+    if (progress.remainingOracles.length) throw new RangeError('livesnap: the oracles are not read yet');
+    svt.tune.fill(0);
+    svt.tune.set(new TextEncoder().encode(progress.castleTune));
+    const killer = svk.killer;
+    if (progress.immediateKiller) await cx.fromWire(IMMEDIATE_KILLER, progress.immediateKiller, killer);
+    // the delayed killers (end.c delayed_killer()), head first: each is linked in front of the next
+    killer.next = null;
+    for (const wire of progress.delayedKillers.toReversed()) {
+        const delayed = await record($T.kinfo);
+        await cx.fromWire(DELAYED_KILLER, wire, delayed);
+        delayed.next = killer.next;
+        killer.next = delayed;
+    }
+}
+
+/** StaticOverlays (FIELDS.md 11.4): the fruits and objects[]'s shuffled descriptions. */
+async function importOverlays(overlays, cx) {
+    const fruits = [];
+    for (const { id, name } of overlays.fruits) {
+        const fruit = await record($T.fruit);
+        fruit.fid = Number(id.slice('fruit:'.length));
+        fruit.fname.set(new TextEncoder().encode(name));
+        fruits.push(fruit);
+    }
+    gf.ffruit = linked(fruits, 'nextf');
+    // ruleset-static-tables: each type's name is its own (o_init.c's init_objects()); a description may be shuffled
+    for (let i = 0; i < NUM_OBJECTS; i++) objects[i].oc_name_idx = objects[i].oc_descr_idx = i;
+    for (const [key, wire] of Object.entries(overlays.objectDefinitions)) await cx.fromWire(OBJECT_DEFINITION, wire, objects[enumeration('object').valueOf(key)]);
+    for (const [key, wire] of Object.entries(overlays.appearanceDefinitions)) await cx.fromWire(APPEARANCE_DEFINITION, wire, objects[enumeration('objectAppearance').valueOf(key)]);
+}
+
+/**
+ * bases[]: each class's first object type, as o_init.c's init_objects() finds them (past the
+ * generic objects, one per class); the two entries past the classes, and any class with no
+ * objects, start at the next class.
+ */
+function setObjectBases() {
+    svb.bases.fill(0);
+    for (let i = NUM_OBJECTS - 1; i >= MAXOCLASSES; i--) svb.bases[objects[i].oc_class] = i;
+    svb.bases[MAXOCLASSES] = svb.bases[MAXOCLASSES + 1] = NUM_OBJECTS;
+    for (let oclass = MAXOCLASSES - 1; oclass >= 0; oclass--) if (!svb.bases[oclass]) svb.bases[oclass] = svb.bases[oclass + 1];
+}
+
+// a game log entry's attributes: the LL_* bits (global.h), lowest first
+const GAME_LOG_ATTRIBUTES = ['wish', 'achievement', 'unique monster', 'divine gift', 'life saving', 'conduct', 'artifact',
+    'genocide', 'killed pet', 'alignment', 'ascension dump', 'game dump', 'minor achievement', 'spoiler', 'dump only', 'debug'];
+
+/** HistoryState (FIELDS.md 12.2): the message history (through the window port), the game log. */
+async function importHistory(history) {
+    // The ring, in order from its next-write cursor (FIELDS.md 12.2). tty's putmsghistory() puts
+    // each message in the top line, committing the one before to the ring; remember_topl() commits
+    // the last. With oldestAtNextWrite and room to spare, the first entry is an insurance
+    // checkpoint's copy of the top line, written at the cursor without advancing it.
+    const [first, ...rest] = history.messages;
+    const insuranceCopy = history.oldestAtNextWrite && history.messages.length < wins[$G.WIN_MESSAGE].rows;
+    for (const entry of insuranceCopy ? rest : history.messages) await putmsghistory()(new $c.Ptr(cText(entry.text), 0), 1);
+    await remember_topl();
+    if (insuranceCopy) {
+        await putmsghistory()(new $c.Ptr(cText(first.text), 0), 1);
+        program_state.in_checkpoint++;
+        await remember_topl();
+        program_state.in_checkpoint--;
+        gt.toplines.fill(0);
+    }
+    if (history.pendingMessage) await putmsghistory()(new $c.Ptr(cText(history.pendingMessage.text), 0), 1);
+    await putmsghistory()(null, 1);
+    gp.prevmsg.fill(0);
+    gp.prevmsg.set(new TextEncoder().encode(history.repeatSuppressionMessage).subarray(0, gp.prevmsg.length - 1));
+    for (const entry of history.gameLog) {
+        const flags = entry.attributes.reduce((bits, name) => bits | (1 << GAME_LOG_ATTRIBUTES.indexOf(name)), 0);
+        await gamelog_add(flags, Number(entry.move), new $c.Ptr(cText(entry.text), 0));
+    }
+}
+
+// ---- 4. the levels (restore.c's getlev()) ----
+// a level other than the current one keeps its last active move as its level file's timestamp,
+// which savelev() writes from svo.omoves while levels are restored
+const OTHER_LEVEL = { ...LEVEL, lastActiveMove: int64('svo.omoves') };
+
+/**
+ * An engraving, its texts in the block after it as engrave.c's make_engr_at() lays them out:
+ * each text slot holds the recoverable text, and the visible text is its suffix (9.2).
+ */
+async function newEngraving(wire, cx) {
+    const stored = [wire.recoverableText ?? wire.actualText, wire.recoverableRememberedText ?? wire.rememberedText, wire.pristineText];
+    const visible = [wire.actualText, wire.rememberedText, wire.pristineText];
+    const smem = Math.max(...stored.map((text) => cText(text).length));
+    const ep = await newengr(smem * text_states);
+    $c.memset(ep, 0, smem * text_states + $T.engr.$size);
+    const block = $c.recTail(ep).buf;
+    stored.forEach((text, i) => {
+        const bytes = cText(text);
+        $c.strcpy(new $c.Ptr(block, i * smem), new $c.Ptr(bytes, 0));
+        ep.engr_txt[i] = new $c.Ptr(block, i * smem + bytes.length - cText(visible[i]).length);
+    });
+    ep.engr_szeach = smem;
+    ep.engr_alloc = smem * text_states;
+    await cx.fromWire(ENGRAVING, wire, ep);
+    return ep;
+}
+
+/** Fills the engine's level state from level part `part` by `table`. */
+async function importLevel(part, homes, cx, table) {
+    await clear_level_structures();
+    await cx.fromWire(table, part, homes);   // the map, the flags, the arrival regions, the doors, the track
+    // the region table's storage at its recorded capacity (region.c add_region() grows it by 10)
+    if (gm.max_regions > 0) gr.regions = $c.asArr(await alloc(gm.max_regions * 8), 'ptr');
+
+    // the rooms, each in its slot: main rooms below MAXNROFROOMS + 1, subrooms from there
+    let rooms = 0, subrooms = 0;
+    for (const id of part.roomOrder) {
+        const slot = roomIndex(id);
+        await cx.fromWire(ROOM, part.rooms[id], svr.rooms[slot]);
+        if (slot <= MAXNROFROOMS) rooms++; else subrooms++;
+    }
+    svn.nroom = rooms;
+    gn.nsubroom = subrooms;
+    svr.rooms[rooms].hx = -1;   // the ends of both lists (mkroom.c rest_rooms())
+    svr.rooms[MAXNROFROOMS + 1 + subrooms].hx = -1;
+
+    const stairs = [];
+    for (const id of part.ordering.stairs) {
+        const stair = await record($T.stairway);
+        await cx.fromWire(STAIRWAY, part.entities.stairs[id], stair);
+        stairs.push(stair);
+    }
+    gs.stairs = linked(stairs, 'next');
+    // the traps and engravings, each chain head first (8.4)
+    const traps = [];
+    for (const id of part.ordering.traps) {
+        const wire = part.entities.traps[id];
+        const trap = await newtrap();
+        $c.memset(trap, 0, $T.trap.$size);   // as trap.c maketrap() makes one: no launch point, no level
+        trap.launch.x = trap.launch.y = -1;
+        trap.dst.dnum = trap.dst.dlevel = -1;
+        await cx.fromWire(trapTable(enumeration('trap').valueOf(wire.type)), wire, trap);
+        traps.push(trap);
+    }
+    gf.ftrap = linked(traps, 'ntrap');
+    const engravings = [];
+    for (const id of part.ordering.engravings) engravings.push(await newEngraving(part.entities.engravings[id], cx));
+    $G.head_engr = linked(engravings, 'nxt_engr');
+    for (const kind of ['regions', 'lightSources', 'worms']) {
+        if (part.ordering[kind].length) throw new RangeError(`livesnap: level ${kind} are not read yet`);
+    }
+
+    // the chains (ordered-chains) and each cell's pile and monster (level-occupancy-indexes)
+    const monsters = part.ordering.monsters.map((id) => cx.find('monsters', id));
+    svl.level.monlist = linked(monsters, 'nmon');
+    svl.level.objlist = cx.chain(part.ordering.floorObjects);
+    svl.level.buriedobjlist = cx.chain(part.ordering.buriedObjects);
+    for (const { at: [x, y], objects: ids } of part.ordering.piles) {
+        const pile = ids.map((id) => cx.find('objects', id));
+        pile.forEach((obj, i) => { obj.v.v_nexthere = pile[i + 1] ?? null; });
+        svl.level.objects[x][y] = pile[0];
+    }
+    for (const mon of monsters) {
+        const wire = part.entities.monsters[`monster:${mon.m_id}`];
+        if (wire.placement === 'floor' && mon !== u.usteed) await place_monster(mon, mon.mx, mon.my);
+    }
+    level_status.shkready = 1;   // restore.c getlev(): the level is ready
+    level_status.ready = 1;
+}
+
+/** Writes the level in the engine's level state to the level file of ledger `ledger` and frees it (restore.c restlevelfile()). */
+async function saveLevelFile(ledger) {
+    const whynot = new Int8Array(256);
+    const nhfp = await create_levelfile(ledger, new $c.Ptr(whynot, 0));
+    if (!nhfp) throw new Error(`livesnap: no level file for level ${ledger}: ${$c.cstrToText(whynot)}`);
+    await bufon(nhfp.fd);
+    nhfp.mode = WRITING | FREEING;
+    await savelev(nhfp, ledger);
+    await close_nhfile(nhfp);
+}
+
+// ---- 5. the presentation (FIELDS.md "Presentation and the top line", "Drawn glyphs") ----
+const TOPLINE = { EMPTY: 0, NEED_MORE: 1, NON_EMPTY: 2 };
+
+async function importPresentation(presentation) {
+    // the message window: its text painted from row 0, the cursor then on the hero
+    const window = presentation.messageWindow;
+    const text = window.currentMessages.join('\n');
+    const cw = wins[$G.WIN_MESSAGE];
+    cw.curx = 0;
+    cw.cury = 0;
+    if (text) {
+        const rows = text.split('\n');
+        for (const [row, line] of rows.entries()) {
+            cw.curx = 0;
+            cw.cury = row;
+            await addtopl(new $c.Ptr(cText(line), 0));
+        }
+        $G.ttyDisplay.toplin = window.requiresAcknowledgement ? TOPLINE.NEED_MORE : TOPLINE.NON_EMPTY;
+    } else {
+        $G.ttyDisplay.toplin = TOPLINE.EMPTY;
+    }
+    // the map: each square's drawn glyph, or else its remembered one
+    if (presentation.drawnGlyphs !== null) {
+        const drawn = new Map(presentation.drawnGlyphs.map(({ x, y, glyph }) => [`${x},${y}`, glyph]));
+        for (let y = 0; y < ROWNO; y++) {
+            for (let x = 1; x < COLNO; x++) {
+                const entry = drawn.get(`${x},${y}`);
+                if (entry?.kind === 'swallow') throw new RangeError('livesnap: a drawn swallow box is not read yet');
+                const glyph = entry ? recordGlyph(entry) : svl.level.locations[x][y].glyph;
+                if (gg.gbuf[y][x].glyphinfo.glyph !== glyph) await show_glyph(x, y, glyph);
+            }
+        }
+    }
+    if (presentation.statusTimeShown !== null) throw new RangeError('livesnap: statusTimeShown is not read yet');
+    await flush_screen(1);
+}
+
+// ---- the import ----
+/**
+ * Fills the engine with the game of Livesnap record `record` (main(), before moveloop()).
+ * `state` is the Livesnap session's own (state.js): its game id, seed and Lua stream are the record's.
+ */
+export async function importGame(record, state) {
+    const parts = expandedParts(record.game);
+    const global = parts.global;
+    const current = record.game.manifest.currentLevel;
+    const levels = Object.keys(parts).filter((id) => id.startsWith('level:'));
+    const homes = engineHomes(state);
+    const cx = new ImportContext(new Map(), 'global');
+
+    program_state.restoring = REST.GSTATE;
+    const dnumOf = await importDungeon(global.dungeon, cx);
+    await l_nhcore_init();   // the game's Lua state (allmain.c newgame(), nhlua.c restore_luadata())
+    await importThemedRooms(global.dungeon, dnumOf);
+    await importScriptState(global.scriptState);
+    for (const id of ['global', ...levels]) await makeEntities(parts[id], cx);
+    for (const id of ['global', ...levels]) {
+        await fillEntities(parts[id], cx.in(id));
+        linkOwners(parts[id], cx);
+    }
+    await importGlobal(global, homes, cx);
+
+    program_state.restoring = REST.LEVELS;
+    for (const id of levels.filter((level) => level !== current)) {
+        await importLevel(parts[id], homes, cx.in(id), OTHER_LEVEL);
+        await saveLevelFile(ledgerOf(id));
+    }
+    program_state.restoring = REST.CURRENT_LEVEL;
+    await importLevel(parts[current], homes, cx.in(current), LEVEL);
+
+    // dorecover()'s tail: what follows from the restored game
+    await init_oclass_probs();
+    adj_erinys(u.ualign.abuse);
+    if (Is_rogue_level(u.uz)) assign_graphics(ROGUESET);
+    reset_glyphmap(gm_levelchange);
+    max_rank_sz();
+    reglyph_darkroom();
+    iflags.terrain_typ = MAX_TYPE;   // the status's terrain cache, reset as on arrival (do.c u_on_newpos())
+    if (flags.terrainstatus) classify_terrain();
+    vision_reset();
+    gv.vision_full_recalc = 1;
+    program_state.restoring = 0;
+    program_state.something_worth_saving = 1;
+    await set_savefile_name(1);   // as unixmain.c names it before a restore
+    program_state.beyond_savefile_load = 1;
+    await cliparound()(u.ux, u.uy);
+    await docrt();
+    await clear_nhwindow()($G.WIN_MESSAGE);
+    await importPresentation(parts.presentation ?? expand('presentationDocument', { format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation', terminal: { columns: 80, rows: 24 }, messageWindow: {} }));
+
+    // last, the PRNG streams: whatever the steps above drew is undone
+    await cx.fromWire(RNG, global.rng, homes);
+}

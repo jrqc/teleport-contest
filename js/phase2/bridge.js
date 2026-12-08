@@ -45,6 +45,7 @@ const defaults = {
     reflectionSource() { return -1; }, reflectionTarget() { return -1; }, floatingSupport() { return false; },
     async transferLanding() {},
     modulesText() { return '[]'; }, async restoreModules() {},
+    async importGame() { return false; }, imported() { return false; },
     hooks: noModuleHooks,
 };
 export const host = { ...defaults };
@@ -194,6 +195,11 @@ export async function p2_transfer_landing() { await host.transferLanding(); }
 export function p2_modules_text() { return cstrFromText(host.modulesText()); }
 /** C (dorecover, patch 024): load the save's modules and give them their state. */
 export async function p2_modules_restore(text) { await host.restoreModules(cstrToText(text)); }
+
+/** C (main, patch 025): fill the game from a Livesnap record, if this session imports one; whether it did. */
+export async function p2_import_game() { return cBoolean(await host.importGame()); }
+/** C (moveloop): whether the game was imported (its start is p2_import_preamble). */
+export function p2_imported() { return cBoolean(host.imported()); }
 
 // The extension hooks (patch 012). Each is the function of the same name in extensions/hooks.js,
 // which a session installs as host.hooks: that module reads the engine's records, and this one

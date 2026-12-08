@@ -1,0 +1,371 @@
+// js/phase2/livesnap/export.js: session.exportLivesnap(): the record (phase2/state/FIELDS.md
+// section 0, mazes-phase2-session-3) of the game standing at a command boundary.
+import { u, gf, gg, gi, gm, gb, gp, gs, gt, iflags, svb, svi, svk, svl, svn, gn, svq, svr, svd, svs, svm, svt } from '../../nh/decl.js';
+import { $G } from '../../nh/globals.js';
+import { wins } from '../../nh/wintty.js';
+import { glyphRecord } from './fields/glyphs.js';
+import { objects } from '../../nh/objects.js';
+import { depth, ledger_no } from '../../nh/dungeon.js';
+import { MAXNROFROOMS } from '../../nh/global.h.js';
+import { EntityDirectory, ExportContext } from './context.js';
+import { engineHomes } from './homes.js';
+import { elide } from './schema.js';
+import { GAMEPLAY_FLAGS, IDENTITY, PLAYER, RNG, TIME } from './fields/global.js';
+import { HERO } from './fields/hero.js';
+import { objectTable } from './fields/object.js';
+import { MONSTER } from './fields/monster.js';
+import { LEVEL, ROOM, STAIRWAY, ENGRAVING, COLUMNS_X, ROWS_Y, roomIdOf, trapTable } from './fields/level.js';
+import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED, bubbleTraversal, dungeonKey } from './fields/dungeon.js';
+import { themedRoomsOrder } from './fields/lua.js';
+import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, knowsEgg } from './fields/knowledge.js';
+import { staticValue } from './fields/engine.js';
+import { COMMAND_CONTEXT } from './fields/command.js';
+import { entriesOf, enumeration } from './ruleset.js';
+import { levelIdOf } from './fields/ids.js';
+import { RULESET } from './ruleset.js';
+import { Ptr, cstrToText } from '../../crt/mem.js';
+
+/** The records of a chain linked by `next`, from `first`. */
+function chain(first, next) {
+    const all = [];
+    for (let entry = first; entry; entry = entry[next]) all.push(entry);
+    return all;
+}
+
+/** Every object of the chains (linked by nobj) from `first`, with their contents, depth first. */
+function objectsOf(first, into = []) {
+    for (let obj = first; obj; obj = obj.nobj) {
+        into.push(obj);
+        objectsOf(obj.cobj, into);
+    }
+    return into;
+}
+
+/**
+ * Who owns each record (FIELDS.md 10.1): the global part holds the hero's inventory, migrating
+ * objects, bill objects and their contents; the current level's part its floor and buried objects.
+ */
+export function entitiesOf() {
+    const level = levelIdOf(u.uz);
+    const owned = {
+        global: { objects: [gi.invent, gm.migrating_objs, gb.billobjs].flatMap((chain) => objectsOf(chain)), monsters: [] },
+        [level]: {
+            monsters: chain(svl.level.monlist, 'nmon'),
+            objects: [svl.level.objlist, svl.level.buriedobjlist, ...chain(svl.level.monlist, 'nmon').map((mon) => mon.minvent)].flatMap((first) => objectsOf(first)),
+        },
+    };
+    return owned;
+}
+
+/** The records of `objects`, by id, in part `cx.part`. */
+const objectRecords = (objects, cx) => Object.fromEntries(objects.map((obj) => [cx.idOf(obj), elide('object', cx.toWire(objectTable(obj.otyp), obj))]));
+
+/** The records of `monsters`, by id. */
+const monsterRecords = (monsters, cx) => Object.fromEntries(monsters.map((mon) => [cx.idOf(mon), elide('monster', cx.toWire(MONSTER, mon))]));
+
+/** LevelAddress (FIELDS.md 3.1) of d_level `level`. */
+export const levelAddress = (level) => ({
+    levelId: levelIdOf(level),
+    dungeon: dungeonKey(level.dnum),
+    depth: depth(level),
+    ledger: ledger_no(level),
+});
+
+/** The d_level of ledger number `ledger` (dungeon.c's ledger_to_dnum and ledger_to_dlev). */
+function levelOfLedger(ledger) {
+    const dnum = svd.dungeons.slice(0, svn.n_dgns).findIndex((d) => ledger > d.ledger_start && ledger <= d.ledger_start + d.num_dunlevs);
+    return { dnum, dlevel: ledger - svd.dungeons[dnum].ledger_start };
+}
+const maxLedger = () => svd.dungeons[svn.n_dgns - 1].ledger_start + svd.dungeons[svn.n_dgns - 1].num_dunlevs;
+
+/** DungeonState (FIELDS.md 11.1). `levelParts`: the ids of the levels the record has parts for. */
+async function dungeonState(cx, levelParts) {
+    const dungeons = {};
+    for (let dnum = 0; dnum < svn.n_dgns; dnum++) {
+        dungeons[dungeonKey(dnum)] = { ...cx.toWire(DUNGEON, svd.dungeons[dnum]), themedRoomsAlignmentOrder: await themedRoomsOrder(dnum) };
+    }
+    const branches = chain(svb.branches, 'next');
+    const specials = chain(svs.sp_levchn, 'next');
+    const seen = new Map(chain(svm.mapseenchn, 'next').map((m) => [ledger_no(m.lev), m]));
+    const generated = {};
+    for (let ledger = 1; ledger <= maxLedger(); ledger++) {
+        const id = `level:${ledger}`;
+        const visited = !!(svl.level_info[ledger].flags & VISITED);
+        if (!visited && !seen.has(ledger) && !levelParts.has(id)) continue;
+        const custom = seen.get(ledger)?.custom;
+        generated[id] = { level: id, address: levelAddress(levelOfLedger(ledger)), visited, partExists: levelParts.has(id), annotation: custom ? cx.text(custom) : null };
+    }
+    const topology = svd.dungeon_topology;
+    const dungeonRole = (field) => (topology[field] >= 0 && topology[field] < svn.n_dgns ? dungeonKey(topology[field]) : null);
+    return {
+        dungeons,
+        branches: Object.fromEntries(branches.map((b) => [`branch:${b.id}`, cx.toWire(BRANCH, b)])),
+        branchOrder: branches.map((b) => `branch:${b.id}`),
+        specialLevels: Object.fromEntries(specials.map((sp, i) => [`special:${i + 1}`, cx.toWire(SPECIAL_LEVEL, sp)])),
+        specialLevelOrder: specials.map((sp, i) => `special:${i + 1}`),
+        generatedLevels: generated,
+        mainDungeon: dungeonKey(0),
+        ...Object.fromEntries(Object.entries(DUNGEON_ROLES).map(([name, field]) => [name, dungeonRole(field)])),
+        levelAnchors: Object.fromEntries(Object.entries(ANCHORS).map(([name, field]) => [name, topology[field].dlevel ? levelIdOf(topology[field]) : null])),
+        planeBubbleTraversal: bubbleTraversal(),
+        invocationPosition: svi.inv_pos.x || svi.inv_pos.y ? [svi.inv_pos.x, svi.inv_pos.y] : null,
+    };
+}
+
+/** The level's rooms: main rooms, then subrooms (FIELDS.md 8.1 roomOrder). */
+const roomsOf = () => [...svr.rooms.slice(0, svn.nroom), ...svr.rooms.slice(MAXNROFROOMS + 1, MAXNROFROOMS + 1 + gn.nsubroom)];
+
+/** The piles of floor objects (FIELDS.md 8.4): each cell's nexthere chain, row by row. */
+function piles(cx) {
+    const all = [];
+    for (let y = 0; y < ROWS_Y; y++) {
+        for (let x = 0; x < COLUMNS_X; x++) {
+            const first = svl.level.objects[x][y];
+            if (first) all.push({ at: [x, y], objects: pileIds(first, cx) });
+        }
+    }
+    return all;
+}
+const pileIds = (first, cx) => {
+    const ids = [];
+    for (let obj = first; obj; obj = obj.v.v_nexthere) ids.push(cx.idOf(obj));
+    return ids;
+};
+
+/** The current level's part (FIELDS.md 8.1). */
+export function levelPart(state, directory, owned) {
+    const levelId = levelIdOf(u.uz);
+    const cx = new ExportContext(directory, levelId);
+    const homes = engineHomes(state);
+    const rooms = roomsOf();
+    const stairs = chain(gs.stairs, 'next');
+    const traps = chain(gf.ftrap, 'ntrap');
+    const engravings = chain($G.head_engr, 'nxt_engr');
+    return elide('levelDocument', {
+        format: 'nethack-livesnap-level-1', schemaVersion: 1, ruleset: RULESET, partId: levelId, levelId,
+        identity: levelAddress(u.uz),
+        ...cx.toWire(LEVEL, homes),
+        rooms: Object.fromEntries(rooms.map((room) => [roomIdOf(room), cx.toWire(ROOM, room)])),
+        roomOrder: rooms.map(roomIdOf),
+        entities: {
+            monsters: monsterRecords(owned[levelId].monsters, cx),
+            objects: objectRecords(owned[levelId].objects, cx),
+            stairs: Object.fromEntries(stairs.map((stair) => [`stair:${stair.sx}:${stair.sy}`, cx.toWire(STAIRWAY, stair)])),
+            traps: Object.fromEntries(traps.map((trap) => [`trap:${trap.tx}:${trap.ty}`, cx.toWire(trapTable(trap.ttyp), trap)])),
+            engravings: Object.fromEntries(engravings.map((ep) => [`engraving:${ep.engr_x}:${ep.engr_y}`, cx.toWire(ENGRAVING, ep)])),
+        },
+        ordering: {
+            monsters: owned[levelId].monsters.map((mon) => cx.idOf(mon)),
+            floorObjects: chain(svl.level.objlist, 'nobj').map((obj) => cx.idOf(obj)),
+            buriedObjects: chain(svl.level.buriedobjlist, 'nobj').map((obj) => cx.idOf(obj)),
+            piles: piles(cx),
+            traps: traps.map((trap) => `trap:${trap.tx}:${trap.ty}`),
+            engravings: engravings.map((ep) => `engraving:${ep.engr_x}:${ep.engr_y}`),
+            stairs: stairs.map((stair) => `stair:${stair.sx}:${stair.sy}`),
+            regions: [], lightSources: [], worms: [],
+        },
+        exclusions: [],
+        waterLevel: null,
+        specialState: { kind: 'none', data: {} },
+        extensions: {},
+    });
+}
+
+/** A map of the registry enumeration `name`'s keys to `record(entry)`. */
+const byKey = (name, record) => Object.fromEntries(entriesOf(name).map((entry) => [entry.key, record(entry)]));
+
+/** KnowledgeState (FIELDS.md 11.2). */
+function knowledgeState(cx) {
+    const discoveries = Array.from(svd.disco).filter((otyp) => otyp !== 0).map((otyp) => enumeration('object').keyOf(otyp));
+    const monsters = entriesOf('monster');
+    return {
+        objectDiscoveries: discoveries,
+        objectTypeKnowledge: byKey('object', (entry) => cx.toWire(OBJECT_KNOWLEDGE, objects[entry.cIndex])),
+        levelOverview: Object.fromEntries(chain(svm.mapseenchn, 'next').map((m) => [levelIdOf(m.lev), { level: levelIdOf(m.lev), ...cx.toWire(LEVEL_MEMORY, m) }])),
+        eggKnowledge: Object.fromEntries(monsters.filter((e) => knowsEgg(svm.mvitals[e.cIndex])).map((e) => [e.key, true])),
+        extensions: {},
+    };
+}
+
+/** ProgressState (FIELDS.md 11.3). */
+function progressState(cx) {
+    const artiexist = staticValue('artifact', 'artiexist');
+    const artidisco = staticValue('artifact', 'artidisco');
+    const killer = svk.killer;
+    return {
+        quest: cx.toWire(QUEST, svq.quest_status),
+        artifacts: byKey('artifact', (entry) => cx.toWire(ARTIFACT_STATE, artiexist[entry.cIndex])),
+        artifactDiscoveryOrder: Array.from(artidisco).filter((a) => a !== 0).map((a) => enumeration('artifact').keyOf(a)),
+        monsterVitality: byKey('monster', (entry) => cx.toWire(MONSTER_VITALITY, svm.mvitals[entry.cIndex])),
+        remainingOracles: [],
+        castleTune: cx.text(new Ptr(svt.tune, 0)),
+        immediateKiller: killer.name[0] ? cx.toWire(IMMEDIATE_KILLER, killer) : null,
+        delayedKillers: chain(killer.next, 'next').map((k) => cx.toWire(DELAYED_KILLER, k)),
+        extensions: {},
+    };
+}
+
+/** StaticOverlays (FIELDS.md 11.4). */
+function staticOverlays(cx) {
+    return {
+        fruits: chain(gf.ffruit, 'nextf').map((f) => ({ id: `fruit:${f.fid}`, name: cx.text(new Ptr(f.fname, 0)) })),
+        objectDefinitions: byKey('object', (entry) => cx.toWire(OBJECT_DEFINITION, objects[entry.cIndex])),
+        appearanceDefinitions: byKey('objectAppearance', (entry) => cx.toWire(APPEARANCE_DEFINITION, objects[entry.cIndex])),
+        extensions: {},
+    };
+}
+
+/** GlobalOrdering (FIELDS.md 10.2) and Scheduler (10.3). */
+function globalOrdering(cx) {
+    return {
+        migratingMonsters: chain(gm.migrating_mons, 'nmon').map((m) => cx.idOf(m)),
+        migratingObjects: chain(gm.migrating_objs, 'nobj').map((o) => cx.idOf(o)),
+        billObjects: chain(gb.billobjs, 'nobj').map((o) => cx.idOf(o)),
+        followersInTransit: chain(gm.mydogs, 'nmon').map((m) => cx.idOf(m)),
+        lightSources: [],
+    };
+}
+
+/** The global part (FIELDS.md 4.1), as far as it is written yet. */
+export async function globalPart(state, directory, owned) {
+    const cx = new ExportContext(directory, 'global');
+    const homes = engineHomes(state);
+    return elide('globalDocument', {
+        ruleset: RULESET,
+        dungeon: await dungeonState(cx, new Set(Object.keys(owned).filter((part) => part !== 'global'))),
+        format: 'nethack-livesnap-global-1', schemaVersion: 1, partId: 'global',
+        identity: cx.toWire(IDENTITY, homes),
+        time: cx.toWire(TIME, homes),
+        rng: cx.toWire(RNG, homes),
+        player: cx.toWire(PLAYER, homes),
+        gameplayFlags: cx.toWire(GAMEPLAY_FLAGS, homes),
+        hero: cx.toWire(HERO, u),
+        entities: { objects: objectRecords(owned.global.objects, cx), monsters: {}, timers: {}, lightSources: {} },
+        knowledge: knowledgeState(cx),
+        progress: progressState(cx),
+        ordering: globalOrdering(cx),
+        scheduler: { timerQueue: chain(gt.timer_base, 'next').map((t) => `timer:${t.tid}`), extensions: {} },
+        staticOverlays: staticOverlays(cx),
+        commandContext: cx.toWire(COMMAND_CONTEXT, homes),
+        // ScriptState (11.5): the tutorial's callbacks (not written yet), and whether quest text has loaded
+        scriptState: { kind: 'upstream-5.0.0', data: { callbacks: {}, questTextLoaded: staticValue('questpgr', 'questlua') !== null } },
+    });
+}
+
+/** The parts written so far, by id. */
+export async function parts(state) {
+    const owned = entitiesOf();
+    const directory = new EntityDirectory();
+    for (const [part, { objects, monsters }] of Object.entries(owned)) [...objects, ...monsters].forEach((e) => directory.add(e, part));
+    const level = levelIdOf(u.uz);
+    return { global: await globalPart(state, directory, owned), [level]: levelPart(state, directory, owned) };
+}
+
+
+// ---- HistoryState (FIELDS.md 12.2): the tty message window's ring, the top line, the game log ----
+const GAME_LOG_ATTRIBUTES = ['wish', 'achievement', 'unique monster', 'divine gift', 'life saving', 'conduct', 'artifact',
+    'genocide', 'killed pet', 'alignment', 'ascension dump', 'game dump', 'minor achievement', 'spoiler', 'dump only', 'debug'];
+
+/** The messages of tty's history ring (wins[WIN_MESSAGE].data), from the next write on: oldest first. */
+function ringMessages() {
+    const cw = wins[$G.WIN_MESSAGE];
+    const texts = [];
+    for (let i = 0; i < cw.rows; i++) {
+        const text = cw.data.get((cw.maxrow + i) % cw.rows);
+        if (text && text.get(0)) texts.push(cstrToText(text));
+    }
+    return { texts, oldestAtNextWrite: !!(cw.data.get(cw.maxrow) && cw.data.get(cw.maxrow).get(0)) };
+}
+
+function historyState() {
+    const { texts, oldestAtNextWrite } = ringMessages();
+    const pending = cstrToText(new Ptr(gt.toplines, 0));
+    const log = chain(gg.gamelog, 'next').map((line) => ({
+        move: String(line.turn), text: cstrToText(line.text),
+        attributes: GAME_LOG_ATTRIBUTES.filter((_, bit) => line.flags & (1 << bit)),
+    }));
+    return elide('historyState', {
+        messages: texts.map((text) => ({ text })),
+        pendingMessage: pending ? { text: pending } : null,
+        oldestAtNextWrite,
+        repeatSuppressionMessage: cstrToText(new Ptr(gp.prevmsg, 0)),
+        gameLog: log,
+    });
+}
+
+// ---- the presentation part (FIELDS.md "Presentation and the top line", "Drawn glyphs") ----
+const TOPLINE_EMPTY = 0, TOPLINE_NEED_MORE = 1;
+/** `screen`'s message window: its rows 0 to the window's cury, trailing blanks dropped. */
+function messageWindow(screen) {
+    const cw = wins[$G.WIN_MESSAGE];
+    const toplin = $G.ttyDisplay.toplin;
+    const rows = toplin === TOPLINE_EMPTY ? [] : screen.cells.slice(0, cw.cury + 1).map((row) => row.map((c) => c.ch).join('').trimEnd());
+    const pending = cstrToText(new Ptr(gt.toplines, 0));
+    return {
+        currentMessages: rows.length ? [rows.join('\n')] : [],
+        requiresAcknowledgement: toplin === TOPLINE_NEED_MORE,
+        stagedMessages: pending ? [pending] : [],
+    };
+}
+
+/** Every map square whose drawn glyph (gg.gbuf) is not its remembered one, row by row. */
+function drawnGlyphs() {
+    const drawn = [];
+    for (let y = 0; y < ROWS_Y; y++) {
+        for (let x = 1; x < COLUMNS_X; x++) {
+            const glyph = gg.gbuf[y][x].glyphinfo.glyph;
+            if (glyph !== svl.level.locations[x][y].glyph) drawn.push({ x, y, glyph: glyphRecord(glyph) });
+        }
+    }
+    return drawn;
+}
+
+function presentationPart(screen) {
+    return elide('presentationDocument', {
+        format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation',
+        terminal: { columns: 80, rows: 24 },
+        messageWindow: messageWindow(screen),
+        drawnGlyphs: drawnGlyphs(),
+    });
+}
+
+// ---- the record (FIELDS.md section 0) ----
+/** The exported launch config: never historyLimit; jsModules only while a module is enabled. */
+function exportedConfig(config, enabledModules) {
+    const out = { seed: config.seed, datetime: config.datetime, tzOffset: config.tzOffset ?? 0, nethackrc: config.nethackrc };
+    if (config.unix_username !== undefined) out.unix_username = config.unix_username;
+    if (config.configfile_path !== undefined) out.configfile_path = config.configfile_path;
+    const modules = (config.jsModules ?? []).filter((m) => enabledModules.includes(m.id));
+    if (modules.length) out.jsModules = modules;
+    return out;
+}
+
+/** The Livesnap record of `game` (a Game standing at a command boundary), as far as it is written. */
+export async function exportRecord(game, enabledModules = []) {
+    const state = game.livesnap;
+    const level = levelIdOf(u.uz);
+    const written = await parts(state);
+    written.global.history = historyState();
+    written.presentation = presentationPart(game.screen);
+    const rooms = written[level].roomOrder ?? [];
+    return {
+        format: 'mazes-phase2-session-3',
+        config: exportedConfig(game.config, enabledModules),
+        settings: { historyEnabled: !!iflags.undo },
+        game: {
+            format: 'nethack-livesnap-bundle-1', schemaVersion: 1,
+            manifest: {
+                format: 'nethack-livesnap-manifest-1', schemaVersion: 1, profile: 'continuous', ruleset: RULESET,
+                gameId: state.gameId, generation: '1',
+                checkpoint: { kind: 'top-level-command-boundary', moves: String(svm.moves), inputSequence: String(svm.moves), turnSequence: String(svm.moves) },
+                currentLevel: level,
+                global: { partId: 'global', format: 'nethack-livesnap-global-1' },
+                levels: [{ levelId: level, part: { partId: level, format: 'nethack-livesnap-level-1' }, roomOrder: rooms }],
+                presentation: { partId: 'presentation', format: 'nethack-livesnap-presentation-1' },
+                requirements: [],
+                extensions: {},
+            },
+            parts: written,
+        },
+    };
+}

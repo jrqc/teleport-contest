@@ -8,9 +8,7 @@
 import { InMemoryStorage } from '../storage.js';
 import { listModules } from './extensions/index.js';
 import { Game } from './game.js';
-import { exportLivesnap } from './livesnap/index.js';
-
-export { importLivesnap } from './livesnap/index.js';
+import { exportLivesnap, importConfig, importerOf } from './livesnap/index.js';
 
 class Session {
     constructor(game) { this.game = game; }
@@ -23,5 +21,13 @@ export async function createSession(config, context = {}) {
     const modules = listModules(config.jsModules);
     // no storage given: a fresh one, never the host's global localStorage
     const game = new Game(config, modules, context.storage ?? new InMemoryStorage());
+    return { session: new Session(game), observation: await game.observe() };
+}
+
+/** A session resumed from Livesnap record `record` (js/phase2/livesnap/). */
+export async function importLivesnap(record, config, context = {}) {
+    const launch = importConfig(record, config);
+    const modules = listModules(launch.jsModules);
+    const game = new Game(launch, modules, context.storage ?? new InMemoryStorage(), importerOf(record));
     return { session: new Session(game), observation: await game.observe() };
 }

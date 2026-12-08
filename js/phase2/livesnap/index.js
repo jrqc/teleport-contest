@@ -1,16 +1,55 @@
 // js/phase2/livesnap/index.js: Livesnap export and import (phase2/README.md "Livesnap";
 // phase2/state/FIELDS.md), the entry of js/phase2/livesnap/. The adapter (js/phase2/adapter.js)
-// calls these two.
+// calls these.
 //
-// Not implemented yet (milestone M3): both refuse with an error rather than give a wrong record
-// or a wrong game.
+// An imported game boots as a new process would, with the record's launch config; where main()
+// would look for a save file it asks the Game's importer (c-patch 025), which fills the engine
+// from the record (import.js). Its history starts empty: it cannot be undone past its load
+// (phase2/UNDO.md).
+//
+// exportLivesnap is not implemented yet (milestone M3): it refuses with an error rather than
+// give a wrong record.
+import { isDeepStrictEqual } from './equal.js';
+import { importGame } from './import.js';
+import { freshStream } from './state.js';
+import { iflags } from '../../nh/decl.js';
 
 /** session.exportLivesnap(): the record of a game standing at a command boundary. */
 export async function exportLivesnap(_game) {
     throw new Error('exportLivesnap: not supported yet');
 }
 
-/** importLivesnap(record, config?, context?): a new session at the record's point. */
-export async function importLivesnap(_record, _config, _context = {}) {
-    throw new Error('importLivesnap: not supported yet');
+// the launch settings a record keeps (phase2/README.md: historyLimit is the host's, never kept)
+const SETTINGS = ['seed', 'datetime', 'tzOffset', 'nethackrc', 'unix_username', 'configfile_path'];
+
+/**
+ * The launch config of an import of `record` under `config` (phase2/README.md, importLivesnap):
+ * refused unless the record's modules are configured in `config`, in the same order, with the
+ * same identities and bytes, and its other settings are the same. Modules the record leaves out
+ * stay installed (and disabled, as the record's `mods` option has them).
+ */
+export function importConfig(record, config) {
+    if (record?.format !== 'mazes-phase2-session-3' || record.game?.schemaVersion !== 1) throw new Error('importLivesnap: not a mazes-phase2-session-3 record');
+    if (!config) return { ...record.config };
+    for (const name of SETTINGS) {
+        if (!isDeepStrictEqual(record.config[name], config[name])) throw new Error(`importLivesnap: the record's ${name} is not the config's`);
+    }
+    const configured = config.jsModules ?? [];
+    let next = 0;
+    for (const module of record.config.jsModules ?? []) {
+        while (next < configured.length && configured[next].id !== module.id) next++;
+        if (next === configured.length) throw new Error(`importLivesnap: module '${module.id}' is not configured (or not in the record's order)`);
+        const { id, entry, files } = configured[next++];
+        if (!isDeepStrictEqual({ id, entry, files }, { id: module.id, entry: module.entry, files: module.files })) throw new Error(`importLivesnap: module '${module.id}' differs from the configured one`);
+    }
+    return { ...record.config, jsModules: config.jsModules, historyLimit: config.historyLimit };
+}
+
+/** The importer a Game calls in place of a save file's restore: the game of `record`. */
+export function importerOf(record) {
+    return async (game) => {
+        game.livesnap = { gameId: record.game.manifest.gameId, seed: record.config.seed, luaStream: freshStream(record.config.seed) };
+        await importGame(record, game.livesnap);
+        iflags.undo = record.settings.historyEnabled ? 1 : 0;   // the undo option (UNDO.md)
+    };
 }
