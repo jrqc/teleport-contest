@@ -1,0 +1,144 @@
+Phase 2: a game imported from a Livesnap record.
+
+phase2/README.md, "Livesnap": importLivesnap(record, config) resumes a
+game from a portable record; "A resumed game must continue exactly as
+the original would have".  A third start beside a new game and a
+restore: main() asks p2_import_game() before it looks for a save file.
+With a record to import, the host (js/phase2/livesnap/) fills the game
+from the record, doing dorecover()'s work with the record in place of
+the save file, and answers TRUE, and main() resumes the game.
+
+moveloop() then starts with p2_import_preamble(), not
+moveloop_preamble(): a restored game's preamble would apply again what
+the record already holds (the full moon's or Friday the 13th's message
+and luck, the engraving read underfoot, the shop's repairs, a burden
+message).  FIELDS.md: "Any effect already applied to luck or another
+gameplay field is preserved in that field"; lastReportedBurden exists
+"so restore does not invent a burden-change message".  The clock is read
+again only for flags.moonphase and flags.friday13, which no record
+keeps, and context.move is reset as for any restored game (FIELDS.md
+12.1, heroMovesThisCycle).
+
+Its boot reads the record's configuration file again, for the options,
+but does not show that file's errors: the original launch showed them,
+and the player's keys acknowledged them there (cfgfiles.c).
+
+The unixmain.c hunks keep the file's line count (the comment above gives
+up two lines), as later lines pass their numbers to Snprintf(); the new
+function is at the end of allmain.c.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -275,4 +275,15 @@
+ extern const char *p2_modules_text(void);
+ extern void p2_modules_restore(const char *);
+ 
++/* A game imported from a Livesnap record (phase2/state/FIELDS.md): a third
++   start beside a new game and a restore.  main() asks p2_import_game()
++   before it looks for a save file: with a record to import, the host fills
++   the game from it (dorecover()'s work, with the record for the save file)
++   and answers TRUE, and the game resumes.  moveloop() then starts with
++   p2_import_preamble() in place of moveloop_preamble(), since the record
++   already has every effect of the game's earlier start (p2_imported()). */
++extern boolean p2_import_game(void);
++extern boolean p2_imported(void);
++extern void p2_import_preamble(void);
++
+ #endif /* P2_H */
+--- a/sys/unix/unixmain.c
++++ b/sys/unix/unixmain.c
+@@ -223,8 +223,7 @@
+      */
+  attempt_restore:
+ 
+-    /*
+-     * getlock() complains and quits if there is already a game
++    /* getlock() complains and quits if there is already a game
+      * in progress for current character name (when gl.locknum == 0)
+      * or if there are too many active games (when gl.locknum > 0).
+      * When proceeding, it creates an empty <lockname>.0 file to
+@@ -232,8 +231,7 @@
+      * getlock() constructs <lockname> based on the character
+      * name (for !gl.locknum) or on first available of alock, block,
+      * clock, &c not currently in use in the playground directory
+-     * (for gl.locknum > 0).
+-     */
++     * (for gl.locknum > 0). */
+     if (*svp.plname) {
+         getlock();
+ #if defined(HANGUPHANDLING)
+@@ -241,7 +239,9 @@
+ #endif
+     }
+ 
+-    if (*svp.plname && (nhfp = restore_saved_game()) != 0) {
++    if (p2_import_game()) { /* Phase 2: the game is a Livesnap record's */
++        resuming = TRUE;
++    } else if (*svp.plname && (nhfp = restore_saved_game()) != 0) {
+         const char *fq_save = fqname(gs.SAVEF, SAVEPREFIX, 1);
+ 
+         (void) chmod(fq_save, 0); /* disallow parallel restores */
+--- a/src/allmain.c
++++ b/src/allmain.c
+@@ -596,7 +596,7 @@
+ void
+ moveloop(boolean resuming)
+ {
+-    moveloop_preamble(resuming);
++    if (p2_imported()) p2_import_preamble(); else moveloop_preamble(resuming);
+ 
+     if (!resuming)
+         maybe_do_tutorial();
+@@ -1049,4 +1049,23 @@
+     return (long) difftime(etim, stim);
+ }
+ 
++/* Phase 2: moveloop()'s start for a game imported from a Livesnap record.
++   It is moveloop_preamble() for a restored game without the effects the
++   record already holds: the full moon's or Friday the 13th's message and
++   luck, the engraving read underfoot, the shop's repairs and a burden
++   message (phase2/state/FIELDS.md: "Any effect already applied to luck or
++   another gameplay field is preserved in that field"; lastReportedBurden).
++   The clock is read again for the two flags no record keeps. */
++void
++p2_import_preamble(void)
++{
++    flags.moonphase = phase_of_the_moon();
++    flags.friday13 = friday_13th();
++    disp.botlx = TRUE; /* for STATUS_HILITES */
++    svc.context.move = 0; /* as moveloop_preamble(): no time has passed */
++    program_state.in_moveloop = 1;
++    if (iflags.perm_invent)
++        update_inventory();
++}
++
+ /*allmain.c*/
+--- a/src/cfgfiles.c
++++ b/src/cfgfiles.c
+@@ -1593,7 +1593,7 @@
+     }
+ 
+     config_error_data->num_errors++;
+-    if (!config_error_data->origline_shown && !config_error_data->secure) {
++    if (!config_error_data->origline_shown && !config_error_data->secure && !p2_imported()) {
+         pline("\n%s", config_error_data->origline);
+         config_error_data->origline_shown = TRUE;
+     }
+@@ -1602,7 +1602,7 @@
+     } else
+         lineno[0] = '\0';
+ 
+-    pline("%s %s%s%s", config_error_data->secure ? "Error:" : " *",
++    if (!p2_imported()) pline("%s %s%s%s", config_error_data->secure ? "Error:" : " *",
+           lineno, buf, punct);
+ }
+ 
+@@ -1624,7 +1624,7 @@
+         gn.no_sound_notified = 0;
+     }
+ #endif
+-    if (n) {
++    if (n && !p2_imported()) { /* Phase 2: an import's boot shows none */
+         boolean cmdline = !strcmp(config_error_data->source, "command line");
+ 
+         pline("\n%d error%s %s %s.\n", n, plur(n), cmdline ? "on" : "in",
