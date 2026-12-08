@@ -54,20 +54,25 @@ const SCRATCH = [
     /^decl\.gv\.viz_(array|rmin|rmax)@$/,   // aliases of vision.c's current buffers, compared below
     /^decl\.gm\.maploc$/, /^decl\.gp\.propellor$/, /^decl\.gd\.domove_succeeded$/, /^display\.tgfirst/,   // set before every read
     /^cmd\.extcmds_match\$retmatchlist$/, /^invent\.dfeature_at\$altbuf$/, /^do_wear\.(Narmorpieces|armoroff\$offdelaybuf)$/,
-    /^pickup\.add_valid_menu_class\$vmc_count$/, /^hacklib\.ing_suffix\$buf$/, /^cmd\.doc_extcmd_flagstr\$Abuf$/,
+    /^pickup\.add_valid_menu_class\$vmc_count$/, /^decl\.gv\.valid_menu_classes$/, /^decl\.gc\.class_filter$/,   // reset as a menu is built
+    /^decl\.gn\.nambuf$/, /^hacklib\.s_suffix\$buf$/, /^mkroom\.shrine_pos\$buf\./,   // static result buffers
+    /^polyself\.uasmon_generation$/,   // compared only within one call of polymon()
+    /\.mextra\.eshk\.bill_p$/,   // null before the hero first enters; a C load points it at bill[0] (shk.c restshk()) /^hacklib\.ing_suffix\$buf$/, /^cmd\.doc_extcmd_flagstr\$Abuf$/,
     /^decl\.go\.occtxt/, /^cmd\.timed_occ_fn$/, /^pray\.turn_undead_range$/,   // an occupation's, gone at a command boundary
     /^decl\.go\.objs_deleted$/,   // objects freed at the end of the move, which nothing reads before
     /^makemon\.align_shift\$lev/,   // the alignment cache's level (the record keeps it only for its own move: command.js)
     /^makemon\.(mongen_order|mclass_maxf|mongen_order_init)$/,   // mkclass()'s order, built from mons[] at first use
-    /^decl\.g[xy]\.[xy]size$/, /^sp_lev\.(splev_init_present|get_unpacked_coord)/, /^rnd\.rng_caller_/,   // level creation's; the PRNG log's caller
+    /^decl\.gs\.smeq$/, /^decl\.g[xy]\.[xy]size$/, /^sp_lev\.(splev_init_present|get_unpacked_coord)/, /^rnd\.rng_caller_/,   // level creation's; the PRNG log's caller
     /^decl\.go\.opt_phase$/, /^decl\.gd\.done_seq$/,   // option-setting phase (O sets play_opt first), the fuzzer's death count: a C load has its boot's
+    /^decl\.gs\.somebody_can_move$/, /^decl\.gl\.last_command_count$/,   // set before every read (movemon(), rhack())
+    /^decl\.iflags\.getloc_travelmode$/,   // instance flags, which no save keeps: a C load has 0
     /^decl\.iflags\.in_lua$/,   // read only while a config file is parsed (cfgfiles.c); a C load leaves the boot's Lua init's TRUE
     /^decl\.gl\.lua_(ver|copyright)$/, /^mail\.laststattime$/, /^decl\.gb\.bl_hilite_moves$/,   // filled at first use; status hilite timing (presentation, reset by a C load)
     /^decl\.gc\.cmd_(key|bind)/, /^mon\.itermon/, /^decl\.gb\.bones$/,   // set before every read
     /^decl\.gb\.blstats/,   // the status's last values: the first bot() after a load redraws every field
     /^rnd\.(rng_logfile|rng_call_count)/, /^nhlua\.nhl_rnglog/, /^termcap\.nomux/,   // logs and output buffers
     /^decl\.gg\.glyph_reset_timestamp$/, /^decl\.svc\.context\.tribute\.tributesz$/,   // written, never read
-    /\.edog\.parentmid$/,   // only in an impossible() message
+    /\.mextra\.e[a-z]+\.parentmid$/,   // a clobber check's cookie, which a reader rebuilds from parentMonster (FIELDS.md section 6)
     /^decl\.gp\.petname_used$/, /^decl\.gl\.lua_sid$/, /^topl\.tty_getmsghistory\$nxtidx$/,   // reset by a C load too
     /^decl\.svl\.level_info\.0\.flags$/,   // the insurance file, written at the next level change
     /^nhlua\.nhcore_call_available$/,   // a missing Lua hook is marked unavailable at its first call, without effect
@@ -98,7 +103,7 @@ const ignore = args.includes('--all') ? [] : SCRATCH;
 // and compared only in part: C strings up to their NUL; a level's flags without LFILE_EXISTS (0x04),
 // which only says whether its file has been written yet
 const PARTS = [
-    [/^decl\.(gs\.SAVEF|svp\.plname|gt\.toplines)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
+    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
     [/^decl\.svl\.level_info\.\d+\.flags$/, (v) => v & ~4],
 ];
 if (!args.includes('--all')) {

@@ -158,7 +158,14 @@ and `derivations.json`). In short:
   - **The `mods` option** works (`transpiler/c-patches/002-p2-mods-option.patch`,
     `js/phase2/extensions/mods.js`).
   - **Extension host** (M2, in progress): `js/phase2/extensions/`, C hooks in c-patches 007-016.
-  - **Refused with an error for now:** `exportLivesnap`, `importLivesnap` (`js/phase2/livesnap/`).
+  - **Livesnap import** (M3, D42): `js/phase2/livesnap/import.js` restores a record through c-patch
+    025 (`main()` imports where it would restore a save file); field tables in
+    `js/phase2/livesnap/fields/`. It refuses (`RangeError`) the parts it cannot read yet: timers,
+    light sources, regions, worms, the priest/minion/shopkeeper/guard extras, oracles, tutorial
+    callbacks. Checks: `node tools/livesnap/import-check.mjs` (the kit's base record and its
+    continuation) and `node tools/livesnap/importdiff.mjs [KIND SEED KEYS --then N]` (whole engine
+    state of a game against the import of its export, then both continued).
+  - **Refused with an error for now:** `exportLivesnap` (`export.js` is used by the tools only).
   - `run-example.mjs` plays game 1 and stops at the first export checkpoint (boundary 6).
     Base check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
 
