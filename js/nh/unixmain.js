@@ -158,8 +158,7 @@ export async function main(argc$in, argv$in) {   // unixmain.c:58
          * First, try to find and restore a save file for specified character.
          * We'll return here if new game player_selection() renames the hero.
          */
-        /*
-         * getlock() complains and quits if there is already a game
+        /* getlock() complains and quits if there is already a game
          * in progress for current character name (when gl.locknum == 0)
          * or if there are too many active games (when gl.locknum > 0).
          * When proceeding, it creates an empty <lockname>.0 file to
@@ -167,13 +166,15 @@ export async function main(argc$in, argv$in) {   // unixmain.c:58
          * getlock() constructs <lockname> based on the character
          * name (for !gl.locknum) or on first available of alock, block,
          * clock, &c not currently in use in the playground directory
-         * (for gl.locknum > 0).
-         */
+         * (for gl.locknum > 0). */
         if (new $c.Ptr(svp.plname, 0).get(0)) {
             await getlock();
             program_state.preserve_locks = 0;   /* after getlock() */
         }
-        if (new $c.Ptr(svp.plname, 0).get(0) && (nhfp = await restore_saved_game()) !== null) {
+        if (await $c.p2_import_game()) {
+            /* Phase 2: the game is a Livesnap record's */
+            resuming = TRUE;
+        } else if (new $c.Ptr(svp.plname, 0).get(0) && (nhfp = await restore_saved_game()) !== null) {
             fq_save = fqname(new $c.Ptr(gs.SAVEF, 0), SAVEPREFIX, 1);
             $c.chmod(fq_save, 0);   /* disallow parallel restores */
             $c.signal(2, done1);

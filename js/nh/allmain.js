@@ -637,7 +637,11 @@ async function maybe_do_tutorial() {   // allmain.c:572
  * @returns {Promise<void>}
  */
 export async function moveloop(resuming) {   // allmain.c:597
-    await moveloop_preamble(resuming);
+    if ($c.p2_imported()) {
+        await p2_import_preamble();
+    } else {
+        await moveloop_preamble(resuming);
+    }
     if (!resuming) {
         await maybe_do_tutorial();
     }
@@ -1003,6 +1007,27 @@ export function timet_delta(etim, stim) {   // allmain.c:1045
     /* difftime() is a STDC routine which returns the number of seconds
        between two time_t values as a 'double' */
     return $c.dtoi64($c.difftime(etim, stim));
+}
+/* Phase 2: moveloop()'s start for a game imported from a Livesnap record.
+   It is moveloop_preamble() for a restored game without the effects the
+   record already holds: the full moon's or Friday the 13th's message and
+   luck, the engraving read underfoot, the shop's repairs and a burden
+   message (phase2/state/FIELDS.md: "Any effect already applied to luck or
+   another gameplay field is preserved in that field"; lastReportedBurden).
+   The clock is read again for the two flags no record keeps. */
+/**
+ * @returns {Promise<void>}
+ */
+export async function p2_import_preamble() {   // allmain.c:1060
+    let $t1, $t2;
+    $t1 = phase_of_the_moon() >>> 0, flags.moonphase = $t1;
+    $t2 = friday_13th(), flags.friday13 = $t2;
+    disp.botlx = TRUE;   /* for STATUS_HILITES */
+    svc.context.move = 0;   /* as moveloop_preamble(): no time has passed */
+    program_state.in_moveloop = 1;
+    if (iflags.perm_invent) {
+        await update_inventory();
+    }
 }
 function U_CAN_REGEN() {
     return u.uprops[REGENERATION].intrinsic || u.uprops[REGENERATION].extrinsic || (u.uprops[SLEEPY].intrinsic || u.uprops[SLEEPY].extrinsic) && u.usleep ? 1 : 0;

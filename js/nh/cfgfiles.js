@@ -1231,7 +1231,7 @@ export async function config_erradd(buf) {   // cfgfiles.c:1562
         return;
     }
     config_error_data.num_errors = config_error_data.num_errors + 1 | 0;
-    if (!config_error_data.origline_shown && !config_error_data.secure) {
+    if (!config_error_data.origline_shown && !config_error_data.secure && !$c.p2_imported()) {
         await pline($C`\n%s`, new $c.Ptr(config_error_data.origline, 0));
         config_error_data.origline_shown = TRUE;
     }
@@ -1240,8 +1240,10 @@ export async function config_erradd(buf) {   // cfgfiles.c:1562
     } else {
         lineno[0] = 0;
     }
-    await pline($C`%s %s%s%s`, config_error_data.secure ? $C`Error:` : $C` *`,
-        new $c.Ptr(lineno, 0), buf, punct);
+    if (!$c.p2_imported()) {
+        await pline($C`%s %s%s%s`, config_error_data.secure ? $C`Error:` : $C` *`,
+            new $c.Ptr(lineno, 0), buf, punct);
+    }
 }
 /**
  * @returns {Promise<number>} int
@@ -1259,7 +1261,8 @@ export async function config_error_done() {   // cfgfiles.c:1610
         n = n + (gn.no_sound_notified - 1 | 0) | 0;
         gn.no_sound_notified = 0;
     }
-    if (n) {
+    if (n && !$c.p2_imported()) {
+        /* Phase 2: an import's boot shows none */
         const cmdline = !$c.strcmp(new $c.Ptr(config_error_data.source, 0), $C`command line`) ? 1 : 0;
         await pline($C`\n%d error%s %s %s.\n`, n, plur(n), cmdline ? $C`on` : $C`in`,
             new $c.Ptr(config_error_data.source, 0).get(0) ? new $c.Ptr(config_error_data.source, 0)
