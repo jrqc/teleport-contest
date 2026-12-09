@@ -14,6 +14,10 @@ import { gen } from '../fuzz/gen.mjs';
 import { InMemoryStorage } from '../../js/storage.js';
 import { readFileSync } from 'node:fs';
 import { NHCORE } from '../../js/nh/hack.h.js';
+import { M_AP } from '../../js/nh/monst.h.js';
+import { S } from '../../js/nh/defsym.h.js';
+import { CORPSE, EGG, FIGURINE, SLIME_MOLD, STATUE, TIN } from '../../js/nh/objects.h.js';
+import { NON_PM } from '../../js/nh/permonst.h.js';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? Number(args[args.indexOf(name) + 1]) : fallback);
@@ -28,6 +32,7 @@ if (positional.length >= 3) {
     const [kind, seed, count] = positional;
     const segments = kind.endsWith('.json') ? JSON.parse(readFileSync(kind, 'utf8')).segments : gen(kind, Number(seed)).segments;
     const n = flag('--segment', 1);
+    if (!segments[n - 1]) throw new RangeError(`the recipe has ${segments.length} segments, not ${n}`);
     before = segments.slice(0, n - 1);
     config = launch(segments[n - 1]);
     keys = segmentKeys(segments[n - 1]);
@@ -46,7 +51,7 @@ const { freshStream } = await import('../../js/phase2/livesnap/state.js');
 // what a C load (restore.c) does not carry either; each checked in js/nh:
 const SCRATCH = [
     /^hacklib\.visctrl/, /^hack\.in_rooms\$buf/, /^decl\.gc\.cvt_buf/, /^calendar\.yyyymmddhhmmss/,   // static result buffers
-    /^rect\./, /^sp_lev\.SpLev_Map/, /^decl\.g[mntvx]\.(made_branch|m(in|ax)_r[xy]|n_loc_filled|tb[xy]|vault_[xy]|xstart)$/,   // level creation's
+    /^rect\./, /^sp_lev\.SpLev_Map/, /^decl\.gr\.r\./, /^decl\.g[mntvx]\.(made_branch|m(in|ax)_r[xy]|n_loc_filled|tb[xy]|vault_[xy]|xstart)$/,   // level creation's
     /^decl\.gg\.g(typ|x|y)$/, /^\$G\.morc$/, /^wintty\.wins\.0\.cur[xy]$/, /^wintty\.wins\.2\.cur[xy]$/, /^decl\.gv\.vis$/,
     /^getline\.suppress_history$/, /^getpos\.defaultHiliteState$/, /^decl\.gp\.p_aligntyp$/, /^makemon\.align_shift\$oldmoves$/,
     /^botl\.cache_/, /^termcap\.tty_delay_output\$no_delay$/, /^decl\.gn\.now_or_before_idx$/,
@@ -202,8 +207,34 @@ function normalize(dump) {
         const roster = /^(decl\.gr\.regions@\.\d+)\.monsters@$/.exec(p);
         if (roster) dump.set(p, String(dump.get(p)).split(',').slice(0, dump.get(`${roster[1]}.n_monst`)).join(','));
     }
+
+    // a disguise's mcorpsenm is state only as the disguise's detail (FIELDS.md 6: a stale value is
+    // left out, an altar's missing one reads as AM_NONE), and a monster's mextra holding nothing
+    // is no mextra (set_mimic_sym() allocates one for a generic egg or tin)
+    const DETAIL_OBJECTS = [CORPSE, STATUE, FIGURINE, EGG, TIN, SLIME_MOLD];
+    for (const p of [...dump.keys()]) {
+        const m = /^(monst:\d+)\.mextra\.mcorpsenm$/.exec(p);
+        if (!m) continue;
+        const kind = dump.get(`${m[1]}.m_ap_type`) & M_AP.TYPMASK, seen = dump.get(`${m[1]}.mappearance`);
+        const altar = kind === M_AP.FURNITURE && seen === S.altar;
+        if (altar) dump.set(p, Math.max(dump.get(p), 0));
+        else if (!(kind === M_AP.OBJECT && DETAIL_OBJECTS.includes(seen)) || dump.get(p) === NON_PM) dump.set(p, null);
+        const arms = [...dump.keys()].filter((q) => q.startsWith(`${m[1]}.mextra.`));
+        if (arms.every((q) => dump.get(q) === null)) {
+            for (const q of arms) dump.delete(q);
+            dump.set(`${m[1]}.mextra`, null);
+        }
+    }
 }
-if (!args.includes('--all')) { normalize(A); normalize(B); }
+if (!args.includes('--all')) {
+    normalize(A);
+    normalize(B);
+    // a pointer a restore left stale (lib.mjs dumpState) is never followed: what the import holds there is no state
+    for (const [p, v] of A) {
+        if (v !== 'stale save-file pointer') continue;
+        for (const dump of [A, B]) for (const q of [...dump.keys()]) if (q === p || q.startsWith(`${p}@`) || q.startsWith(`${p}.`)) dump.delete(q);
+    }
+}
 // an unplaced branch end (dungeon.c's floating Ludios entrance, dnum n_dgns) keeps a dlevel nothing reads
 for (const [p, v] of A) if (/\.end1\.dnum$/.test(p) && v === A.get('decl.svn.n_dgns')) for (const dump of [A, B]) dump.delete(p.replace(/dnum$/, 'dlevel'));
 const n = stateDifferences(A, B, { limit: show, ignore });

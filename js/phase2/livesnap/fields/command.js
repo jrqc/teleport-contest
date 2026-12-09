@@ -7,6 +7,7 @@ import { bool, coord, custom, int64, keyOrNull, named, text, noExtensions } from
 import { levelIdOf, setLevel } from './ids.js';
 import { moduleStatic, setStatic, staticValue } from './engine.js';
 import { Ptr } from '../../../crt/mem.js';
+import { STALE } from '../../../crt/serial.js';
 import { hands_obj } from '../../../nh/decl.js';
 
 const NON_PM = -1;
@@ -127,8 +128,10 @@ export const COMMAND_CONTEXT = {
     },
     engraving: {
         text: text('svc.context.engraving.text'),
-        // nextc points into text[]: its offset
-        nextCharacterIndex: custom((e) => (e.svc.context.engraving.nextc ? e.svc.context.engraving.nextc.off : 0),
+        // nextc points into text[]: its offset. After a restore it is the save file's stale pointer
+        // (crt/serial.js STALE), never followed: only the engraving occupation reads it, and no
+        // occupation is restored (doengrave() sets it again): written as 0.
+        nextCharacterIndex: custom((e) => (e.svc.context.engraving.nextc && e.svc.context.engraving.nextc !== STALE ? e.svc.context.engraving.nextc.off : 0),
             ({ svc: { context: { engraving } } }, w) => { engraving.nextc = engraving.text[0] ? new Ptr(engraving.text, w) : null; }),
         stylus: stylus('svc.context.engraving.stylus'),
         type: named(ENGRAVING_TYPES, 'svc.context.engraving.type'),

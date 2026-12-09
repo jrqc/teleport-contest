@@ -5,6 +5,7 @@
 import * as $T from '../../nh/types.js';
 import { Ptr, cstrToText } from '../../crt/mem.js';
 import { i8 } from '../../crt/int.js';
+import { STALE } from '../../crt/serial.js';
 import { strcpy } from '../../crt/string.js';
 import { new_mgivenname, new_oname } from '../../nh/do_name.js';
 import { newedog } from '../../nh/dog.js';
@@ -54,9 +55,14 @@ export class ExportContext {
     in(part) { return new ExportContext(this.directory, part); }
     idOf(entity) { return entityOf(entity).id; }
 
-    /** A $ref to `entity` (null for none), from the part being written. */
+    /**
+     * A $ref to `entity` (null for none), from the part being written. A pointer a restore read
+     * back from a save file (crt/serial.js STALE) is null too: C restores it as a dangling address,
+     * so a game that goes on never follows it (the engraving context's stylus, which only the
+     * engraving occupation reads, and no occupation is restored).
+     */
     ref(entity) {
-        if (!entity) return null;
+        if (!entity || entity === STALE) return null;
         const { kind, id } = entityOf(entity);
         return this.refById(kind, id);
     }

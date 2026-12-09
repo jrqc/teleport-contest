@@ -43,6 +43,7 @@ export async function dumpState({ skip = [] } = {}) {
     const go = (v, at, depth) => {
         if (skip.some((re) => re.test(at))) return;
         if (v === null || typeof v !== 'object') { out.set(at, typeof v === 'function' ? `fn:${v.name}` : v); return; }
+        if (v.$stale === true) { out.set(at, 'stale save-file pointer'); return; }   // crt/serial.js STALE
         if (v instanceof Ptr) { go(v.buf, `${at}@`, depth); out.set(`${at}.off`, v.off); return; }
         if (v instanceof FieldRef) { out.set(at, `&.${v.key}`); return; }
         if (v instanceof ElemPtr) { out.set(at, `elem ${v.__idx}`); return; }

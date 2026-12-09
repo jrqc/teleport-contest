@@ -5,7 +5,10 @@
 // object, symbol or level.
 import { GLYPH, GLYPH_INVISIBLE, GLYPH_NOTHING, GLYPH_TRAP_OFF, GLYPH_UNEXPLORED, NO_GLYPH } from '../../../nh/display.h.js';
 import { S } from '../../../nh/defsym.h.js';
-import { NUMMONS } from '../../../nh/permonst.h.js';
+import { M_AP } from '../../../nh/monst.h.js';
+import { newmcorpsenm } from '../../../nh/makemon.js';
+import { CORPSE, EGG, FIGURINE, SLIME_MOLD, STATUE, TIN } from '../../../nh/objects.h.js';
+import { NON_PM, NUMMONS } from '../../../nh/permonst.h.js';
 import { NUM_OBJECTS } from '../../../nh/objclass.h.js';
 import { enumeration } from '../ruleset.js';
 import { custom } from './convert.js';
@@ -140,26 +143,56 @@ export const appearance = (monster) => custom(
     (engine) => appearanceRecord(monster(engine)),
     (engine, record) => appearanceInto(monster(engine), record));
 
-// m_ap_type (include/display.h M_AP_*)
-const M_AP = { NOTHING: 0, FURNITURE: 1, OBJECT: 2, MONSTER: 3 };
+// The detail a disguise keeps in mextra.mcorpsenm (makemon.c set_mimic_sym()): the species of
+// a corpse, statue, figurine, egg or tin, a slime mold's fruit, an altar's alignment mask. Any
+// other disguise's mcorpsenm is a stale value, which is no state (FIELDS.md 6): left out.
+const SPECIES_OBJECTS = new Set([CORPSE, STATUE, FIGURINE, EGG, TIN]);
+const AMASK_ALIGNMENT = { 0: 'unaligned', 1: 'chaotic', 2: 'neutral', 4: 'lawful' };   // align.h AM_*
+const ALIGNMENT_AMASK = { unaligned: 0, chaotic: 1, neutral: 2, lawful: 4 };
+const corpsenm = (mon) => mon.mextra?.mcorpsenm ?? NON_PM;   // NON_PM: mextra.h !has_mcorpsenm()
 
 export function appearanceRecord(mon) {
-    switch (mon.m_ap_type) {
+    const record = disguise(mon);
+    if (mon.m_ap_type & M_AP.F_DKNOWN) record.descriptionKnown = true;   // farlook saw its description
+    return record;
+}
+
+function disguise(mon) {
+    const seen = mon.mappearance;
+    switch (mon.m_ap_type & M_AP.TYPMASK) {
     case M_AP.NOTHING: return { kind: 'self', value: null };
-    case M_AP.MONSTER: return { kind: 'monster', value: species(mon.mappearance) };
-    case M_AP.OBJECT: return { kind: 'object', value: enumeration('object').keyOf(mon.mappearance) };
-    case M_AP.FURNITURE: return { kind: 'map feature', value: symbol(mon.mappearance) };
+    case M_AP.MONSTER: return { kind: 'monster', value: species(seen) };
+    case M_AP.OBJECT: {
+        const record = { kind: 'object', value: enumeration('object').keyOf(seen) };
+        if (SPECIES_OBJECTS.has(seen) && corpsenm(mon) !== NON_PM) record.objectSpecies = species(corpsenm(mon));
+        if (seen === SLIME_MOLD) record.fruit = `fruit:${corpsenm(mon)}`;
+        return record;
+    }
+    case M_AP.FURNITURE: {
+        const record = { kind: 'map feature', value: symbol(seen) };
+        // no mcorpsenm reads as AM_NONE (pray.c altarmask_at())
+        if (seen === S.altar) record.altarAlignment = AMASK_ALIGNMENT[Math.max(corpsenm(mon), 0)];
+        return record;
+    }
     default: throw new RangeError(`livesnap: m_ap_type ${mon.m_ap_type} has no record`);
     }
 }
 
-export function appearanceInto(mon, record) {
+export async function appearanceInto(mon, record) {
     switch (record.kind) {
     case 'self': mon.m_ap_type = M_AP.NOTHING; mon.mappearance = 0; break;
     case 'monster': mon.m_ap_type = M_AP.MONSTER; mon.mappearance = speciesIndex(record.value); break;
     case 'object': mon.m_ap_type = M_AP.OBJECT; mon.mappearance = enumeration('object').valueOf(record.value); break;
     case 'map feature': mon.m_ap_type = M_AP.FURNITURE; mon.mappearance = symbolIndex(record.value); break;
     default: throw new RangeError(`livesnap: no disguise is a '${record.kind}'`);
+    }
+    if (record.descriptionKnown) mon.m_ap_type |= M_AP.F_DKNOWN;
+    const detail = record.objectSpecies != null ? speciesIndex(record.objectSpecies)
+        : record.fruit !== undefined ? Number(record.fruit.slice('fruit:'.length))
+            : record.altarAlignment !== undefined ? ALIGNMENT_AMASK[record.altarAlignment] : NON_PM;
+    if (detail !== NON_PM) {
+        await newmcorpsenm(mon);
+        mon.mextra.mcorpsenm = detail;
     }
 }
 
