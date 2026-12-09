@@ -67,14 +67,17 @@ class Enumeration {
 }
 
 const enumerations = new Map();
+const byDefault = new Map();   // by name, with its default `by`: the map's cells ask for one per column
 
 /** The registry's enumeration `name` (enum:<name> in phase2/state/FIELDS.md), by `cIndex` or `cValue`. */
 export function enumeration(name, by = undefined) {
+    if (by === undefined && byDefault.has(name)) return byDefault.get(name);
     const entries = registry.enums[name];
     if (!entries) throw new RangeError(`livesnap: the ruleset has no enumeration '${name}'`);
-    by ??= 'cIndex' in entries[0] ? 'cIndex' : 'cValue';
-    const id = `${name} ${by}`;
-    if (!enumerations.has(id)) enumerations.set(id, new Enumeration(name, entries, by));
+    const chosen = by ?? ('cIndex' in entries[0] ? 'cIndex' : 'cValue');
+    const id = `${name} ${chosen}`;
+    if (!enumerations.has(id)) enumerations.set(id, new Enumeration(name, entries, chosen));
+    if (by === undefined) byDefault.set(name, enumerations.get(id));
     return enumerations.get(id);
 }
 
