@@ -74,7 +74,15 @@ code moves. TODO: Extension result.
 asks the host where it would open a save, and the import fills the engine in the order `dorecover()`
 would. The export reads every kept level from its level file, inside an undo capture, so exporting changes
 nothing (D43). A part we could not write or read yet was refused with an error rather than dropped. A dropped part
-would make a game that continues wrongly with no sign, while a refusal fails only that case.
+would make a game that continues wrongly with no sign, while a refusal fails only that case. By December 9 the
+refusals left were the ones the format cannot express, such as two timers with the same id after a bones level
+(C does not renumber them, and FIELDS names a timer by its C id).
+
+The specification was written from the C, but twice the C did something it says cannot happen. FIELDS
+says a monster-alignment cache from an earlier move is never read. Leaving the tutorial sets the clock back
+to the move the tutorial began, so the C reads exactly that cache (D45). FIELDS also has no field for
+temporary status highlights, so after an import they are off, as after a C restore (D46). We wrote these down
+as decisions and kept to the specification wherever its own comparison rules allowed.
 
 ## What we learned
 
