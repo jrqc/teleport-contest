@@ -51,7 +51,9 @@ const adapter = await import('../../phase2-adapter.mjs');
 const { exportRecord } = await import('../../js/phase2/livesnap/export.js');
 const { freshStream } = await import('../../js/phase2/livesnap/state.js');
 const { ledger_no } = await import('../../js/nh/dungeon.js');
-const { u } = await import('../../js/nh/decl.js');
+const { u, svl } = await import('../../js/nh/decl.js');
+const { LFILE_EXISTS } = await import('../../js/nh/dungeon.h.js');
+const { Is_waterlevel } = await import('../../js/nh/dungeon.macros.js');
 
 // the state, less what play never reads before writing it, or reads only in debugging text, and
 // what a C load (restore.c) does not carry either; each checked in js/nh:
@@ -113,6 +115,8 @@ const SCRATCH = [
     /^potion\.drink_ok_extra$/, /^decl\.gm\.mesg_given$/, /^zap\.flash_str\$fltxt$/, /^coloratt\.color_attr_to_str\$buf$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container(), dodrink(), m_throw()); flash_str()'s and color_attr_to_str()'s result buffers
     /^decl\.go\.opt_(need_redraw|need_glyph_reset|reset_custom(colors|symbols)|update_basic_palette)$/,   // doset() clears them as it starts, before any read (options.c)
     /^wintty\.tty_status\./, /^windows\.status_vals\./, /^do\.dowipe\$buf$/,   // the status line's per-field caches, which a C load also starts empty (its first bot() sends every field); dowipe()'s occupation text
+    /^decl\.gw\.wportal$/,   // the Plane's magic portal: movebubbles() finds it when null (set_wportal()), and nothing else reads it (mkmaze.c)
+    /^selvar\.selection_flood_check_func$/, /^sp_lev\.floodfillchk_match_under_typ$/,   // set by every caller before its selection_floodfill() (cmd.c, getpos.c, sp_lev.c)
     /^decl\.gk\.known$/,   // set before every read (doread() clears it, each detection sets it: read.c, detect.c)
     /^getpos\.getpos_hilite_state$/, /^decl\.gw\.wsettings\.map_frame_color$/,   // getpos()'s highlight toggle and the frame color it sets, which no record keeps (FIELDS.md has neither) and which show only while getpos() asks
     /^decl\.ga\.animal_list(\.|@|$)/, /^decl\.ga\.animal_list_count$/, /^botl\.get_strength_str\$buf$/,   // pick_animal()'s table, built from mons[] at first use; a result buffer
@@ -134,6 +138,10 @@ if (observation.phase !== 'command') throw new Error('no command boundary reache
 const original = observation;
 const A = await dumpState({ skip: args.includes('--all') ? [] : SCRATCH });
 const heroLedger = ledger_no(u.uz);
+const onWater = !!Is_waterlevel(u.uz);
+// the ledgers with a level file: levelMoves keeps the move of files deleted since (entering the
+// endgame deletes the dungeon's), which nothing reads
+const unfiled = Array.from(svl.level_info, (info, ledger) => ledger).filter((ledger) => ledger > 0 && !(svl.level_info[ledger].flags & LFILE_EXISTS));
 session.game.livesnap ??= { gameId: 'game:oracle', seed: config.seed, luaStream: freshStream(config.seed) };
 const exportStart = performance.now();
 const record = structuredClone(await exportRecord(session.game));
@@ -214,6 +222,10 @@ function normalize(dump) {
     // the hero's level file is the insurance copy (save_currentstate()), never read while the hero
     // is there and rewritten as the hero leaves; a C restore rewrites it at the restore's move too
     dump.delete(`livesnap/levelmoves.levelMoves.${heroLedger}`);
+    for (const ledger of unfiled) dump.delete(`livesnap/levelmoves.levelMoves.${ledger}`);
+    // the bubble the hero's next move may steer: off the Plane of Water a stale pointer, which the
+    // arrival's movebubbles() clears before any move reads it (do.c goto_level())
+    if (!onWater) for (const p of [...dump.keys()]) if (p.startsWith('mkmaze.hero_bubble')) dump.delete(p);
 
     // the current buffer is the one gv.viz_array points at (vision_recalc() swaps them; view_from()'s
     // own cs_rows can lag behind while the hero is engulfed)
