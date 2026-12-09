@@ -1,0 +1,41 @@
+Phase 2: an imported game takes its player name from the record.
+
+main() fills plname[] before it looks for a save file: from the options
+or the account, then plnamesuffix() strips a -role-race suffix and calls
+askname() when the name is empty or generic.  An import (c-patch 025)
+looks for its game where main() would look for a save file, after that,
+so a record whose nethackrc names no one (9 of the 44 public sessions)
+stopped at "Who are you?" and never reached the import.  The record holds
+the final name (Player.name), with the role, race, gender and alignment
+the import sets before role_init(), so for an import main() puts that name
+in plname[] in place of plnamesuffix() (p2_import_name()), and getlock()
+names the game's files after it, as it did the original's.  The call
+replaces the line's statement, so no line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -306,5 +306,13 @@
+    so a Livesnap export loads each level as of that move without reading its
+    file twice (js/phase2/livesnap/export.js). */
+ extern void p2_level_saved(xint8, long);
++
++/* An imported game's player name (phase2/state/FIELDS.md Player.name), which
++   main() puts in plname[] in place of plnamesuffix(): the record's name is
++   the final one, so it is neither parsed for a -role-race suffix nor asked
++   for (a record whose nethackrc names no one would stop at "Who are you?"),
++   and getlock() names the game's files after it, as the original's.  FALSE
++   when the game is not an import. */
++extern boolean p2_import_name(char *);
+ 
+ #endif /* P2_H */
+--- a/sys/unix/unixmain.c
++++ b/sys/unix/unixmain.c
+@@ -196,7 +196,7 @@
+     gp.plnamelen = exact_username ? (int) strlen(svp.plname) : 0;
+     /* strip role,race,&c suffix; calls askname() if plname[] is empty
+        or holds a generic user name like "player" or "games" */
+-    plnamesuffix();
++    if (!p2_import_name(svp.plname)) plnamesuffix(); /* Phase 2 */
+ 
+     if (wizard) {
+         /* use character name rather than lock letter for file names */

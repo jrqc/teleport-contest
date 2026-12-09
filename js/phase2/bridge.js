@@ -5,7 +5,7 @@
 // The engine is one process per session; the session that owns it installs its handlers
 // in `host` (js/phase2/game.js) and puts the defaults back when it ends.
 // a C string as text (UTF-8), or byte for byte (one character per byte: the rc file's option text)
-import { cstrFromText, cstrToText, cstrToJs as cstrToBytes, lit as cstrFromBytes } from '../crt/mem.js';
+import { cstrFromText, cstrInto, cstrToText, cstrToJs as cstrToBytes, lit as cstrFromBytes } from '../crt/mem.js';
 import { NUM_OBJECTS } from '../nh/objclass.h.js';
 import { POT_POLYMORPH, SPE_CANCELLATION, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE_FORCE_BOLT, SPE_HEALING, SPE_KNOCK,
     SPE_LIGHT, SPE_POLYMORPH, SPE_SLEEP, SPE_SLOW_MONSTER, SPE_STONE_TO_FLESH, SPE_TELEPORT_AWAY, SPE_TURN_UNDEAD,
@@ -47,7 +47,7 @@ const defaults = {
     reflectionSource() { return -1; }, reflectionTarget() { return -1; }, floatingSupport() { return false; },
     async transferLanding() {},
     modulesText() { return '[]'; }, async restoreModules() {},
-    async importGame() { return false; }, imported() { return false; },
+    async importGame() { return false; }, imported() { return false; }, importName() { return null; },
     hooks: noModuleHooks,
 };
 export const host = { ...defaults };
@@ -213,6 +213,13 @@ export async function p2_modules_restore(text) { await host.restoreModules(cstrT
 export async function p2_import_game() { return cBoolean(await host.importGame()); }
 /** C (moveloop): whether the game was imported (its start is p2_import_preamble). */
 export function p2_imported() { return cBoolean(host.imported()); }
+/** C (unixmain.c main): an import's player name into `plname`, in place of plnamesuffix(); FALSE if no import. */
+export function p2_import_name(plname) {
+    const name = host.importName();
+    if (name === null) return cBoolean(false);
+    cstrInto(plname, name, plname.buf.length - plname.off);
+    return cBoolean(true);
+}
 
 // The extension hooks (patch 012). Each is the function of the same name in extensions/hooks.js,
 // which a session installs as host.hooks: that module reads the engine's records, and this one

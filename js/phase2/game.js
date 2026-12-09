@@ -59,6 +59,7 @@ export class Game {
             // an import's PRNG calls and frames are no key's (importLivesnap returns rng: [])
             importGame: async () => { if (!importer) return false; await importer(this); this.dropHistoryLog(); return true; },
             imported: () => importer !== null,
+            importName: () => importer?.playerName ?? null,
         });
         startExtensions(modules);
         this.run = bootProcess({

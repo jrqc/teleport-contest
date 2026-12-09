@@ -50,11 +50,16 @@ export function importConfig(record, config) {
     return { ...record.config, jsModules: config.jsModules, historyLimit: config.historyLimit };
 }
 
-/** The importer a Game calls in place of a save file's restore: the game of `record`. */
+/**
+ * The importer a Game calls in place of a save file's restore: the game of `record`. Its player
+ * name is main()'s before that (c-patch 029), which would otherwise ask for one.
+ */
 export function importerOf(record) {
-    return async (game) => {
+    const importer = async (game) => {
         game.livesnap = { gameId: record.game.manifest.gameId, seed: record.config.seed, luaStream: freshStream(record.config.seed) };
         await importGame(record, game.livesnap);
         iflags.undo = record.settings.historyEnabled ? 1 : 0;   // the undo option (UNDO.md)
     };
+    importer.playerName = record.game.parts.global.player.name;
+    return importer;
 }
