@@ -4,6 +4,7 @@
 // engine record a reference names.
 import * as $T from '../../nh/types.js';
 import { Ptr, cstrToText } from '../../crt/mem.js';
+import { i8 } from '../../crt/int.js';
 import { strcpy } from '../../crt/string.js';
 import { new_mgivenname, new_oname } from '../../nh/do_name.js';
 import { newedog } from '../../nh/dog.js';
@@ -11,7 +12,8 @@ import { newepri } from '../../nh/priest.js';
 import { newemin } from '../../nh/minion.js';
 import { neweshk } from '../../nh/shknam.js';
 import { newegd } from '../../nh/vault.js';
-import { newomid } from '../../nh/mkobj.js';
+import { newebones } from '../../nh/bones.js';
+import { newomid, newomonst } from '../../nh/mkobj.js';
 import { cmdq_add_dir, cmdq_add_ec, cmdq_add_int, cmdq_add_key, cmdq_add_userinput, cmdq_clear, extcmdlist } from '../../nh/cmd.js';
 import { dupstr } from '../../nh/alloc.js';
 import { fromWire, toWire } from './records.js';
@@ -123,15 +125,24 @@ export class ImportContext {
 
     /** The extra record `name` of monster `mon` (newedog() and the like), written by `table`. */
     async attachExtra(mon, name, table, wire) {
-        const ALLOCATE = { edog: newedog, epri: newepri, emin: newemin, eshk: neweshk, egd: newegd };
+        const ALLOCATE = { edog: newedog, epri: newepri, emin: newemin, eshk: neweshk, egd: newegd, ebones: newebones };
         if (!ALLOCATE[name] || !table) throw new RangeError(`livesnap: monster extra '${name}' is not read yet`);
         await ALLOCATE[name](mon);
         await this.fromWire(table, wire, mon.mextra[name]);
     }
 
-    /** An object's attached monster (a corpse's or statue's, a figurine's): not read yet. */
-    async attachMonster(obj, wire) {
-        if (wire !== null) throw new RangeError('livesnap: an object with an attached monster is not read yet');
+    /**
+     * The monster `obj` keeps (mkobj.c newomonst()), written by `table`, then left as save_mtraits()
+     * leaves its copy: no species pointer (montraits() sets it from mnum) and never detached,
+     * although a dead monster's copy (no hit points) reads as a deleted monster.
+     */
+    async attachMonster(obj, table, wire) {
+        if (wire === null) return;
+        await newomonst(obj);
+        const copy = obj.oextra.omonst;
+        await this.fromWire(table, wire, copy);
+        copy.data = null;
+        copy.mstate &= ~MON_DETACH;
     }
 
     /** Sets the omid of `obj` (a monster id, or a glob's billing weight). */
@@ -158,7 +169,7 @@ export class ImportContext {
         const CQ_REPEAT = 1;
         cmdq_clear(CQ_REPEAT);
         const ADD = {
-            key: (e) => cmdq_add_key(CQ_REPEAT, e.character.charCodeAt(0)),
+            key: (e) => cmdq_add_key(CQ_REPEAT, i8(e.character.charCodeAt(0))),   // a char, as C passes it
             command: (e) => cmdq_add_ec(CQ_REPEAT, extcmdlist.find((ec) => ec.ef_txt && cstrToText(ec.ef_txt) === e.command).ef_funct),
             direction: (e) => cmdq_add_dir(CQ_REPEAT, e.direction.dx, e.direction.dy, e.direction.dz),
             'user input': () => cmdq_add_userinput(CQ_REPEAT),
@@ -167,6 +178,8 @@ export class ImportContext {
         for (const entry of entries) await ADD[entry.kind](entry);
     }
 }
+
+const MON_DETACH = 0x2;   // monst.h
 
 /** `text` as a C string: its UTF-8 bytes and a NUL. */
 export function cText(text) {

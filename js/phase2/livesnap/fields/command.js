@@ -3,10 +3,11 @@
 // globals and function statics. The engine object is engineHomes (decl.js's namespace).
 import { enumeration } from '../ruleset.js';
 import { get, set } from '../records.js';
-import { bool, coord, custom, int64, keyOrNull, named, text } from './convert.js';
+import { bool, coord, custom, int64, keyOrNull, named, text, noExtensions } from './convert.js';
 import { levelIdOf, setLevel } from './ids.js';
 import { moduleStatic, setStatic, staticValue } from './engine.js';
 import { Ptr } from '../../../crt/mem.js';
+import { hands_obj } from '../../../nh/decl.js';
 
 const NON_PM = -1;
 const xy = (path) => coord(`${path}.x`, `${path}.y`);
@@ -16,6 +17,12 @@ const historicalId = (kind, path) => custom(
     (e, wire) => set(e, path, wire === null ? 0 : Number(wire.slice(kind.length + 1))));
 /** A live reference (a pointer at `path`). */
 const pointer = (path) => custom((e, cx) => cx.ref(get(e, path)), (e, wire, cx) => set(e, path, cx.resolve(wire)));
+/**
+ * The engraving's stylus: an object of the hero's, or hands_obj, the static object doengrave() uses
+ * for a finger, which has no record and is written as null (no stylus). The context is read only by
+ * the engrave() occupation, whose doengrave() sets every field first.
+ */
+const stylus = (path) => custom((e, cx) => (get(e, path) === hands_obj ? null : cx.ref(get(e, path))), (e, wire, cx) => set(e, path, cx.resolve(wire)));
 /** M2 trait masks as the ruleset's trait keys, in registry order. */
 const traits = (path) => custom(
     (e) => enumeration('migrationTrait').entries.filter((t) => get(e, path) & t.cValue).map((t) => t.key),
@@ -123,7 +130,7 @@ export const COMMAND_CONTEXT = {
         // nextc points into text[]: its offset
         nextCharacterIndex: custom((e) => (e.svc.context.engraving.nextc ? e.svc.context.engraving.nextc.off : 0),
             ({ svc: { context: { engraving } } }, w) => { engraving.nextc = engraving.text[0] ? new Ptr(engraving.text, w) : null; }),
-        stylus: pointer('svc.context.engraving.stylus'),
+        stylus: stylus('svc.context.engraving.stylus'),
         type: named(ENGRAVING_TYPES, 'svc.context.engraving.type'),
         position: xy('svc.context.engraving.pos'),
         actionCount: 'svc.context.engraving.actionct',
@@ -153,7 +160,7 @@ export const COMMAND_CONTEXT = {
     },
     lifeLists: { seenUpClose: int64('svc.context.lifelist.total_seen_upclose'), photographed: int64('svc.context.lifelist.total_photographed') },
     repeatCommand,
-    extensions: custom(() => ({}), () => {}),
+    extensions: noExtensions,
     lastPushedBoulder: historicalId('object', 'gb.bldrpush_oid'),
     lastBoulderPushMessageMove: int64('gb.bldrpushtime'),
     lastMonsterCombatNoiseMove: int64('gn.noisetime'),

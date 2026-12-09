@@ -8,6 +8,9 @@ import { isDeepStrictEqual } from './equal.js';
 
 const DEFS = schema.$defs;
 
+/** The values of the enumerated field `field` of record `name`, in the schema's order. */
+export const enumValues = (name, field) => deref(DEFS[name].properties[field]).enum;
+
 /** The schema node `node` stands for, past its $refs. */
 function deref(node) {
     while (node.$ref) node = DEFS[node.$ref.slice('#/$defs/'.length)];

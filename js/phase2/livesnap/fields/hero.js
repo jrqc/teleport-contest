@@ -6,7 +6,7 @@ import { A } from '../../../nh/attrib.h.js';
 import { NON_PM } from '../../../nh/permonst.h.js';
 import { enumeration } from '../ruleset.js';
 import { appearance, heroGlyph } from './glyphs.js';
-import { bool, coord, custom, int64, key, keyedBy, keyOrNull, named } from './convert.js';
+import { bool, coord, custom, int64, key, keyedBy, keyOrNull, named, noExtensions } from './convert.js';
 import { levelId, levelIdOf, levelIdOrNull, ref, refList, roomList, setLevel } from './ids.js';
 
 /** One attribute (3.3): its six components in u's six attribs arrays. */
@@ -217,6 +217,6 @@ export const HERO = {
     buried: bool('uburied'),
     undetected: bool('uundetected'),
     handedness: named({ 'right-handed': 0, 'left-handed': 1 }, 'uhandedness'),
-    extensions: custom(() => ({}), () => {}),
+    extensions: noExtensions,
 };
 

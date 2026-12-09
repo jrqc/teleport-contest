@@ -7,7 +7,7 @@ import { alloc } from '../../../nh/alloc.js';
 import { svr } from '../../../nh/decl.js';
 import { DOORINC } from '../../../nh/global.h.js';
 import { enumeration } from '../ruleset.js';
-import { bool, coord, custom, int64, key, named } from './convert.js';
+import { bool, coord, custom, int64, key, named, text, noExtensions } from './convert.js';
 import { get, set } from '../records.js';
 import { Ptr, cstrToText } from '../../../crt/mem.js';
 import { DUST, ENGRAVE, BURN, MARK, ENGR_BLOOD, HEADSTONE, actual_text, remembered_text, pristine_text } from '../../../nh/engrave.h.js';
@@ -251,7 +251,7 @@ const TRAP = {
     seen: bool('tseen'),
     triggeredOnce: bool('once'),
     madeByHero: bool('madeby_u'),
-    extensions: custom(() => ({}), () => {}),
+    extensions: noExtensions,
 };
 // the type-conditioned attributes; other types have none
 const TRAP_KINDS = {
@@ -288,7 +288,24 @@ export const ENGRAVING = {
     wipeproof: bool('nowipeout'),
     read: bool('eread'),
     revealed: bool('erevealed'),
-    extensions: custom(() => ({}), () => {}),
+    extensions: noExtensions,
+};
+
+// ---- CemeteryEntry and ShopDamage (9.8), ExclusionZone (8.1): the level's chains ----
+/** A dead hero this level is the bones of (struct cemetery: bones.c savebones()), newest first. */
+export const CEMETERY_ENTRY = {
+    who: text('who'), deathReason: text('how'), deathDatetime: text('when'), position: coord('frpx', 'frpy'), known: bool('bonesknown'),
+};
+
+/** A shop wall, door or floor square awaiting repair (struct damage: shk.c add_damage()). */
+export const SHOP_DAMAGE = {
+    createdMove: int64('when'), repairCost: int64('cost'), position: coord('place.x', 'place.y'), originalTerrain: terrainFlagState('typ', 'flags'),
+};
+
+/** A region a level's creation keeps arrivals or monster generation out of (struct exclusion_zone, dungeon.h LR_). */
+export const EXCLUSION_ZONE = {
+    type: named({ 'down stair': 0, 'up stair': 1, portal: 2, branch: 3, teleport: 4, 'up teleport': 5, 'down teleport': 6, 'monster generation': 7 }, 'zonetype'),
+    rectangle: { lowX: 'lx', highX: 'hx', lowY: 'ly', highY: 'hy' },
 };
 
 // ---- HeroTrack (9.9): track.c's circular buffer ----

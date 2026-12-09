@@ -7,6 +7,7 @@ import { enumeration } from '../ruleset.js';
 import { get, set } from '../records.js';
 import { bool, character, custom, int64, keyOrNull, named } from './convert.js';
 import { chainIds } from './ids.js';
+import { MONSTER } from './monster.js';
 
 const NON_PM = -1;
 const objectType = (obj) => enumeration('object').keyOf(obj.otyp);
@@ -71,8 +72,9 @@ const NAME_SOURCES = (obj) => {
 };
 const EXTRA = {
     givenName,
-    attachedMonster: custom((obj, cx) => (oextra(obj).omonst ? cx.monsterRecord(oextra(obj).omonst) : null),
-        (obj, wire, cx) => cx.attachMonster(obj, wire)),
+    // the copy of a monster a corpse or statue keeps (mkobj.c save_mtraits()), a whole monster record
+    attachedMonster: custom((obj, cx) => (oextra(obj).omonst ? cx.toWire(MONSTER, oextra(obj).omonst) : null),
+        (obj, wire, cx) => cx.attachMonster(obj, MONSTER, wire)),
     associatedIdentity: custom((obj) => (!obj.globby && oextra(obj).omid ? `monster:${oextra(obj).omid}` : null),
         (obj, wire, cx) => { if (wire !== null) cx.setOmid(obj, Number(wire.slice('monster:'.length))); }),
     billingWeight: custom((obj) => (obj.globby && oextra(obj).omid ? oextra(obj).omid : null),

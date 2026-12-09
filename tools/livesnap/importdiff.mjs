@@ -6,9 +6,14 @@
 // both games play on with the same keys, and their screens and PRNG calls are compared.
 //   node tools/livesnap/importdiff.mjs                          the kit example's game 1 (boundary 6)
 //   node tools/livesnap/importdiff.mjs KIND SEED KEYS [--then N] a fuzz recipe's first segment after KEYS keys
-//   --show N (differing paths to print, 60)   --all (no default filters)
+//   node tools/livesnap/importdiff.mjs RECIPE.json - KEYS ...   a recipe of its own ({segments: [{seed, datetime, nethackrc, moves}]})
+//   --segment N (that segment instead, after playing the ones before it with the same storage: a
+//   restored game, a bones level)   --show N (differing paths to print, 60)   --all (no default filters)
 import { example, dumpState, stateDifferences } from './lib.mjs';
 import { gen } from '../fuzz/gen.mjs';
+import { InMemoryStorage } from '../../js/storage.js';
+import { readFileSync } from 'node:fs';
+import { NHCORE } from '../../js/nh/hack.h.js';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? Number(args[args.indexOf(name) + 1]) : fallback);
@@ -16,12 +21,16 @@ const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[
 const show = flag('--show', 60);
 const then = flag('--then', 40);
 
-let config, keys, stop;
+const launch = (segment) => ({ seed: segment.seed, datetime: segment.datetime, tzOffset: segment.tzOffset ?? 0, nethackrc: segment.nethackrc, configfile_path: segment.configfile_path });
+const segmentKeys = (segment) => [...segment.moves.replace(/\r/g, '\n')];
+let config, keys, stop, before = [];
 if (positional.length >= 3) {
     const [kind, seed, count] = positional;
-    const segment = gen(kind, Number(seed)).segments[0];
-    config = { seed: segment.seed, datetime: segment.datetime, tzOffset: segment.tzOffset ?? 0, nethackrc: segment.nethackrc, configfile_path: segment.configfile_path };
-    keys = [...segment.moves.replace(/\r/g, '\n')];
+    const segments = kind.endsWith('.json') ? JSON.parse(readFileSync(kind, 'utf8')).segments : gen(kind, Number(seed)).segments;
+    const n = flag('--segment', 1);
+    before = segments.slice(0, n - 1);
+    config = launch(segments[n - 1]);
+    keys = segmentKeys(segments[n - 1]);
     stop = Number(count);
 } else {
     config = example.segments[0].config;
@@ -51,13 +60,18 @@ const SCRATCH = [
     /^decl\.gh\.hitmsg_/,   // mhitu.c: "again" joins one monster's consecutive attacks within its turn
     /^eat\.newuhs\$save_hs$/, /^\$G\.nomux_anim_id$/,   // read only while a meal goes on; the capture's frame counter
     /^\$G\.ttyDisplay\.dismiss_more$/, /^wintty\.wins\.2\.data/,   // tty port state (its status window's text), which a C load resets too
-    /^decl\.gv\.viz_(array|rmin|rmax)@$/,   // aliases of vision.c's current buffers, compared below
     /^decl\.gm\.maploc$/, /^decl\.gp\.propellor$/, /^decl\.gd\.domove_succeeded$/, /^display\.tgfirst/,   // set before every read
     /^cmd\.extcmds_match\$retmatchlist$/, /^invent\.dfeature_at\$altbuf$/, /^do_wear\.(Narmorpieces|armoroff\$offdelaybuf)$/,
     /^pickup\.add_valid_menu_class\$vmc_count$/, /^decl\.gv\.valid_menu_classes$/, /^decl\.gc\.class_filter$/,   // reset as a menu is built
-    /^decl\.gn\.nambuf$/, /^hacklib\.s_suffix\$buf$/, /^mkroom\.shrine_pos\$buf\./,   // static result buffers
+    /^decl\.gn\.nambuf$/, /^hacklib\.s_suffix\$buf$/, /^mkroom\.shrine_pos\$buf\./, /^insight\.piousness\$buf$/, /^attrib\.from_what\$buf$/, /^trap\.trapnote\$tnbuf$/,   // static result buffers
     /^polyself\.uasmon_generation$/,   // compared only within one call of polymon()
-    /\.mextra\.eshk\.bill_p$/,   // null before the hero first enters; a C load points it at bill[0] (shk.c restshk()) /^hacklib\.ing_suffix\$buf$/, /^cmd\.doc_extcmd_flagstr\$Abuf$/,
+    /\.mextra\.eshk\.bill_p$/,   // null before the hero first enters; a C load points it at bill[0] (shk.c restshk())
+    /^hacklib\.ing_suffix\$buf$/, /^cmd\.doc_extcmd_flagstr\$Abuf$/, /^pager\.waterbody_name\$pooltype$/, /^windows\.encglyph\$encbuf$/,   // static result buffers
+    /^decl\.gp\.p_trouble$/,   // can_pray()'s; read only by that prayer's pleased(), after nomul(-3) and before any command boundary
+    /^decl\.ga\.A_(first|second)_hint$/, /^pager\.dowhatdoes\$once$/,   // hints shown once per process: a C load shows them again, and so does an import
+    /^vision\.(vis_func|varg)(\.|@|$)/,   // view_from()'s callback, set as it starts (vision.c)
+    /^decl\.gn\.new_locations(\.|@|$)/,   // mkmap.c's work array, freed when the map is made
+    /^decl\.gg\.gbuf\.\d+\.\d+\.glyphinfo\.gm\.sym\.symidx$/,   // read from the glyph buffer by nothing (show_glyph() compares glyph, ttychar, color, flags, tile; tty prints ttychar): clear_glyph_buffer() leaves 0, show_glyph(GLYPH_UNEXPLORED) S_unexplored's
     /^decl\.go\.occtxt/, /^cmd\.timed_occ_fn$/, /^pray\.turn_undead_range$/,   // an occupation's, gone at a command boundary
     /^decl\.go\.objs_deleted$/,   // objects freed at the end of the move, which nothing reads before
     /^makemon\.align_shift\$lev/,   // the alignment cache's level (the record keeps it only for its own move: command.js)
@@ -75,11 +89,23 @@ const SCRATCH = [
     /\.mextra\.e[a-z]+\.parentmid$/,   // a clobber check's cookie, which a reader rebuilds from parentMonster (FIELDS.md section 6)
     /^decl\.gp\.petname_used$/, /^decl\.gl\.lua_sid$/, /^topl\.tty_getmsghistory\$nxtidx$/,   // reset by a C load too
     /^decl\.svl\.level_info\.0\.flags$/,   // the insurance file, written at the next level change
-    /^nhlua\.nhcore_call_available$/,   // a missing Lua hook is marked unavailable at its first call, without effect
     /^questpgr\.questlua$|^decl\.gl\.luathemes/,   // Lua state addresses
+    /^unixunix\.buf\./,   // unixunix.c's stat() result, filled before each read (the restore stats its save file)
+    /^decl\.svo\.omoves$/,
+    /^vision\.(start_row|start_col|step|cs_rows|cs_left|cs_right)(\.|$)/,   // view_from()'s working state, set as it starts
+    /^decl\.gk\.kickedloc\./,   // the square a kick aimed at, avoided by pets while monsters move that turn; the next command that takes time resets it (cmd.c rhack(), hack.c domove()) or kicks again first   // a level file's timestamp: getlev() reads it before every use (the import: its other levels')
+    /\.\$fromSave$/,   // the runtime's mark on a union cell read from a save file (js/crt/ucell.js: stale pointer bytes)
+    /^decl\.go\.otg_(otmp|temp)$/, /^version\.cscbuf$/, /^decl\.gm\.mhitu_dieroll$/, /^files\.(un)?converted_filename/,   // a save file header's struct sizes, read as it is checked; an attack's d20, set within the attack: no save holds either
 ];
+// the segments before it, which leave their save file or bones in the storage the game starts with
+const storage = new InMemoryStorage();
+for (const segment of before) {
+    const { session: earlier } = await adapter.createSession(launch(segment), { storage });
+    for (const key of segmentKeys(segment)) if ((await earlier.step(key)).phase === 'terminal') break;
+    await earlier.close();
+}
 // the original game, to the first command boundary at or after key `stop`
-let { session, observation } = await adapter.createSession(config);
+let { session, observation } = await adapter.createSession(config, { storage });
 let at = 0;
 for (; at < keys.length && (at < stop || observation.phase !== 'command'); at++) observation = await session.step(keys[at]);
 if (observation.phase !== 'command') throw new Error('no command boundary reached');
@@ -87,6 +113,9 @@ const original = observation;
 const A = await dumpState({ skip: args.includes('--all') ? [] : SCRATCH });
 session.game.livesnap ??= { gameId: 'game:oracle', seed: config.seed, luaStream: freshStream(config.seed) };
 const record = structuredClone(await exportRecord(session.game));
+// FIELDS.md writes text as UTF-8 and says nothing of C strings that are not: the export decodes
+// such bytes to U+FFFD, so their texts (and their lengths) cannot come back the same
+if (JSON.stringify(record).includes('\uFFFD')) console.log('the record has text that is not UTF-8 (U+FFFD): a known limit');
 const rest = keys.slice(at, at + then);
 const originalRun = [];
 for (const key of rest) originalRun.push(await session.step(key));
@@ -103,7 +132,7 @@ const ignore = args.includes('--all') ? [] : SCRATCH;
 // and compared only in part: C strings up to their NUL; a level's flags without LFILE_EXISTS (0x04),
 // which only says whether its file has been written yet
 const PARTS = [
-    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
+    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name|gl\.lock|svc\.context\.engraving\.text)$|\.(bonesinfo|final_resting_place)(\.next)*\.(who|how|when)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
     [/^decl\.svl\.level_info\.\d+\.flags$/, (v) => v & ~4],
 ];
 if (!args.includes('--all')) {
@@ -116,6 +145,24 @@ if (!args.includes('--all')) {
 //   load's vision_reset() clears and the first vision_recalc() refills
 // - an object's ox, oy where it has no map position (FIELDS.md: position only on the floor,
 //   buried, or as a migration's destination): stale values nothing reads
+// - a gem's corpsenm: mksobj_init()'s "LOADSTONE hack" 0, or NON_PM on a gem made without it;
+//   no 5.0 code reads it (invent.c mergable() compares corpsenm only on corpses, eggs and tins)
+// - the room slots past each list's end: only rooms[nroom].hx = -1 (and subrooms[nsubroom].hx)
+//   ends the list; level creation's leftovers, which a C load (mkroom.c rest_rooms()) keeps too
+// - a region's monster roster past n_monst: m_ids that remove_mon_from_reg() left behind
+// - nhcore.lua's hooks other than the tutorial's entry and exit (whose gates are the record's
+//   tutorialTransitionAvailable): a hook without a Lua function is marked unavailable at its
+//   first call (nhlua.c l_nhcore_call()), without effect
+// - the size of the oracle list's block: init_oracles() allocates the file's count, an import the
+//   count left; only oracle_loc[0 .. oracle_cnt) is read (rumors.c outoracle(), save_oracles())
+// - the message window's curx: the record has no trailing blanks (FIELDS.md "Presentation and
+//   the top line"), and the next command key clears the window (cmd.c parse() clear_nhwindow())
+// - an engulfed hero's vision row bounds: no square is seen, and the bounds are an empty range
+//   either way (COLNO-1..1 after a recalc while engulfed, 0..0 before any since boot)
+// - iflags.terrain_typ without the terrainstatus option: the status's terrain cache, which only
+//   that option's field reads (botl.c); a game restored at boot keeps 0 until a level change sets it
+// - the engraving's stylus when it is hands_obj (a finger), which the record writes as null: read
+//   only by the engrave() occupation, after doengrave() sets it
 function normalize(dump) {
     const ring = 'wintty.wins.1';
     const rows = dump.get(`${ring}.rows`), cursor = dump.get(`${ring}.maxrow`);
@@ -124,20 +171,36 @@ function normalize(dump) {
     for (const p of [...dump.keys()]) if (p.startsWith(`${ring}.data@`) || p.startsWith(`${ring}.datlen@`) || p === `${ring}.maxrow` || p === `${ring}.maxcol`) dump.delete(p);
     entries.forEach((e, i) => dump.set(`${ring}.ring.${i}`, e));
 
-    const current = String(dump.get('vision.cs_rows@')).endsWith('1') ? 1 : 0;
+    // the current buffer is the one gv.viz_array points at (vision_recalc() swaps them; view_from()'s
+    // own cs_rows can lag behind while the hero is engulfed)
+    const current = String(dump.get('decl.gv.viz_array@')).endsWith('1') ? 1 : 0;
     for (const p of [...dump.keys()]) {
         const m = /^vision\.(could_see\.(\d)|cs_rmin(\d)|cs_rmax(\d))(.*)$/.exec(p);
         if (m) {
             const k = Number(m[2] ?? m[3] ?? m[4]);
             if (k === current) dump.set(`vision.current.${m[1].replace(/\.?\d$/, '').replace(/\.\d$/, '')}${m[2] !== undefined ? m[5] : ''}`, dump.get(p));
             dump.delete(p);
-        } else if (/^vision\.cs_(rows|left|right)@$/.test(p)) dump.delete(p);
+        } else if (/^vision\.cs_(rows|left|right)@$|^decl\.gv\.viz_(array|rmin|rmax)@$/.test(p)) dump.delete(p);
     }
 
-    const OBJ_FLOOR = 1, OBJ_MIGRATING = 5, OBJ_BURIED = 6;
+    const OBJ_FLOOR = 1, OBJ_MIGRATING = 5, OBJ_BURIED = 6, GEM_CLASS = 13, MAXNROFROOMS = 40;   // defsym.h, global.h
     for (const p of [...dump.keys()]) {
         const m = /^(obj:\d+)\.o[xy]$/.exec(p);
         if (m && ![OBJ_FLOOR, OBJ_MIGRATING, OBJ_BURIED].includes(dump.get(`${m[1]}.where`))) dump.delete(p);
+        const gem = /^(obj:\d+)\.corpsenm$/.exec(p);
+        if (gem && dump.get(`${gem[1]}.oclass`) === GEM_CLASS) dump.delete(p);
+        const room = /^decl\.svr\.rooms\.(\d+)\.(.+)$/.exec(p);
+        if (room) {
+            const i = Number(room[1]), [first, count] = i <= MAXNROFROOMS ? [0, dump.get('decl.svn.nroom')] : [MAXNROFROOMS + 1, dump.get('decl.gn.nsubroom')];
+            if (i - first > count || (i - first === count && room[2] !== 'hx')) dump.delete(p);
+        }
+        if (p === 'decl.svc.context.engraving.stylus' && dump.get(p) === 'obj:0') dump.set(p, null);
+        if (p === 'decl.iflags.terrain_typ' && !dump.get('decl.flags.terrainstatus')) dump.delete(p);
+        if (p === 'wintty.wins.1.curx' || p === 'decl.svo.oracle_loc.size') dump.delete(p);
+        if (p === 'nhlua.nhcore_call_available') dump.set(p, String(dump.get(p)).split(',').slice(NHCORE.ENTER_TUTORIAL).join(','));
+        if (/^vision\.current\.cs_rm(in|ax)$/.test(p) && dump.get('decl.u.uswallow')) dump.delete(p);
+        const roster = /^(decl\.gr\.regions@\.\d+)\.monsters@$/.exec(p);
+        if (roster) dump.set(p, String(dump.get(p)).split(',').slice(0, dump.get(`${roster[1]}.n_monst`)).join(','));
     }
 }
 if (!args.includes('--all')) { normalize(A); normalize(B); }
@@ -161,4 +224,5 @@ for (const [i, key] of rest.entries()) {
     }
     if (i === rest.length - 1) console.log(`continuation: ${rest.length} keys equal`);
 }
+if (!rest.length) console.log('continuation: no keys after the boundary');
 await opened.session.close();

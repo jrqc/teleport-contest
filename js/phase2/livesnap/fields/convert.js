@@ -4,6 +4,8 @@
 import { enumeration } from '../ruleset.js';
 import { Field, get, set } from '../records.js';
 import { Ptr, cstrToText } from '../../../crt/mem.js';
+import { asRec } from '../../../crt/alloc.js';
+import { alloc } from '../../../nh/alloc.js';
 
 /** int64: a C long as a canonical decimal string. */
 export const int64 = (path) => new Field(
@@ -85,10 +87,37 @@ export const keyedBy = (name, path, table) => new Field(
 /** A constant on the wire (a format or a version), nothing in the engine. */
 export const constant = (value) => new Field(() => value, () => {});
 
+/** An extensions record: the export writes an empty one, and the import refuses a record with any (import.js refuseExtensions()). */
+export const noExtensions = new Field(() => ({}), () => {});
+
 /** A field the engine has no counterpart for: written as `value`, read and checked to be it. */
 export const always = (value) => new Field(() => value, (engine, wire) => {
     if (JSON.stringify(wire) !== JSON.stringify(value)) throw new RangeError(`livesnap: expected ${JSON.stringify(value)}, found ${JSON.stringify(wire)}`);
 });
+
+/** The wire records, by `table`, of a C chain linked by `next` from `first`, in chain order. */
+export function chainRecords(first, table, cx) {
+    const records = [];
+    for (let record = first; record; record = record.next) records.push(cx.toWire(table, record));
+    return records;
+}
+
+/** New C records of struct `Type` from the wire records `wires` (by `table`), linked by `next` in their order; the first. */
+export async function newChain(Type, table, wires, cx) {
+    const records = [];
+    for (const wire of wires) {
+        const record = asRec(await alloc(Type.$size), Type, Type.$size);
+        await cx.fromWire(table, wire, record);
+        records.push(record);
+    }
+    records.forEach((record, i) => { record.next = records[i + 1] ?? null; });
+    return records[0] ?? null;
+}
+
+/** A C chain (struct `Type`, linked by `next`) at `path`, as an array of wire records by `table`. */
+export const chainOf = (path, Type, table) => new Field(
+    (engine, cx) => chainRecords(get(engine, path), table, cx),
+    async (engine, wire, cx) => set(engine, path, await newChain(Type, table, wire, cx)));
 
 /** A conversion of its own, given by its two directions. */
 export const custom = (read, write) => new Field(read, write);

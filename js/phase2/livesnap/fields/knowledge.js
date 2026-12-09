@@ -2,11 +2,16 @@
 // (phase2/state/FIELDS.md 11.2 KnowledgeState, 11.3 ProgressState, 11.4 StaticOverlays): the
 // object types (objects[]), discoveries (svd.disco[]), the overview (svm.mapseenchn), the
 // monster species (svm.mvitals[]), the artifacts and the quest.
-import { cstrToText } from '../../../crt/mem.js';
-import { svb } from '../../../nh/decl.js';
+import * as $c from '../../../crt/index.js';
+import { Ptr, cstrToText } from '../../../crt/mem.js';
+import { alloc } from '../../../nh/alloc.js';
+import { go, svb, svo } from '../../../nh/decl.js';
+import { cText } from '../context.js';
 import { obj_descr } from '../../../nh/objects.js';
 import { enumeration } from '../ruleset.js';
-import { bool, custom, key, named, text } from './convert.js';
+import { bool, chainOf, custom, key, named, text } from './convert.js';
+import { CEMETERY_ENTRY } from './level.js';
+import * as $T from '../../../nh/types.js';
 
 // ---- 11.2: one ObjectTypeKnowledge per object type (struct objclass) ----
 const NEVER_SEEN = (min, max) => min > max;   // shk.c starts the bounds at 0UL - 1 and 0
@@ -54,9 +59,8 @@ export const LEVEL_MEMORY = {
     (m, wire) => wire.forEach(({ room, seen, untended }) => {
         Object.assign(m.msrooms[Number(room.slice('room:'.length))], { seen: seen ? 1 : 0, untended: untended ? 1 : 0 });
     })),
-    finalRestingPlaces: custom(() => [], (m, wire) => {
-        if (wire.length) throw new RangeError('livesnap: an overview with graves is not read yet');
-    }),
+    // the level's dead heroes, cloned from its bonesinfo when the hero first sees it (dungeon.c recalc_mapseen())
+    finalRestingPlaces: chainOf('final_resting_place', $T.cemetery, CEMETERY_ENTRY),
     knownBranch: custom((m) => (m.br ? `branch:${m.br.id}` : null), (m, wire) => {
         let br = svb.branches;
         while (br && wire !== null && `branch:${br.id}` !== wire) br = br.next;
@@ -142,3 +146,40 @@ export const OBJECT_DEFINITION = {
     directionBehavior: custom((oc) => directionsOf(oc)[oc.oc_dir], (oc, wire) => { oc.oc_dir = directionsOf(oc).indexOf(wire); }),
 };
 
+
+// ---- 11.3 remainingOracles: rumors.c's oracle_loc[0 .. oracle_cnt), offsets into the oracles file ----
+/** The oracles file's offset table, read as rumors.c init_oracles() reads it: entry 0 is the scornful oracle's, entry k oracle k's. */
+function oracleFileOffsets() {
+    const file = $c.fopen(new Ptr(cText('oracles'), 0), new Ptr(cText('r'), 0));
+    const line = new Ptr(new Int8Array(256), 0);
+    const nextLine = () => ($c.fgets(line, 256, file) ? cstrToText(line) : '');
+    nextLine();   // the "don't edit" comment
+    const count = parseInt(nextLine(), 10);
+    const offsets = Array.from({ length: count }, () => parseInt(nextLine(), 16));
+    $c.fclose(file);
+    return offsets;
+}
+
+const ORACLE_KEY = /^oracle (\d+)$/;
+const oracleKey = (index) => (index === 0 ? 'scornful oracle' : `oracle ${index}`);
+const oracleIndex = (key) => (key === 'scornful oracle' ? 0 : Number(ORACLE_KEY.exec(key)?.[1] ?? -1));
+
+/** The oracles not yet delivered, each as the key of its place in the file; [] until the file is first read. */
+export function remainingOracles() {
+    if (!svo.oracle_cnt) return [];
+    const offsets = oracleFileOffsets();
+    return Array.from({ length: svo.oracle_cnt }, (_, i) => oracleKey(offsets.indexOf(Number(svo.oracle_loc.get(i)))));
+}
+
+/** Sets oracle_loc[] from the keys, as rumors.c restore_oracles() leaves it (oracle_flg 1: the file has been read). */
+export async function setRemainingOracles(keys) {
+    const offsets = oracleFileOffsets();
+    svo.oracle_cnt = keys.length;
+    svo.oracle_loc = keys.length ? await alloc(keys.length * 8) : null;
+    keys.forEach((key, i) => {
+        const index = oracleIndex(key);
+        if (!(index >= 0 && index < offsets.length)) throw new RangeError(`livesnap: '${key}' is not an oracle`);
+        svo.oracle_loc.set(i, offsets[index]);
+    });
+    go.oracle_flg = keys.length ? 1 : 0;
+}
