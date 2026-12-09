@@ -6,13 +6,14 @@
 // both games play on with the same keys, and their screens and PRNG calls are compared.
 //   node tools/livesnap/importdiff.mjs                          the kit example's game 1 (boundary 6)
 //   node tools/livesnap/importdiff.mjs KIND SEED KEYS [--then N] a fuzz recipe's first segment after KEYS keys
-//   node tools/livesnap/importdiff.mjs RECIPE.json - KEYS ...   a recipe of its own ({segments: [{seed, datetime, nethackrc, moves}]})
+//   node tools/livesnap/importdiff.mjs RECIPE.json - KEYS ...   a recipe of its own ({segments: [{seed, datetime, nethackrc, moves, jsModules?}]})
 //   --segment N (that segment instead, after playing the ones before it with the same storage: a
 //   restored game, a bones level)   --show N (differing paths to print, 60)   --all (no default filters)
-import { example, dumpState, stateDifferences } from './lib.mjs';
+//   --record FILE (write the exported record there)
+import { example, dumpState, stateDifferences, withModuleFiles } from './lib.mjs';
 import { gen } from '../fuzz/gen.mjs';
 import { InMemoryStorage } from '../../js/storage.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { NHCORE } from '../../js/nh/hack.h.js';
 import { M_AP } from '../../js/nh/monst.h.js';
 import { S } from '../../js/nh/defsym.h.js';
@@ -22,10 +23,13 @@ import { NON_PM } from '../../js/nh/permonst.h.js';
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? Number(args[args.indexOf(name) + 1]) : fallback);
 const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--') && args[i - 1] !== '--all'));
+const recordFile = args.includes('--record') ? args[args.indexOf('--record') + 1] : null;
 const show = flag('--show', 60);
 const then = flag('--then', 40);
 
-const launch = (segment) => ({ seed: segment.seed, datetime: segment.datetime, tzOffset: segment.tzOffset ?? 0, nethackrc: segment.nethackrc, configfile_path: segment.configfile_path });
+// a recipe segment's launch: its modules as session.json names them ({id, entry, source}) or with their files
+const launch = (segment) => withModuleFiles({ seed: segment.seed, datetime: segment.datetime, tzOffset: segment.tzOffset ?? 0, nethackrc: segment.nethackrc,
+    configfile_path: segment.configfile_path, ...(segment.jsModules ? { jsModules: segment.jsModules } : {}) });
 const segmentKeys = (segment) => [...segment.moves.replace(/\r/g, '\n')];
 let config, keys, stop, before = [];
 if (positional.length >= 3) {
@@ -56,6 +60,8 @@ const SCRATCH = [
     /^getline\.suppress_history$/, /^getpos\.defaultHiliteState$/, /^decl\.gp\.p_aligntyp$/, /^makemon\.align_shift\$oldmoves$/,
     /^botl\.cache_/, /^termcap\.tty_delay_output\$no_delay$/, /^decl\.gn\.now_or_before_idx$/,
     /^decl\.u\.t[xy]$/,   // Hero.travelTarget: read only while travelling (FIELDS.md), never at a command boundary
+    /^decl\.gr\.role_(pa|post_attribs)$/,   // role.c's prompt builder resets them at each call
+    /^wintty\.p2_extensions_selector\$under\./,   // the screen under the module selector, saved as it opens
     /^cmd\.lock_mouse_buttons/,   // getpos()'s copy of gc.Cmd.mousebtn, restored when it returns
     /^(objnam\.obufs|objnam\.obufidx|do_name\.nextmbuf|pager\.do_screen_description\$look_buf|wintty\.compress_str\$cbuf|invent\.xprname\$li|version\.rt_opts)/,   // rotating and static buffers
     /^decl\.g[ixy]\.(invbuf|invbufsiz|you_buf|you_buf_siz|xnamep)/,   // grown scratch buffers
@@ -118,6 +124,7 @@ const original = observation;
 const A = await dumpState({ skip: args.includes('--all') ? [] : SCRATCH });
 session.game.livesnap ??= { gameId: 'game:oracle', seed: config.seed, luaStream: freshStream(config.seed) };
 const record = structuredClone(await exportRecord(session.game));
+if (recordFile) writeFileSync(recordFile, JSON.stringify(record, null, 1));
 // FIELDS.md writes text as UTF-8 and says nothing of C strings that are not: the export decodes
 // such bytes to U+FFFD, so their texts (and their lengths) cannot come back the same
 if (JSON.stringify(record).includes('\uFFFD')) console.log('the record has text that is not UTF-8 (U+FFFD): a known limit');

@@ -5,6 +5,7 @@
 // the field tables never repeat a default.
 import schema from '../../../phase2/state/livesnap.schema.json' with { type: 'json' };
 import { isDeepStrictEqual } from './equal.js';
+import { shapeKey } from './ruleset.js';
 
 const DEFS = schema.$defs;
 
@@ -30,8 +31,9 @@ const JSON_TYPES = {
  */
 function fits(node, value) {
     node = deref(node);
-    if (node.const !== undefined) return isDeepStrictEqual(value, node.const);
-    if (node.enum) return node.enum.includes(value);
+    // an added type fits where its like type does
+    if (node.const !== undefined) return isDeepStrictEqual(shapeKey(value), node.const);
+    if (node.enum) return node.enum.includes(shapeKey(value));
     const arms = node.oneOf ?? node.anyOf;
     if (arms) return arms.some((arm) => fits(arm, value));
     if (node.type && !JSON_TYPES[node.type](value)) return false;

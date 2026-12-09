@@ -1,17 +1,21 @@
 #!/usr/bin/env node
-// tools/livesnap/export-check.mjs: the example's segment 1 played to its export checkpoint, then
-// exported and compared with the kit's base.livesnap.json, part by part and field by field.
-//   node tools/livesnap/export-check.mjs [--show N]
-import { playSegment, kitRecord, differences } from './lib.mjs';
+// tools/livesnap/export-check.mjs: one of the example's games played to its export checkpoint, then
+// exported and compared with the kit's record of it, part by part and field by field: segment 1
+// with base.livesnap.json, segment 3 (Quendor) with quendor.livesnap.json.
+//   node tools/livesnap/export-check.mjs [--segment 1|3] [--show N]
+import { example, playSegment, kitRecord, differences } from './lib.mjs';
 import { expand } from '../../js/phase2/livesnap/schema.js';
 
-const show = Number(process.argv[process.argv.indexOf('--show') + 1] || 40);
-const session = await playSegment(1);
-const { parts } = await import('../../js/phase2/livesnap/export.js');
+const arg = (name, fallback) => (process.argv.includes(name) ? Number(process.argv[process.argv.indexOf(name) + 1]) : fallback);
+const show = arg('--show', 40);
+const segment = arg('--segment', 1);
+const session = await playSegment(segment);
+const { exportRecord } = await import('../../js/phase2/livesnap/export.js');
 const { freshStream } = await import('../../js/phase2/livesnap/state.js');
-const reference = kitRecord('base.livesnap.json');
-const state = { gameId: reference.game.manifest.gameId, seed: reference.config.seed, luaStream: freshStream(reference.config.seed) };
-const ours = await parts(state);
+// the record the next segment loads is the one the reference exported here
+const reference = kitRecord(example.segments[segment].load.record);
+session.game.livesnap = { gameId: reference.game.manifest.gameId, seed: reference.config.seed, luaStream: freshStream(reference.config.seed) };
+const ours = (await exportRecord(session.game)).game.parts;
 let total = 0;
 for (const [part, record] of Object.entries(ours)) {
     // compared as the judge compares: defaults expanded (FIELDS.md section 0)
@@ -19,7 +23,7 @@ for (const [part, record] of Object.entries(ours)) {
     const theirs = expand(kind, reference.game.parts[part]);
     const mine = expand(kind, record);
     for (const section of Object.keys(theirs)) {
-        if (!(section in record)) { console.log(`${part}/${section}: not written yet`); continue; }
+        if (!(section in mine)) { console.log(`${part}/${section}: not written yet`); continue; }
         const d = differences(mine[section], theirs[section], `${part}/${section}`);
         total += d.length;
         for (const [path, a, b] of d.slice(0, show)) console.log(path, JSON.stringify(a)?.slice(0, 100), '| reference', JSON.stringify(b)?.slice(0, 100));

@@ -86,6 +86,7 @@ import { newChain } from './fields/convert.js';
 import { LEVEL, ROOM, STAIRWAY, ENGRAVING, trapTable, CEMETERY_ENTRY, SHOP_DAMAGE, EXCLUSION_ZONE } from './fields/level.js';
 import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED } from './fields/dungeon.js';
 import { setThemedRoomsOrder } from './fields/lua.js';
+import { MAP_DESCRIPTIONS, MODULES, importDescriptions, importModules } from './fields/modules.js';
 import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, EGG_BIT, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, setRemainingOracles } from './fields/knowledge.js';
 
 /** A zeroed engine record of type T, allocated as the C code allocates it (alloc.c). */
@@ -584,9 +585,9 @@ async function importPresentation(presentation) {
  */
 // The extensions FIELDS.md registers for the core game: the object table reads a saddle's former
 // carrier; a mail scroll's command is inert text, never run (FIELDS.md "OMAILCMD")
-const CORE_EXTENSIONS = new Set(['org.nethack.saddle-carrier-history', 'org.nethack.mail-response-command']);
+const CORE_EXTENSIONS = new Set(['org.nethack.saddle-carrier-history', 'org.nethack.mail-response-command', MODULES, MAP_DESCRIPTIONS]);
 
-/** Refuses any other extension data in the record (a module's state, map descriptions): not read yet. */
+/** Refuses any other extension data in the record: not read yet. */
 function refuseExtensions(value, path = '') {
     if (value === null || typeof value !== 'object') return;
     for (const [key, item] of Object.entries(value)) {
@@ -598,10 +599,13 @@ function refuseExtensions(value, path = '') {
 
 export async function importGame(record, state) {
     refuseExtensions(record.game);
+    // the modules first, as a restore loads a save's (c-patch 024): their types are keys of the parts
+    await importModules(record.game.parts.global.extensions?.[MODULES]);
     const parts = expandedParts(record.game);
     const global = parts.global;
     const current = record.game.manifest.currentLevel;
     const levels = Object.keys(parts).filter((id) => id.startsWith('level:'));
+    for (const id of levels) importDescriptions(ledgerOf(id), parts[id].extensions[MAP_DESCRIPTIONS]);
     const homes = engineHomes(state);
     const cx = new ImportContext(new Map(), 'global');
 

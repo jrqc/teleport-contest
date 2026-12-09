@@ -1,5 +1,5 @@
 // tools/livesnap/lib.mjs: the kit example's games and records for the Livesnap tools.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -8,11 +8,32 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const example = JSON.parse(readFileSync(path.join(ROOT, 'phase2/example/session.json'), 'utf8'));
 export const kitRecord = (name) => JSON.parse(readFileSync(path.join(ROOT, 'phase2/example', name), 'utf8'));
 
+/**
+ * A kit module listing ({id, entry, source}, as session.json names it) with its files, read as
+ * phase2/run-example.mjs reads them: every .mjs file and module.json under phase2/<source>.
+ */
+export function moduleFiles({ id, entry, source }) {
+    const files = {};
+    const walk = (dir, prefix) => {
+        for (const item of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+            const rel = `${prefix}${item.name}`;
+            if (item.isDirectory()) walk(path.join(dir, item.name), `${rel}/`);
+            else if (item.name.endsWith('.mjs') || rel === 'module.json') files[rel] = readFileSync(path.join(dir, item.name), 'utf8');
+        }
+    };
+    walk(path.join(ROOT, 'phase2', source), '');
+    return { id, entry, files };
+}
+
+/** A session.json launch config with its modules' files. */
+export const withModuleFiles = (config) => (config.jsModules
+    ? { ...config, jsModules: config.jsModules.map((m) => (m.files ? m : moduleFiles(m))) } : config);
+
 /** Plays the example's segment `n` (1-based, a launch) to its end; the session, still open. */
 export async function playSegment(n) {
     const { createSession } = await import('../../phase2-adapter.mjs');
     const segment = example.segments[n - 1];
-    const { session } = await createSession(segment.config);
+    const { session } = await createSession(withModuleFiles(segment.config));
     for (const key of segment.keys) await session.step(key);
     return session;
 }

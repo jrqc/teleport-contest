@@ -104,6 +104,20 @@ export function describeSquare(x, y, fields) {
 }
 
 /**
+ * A level's descriptions as a Livesnap record gives them (js/phase2/livesnap/fields/modules.js):
+ * [x, y, { text, glyph?, color? }] each, checked as a module's are. A RangeError for a bad one.
+ */
+export function restoreDescriptions(level, entries) {
+    const squares = new Map();
+    for (const [x, y, fields] of entries) {
+        const description = makeDescription(`a saved description at (${x}, ${y})`, x, y, fields);
+        if (typeof description === 'string') throw new RangeError(description);
+        squares.set(x + y * COLNO, description);
+    }
+    levelDescriptions.set(level, squares);
+}
+
+/**
  * api.map.setDescription's change of the hero's level: set or replace the description of
  * <x, y>, or clear it when `text` is null. Whether anything changed; a TypeError for bad fields.
  */

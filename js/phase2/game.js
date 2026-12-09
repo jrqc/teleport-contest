@@ -103,6 +103,7 @@ export class Game {
         this.rng = [];
         this.frames = [];
         if (observation.phase === 'command' && record) observation = this.history.boundary(observation);
+        this.screen = observation.screen;   // after #undo or #redo, the history point's (what a Livesnap export reads)
         this.atBoundary = observation.phase === 'command';
         this.dropHistoryLog();
         return observation;
@@ -118,6 +119,7 @@ export class Game {
             for (let tries = 0; route.counting && !this.atCommand && tries < 2; tries++) await this.feed(ESCAPE, false);
             if (route.counting && !this.atCommand) throw new Error('undo: Esc did not end the count');
             const observation = this.history.go(-route.undo, route.counting);
+            this.screen = observation.screen;   // the history point's
             this.atBoundary = true;
             this.dropHistoryLog();
             return observation;

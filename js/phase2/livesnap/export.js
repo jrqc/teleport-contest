@@ -30,6 +30,7 @@ import { COMMAND_CONTEXT } from './fields/command.js';
 import { entriesOf, enumeration } from './ruleset.js';
 import { levelIdOf } from './fields/ids.js';
 import { RULESET } from './ruleset.js';
+import { MAP_DESCRIPTIONS, MODULES, descriptionExtensions, modulesExtensions } from './fields/modules.js';
 import { Ptr, cstrToText } from '../../crt/mem.js';
 
 /** The records of a chain linked by `next`, from `first`. */
@@ -189,7 +190,7 @@ export function levelPart(state, directory, owned) {
         exclusions: chainRecords(sve.exclusion_zones, EXCLUSION_ZONE, cx),
         waterLevel: waterLevel(),
         specialState: { kind: 'none', data: {} },
-        extensions: {},
+        extensions: descriptionExtensions(ledger_no(u.uz)),
     });
 }
 
@@ -299,6 +300,7 @@ export async function globalPart(state, directory, owned) {
         // ScriptState (11.5): the tutorial's callbacks and transition hooks, and whether quest text has loaded
         scriptState: { kind: 'upstream-5.0.0', data: { callbacks: callbacks(), tutorialTransitionAvailable: tutorialTransitionAvailable(), questTextLoaded: staticValue('questpgr', 'questlua') !== null } },
         tutorial: await tutorialState(),
+        extensions: modulesExtensions(),
     });
 }
 
@@ -411,11 +413,12 @@ function exportedConfig(config, enabledModules) {
 }
 
 /** The Livesnap record of `game` (a Game standing at a command boundary), as far as it is written. */
-export async function exportRecord(game, enabledModules = []) {
+export async function exportRecord(game) {
     const state = game.livesnap;
     const level = levelIdOf(u.uz);
     const written = await parts(state);
     written.global.history = historyState();
+    const enabledModules = (written.global.extensions[MODULES]?.modules ?? []).map((m) => m.id);
     written.presentation = presentationPart(game.screen);
     const rooms = written[level].roomOrder ?? [];
     return {
@@ -432,7 +435,8 @@ export async function exportRecord(game, enabledModules = []) {
                 global: { partId: 'global', format: 'nethack-livesnap-global-1' },
                 levels: [{ levelId: level, part: { partId: level, format: 'nethack-livesnap-level-1' }, roomOrder: rooms }],
                 presentation: { partId: 'presentation', format: 'nethack-livesnap-presentation-1' },
-                requirements: [],
+                // FIELDS.md 4.1.1: each extension the parts carry
+                requirements: [MODULES, MAP_DESCRIPTIONS].filter((name) => Object.values(written).some((part) => part.extensions?.[name])),
                 extensions: {},
             },
             parts: written,
