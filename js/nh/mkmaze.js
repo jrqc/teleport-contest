@@ -1917,7 +1917,9 @@ export async function restore_waterlevel(nhfp) {   // mkmaze.c:1756
             svb.bbubbles = b;
             b.prev = null;
         }
-        await mv_bubble(b, 0, 0, TRUE);
+        if (!$c.p2_reading_kept_level()) {
+            await mv_bubble(b, 0, 0, TRUE);   /* Phase 2 */
+        }
     }
     ge.ebubbles = b;
     if (b) {
