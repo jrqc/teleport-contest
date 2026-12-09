@@ -1,0 +1,101 @@
+<!--
+DRAFT (2026-12-09), assembled by the implementation agent from METHODS.md, method/decisions.md and
+results/LOG.md for the owner to rewrite in their own words before the deadline. phase2/README.md warns
+that a high AI-detection score could count against a Best Method entry, so the facts and numbers
+below are the material, not the final text. Numbers marked TODO are filled in at the freeze.
+-->
+
+# Reflection: NetHack in JavaScript by transpiling the C
+
+## What we built
+
+We did not port NetHack by hand. We wrote a transpiler that reads the C source through clang and writes
+one JavaScript module per C file, with the same function names in the same order. Structs became plain
+objects wherever the C allows it. The few places where the C treats memory as bytes (punning unions, the
+text stored after an engraving record, the Lua interpreter) run on a C-exact byte heap behind accessors.
+The same transpiler also translated Lua 5.4.8 and Apple's POSIX regex library, so nothing in the game
+logic is a rewrite.
+
+Phase 1 took about 38 hours from the first commit to 100/100 on the judge (all 44 public and 56 held-out
+sessions, every screen and every PRNG call). Phase 2 asked for four things on a newer NetHack: the same
+screen parity, an undo/redo history, an extension host that runs JavaScript modules (Quendor), and
+Livesnap, a portable save format to export and import mid-game.
+
+## How we worked
+
+One person directed two AI assistants: a planning assistant in chat that reviewed every report and design,
+and Claude Code, which did the investigation, the transpiler, the runtime, the tests and the fixes. They
+never talked to each other; every report and every decision passed through the owner. A standing brief
+(`CLAUDE.md`) held the rules, and every lasting decision went into `method/decisions.md` with its date and
+reason (44 by December 9).
+
+The rules that mattered most:
+
+- Never hand-edit generated JavaScript. A wrong output is fixed in the transpiler, the runtime or a C
+  patch, and everything is regenerated.
+- No special cases for tests, seeds or roles. A fix has to explain what the C does.
+- Fix the earliest divergence first.
+- When the documentation and the C disagree on behavior, the C is right; say so.
+
+## Verification
+
+The contest's C recorder was rebuilt locally until it re-recorded the public sessions byte for byte. From
+then on it was a test generator, not an answer key: any input could be recorded in C and compared with the
+port. Random differential testing (random options, play, meta keys, deep dives, bones, save chains,
+special levels) found the last Phase 1 bugs, and the held-out failures went from 4 to 1 to 0 without our
+ever seeing a held-out session.
+
+In Phase 2 there is no C reference for undo or for Livesnap, so the port is compared with itself:
+
+- **Undo:** a fuzzer plays a game, undoes and redoes, and compares the whole engine state with a game that
+  never took the undone moves (700 cases per run), plus an audit of 110 checks, one per rule of `UNDO.md`.
+- **Livesnap:** a tool exports a game, imports the record into a fresh process, dumps both engines
+  completely (every module's statics, every monster and object) and compares them path by path; then both
+  play on and their screens and PRNG calls must match. Every path we decided not to compare is listed with
+  the reason (state that the C writes before every read, or that a C restore resets too).
+
+## Phase 2, part by part
+
+**Base.** Re-running the transpiler on the new C was most of the work. It was 1,197 upstream commits plus
+45 fixes, and the output changed in TODO lines. The judge's Base score has been 24.47 to 24.66 of 25 since the first
+run; TODO: what the remaining failing cases were.
+
+**Undo.** Our first design used NetHack's own save and restore for the game and a JavaScript walk for
+the rest. The fuzzer broke it three ways, all where the two met. These were fields the restore writes outside the save,
+display caches against restored map memory, and a PRNG call logged by the restore. We replaced both
+with a single walk that captures every module's state and writes it back in place (D35), and every case
+passed. Undo went from 30 to TODO of 64 cases on the judge.
+
+**Extensions.** The host loads modules from `data:` URLs and calls them from about 25 hooks that C
+patches add to NetHack. Each hook was added at the end of an existing line, so no line of the generated
+code moves. TODO: Extension result.
+
+**Livesnap.** We treated an import as a restore with the record in place of the save file (D42): `main()`
+asks the host where it would open a save, and the import fills the engine in the order `dorecover()`
+would. The export reads every kept level from its level file, inside an undo capture, so exporting changes
+nothing (D43). A part we could not write or read yet was refused with an error rather than dropped. A dropped part
+would make a game that continues wrongly with no sign, while a refusal fails only that case.
+
+## What we learned
+
+- **Our own fuzzer shared our blind spots.** Every fuzz recipe wrote a player name into its options. Nine
+  of the 44 public sessions do not: the player types the name. Every import of such a record stopped at
+  "Who are you?". We found it only when we ran the same round trip over the public sessions (December 9).
+  Test inputs need to come from somewhere other than the code's own assumptions.
+- **A safety net stricter than C costs points.** In Phase 1, runtime traps on legal C (a pointer one past a
+  single object, a stale pointer compared after a restore) ended sessions the C program continues. We
+  audited every trap against the language, not against the tests.
+- **The environment is part of the specification.** The recorder leaked its machine into the recordings: a
+  daylight-saving flag from the real clock, the organizer's home path, `/dev/urandom` versus `/dev/random`
+  in the options text. We reproduced the recorder byte for byte before porting anything.
+- **Generated code is judged by people too.** Our first measured Diff Readability was 30.25 of 100, the
+  lowest of the teams measured. A transpiler's output is correct by construction but not readable by
+  default. TODO: what we changed and what it scored.
+- **Size is a cost.** The diff against our Phase 1 commit grew from 641,808 to TODO bytes. Most of it is
+  regenerated code that changes whenever the transpiler's output does, so we kept the emitter stable and
+  put explanations in comments, which cost nothing.
+
+## Numbers
+
+TODO at the freeze: final judge parts and composite, delta bytes, readability, lines of transpiler, runtime
+and hand-written host code, test counts.
