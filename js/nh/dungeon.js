@@ -1048,7 +1048,7 @@ async function fixup_level_locations() {   // dungeon.c:1157
      * locations quickly.
      */
     for (lev_map = level_map[0]; lev_map.lev_name.get(0); lev_map = $c.radd(lev_map, 1)) {
-        x = find_level(lev_map.lev_name);
+        x = find_level($c.p2_topology_level(lev_map.lev_name));   /* Phase 2 */
         if (x) {
             assign_level(lev_map.lev_spec, x.dlevel);
             if (!$c.strncmp(lev_map.lev_name, $C`x-`, 2)) {
