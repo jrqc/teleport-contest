@@ -12,6 +12,7 @@ import { condtests } from '../../../nh/botl.js';
 import { NO_COLOR } from '../../../nh/color.h.js';
 import { SYM_OFF_X } from '../../../nh/hack.h.js';
 import { PRIMARYSET, ROGUESET, SYM } from '../../../nh/sym.h.js';
+import { loadsyms } from '../../../nh/symbols.js';
 import { bool, custom, named } from './convert.js';
 
 /** The screen attributes an option can name (wintype.h ATR_*), by their wire names. */
@@ -30,12 +31,18 @@ const symbolSet = (which) => ({ gs }) => (gs.symset[which].name ? cstrToText(gs.
 const BOULDER = SYM.BOULDER + SYM_OFF_X;
 const boulderOf = ({ go }) => go.ov_primary_syms[BOULDER] || 96;
 
-/** The SYMBOLS overrides besides the boulder (go.ov_*_syms): none yet, see launchOnly(). */
-const overrides = (table) => (homes) => {
-    const set = Array.from(homes.go[table]).filter((sym, i) => sym && !(i === BOULDER && sym === boulderOf(homes)));
-    if (set.length) throw new RangeError('livesnap: SYMBOLS overrides are not written yet');
-    return [];
-};
+/**
+ * The SYMBOLS option name of each override slot: the first of symbols.c's loadsyms[] (the names
+ * SYMBOLS= parses) whose idx is that slot (update_ov_primary_symset() writes ov_primary_syms[idx]).
+ */
+function symbolName(slot) {
+    const entry = Array.from(loadsyms).find((symbol) => symbol.range !== SYM.CONTROL && symbol.range !== SYM.INVALID && symbol.idx === slot);
+    return cstrToText(entry.name);
+}
+
+/** The SYMBOLS overrides (go.ov_*_syms) in slot order, but the boulder option's (boulderCodePoint). */
+const overrides = (table) => (homes) => Array.from(homes.go[table]).flatMap((codePoint, slot) =>
+    (codePoint && !(slot === BOULDER && codePoint === boulderOf(homes)) ? [{ symbol: symbolName(slot), codePoint }] : []));
 
 /** The status-highlight rules (botl.c): none yet, see launchOnly(). */
 function highlightRules({ gb, gc }) {
