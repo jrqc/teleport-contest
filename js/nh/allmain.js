@@ -1014,15 +1014,16 @@ export function timet_delta(etim, stim) {   // allmain.c:1045
    luck, the engraving read underfoot, the shop's repairs and a burden
    message (phase2/state/FIELDS.md: "Any effect already applied to luck or
    another gameplay field is preserved in that field"; lastReportedBurden).
-   The clock is read again for the two flags no record keeps. */
+   The clock is read again for the two flags no record keeps.  The status
+   lines are not drawn again in full (moveloop_preamble()'s disp.botlx): the
+   import drew them, with the time the record shows (statusTimeShown). */
 /**
  * @returns {Promise<void>}
  */
-export async function p2_import_preamble() {   // allmain.c:1060
+export async function p2_import_preamble() {   // allmain.c:1062
     let $t1, $t2;
     $t1 = phase_of_the_moon() >>> 0, flags.moonphase = $t1;
     $t2 = friday_13th(), flags.friday13 = $t2;
-    disp.botlx = TRUE;   /* for STATUS_HILITES */
     svc.context.move = 0;   /* as moveloop_preamble(): no time has passed */
     program_state.in_moveloop = 1;
     if (iflags.perm_invent) {
