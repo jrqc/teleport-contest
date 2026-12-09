@@ -38,7 +38,7 @@ import { RULESET } from './ruleset.js';
 import { MAP_DESCRIPTIONS, MODULES, descriptionExtensions, modulesExtensions } from './fields/modules.js';
 import { lineMoves } from './messagemoves.js';
 import { levelMoves, setReadingKeptLevels } from './levelmoves.js';
-import { DISPLAY_OPTIONS, MAP_WINDOW } from './fields/presentation.js';
+import { DISPLAY_OPTIONS, MAP_WINDOW, statusHighlightRules } from './fields/presentation.js';
 import { Ptr, cstrToText } from '../../crt/mem.js';
 import { close_nhfile, get_freeing_nhfile, open_levelfile } from '../../nh/files.js';
 import { REST } from '../../nh/hack.h.js';
@@ -566,13 +566,13 @@ function drawnGlyphs() {
     return drawn;
 }
 
-function presentationPart(screen, cx, homes) {
+async function presentationPart(screen, cx, homes) {
     return elide('presentationDocument', {
         format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation',
         terminal: { columns: 80, rows: 24 },
         messageWindow: messageWindow(screen),
         mapWindow: cx.toWire(MAP_WINDOW, homes),
-        displayOptions: cx.toWire(DISPLAY_OPTIONS, homes),
+        displayOptions: { ...cx.toWire(DISPLAY_OPTIONS, homes), statusHighlightRules: await statusHighlightRules() },
         drawnGlyphs: drawnGlyphs(),
         statusTimeShown: statusTimeShown(),
     });
@@ -596,7 +596,7 @@ export async function exportRecord(game) {
     const written = await parts(state);
     written.global.history = historyState(engineHomes(state));
     const enabledModules = (written.global.extensions[MODULES]?.modules ?? []).map((m) => m.id);
-    written.presentation = presentationPart(game.screen, new ExportContext(null, 'presentation'), engineHomes(state));
+    written.presentation = await presentationPart(game.screen, new ExportContext(null, 'presentation'), engineHomes(state));
     // every level part, by level id (the judge sorts them so)
     const levels = Object.keys(written).filter((id) => id.startsWith('level:')).sort()
         .map((id) => ({ levelId: id, part: { partId: id, format: 'nethack-livesnap-level-1' }, roomOrder: written[id].roomOrder ?? [] }));

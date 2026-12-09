@@ -90,7 +90,7 @@ import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED } from 
 import { setThemedRoomsOrder } from './fields/lua.js';
 import { MAP_DESCRIPTIONS, MODULES, importDescriptions, importModules } from './fields/modules.js';
 import { lineMoves } from './messagemoves.js';
-import { DISPLAY_OPTIONS, MAP_WINDOW } from './fields/presentation.js';
+import { DISPLAY_OPTIONS, MAP_WINDOW, setStatusHighlightRules } from './fields/presentation.js';
 import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, EGG_BIT, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, setRemainingOracles } from './fields/knowledge.js';
 
 /** A zeroed engine record of type T, allocated as the C code allocates it (alloc.c). */
@@ -753,6 +753,7 @@ export async function importGame(record, state) {
     const presentation = parts.presentation ?? expand('presentationDocument', { format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation', terminal: { columns: 80, rows: 24 }, messageWindow: {} });
     await cx.in('presentation').fromWire(MAP_WINDOW, presentation.mapWindow, homes);
     await cx.in('presentation').fromWire(DISPLAY_OPTIONS, presentation.displayOptions, homes);
+    await setStatusHighlightRules(presentation.displayOptions.statusHighlightRules);
     // restore.c calls reglyph_darkroom() here, which rewrites the remembered dark-room and corridor
     // glyphs for the options a restored game starts with; the record holds them as they were, so only
     // its last step: the symbol a remembered dark room shows (display.c)

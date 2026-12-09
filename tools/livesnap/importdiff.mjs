@@ -99,6 +99,11 @@ const SCRATCH = [
     /^decl\.gl\.lua_(ver|copyright)$/, /^mail\.laststattime$/, /^decl\.gb\.bl_hilite_moves$/,   // filled at first use; status hilite timing (presentation, reset by a C load)
     /^decl\.gc\.cmd_(key|bind)/, /^mon\.itermon/, /^decl\.gb\.bones$/,   // set before every read
     /^cmd\.cmd_from_ecname\$cmdnamebuf$/,   // written before every return (cmd.c), read only up to its NUL
+    /^botl\.(status_hilite2str|conditionbitmask2str)\$buf$/,   // result buffers, written before every return (botl.c; the export's hilite rules)
+    /^decl\.gc\.chosen_symset_(start|end)$/, /^decl\.gs\.symset_count$/,   // the symbols file's parse state, reset as read_sym_file() starts (files.c)
+    /^decl\.gc\.color_colorings(\.|@|$)/, /^decl\.gs\.save_(menucolors|colorings)(\.|@|$)/,   // the color picker's own colorings, built alike at its first use, and its save slots (coloratt.c basic_menu_colors())
+    /^decl\.gm\.menu_colorings(\.next)*\.match\.re\.re_g$/,   // a compiled pattern's heap address, not its content
+    /^botl\.splitsubfields\$subfields(\.|@|$)/,   // cleared as every call starts (botl.c)
     /^decl\.gb\.blstats/,   // the status's last values: the first bot() after a load redraws every field
     /^rnd\.(rng_logfile|rng_call_count)/, /^nhlua\.nhl_rnglog/, /^termcap\.nomux/,   // logs and output buffers
     /^decl\.gg\.glyph_reset_timestamp$/, /^decl\.svc\.context\.tribute\.tributesz$/,   // written, never read
