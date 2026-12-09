@@ -511,7 +511,8 @@ export async function moveloop_core() {   // allmain.c:173
         await makewish();
     }
     find_ac();
-    if (!svc.context.mv || Blind()) {
+    if ((!svc.context.mv || Blind()) && !$c.p2_import_resumed()) {
+        /* Phase 2 */
         /* redo monsters if hallu or wearing a helm of telepathy */
         if (Hallucination()) {
             /* update screen randomly */
