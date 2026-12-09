@@ -7,16 +7,21 @@
 // from the record (import.js). Its history starts empty: it cannot be undone past its load
 // (phase2/UNDO.md).
 //
-// exportLivesnap is not implemented yet (milestone M3): it refuses with an error rather than
-// give a wrong record.
+// An export reads the engine (export.js), the other levels from their level files, and leaves
+// the game as it was. What it cannot write yet it refuses with a RangeError rather than give a
+// wrong record (the judge counts that export as failed, and the session goes on).
 import { isDeepStrictEqual } from './equal.js';
+import { exportRecord } from './export.js';
 import { importGame } from './import.js';
 import { freshStream } from './state.js';
 import { iflags } from '../../nh/decl.js';
 
 /** session.exportLivesnap(): the record of a game standing at a command boundary. */
-export async function exportLivesnap(_game) {
-    throw new Error('exportLivesnap: not supported yet');
+export async function exportLivesnap(game) {
+    if (game.ended || !game.atCommand) throw new Error('exportLivesnap: the game is not at a command boundary');
+    // a game started here gets its id (FIELDS.md 4.2: kept by every copy, and not compared)
+    game.livesnap ??= { gameId: `game:${game.config.seed}.${game.config.datetime}`, seed: game.config.seed, luaStream: freshStream(game.config.seed) };
+    return exportRecord(game);
 }
 
 // the launch settings a record keeps (phase2/README.md: historyLimit is the host's, never kept)
