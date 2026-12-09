@@ -26,6 +26,7 @@ import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED, bubble
 import { themedRoomsOrder } from './fields/lua.js';
 import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, knowsEgg, remainingOracles } from './fields/knowledge.js';
 import { staticValue } from './fields/engine.js';
+import { HISTORY_FACTS } from './fields/history.js';
 import { COMMAND_CONTEXT } from './fields/command.js';
 import { entriesOf, enumeration } from './ruleset.js';
 import { levelIdOf } from './fields/ids.js';
@@ -393,6 +394,10 @@ async function loadLevel(ledger, moves) {
     if (!nhfp) throw new Error(`livesnap: no level file for level ${ledger}: ${cstrToText(new Ptr(whynot, 0))}`);
     await getlev(nhfp, 0, ledger);
     await close_nhfile(nhfp);
+    // a kept level's region capacity is its live region count (FIELDS.md regionAllocationCapacity):
+    // rest_regions() sizes the table by the regions in the file, then drops those that ran out on
+    // the turn the level was left
+    gm.max_regions = svn.n_regions;
     // the level's timers and lights in their file's order, the batches a record keeps (FIELDS.md
     // 10.3): restore_light_sources() put each light first, and restore_timers() each timer ahead of
     // those with its deadline (insert_timer(); the file's batch is in deadline order)
@@ -439,7 +444,7 @@ function wishHistory() {
     return Array.from(ring, (_, i) => ring[(next + i) % ring.length]).filter(Boolean).map((text) => cstrToText(text));
 }
 
-function historyState() {
+function historyState(homes) {
     const { messages, oldestAtNextWrite } = ringMessages();
     const pending = cstrToText(new Ptr(gt.toplines, 0));
     const log = chain(gg.gamelog, 'next').map((line) => ({
@@ -457,6 +462,7 @@ function historyState() {
         wishHistory: wishHistory(),
         // whether the version's text has been put together (nhlua.c get_lua_version(), once a game)
         versionInformationInitialized: gl.lua_ver[0] !== 0,
+        ...new ExportContext(null, 'global').toWire(HISTORY_FACTS, homes),
     });
 }
 
@@ -524,7 +530,7 @@ export async function exportRecord(game) {
     const state = game.livesnap;
     const level = levelIdOf(u.uz);
     const written = await parts(state);
-    written.global.history = historyState();
+    written.global.history = historyState(engineHomes(state));
     const enabledModules = (written.global.extensions[MODULES]?.modules ?? []).map((m) => m.id);
     written.presentation = presentationPart(game.screen, new ExportContext(null, 'presentation'), engineHomes(state));
     // every level part, by level id (the judge sorts them so)

@@ -46,6 +46,11 @@ export const keyOrNull = (name, path, none) => new Field(
     (engine) => (get(engine, path) === none ? null : enumeration(name).keyOf(get(engine, path))),
     (engine, wire) => set(engine, path, wire === null ? none : enumeration(name).valueOf(wire)));
 
+/** An entity id kept as a number (an o_id or m_id, 0 for none): `<kind>:<id>` or null. */
+export const historicalId = (kind, path) => new Field(
+    (engine) => (get(engine, path) ? `${kind}:${get(engine, path)}` : null),
+    (engine, wire) => set(engine, path, wire === null ? 0 : Number(wire.slice(kind.length + 1))));
+
 /** A semantic enumeration whose C values the table gives: `values` maps each wire key to its C value. */
 export const named = (values, path) => {
     const keys = new Map(Object.entries(values).map(([wireKey, value]) => [value, wireKey]));

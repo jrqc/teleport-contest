@@ -73,6 +73,7 @@ import { enumValues, expand } from './schema.js';
 import { enumeration } from './ruleset.js';
 import { COMMAND_CONTEXT } from './fields/command.js';
 import { staticValue, setStatic } from './fields/engine.js';
+import { HISTORY_FACTS } from './fields/history.js';
 import { ledgerOf, roomIndex, setLevel } from './fields/ids.js';
 import { recordGlyph } from './fields/glyphs.js';
 import { int64 } from './fields/convert.js';
@@ -240,9 +241,12 @@ async function importGlobal(global, homes, cx) {
     gy.youmonst.cham = u.mcham;
     await set_uasmon();
     // worn.c setworn(): an item with no property of its own sets its slot bits in uprops[0], the
-    // wielded slot's only for a weapon or a weapon-tool
-    for (let obj = gi.invent; obj; obj = obj.nobj) {
-        if (!obj.owornmask || objects[obj.otyp].oc_oprop !== 0) continue;
+    // wielded slot's only for a weapon or a weapon-tool; the ball and chain (ball.c placebc()) too,
+    // wherever they are
+    const worn = [$G.uball, $G.uchain];
+    for (let obj = gi.invent; obj; obj = obj.nobj) worn.push(obj);
+    for (const obj of worn) {
+        if (!obj?.owornmask || objects[obj.otyp].oc_oprop !== 0) continue;
         const wielded = obj.oclass === WEAPON_CLASS || is_weptool(obj) ? W.WEP : 0;
         u.uprops[0].extrinsic |= Number(obj.owornmask) & ~(W.SWAPWEP | W.QUIVER | (W.WEP & ~wielded));
     }
@@ -251,7 +255,7 @@ async function importGlobal(global, homes, cx) {
     await importProgress(global.progress, cx);   // first: it resets each species's mvflags, where the knowledge keeps egg recognition
     await importKnowledge(global.knowledge, cx);
     await importOverlays(global.staticOverlays, cx);
-    await importHistory(global.history);
+    await importHistory(global.history, cx, homes);
     gm.migrating_objs = cx.chain(global.ordering.migratingObjects);
     gb.billobjs = cx.chain(global.ordering.billObjects);
     gm.migrating_mons = linked(global.ordering.migratingMonsters.map((id) => cx.find('monsters', id)), 'nmon');
@@ -379,7 +383,7 @@ const GAME_LOG_ATTRIBUTES = ['wish', 'achievement', 'unique monster', 'divine gi
     'genocide', 'killed pet', 'alignment', 'ascension dump', 'game dump', 'minor achievement', 'spoiler', 'dump only', 'debug'];
 
 /** HistoryState (FIELDS.md 12.2): the message history (through the window port), the game log. */
-async function importHistory(history) {
+async function importHistory(history, cx, homes) {
     // The ring, in order from its next-write cursor (FIELDS.md 12.2). tty's putmsghistory() puts
     // each message in the top line, committing the one before to the ring; remember_topl() commits
     // the last. With oldestAtNextWrite and room to spare, the first entry is an insurance
@@ -414,6 +418,7 @@ async function importHistory(history) {
     for (const [i, text] of history.wishHistory.entries()) wishes[i] = await dupstr(new $c.Ptr(cText(text), 0));
     setStatic('zap', 'wish_history_idx', history.wishHistory.length % wishes.length);
     if (history.versionInformationInitialized) get_lua_version();
+    await cx.fromWire(HISTORY_FACTS, history, homes);   // after the ring, whose next slot the recall offset counts from
 }
 
 // ---- 4. the levels (restore.c's getlev()) ----

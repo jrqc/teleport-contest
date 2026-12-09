@@ -3,7 +3,7 @@
 // globals and function statics. The engine object is engineHomes (decl.js's namespace).
 import { enumeration } from '../ruleset.js';
 import { get, set } from '../records.js';
-import { bool, coord, custom, int64, keyOrNull, named, text, noExtensions } from './convert.js';
+import { bool, coord, custom, historicalId, int64, keyOrNull, named, text, noExtensions } from './convert.js';
 import { levelIdOf, setLevel } from './ids.js';
 import { moduleStatic, setStatic, staticValue } from './engine.js';
 import { Ptr } from '../../../crt/mem.js';
@@ -12,10 +12,6 @@ import { hands_obj } from '../../../nh/decl.js';
 
 const NON_PM = -1;
 const xy = (path) => coord(`${path}.x`, `${path}.y`);
-/** An entity id kept as a number (an o_id or m_id, 0 for none): `<kind>:<id>` or null. */
-const historicalId = (kind, path) => custom(
-    (e) => (get(e, path) ? `${kind}:${get(e, path)}` : null),
-    (e, wire) => set(e, path, wire === null ? 0 : Number(wire.slice(kind.length + 1))));
 /** A live reference (a pointer at `path`). */
 const pointer = (path) => custom((e, cx) => cx.ref(get(e, path)), (e, wire, cx) => set(e, path, cx.resolve(wire)));
 /**
