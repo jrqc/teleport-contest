@@ -1,0 +1,35 @@
+Phase 2: the host keeps each level file's timestamp.
+
+savelev() writes in a level file the move the level was left (svo.omoves
+while levels are copied, else the current move), which getlev() reads
+back to catch the level up.  A Livesnap export writes a kept level as of
+that move (phase2/state/FIELDS.md 9.7), so it must load the level with the
+clock there; it learned the move by loading the level once first.  savelev()
+now reports it (p2_level_saved()), and the host keeps it by ledger.  The
+call is added at the end of an existing line, so no line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -300,5 +300,11 @@
+    move.  Each call ends an existing line, so no line moves. */
+ extern void p2_topline_begun(long);
+ extern void p2_topline_remembered(int);
++
++/* The timestamp savelev() writes in a level file: the move the level was
++   left, kept for it while levels are copied.  The host keeps it by ledger,
++   so a Livesnap export loads each level as of that move without reading its
++   file twice (js/phase2/livesnap/export.js). */
++extern void p2_level_saved(xint8, long);
+ 
+ #endif /* P2_H */
+--- a/src/save.c
++++ b/src/save.c
+@@ -562,7 +562,7 @@
+         timestamp = (!u.uz.dlevel || program_state.restoring == REST_LEVELS)
+                         ? svo.omoves
+                         : svm.moves;
+-        Sfo_long(nhfp, &timestamp, "lev-timestmp");
++        Sfo_long(nhfp, &timestamp, "lev-timestmp"); p2_level_saved(lev, timestamp); /* Phase 2 */
+         save_stairs(nhfp);
+         Sfo_dest_area(nhfp, &svu.updest, "lev-updest");
+         Sfo_dest_area(nhfp, &svd.dndest, "lev-dndest");

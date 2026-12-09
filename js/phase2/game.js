@@ -22,6 +22,7 @@ import { svm } from '../nh/decl.js';
 import { host, resetHost } from './bridge.js';
 import { extensionHost, resetExtensions, startExtensions } from './extensions/index.js';
 import { resetLineMoves } from './livesnap/messagemoves.js';
+import { resetLevelMoves } from './livesnap/levelmoves.js';
 import { decodeScreen } from './screen.js';
 import { History } from './undo/index.js';
 
@@ -144,7 +145,7 @@ export class Game {
 
     /** End the run: the engine stays suspended at its key wait and is dropped. */
     close() {
-        if (live === this) { live = null; resetHost(); resetExtensions(); resetLineMoves(); }
+        if (live === this) { live = null; resetHost(); resetExtensions(); resetLineMoves(); resetLevelMoves(); }
         this.ended = true;
         this.giveKey = null;
     }

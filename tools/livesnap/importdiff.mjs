@@ -50,6 +50,8 @@ if (positional.length >= 3) {
 const adapter = await import('../../phase2-adapter.mjs');
 const { exportRecord } = await import('../../js/phase2/livesnap/export.js');
 const { freshStream } = await import('../../js/phase2/livesnap/state.js');
+const { ledger_no } = await import('../../js/nh/dungeon.js');
+const { u } = await import('../../js/nh/decl.js');
 
 // the state, less what play never reads before writing it, or reads only in debugging text, and
 // what a C load (restore.c) does not carry either; each checked in js/nh:
@@ -122,6 +124,7 @@ for (; at < keys.length && (at < stop || observation.phase !== 'command'); at++)
 if (observation.phase !== 'command') throw new Error('no command boundary reached');
 const original = observation;
 const A = await dumpState({ skip: args.includes('--all') ? [] : SCRATCH });
+const heroLedger = ledger_no(u.uz);
 session.game.livesnap ??= { gameId: 'game:oracle', seed: config.seed, luaStream: freshStream(config.seed) };
 const exportStart = performance.now();
 const record = structuredClone(await exportRecord(session.game));
@@ -201,6 +204,9 @@ function normalize(dump) {
     entries.forEach((e, i) => { if (e) dump.set(`${ring}.ring.${i}.move`, dump.get(`${moves}.slots.${(cursor + i) % rows}`) ?? null); });
     for (const p of [...dump.keys()]) if (p.startsWith(`${moves}.slots.`)) dump.delete(p);
     if (!text(dump.get('decl.gt.toplines'))) dump.delete(`${moves}.top`);   // the move of no line
+    // the hero's level file is the insurance copy (save_currentstate()), never read while the hero
+    // is there and rewritten as the hero leaves; a C restore rewrites it at the restore's move too
+    dump.delete(`livesnap/levelmoves.levelMoves.${heroLedger}`);
 
     // the current buffer is the one gv.viz_array points at (vision_recalc() swaps them; view_from()'s
     // own cs_rows can lag behind while the hero is engulfed)
