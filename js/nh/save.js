@@ -597,6 +597,7 @@ async function savelev_core(nhfp, lev$in) {   // save.c:490
             ? svo.omoves
             : svm.moves;
         await sfo_long(nhfp, new $c.Ptr(timestamp, 0), $C`lev-timestmp`);
+        $c.p2_level_saved(lev[0], timestamp[0]);   /* Phase 2 */
         await save_stairs(nhfp);
         await Sfo_dest_area(nhfp, svu.updest, $C`lev-updest`);
         await Sfo_dest_area(nhfp, svd.dndest, $C`lev-dndest`);
