@@ -73,6 +73,7 @@ async function hooked_tty_getlin(query, bufp, hook) {   // getline.c:43
     for (; ; ) {
         $c.fflush($c.__stdoutp);
         $c.strcat($c.strcat($c.strcpy(new $c.Ptr(gt.toplines, 0), query), $C` `), obufp);
+        $c.p2_topline_begun(-1);   /* Phase 2 */
         term_curs_set(1);
         const c = await pgetchar();
         term_curs_set(0);

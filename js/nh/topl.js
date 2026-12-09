@@ -9,7 +9,7 @@ import * as $T from './types.js';
 import { $G } from './globals.js';
 import { alloc } from './alloc.js';
 import { key2txt, readchar } from './cmd.js';
-import { flags, gs, gt, iflags, program_state, quitchars } from './decl.js';
+import { flags, gs, gt, iflags, program_state, quitchars, svm } from './decl.js';
 import { panic } from './end.js';
 import { xwaitforspace } from './getline.js';
 import { QBUFSZ, TBUFSZ } from './global.h.js';
@@ -213,6 +213,7 @@ export async function remember_topl() {   // topl.c:170
         cw.datlen.set(idx, $c.i16(len));
     }
     $c.strcpy(cw.data.get(idx), new $c.Ptr(gt.toplines, 0));
+    $c.p2_topline_remembered(idx);   /* Phase 2 */
     if (!program_state.in_checkpoint) {
         new $c.Ptr(gt.toplines, 0).set(0, 0);
         $t2 = cw.maxrow = $c.rem64(idx + 1 | 0, cw.rows), cw.maxcol = $t2;
@@ -311,6 +312,7 @@ export async function update_topl(bp) {   // topl.c:251
     }
     await remember_topl();
     $c.strncpy(new $c.Ptr(gt.toplines, 0), bp, TBUFSZ);
+    $c.p2_topline_begun(svm.moves);   /* Phase 2 */
     gt.toplines[TBUFSZ - 1] = 0;
     for (tl = new $c.Ptr(gt.toplines, 0); n0 >= gt.tc_gbl_data.tc_CO; ) {
         const otl = tl;
@@ -590,6 +592,7 @@ export async function tty_yn_function(query, resp, def) {   // topl.c:379
     }
     /* addtopl(rtmp); -- rewrite gt.toplines instead */
     $c.sprintf(new $c.Ptr(gt.toplines, 0), $C`%s%s`, new $c.Ptr(prompt, 0), new $c.Ptr(rtmp, 0));
+    $c.p2_topline_begun(-1);   /* Phase 2 */
     await dumplogmsg(new $c.Ptr(gt.toplines, 0));
     $G.ttyDisplay.inread = $G.ttyDisplay.inread - 1 | 0;
     $G.ttyDisplay.toplin = TOPLINE.NON_EMPTY;
@@ -744,6 +747,7 @@ export async function tty_putmsghistory(msg, restoring_msghist) {   // topl.c:69
         /* move most recent message to history, make this become most recent */
         await remember_topl();
         $c.strcpy(new $c.Ptr(gt.toplines, 0), msg);
+        $c.p2_topline_begun(-1);   /* Phase 2 */
         await dumplogmsg(new $c.Ptr(gt.toplines, 0));
     } else if (snapshot_mesgs) {
         !!($G.ttyDisplay === $c.asRec(null, $T.DisplayDesc, 60) || $G.ttyDisplay.toplin !== TOPLINE.NEED_MORE) || (await nhassert_failed($C`ttyDisplay == NULL || ttyDisplay->toplin != TOPLINE_NEED_MORE`, $C`../win/tty/topl.c`, 726), 0);
@@ -751,6 +755,7 @@ export async function tty_putmsghistory(msg, restoring_msghist) {   // topl.c:69
         for (idx = 0; snapshot_mesgs.get(idx); idx = idx + 1 | 0) {
             await remember_topl();
             $c.strcpy(new $c.Ptr(gt.toplines, 0), snapshot_mesgs.get(idx));
+            $c.p2_topline_begun(-1);   /* Phase 2 */
             await dumplogmsg(new $c.Ptr(gt.toplines, 0));
         }
         /* now release the snapshot */
