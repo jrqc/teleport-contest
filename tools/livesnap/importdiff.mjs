@@ -110,7 +110,8 @@ const SCRATCH = [
     /\.\$fromSave$/,   // the runtime's mark on a union cell read from a save file (js/crt/ucell.js: stale pointer bytes)
     /^decl\.gl\.lock$/,   // the level files' name prefix: getlock() takes the first free letter, twice after a rename while the character is chosen (unixmain.c, regularize() turning its '.' into '_'); a C restore takes its own
     /^decl\.iflags\.rename(allowed|inprogress)$/, /^decl\.gr\.rfilter\./,   // askname()'s and the role menu's: read only while the character is chosen (role.c, wintty.c)
-    /^allmain\.mvl_wtcap$/, /^decl\.gp\.potion_(unkn|nothing)$/, /^eat\.start_eating\$msgbuf$/, /^decl\.ga\.abort_looting$/, /^decl\.gs\.sellobj_first$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container())
+    /^allmain\.mvl_wtcap$/, /^decl\.gp\.potion_(unkn|nothing)$/, /^eat\.start_eating\$msgbuf$/, /^decl\.ga\.abort_looting$/, /^decl\.gs\.sellobj_first$/,
+    /^potion\.drink_ok_extra$/, /^decl\.gm\.mesg_given$/, /^zap\.flash_str\$fltxt$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container(), dodrink(), m_throw()); flash_str()'s result buffer
     /^eat\.maybe_cannibal\$ate_brains$/,   // the move of the last meal, read only to skip a second message within that move; a C load resets it too
     /^decl\.go\.opt_(need_redraw|need_glyph_reset|reset_custom(colors|symbols)|update_basic_palette)$/,   // doset() clears them as it starts, before any read (options.c)
     /^decl\.go\.otg_(otmp|temp)$/, /^version\.cscbuf$/, /^decl\.gm\.mhitu_dieroll$/, /^files\.(un)?converted_filename/,   // a save file header's struct sizes, read as it is checked; an attack's d20, set within the attack: no save holds either
@@ -237,6 +238,9 @@ function normalize(dump) {
         if (p === 'decl.svc.context.engraving.stylus' && dump.get(p) === 'obj:0') dump.set(p, null);
         if (p === 'decl.iflags.terrain_typ' && !dump.get('decl.flags.terrainstatus')) dump.delete(p);
         if (p === 'wintty.wins.1.curx' || p === 'decl.svo.oracle_loc.size') dump.delete(p);
+        // a shopkeeper's bill past its billct entries: left from settled items, never read (shk.c)
+        const bill = /^(monst:\d+\.mextra\.eshk)\.bill\.(\d+)\./.exec(p);
+        if (bill && Number(bill[2]) >= dump.get(`${bill[1]}.billct`)) dump.delete(p);
         if (p === 'nhlua.nhcore_call_available') dump.set(p, String(dump.get(p)).split(',').slice(NHCORE.ENTER_TUTORIAL).join(','));
         if (/^vision\.current\.cs_rm(in|ax)$/.test(p) && dump.get('decl.u.uswallow')) dump.delete(p);
         const roster = /^(decl\.gr\.regions@\.\d+)\.monsters@$/.exec(p);
