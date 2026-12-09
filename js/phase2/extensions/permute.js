@@ -143,6 +143,30 @@ function regionPlace(moves, lx, ly, hx, hy) {
     return place;
 }
 
+/**
+ * The level's exclusion zones after a permutation: each, in its place in the chain, as the runs
+ * along each row of its squares where they now are, so a zone that straddles the rectangles
+ * keeps exactly its squares. Every zone of the level takes this form, moved or not, as in the
+ * reference (phase2/example/quendor.livesnap.json: after the Mirror Box slides, the groove's
+ * zone and the guard bay's, outside the slots, are one zone per row).
+ */
+function zonesByRows(destination) {
+    const runs = [...chain(sve.exclusion_zones, 'next')].flatMap((zone) => {
+        const squares = [];
+        for (let y = zone.ly; y <= zone.hy; y++) for (let x = zone.lx; x <= zone.hx; x++) squares.push(destination(x, y) ?? [x, y]);
+        squares.sort(([ax, ay], [bx, by]) => ay - by || ax - bx);
+        const zoneRuns = [];
+        for (const [x, y] of squares) {
+            const run = zoneRuns.at(-1);
+            if (run?.ly === y && run.hx === x - 1) run.hx = x;
+            else zoneRuns.push(Object.assign(new T.exclusion_zone(), { zonetype: zone.zonetype, lx: x, ly: y, hx: x, hy: y }));
+        }
+        return zoneRuns;
+    });
+    runs.forEach((zone, i) => { zone.next = runs[i + 1] ?? null; });
+    sve.exclusion_zones = runs[0] ?? null;
+}
+
 /** The rooms and subrooms of the level (the subrooms follow the rooms in svr.rooms, decl.c). */
 function allRooms() {
     return [...svr.rooms.slice(0, svn.nroom), ...svr.rooms.slice(MAXNROFROOMS + 1, MAXNROFROOMS + 1 + gn.nsubroom)];
@@ -384,10 +408,7 @@ async function commit(moves) {
         const exclusion = area.nlx ? regionPlace(moves, area.nlx, area.nly, area.nhx, area.nhy) : 'outside';
         if (exclusion !== 'outside') area.nlx += exclusion.dx, area.nhx += exclusion.dx, area.nly += exclusion.dy, area.nhy += exclusion.dy;
     }
-    for (let zone = sve.exclusion_zones; zone; zone = zone.next) {
-        const move = regionPlace(moves, zone.lx, zone.ly, zone.hx, zone.hy);
-        if (move !== 'outside' && move !== 'split') zone.lx += move.dx, zone.hx += move.dx, zone.ly += move.dy, zone.hy += move.dy;
-    }
+    zonesByRows(destination);
     for (const timer of chain(gt.timer_base, 'next')) {
         if (timer.kind !== TIMER.LEVEL || timer.func_index !== MELT_ICE_AWAY) continue;
         const to = destination(...unpackSquare(timer.arg.a_long));
