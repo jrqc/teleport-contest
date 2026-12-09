@@ -258,7 +258,6 @@ async function importGlobal(global, homes, cx) {
     await importOverlays(global.staticOverlays, cx);
     await importHistory(global.history, cx, homes);
     gm.migrating_objs = cx.chain(global.ordering.migratingObjects);
-    gb.billobjs = cx.chain(global.ordering.billObjects);
     gm.migrating_mons = linked(global.ordering.migratingMonsters.map((id) => cx.find('monsters', id)), 'nmon');
     gm.mydogs = linked(global.ordering.followersInTransit.map((id) => cx.find('monsters', id)), 'nmon');
 }
@@ -608,6 +607,22 @@ async function importLevel(part, homes, cx, table) {
     level_status.ready = 1;
 }
 
+/**
+ * GlobalOrdering.billObjects split by the level each one's shopkeeper belongs to (its $ref's
+ * part), order kept: a function of the level id to its batch. A bill object whose shopkeeper is in
+ * no level part is refused.
+ */
+function billBatches(global, levels) {
+    const batches = new Map(levels.map((id) => [id, []]));
+    for (const id of global.ordering.billObjects) {
+        const placement = global.entities.objects[id]?.placement;
+        const owner = placement?.kind === 'shop-bill' && placement.shopkeeper ? placement.shopkeeper.$ref.split('#')[0] : '';
+        if (!batches.has(owner)) throw new RangeError(`livesnap: the bill object ${id} has no shopkeeper on a level of the record`);
+        batches.get(owner).push(id);
+    }
+    return (level) => batches.get(level);
+}
+
 /** Writes the level in the engine's level state to the level file of ledger `ledger` and frees it (restore.c restlevelfile()). */
 async function saveLevelFile(ledger) {
     const whynot = new Int8Array(256);
@@ -714,6 +729,9 @@ export async function importGame(record, state) {
     const timerQueue = await importTimers(global, current, cx);
     const lightChain = await importLights(global, parts, current, cx);
 
+    // the used-up unpaid objects, in batches by the level of the shopkeeper who bills them (FIELDS.md 10.2)
+    const bills = billBatches(global, levels);
+
     // Each other level is read and written as when it was left: with the hero's level set to it (its
     // stairs and traps keep their destinations relative to it) and the clock at its last active move
     // (its regions' times are read as of then, and its pets' times are kept relative to it), as the
@@ -726,6 +744,7 @@ export async function importGame(record, state) {
         await importLevel(parts[id], homes, cx.in(id), OTHER_LEVEL);
         gt.timer_base = timerQueue(id);
         gl.light_base = lightChain(id);
+        gb.billobjs = cx.chain(bills(id));
         await saveLevelFile(ledgerOf(id));
     }
     Object.assign(u.uz, heroLevel);
@@ -734,6 +753,7 @@ export async function importGame(record, state) {
     await importLevel(parts[current], homes, cx.in(current), LEVEL);
     gt.timer_base = timerQueue(current);
     gl.light_base = lightChain(current);
+    gb.billobjs = cx.chain(bills(current));
 
     // dorecover()'s tail: what follows from the restored game
     await init_oclass_probs();

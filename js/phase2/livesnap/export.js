@@ -361,6 +361,7 @@ export async function globalPart(state, directory, owned, others = []) {
     if (twin) throw new RangeError(`livesnap: two timers are ${twin} (a bones level kept its timer ids)`);
     const ordering = globalOrdering(cx);
     ordering.lightSources.push(...others.flatMap((level) => level.lights));
+    ordering.billObjects.push(...others.flatMap((level) => level.billObjects));   // each kept level's batch, by ledger
     return elide('globalDocument', {
         ruleset: RULESET,
         dungeon: await dungeonState(cx, new Set([...Object.keys(owned), ...others.map((level) => level.id)].filter((part) => part !== 'global'))),
@@ -371,7 +372,10 @@ export async function globalPart(state, directory, owned, others = []) {
         player: cx.toWire(PLAYER, homes),
         gameplayFlags: cx.toWire(GAMEPLAY_FLAGS, homes),
         hero: cx.toWire(HERO, u),
-        entities: { objects: objectRecords(owned.global.objects, cx), monsters: monsterRecords(owned.global.monsters, cx), timers: Object.assign({}, ...timers), lightSources: lightRecords(cx) },
+        entities: {
+            objects: Object.assign(objectRecords(owned.global.objects, cx), ...others.map((level) => level.billRecords)),
+            monsters: monsterRecords(owned.global.monsters, cx), timers: Object.assign({}, ...timers), lightSources: lightRecords(cx),
+        },
         knowledge: knowledgeState(cx),
         progress: progressState(cx),
         ordering,
@@ -407,7 +411,8 @@ const LEVELS_BUDGET_MS = 6000;
 
 /**
  * The levels other than the hero's, from their level files in ascending ledger order (FIELDS.md
- * 10.3): each one's part, its timers and its lights' refs from the global part. Each level is
+ * 10.3): each one's part, its timers, its lights' refs and its used-up unpaid objects (ids and
+ * records) for the global part. Each level is
  * loaded as getlev() loads it on a level change, with the hero's level set to it (its stairs and
  * traps keep their destinations relative to it) and the clock at the move it was left (its times
  * are kept relative to that, and the record writes them as of then: FIELDS.md 9.7). Then the
@@ -427,12 +432,17 @@ async function otherLevels(state, directory, enter) {
         for (const ledger of ledgers) {
             if (performance.now() > deadline) throw new RangeError(`livesnap: reading the ${ledgers.length} kept levels takes too long (${levels.length} in ${LEVELS_BUDGET_MS} ms)`);
             await loadLevel(ledger, levelMoves[ledger]);
-            if (gb.billobjs) throw new RangeError(`livesnap: level ${ledger} keeps used-up unpaid objects, which are not written yet`);
             const id = levelIdOf(u.uz);
             const entities = levelEntities();
             enter(id, entities);
+            // its objects used up unpaid are global, each on its shopkeeper's bill (FIELDS.md 10.2)
+            const bills = objectsOf(gb.billobjs);
+            bills.forEach((obj) => directory.add(obj, 'global'));
             const global = new ExportContext(directory, 'global');
-            levels.push({ id, part: levelPart(state, directory, { [id]: entities }), timers: timerRecords(global), lights: lights(global).map(lightRef) });
+            levels.push({
+                id, part: levelPart(state, directory, { [id]: entities }), timers: timerRecords(global), lights: lights(global).map(lightRef),
+                billObjects: chain(gb.billobjs, 'nobj').map((obj) => global.idOf(obj)), billRecords: objectRecords(bills, global),
+            });
         }
         return levels;
     } finally {

@@ -1,6 +1,7 @@
 // js/phase2/livesnap/fields/object.js: the Object record (phase2/state/FIELDS.md section 7) of a
 // struct obj. OBJECT holds the fields every object has; STATE holds the direct fields that the
 // ruleset's stateKind of its type adds (one arm per kind, section 7.1's table).
+import { svl } from '../../../nh/decl.js';
 import { OBJ } from '../../../nh/obj.h.js';
 import { SADDLE } from '../../../nh/objects.h.js';
 import { enumeration } from '../ruleset.js';
@@ -10,6 +11,18 @@ import { chainIds } from './ids.js';
 import { MONSTER } from './monster.js';
 
 const NON_PM = -1;
+
+/**
+ * The shopkeeper of the level in the engine whose bill holds `obj`, an object used up unpaid
+ * (gb.billobjs): shk.c knows it only by its o_id on that bill (onbill()).
+ */
+function shopkeeperBilling(obj) {
+    for (let mon = svl.level.monlist; mon; mon = mon.nmon) {
+        const eshk = mon.isshk ? mon.mextra?.eshk : null;
+        if (eshk && eshk.bill.slice(0, eshk.billct).some((bp) => bp.bo_id === obj.o_id)) return mon;
+    }
+    throw new RangeError(`livesnap: no shopkeeper here bills the used-up object ${obj.o_id}`);
+}
 const objectType = (obj) => enumeration('object').keyOf(obj.otyp);
 const objectEntry = (obj) => enumeration('object').entry(obj.otyp);
 
@@ -21,7 +34,7 @@ const PLACEMENTS = {
     [OBJ.CONTAINED]: (obj, cx) => ({ kind: 'contained', container: cx.ref(obj.v.v_ocontainer) }),
     [OBJ.INVENT]: () => ({ kind: 'hero-inventory' }),
     [OBJ.MINVENT]: (obj, cx) => ({ kind: 'monster-inventory', monster: cx.ref(obj.v.v_ocarry) }),
-    [OBJ.ONBILL]: (obj, cx) => ({ kind: 'shop-bill', shopkeeper: cx.ref(cx.shopkeeperBilling(obj)) }),
+    [OBJ.ONBILL]: (obj, cx) => ({ kind: 'shop-bill', shopkeeper: cx.ref(shopkeeperBilling(obj)) }),
     [OBJ.DELETED]: () => ({ kind: 'deleted' }),
 };
 const WHERE = { free: OBJ.FREE, floor: OBJ.FLOOR, buried: OBJ.BURIED, contained: OBJ.CONTAINED,
