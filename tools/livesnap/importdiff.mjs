@@ -74,7 +74,7 @@ const SCRATCH = [
     /^eat\.newuhs\$save_hs$/, /^\$G\.nomux_anim_id$/,   // read only while a meal goes on; the capture's frame counter
     /^\$G\.ttyDisplay\.dismiss_more$/, /^wintty\.wins\.2\.data/,   // tty port state (its status window's text), which a C load resets too
     /^decl\.gm\.maploc$/, /^decl\.gp\.propellor$/, /^decl\.gd\.domove_succeeded$/, /^display\.tgfirst/,   // set before every read
-    /^cmd\.extcmds_match\$retmatchlist$/, /^invent\.dfeature_at\$altbuf$/, /^do_wear\.(Narmorpieces|armoroff\$offdelaybuf)$/,
+    /^cmd\.extcmds_match\$retmatchlist$/, /^invent\.dfeature_at\$altbuf$/, /^do_wear\.(Narmorpieces|Naccessories|armoroff\$offdelaybuf)$/,
     /^pickup\.add_valid_menu_class\$vmc_count$/, /^decl\.gv\.valid_menu_classes$/, /^decl\.gc\.class_filter$/,   // reset as a menu is built
     /^decl\.gn\.nambuf$/, /^hacklib\.s_suffix\$buf$/, /^mkroom\.shrine_pos\$buf\./, /^insight\.piousness\$buf$/, /^attrib\.from_what\$buf$/, /^trap\.trapnote\$tnbuf$/,   // static result buffers
     /^polyself\.uasmon_generation$/,   // compared only within one call of polymon()
@@ -108,6 +108,11 @@ const SCRATCH = [
     /^vision\.(start_row|start_col|step|cs_rows|cs_left|cs_right)(\.|$)/,   // view_from()'s working state, set as it starts
     /^decl\.gk\.kickedloc\./,   // the square a kick aimed at, avoided by pets while monsters move that turn; the next command that takes time resets it (cmd.c rhack(), hack.c domove()) or kicks again first   // a level file's timestamp: getlev() reads it before every use (the import: its other levels')
     /\.\$fromSave$/,   // the runtime's mark on a union cell read from a save file (js/crt/ucell.js: stale pointer bytes)
+    /^decl\.gl\.lock$/,   // the level files' name prefix: getlock() takes the first free letter, twice after a rename while the character is chosen (unixmain.c, regularize() turning its '.' into '_'); a C restore takes its own
+    /^decl\.iflags\.rename(allowed|inprogress)$/, /^decl\.gr\.rfilter\./,   // askname()'s and the role menu's: read only while the character is chosen (role.c, wintty.c)
+    /^allmain\.mvl_wtcap$/, /^decl\.gp\.potion_(unkn|nothing)$/, /^eat\.start_eating\$msgbuf$/, /^decl\.ga\.abort_looting$/, /^decl\.gs\.sellobj_first$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container())
+    /^eat\.maybe_cannibal\$ate_brains$/,   // the move of the last meal, read only to skip a second message within that move; a C load resets it too
+    /^decl\.go\.opt_(need_redraw|need_glyph_reset|reset_custom(colors|symbols)|update_basic_palette)$/,   // doset() clears them as it starts, before any read (options.c)
     /^decl\.go\.otg_(otmp|temp)$/, /^version\.cscbuf$/, /^decl\.gm\.mhitu_dieroll$/, /^files\.(un)?converted_filename/,   // a save file header's struct sizes, read as it is checked; an attack's d20, set within the attack: no save holds either
 ];
 // the segments before it, which leave their save file or bones in the storage the game starts with
@@ -157,11 +162,9 @@ console.log(`import screen ${sameScreen(opened.observation, original) ? 'equals'
 
 const ignore = args.includes('--all') ? [] : SCRATCH;
 // and compared only in part: C strings up to their NUL; a level's flags without LFILE_EXISTS (0x04),
-// which only says whether its file has been written yet; the lock name without its level suffix,
-// the last level file named (files.c set_levelfile_name(), which every use of a level file calls)
+// which only says whether its file has been written yet
 const PARTS = [
-    [/^decl\.gl\.lock$/, (v) => String(v).split(',0,')[0].replace(/(^|,)46(,\d+)*$/, '')],
-    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name|svc\.context\.engraving\.text)$|\.(bonesinfo|final_resting_place)(\.next)*\.(who|how|when)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
+    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name|svc\.context\.engraving\.text)$|^windows\.status_vals\.\d+@$|\.(bonesinfo|final_resting_place)(\.next)*\.(who|how|when)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
     [/^decl\.svl\.level_info\.\d+\.flags$/, (v) => v & ~4],
 ];
 if (!args.includes('--all')) {
