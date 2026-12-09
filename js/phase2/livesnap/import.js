@@ -36,6 +36,7 @@ import { MAX_TYPE } from '../../nh/rm.h.js';
 import { text_states } from '../../nh/engrave.h.js';
 import { gm_levelchange } from '../../nh/display.h.js';
 import { alloc, dupstr } from '../../nh/alloc.js';
+import { setnotworn } from '../../nh/worn.js';
 import { is_mines_prize, is_soko_prize, is_weptool, newobj } from '../../nh/obj.macros.js';
 import { newmonst } from '../../nh/monst.macros.js';
 import { newtrap } from '../../nh/trap.macros.js';
@@ -164,7 +165,6 @@ async function importThemedRooms(wire, dnumOf) {
  * and the quest text's Lua state if the game had loaded it (questpgr.c com_pager_core()).
  */
 async function importScriptState(script, tutorial) {
-    if (tutorial.suspension !== null) throw new RangeError('livesnap: the game the tutorial suspended (nh.gamestate()) is not read yet');
     await registerCallbacks(script.data.callbacks);
     setTutorialTransitionAvailable(script.data.tutorialTransitionAvailable);
     await setHungerWarningCompleted(tutorial.hungerWarningCompleted);
@@ -237,6 +237,7 @@ async function importGlobal(global, homes, cx) {
     const warntype = svc.context.warntype;
     warntype.species = warntype.speciesidx >= 0 ? mons[warntype.speciesidx] : null;
 
+    if (global.tutorial.suspension !== null) await importSuspension(global.tutorial.suspension, cx);
     await cx.fromWire(HERO, global.hero, u);
     gy.youmonst.cham = u.mcham;
     await set_uasmon();
@@ -299,16 +300,69 @@ async function importLights(global, parts, current, cx) {
 }
 
 /** KnowledgeState (FIELDS.md 11.2): objects[]'s knowledge, the discoveries, the overview. */
-async function importKnowledge(knowledge, cx) {
-    for (const [key, wire] of Object.entries(knowledge.objectTypeKnowledge)) await cx.fromWire(OBJECT_KNOWLEDGE, wire, objects[enumeration('object').valueOf(key)]);
-    // disco[]: each class's discoveries in order from its bases[] slot (o_init.c discover_object())
+/** disco[]: each class's discoveries in order from its bases[] slot (o_init.c discover_object()). */
+function setDiscoveries(keys) {
     setObjectBases();
     svd.disco.fill(0);
     const next = Int32Array.from(svb.bases);
-    for (const key of knowledge.objectDiscoveries) {
+    for (const key of keys) {
         const otyp = enumeration('object').valueOf(key);
         svd.disco[next[objects[otyp].oc_class]++] = otyp;
     }
+}
+
+/** mvitals[]: a species's mvflags start with its static no-corpse flag (u_init.c), the record holds the rest. */
+async function setVitality(vitality, cx) {
+    mons.forEach((pm, i) => { if (svm.mvitals[i]) svm.mvitals[i].mvflags = pm.geno & G_NOCORPSE; });
+    for (const [key, wire] of Object.entries(vitality)) await cx.fromWire(MONSTER_VITALITY, wire, svm.mvitals[enumeration('monster').valueOf(key)]);
+}
+
+/** Egg recognition, MV_KNOWS_EGG in mvitals[].mvflags: after setVitality(), which resets mvflags. */
+function setEggKnowledge(eggs) {
+    for (const [key, known] of Object.entries(eggs)) if (known) svm.mvitals[enumeration('monster').valueOf(key)].mvflags |= EGG_BIT;
+}
+
+/** A C copy of `size` bytes from `from` in fresh storage (nhlua.c: alloc(), then memcpy()). */
+async function copyOf(from, size) {
+    const copy = $c.asArr(await alloc(size), 'ptr');
+    $c.memcpy(copy, from, size);
+    return copy;
+}
+
+/**
+ * TutorialSuspension (FIELDS.md 11.6): the game nh.gamestate() suspended as the hero entered the
+ * tutorial. It is read into the live game by the live game's tables, then put away as nhlua.c's
+ * nhl_gamestate() stores it: the inventory, its equipment taken off but each item keeping its worn
+ * mask, becomes gmst_invent (in the record's order, which is that chain's), and u, disco[],
+ * mvitals[] and the spells are copied into gmst_*. The live hero is then put back as it was, for
+ * the record's own hero to be read over it; inventoryLetterCursor (gl.lastinvnr, which the store
+ * resets as the tutorial starts) is the live game's, read with the command context.
+ */
+async function importSuspension(suspension, cx) {
+    const live = await copyOf(u, $T.you.$size);
+    await cx.fromWire(HERO, suspension.hero, u);   // with its inventory, equipment and spells
+    setDiscoveries(suspension.objectDiscoveries);
+    await setVitality(suspension.monsterVitality, cx);
+    setEggKnowledge(suspension.eggKnowledge);
+    gg.gmst_moves = Number(suspension.moves);
+    for (let obj = gi.invent; obj; obj = obj.nobj) {
+        const wornmask = obj.owornmask;
+        await setnotworn(obj);
+        obj.owornmask = wornmask;   // flag for later restore
+    }
+    [gg.gmst_invent, gi.invent] = [gi.invent, null];
+    gg.gmst_ubak = await copyOf(u, $T.you.$size);
+    gg.gmst_disco = await copyOf(new $c.Ptr([svd.disco], 0), svd.disco.length * svd.disco.BYTES_PER_ELEMENT);
+    gg.gmst_mvitals = await copyOf(new $c.Ptr([svm.mvitals], 0), svm.mvitals.length * $T.mvitals.$size);
+    $c.memcpy(gg.gmst_spl_book[0], svs.spl_book[0], svs.spl_book.length * $T.spell.$size);
+    svs.spl_book.forEach((spell) => { spell.sp_id = 0; spell.sp_lev = 0; spell.sp_know = 0; });
+    gg.gmst_stored = 1;
+    $c.memcpy(u, live, $T.you.$size);
+}
+
+async function importKnowledge(knowledge, cx) {
+    for (const [key, wire] of Object.entries(knowledge.objectTypeKnowledge)) await cx.fromWire(OBJECT_KNOWLEDGE, wire, objects[enumeration('object').valueOf(key)]);
+    setDiscoveries(knowledge.objectDiscoveries);
     // the overview, in dungeon.c's init_mapseen() order: by dungeon, then by level
     const overview = Object.values(knowledge.levelOverview).map((wire) => ({ wire, ledger: ledgerOf(wire.level) }))
         .sort((a, b) => a.ledger - b.ledger);
@@ -320,7 +374,7 @@ async function importKnowledge(knowledge, cx) {
         records.push(mapseen);
     }
     svm.mapseenchn = linked(records, 'next');
-    for (const [key, known] of Object.entries(knowledge.eggKnowledge)) if (known) svm.mvitals[enumeration('monster').valueOf(key)].mvflags |= EGG_BIT;
+    setEggKnowledge(knowledge.eggKnowledge);
 }
 
 /** ProgressState (FIELDS.md 11.3): the quest, the artifacts, the species, the killers. */
@@ -332,9 +386,7 @@ async function importProgress(progress, cx) {
     const artidisco = staticValue('artifact', 'artidisco');
     artidisco.fill(0);
     progress.artifactDiscoveryOrder.forEach((key, i) => { artidisco[i] = enumeration('artifact').valueOf(key); });
-    // a species's mvflags start with its static no-corpse flag (u_init.c), the record holds the rest
-    mons.forEach((pm, i) => { if (svm.mvitals[i]) svm.mvitals[i].mvflags = pm.geno & G_NOCORPSE; });
-    for (const [key, wire] of Object.entries(progress.monsterVitality)) await cx.fromWire(MONSTER_VITALITY, wire, svm.mvitals[enumeration('monster').valueOf(key)]);
+    await setVitality(progress.monsterVitality, cx);
     await setRemainingOracles(progress.remainingOracles);
     svt.tune.fill(0);
     svt.tune.set(new TextEncoder().encode(progress.castleTune));

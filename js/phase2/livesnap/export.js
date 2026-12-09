@@ -1,6 +1,10 @@
 // js/phase2/livesnap/export.js: session.exportLivesnap(): the record (phase2/state/FIELDS.md
 // section 0, mazes-phase2-session-3) of the game standing at a command boundary.
-import { u, flags, gf, gg, gi, gl, gm, gb, gp, gs, gt, gy, iflags, program_state, svb, sve, svi, svk, svl, svn, gn, svq, svr, svd, svs, svm, svt, svx, svy } from '../../nh/decl.js';
+import { u, flags, gf, gg, gi, gl, gm, gb, gp, gs, gt, gu, gy, iflags, program_state, svb, svc, sve, svi, svk, svl, svn, gn, svq, svr, svd, svs, svm, svt, svx, svy } from '../../nh/decl.js';
+import * as $T from '../../nh/types.js';
+import { memcpy } from '../../crt/index.js';
+import { setnotworn, setworn } from '../../nh/worn.js';
+import { M_AP } from '../../nh/monst.h.js';
 import { $G } from '../../nh/globals.js';
 import { wins } from '../../nh/wintty.js';
 import { glyphRecord } from './fields/glyphs.js';
@@ -65,7 +69,7 @@ function objectsOf(first, into = []) {
 export function entitiesOf() {
     // the monsters between levels (migrating, and following the hero) are global (FIELDS.md 10.1)
     const monsters = [gm.migrating_mons, gm.mydogs].flatMap((first) => chain(first, 'nmon'));
-    const objects = [gi.invent, gm.migrating_objs, gb.billobjs, ...monsters.map((mon) => mon.minvent)].flatMap((first) => objectsOf(first));
+    const objects = [gi.invent, gm.migrating_objs, gb.billobjs, gg.gmst_invent, ...monsters.map((mon) => mon.minvent)].flatMap((first) => objectsOf(first));
     return { global: { objects, monsters }, [levelIdOf(u.uz)]: levelEntities() };
 }
 
@@ -226,15 +230,20 @@ export function levelPart(state, directory, owned) {
 /** A map of the registry enumeration `name`'s keys to `record(entry)`. */
 const byKey = (name, record) => Object.fromEntries(entriesOf(name).map((entry) => [entry.key, record(entry)]));
 
+/** disco[]: the discovered object types, in its order. */
+const discoveries = () => Array.from(svd.disco).filter((otyp) => otyp !== 0).map((otyp) => enumeration('object').keyOf(otyp));
+/** The species whose eggs the hero recognizes (MV_KNOWS_EGG). */
+const eggKnowledge = () => Object.fromEntries(entriesOf('monster').filter((e) => knowsEgg(svm.mvitals[e.cIndex])).map((e) => [e.key, true]));
+/** mvitals[]: every species's vitality. */
+const vitality = (cx) => byKey('monster', (entry) => cx.toWire(MONSTER_VITALITY, svm.mvitals[entry.cIndex]));
+
 /** KnowledgeState (FIELDS.md 11.2). */
 function knowledgeState(cx) {
-    const discoveries = Array.from(svd.disco).filter((otyp) => otyp !== 0).map((otyp) => enumeration('object').keyOf(otyp));
-    const monsters = entriesOf('monster');
     return {
-        objectDiscoveries: discoveries,
+        objectDiscoveries: discoveries(),
         objectTypeKnowledge: byKey('object', (entry) => cx.toWire(OBJECT_KNOWLEDGE, objects[entry.cIndex])),
         levelOverview: Object.fromEntries(chain(svm.mapseenchn, 'next').map((m) => [levelIdOf(m.lev), { level: levelIdOf(m.lev), ...cx.toWire(LEVEL_MEMORY, m) }])),
-        eggKnowledge: Object.fromEntries(monsters.filter((e) => knowsEgg(svm.mvitals[e.cIndex])).map((e) => [e.key, true])),
+        eggKnowledge: eggKnowledge(),
         extensions: {},
     };
 }
@@ -248,7 +257,7 @@ function progressState(cx) {
         quest: cx.toWire(QUEST, svq.quest_status),
         artifacts: byKey('artifact', (entry) => cx.toWire(ARTIFACT_STATE, artiexist[entry.cIndex])),
         artifactDiscoveryOrder: Array.from(artidisco).filter((a) => a !== 0).map((a) => enumeration('artifact').keyOf(a)),
-        monsterVitality: byKey('monster', (entry) => cx.toWire(MONSTER_VITALITY, svm.mvitals[entry.cIndex])),
+        monsterVitality: vitality(cx),
         remainingOracles: remainingOracles(),
         castleTune: cx.text(new Ptr(svt.tune, 0)),
         immediateKiller: killer.name[0] ? cx.toWire(IMMEDIATE_KILLER, killer) : null,
@@ -301,10 +310,44 @@ function timerRecords(cx) {
     return Object.fromEntries(timers.map((t) => [`timer:${t.tid}`, cx.toWire(TIMER, t)]));
 }
 
-/** TutorialState (FIELDS.md 11.6). The game suspended while the hero is in the tutorial is not written yet. */
-async function tutorialState() {
-    if (In_tutorial(u.uz)) throw new RangeError('livesnap: the game the tutorial suspended (nh.gamestate()) is not written yet');
-    return { hungerWarningCompleted: await hungerWarningCompleted(), suspension: null };
+/**
+ * TutorialSuspension (FIELDS.md 11.6): the game nh.gamestate() suspended as the hero entered the
+ * tutorial, written by the live game's tables. Inside an undo capture, the tutorial's equipment
+ * comes off, the suspended inventory (gmst_invent, in that chain's order) goes back on with each
+ * item's worn mask, and u, disco[], mvitals[] and the spells are copied back from gmst_*, as
+ * nhlua.c's nhl_gamestate() does at the tutorial's exit; the capture puts the live game back. What
+ * nh.gamestate() does not keep is neutral: no travel, no bashing reminder, the hero's own looks,
+ * and the ball and chain, which are the live game's.
+ */
+async function tutorialSuspension(cx) {
+    const engine = new EngineState();
+    const point = engine.capture();
+    try {
+        for (let obj = gi.invent; obj; obj = obj.nobj) await setnotworn(obj);
+        gi.invent = gg.gmst_invent;
+        for (let obj = gi.invent; obj; obj = obj.nobj) {
+            const wornmask = obj.owornmask;
+            obj.owornmask = 0;
+            if (wornmask) await setworn(obj, wornmask);
+        }
+        memcpy(u, gg.gmst_ubak, $T.you.$size);
+        memcpy(new Ptr([svd.disco], 0), gg.gmst_disco, svd.disco.length * svd.disco.BYTES_PER_ELEMENT);
+        memcpy(new Ptr([svm.mvitals], 0), gg.gmst_mvitals, svm.mvitals.length * $T.mvitals.$size);
+        memcpy(svs.spl_book[0], gg.gmst_spl_book[0], svs.spl_book.length * $T.spell.$size);
+        svc.context.travel = 0;
+        gu.unweapon = 0;
+        Object.assign(gy.youmonst, { m_ap_type: M_AP.NOTHING, mappearance: 0 });
+        $G.uball = $G.uchain = null;
+        return { moves: String(gg.gmst_moves), hero: cx.toWire(HERO, u), objectDiscoveries: discoveries(), monsterVitality: vitality(cx), eggKnowledge: eggKnowledge() };
+    } finally {
+        engine.restore(point);
+    }
+}
+
+/** TutorialState (FIELDS.md 11.6): the hunger warning's event, and the game suspended while the hero is in the tutorial. */
+async function tutorialState(cx) {
+    if (!!In_tutorial(u.uz) !== !!gg.gmst_stored) throw new Error('livesnap: the tutorial and its suspended game disagree');
+    return { hungerWarningCompleted: await hungerWarningCompleted(), suspension: gg.gmst_stored ? await tutorialSuspension(cx) : null };
 }
 
 /** The global part (FIELDS.md 4.1), as far as it is written yet. */
@@ -337,7 +380,7 @@ export async function globalPart(state, directory, owned, others = []) {
         commandContext: cx.toWire(COMMAND_CONTEXT, homes),
         // ScriptState (11.5): the tutorial's callbacks and transition hooks, and whether quest text has loaded
         scriptState: { kind: 'upstream-5.0.0', data: { callbacks: callbacks(), tutorialTransitionAvailable: tutorialTransitionAvailable(), questTextLoaded: staticValue('questpgr', 'questlua') !== null } },
-        tutorial: await tutorialState(),
+        tutorial: await tutorialState(cx),
         extensions: modulesExtensions(),
     });
 }

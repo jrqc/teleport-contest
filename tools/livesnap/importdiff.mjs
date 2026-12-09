@@ -26,6 +26,7 @@ const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[
 const recordFile = args.includes('--record') ? args[args.indexOf('--record') + 1] : null;
 const show = flag('--show', 60);
 const then = flag('--then', 40);
+const rngContext = flag('--rng-context', 0);
 
 // a recipe segment's launch: its modules as session.json names them ({id, entry, source}) or with their files
 const launch = (segment) => withModuleFiles({ seed: segment.seed, datetime: segment.datetime, tzOffset: segment.tzOffset ?? 0, nethackrc: segment.nethackrc,
@@ -88,7 +89,7 @@ const SCRATCH = [
     /^decl\.gg\.gbuf\.\d+\.\d+\.glyphinfo\.gm\.sym\.symidx$/,   // read from the glyph buffer by nothing (show_glyph() compares glyph, ttychar, color, flags, tile; tty prints ttychar): clear_glyph_buffer() leaves 0, show_glyph(GLYPH_UNEXPLORED) S_unexplored's
     /^decl\.go\.occtxt/, /^cmd\.timed_occ_fn$/, /^pray\.turn_undead_range$/,   // an occupation's, gone at a command boundary
     /^decl\.go\.objs_deleted$/,   // objects freed at the end of the move, which nothing reads before
-    /^makemon\.align_shift\$lev/,   // the alignment cache's level (the record keeps it only for its own move: command.js)
+    /^makemon\.align_shift\$lev/,   // the alignment cache's level (the record keeps it only for a move that can read it: command.js)
     /^makemon\.(mongen_order|mclass_maxf|mongen_order_init)$/,   // mkclass()'s order, built from mons[] at first use
     /^decl\.gs\.smeq$/, /^decl\.g[xy]\.[xy]size$/, /^sp_lev\.(splev_init_present|get_unpacked_coord)/, /^rnd\.rng_caller_/,   // level creation's; the PRNG log's caller
     /^decl\.go\.opt_(phase|initial|from_file)$/, /^options\.opt_set_in_config$/, /^decl\.gd\.done_seq$/,   // option-setting state (phase, parseoptions()'s flags, #saveoptions' marks), the fuzzer's death count: a C load has its boot's
@@ -97,6 +98,7 @@ const SCRATCH = [
     /^decl\.iflags\.in_lua$/,   // read only while a config file is parsed (cfgfiles.c); a C load leaves the boot's Lua init's TRUE
     /^decl\.gl\.lua_(ver|copyright)$/, /^mail\.laststattime$/, /^decl\.gb\.bl_hilite_moves$/,   // filled at first use; status hilite timing (presentation, reset by a C load)
     /^decl\.gc\.cmd_(key|bind)/, /^mon\.itermon/, /^decl\.gb\.bones$/,   // set before every read
+    /^cmd\.cmd_from_ecname\$cmdnamebuf$/,   // written before every return (cmd.c), read only up to its NUL
     /^decl\.gb\.blstats/,   // the status's last values: the first bot() after a load redraws every field
     /^rnd\.(rng_logfile|rng_call_count)/, /^nhlua\.nhl_rnglog/, /^termcap\.nomux/,   // logs and output buffers
     /^decl\.gg\.glyph_reset_timestamp$/, /^decl\.svc\.context\.tribute\.tributesz$/,   // written, never read
@@ -240,7 +242,17 @@ function normalize(dump) {
     }
 
     const OBJ_FLOOR = 1, OBJ_MIGRATING = 5, OBJ_BURIED = 6, GEM_CLASS = 13, MAXNROFROOMS = 40;   // defsym.h, global.h
+    // left the tutorial: nhlua.c tutorial(FALSE) makes its transitions unavailable
+    const tutorialLeft = String(dump.get('nhlua.nhcore_call_available')).split(',')[NHCORE.ENTER_TUTORIAL] === '0';
     for (const p of [...dump.keys()]) {
+        // uprops[0] gathers the slot bits of worn items with no property (worn.c setworn()); no
+        // record field holds it, so the import rebuilds it from the worn items. Leaving the tutorial
+        // (nhlua.c nhl_gamestate()) re-wears the suspended items, then copies the suspended u over
+        // them, so those bits are gone; only a worn ring's are read (do_wear.c Ring_off()), and no
+        // ring is worn when the tutorial starts, before the first command
+        if (p === 'decl.u.uprops.0.extrinsic' && tutorialLeft) dump.delete(p);
+        // the suspended spells, read only while a game is suspended (nhl_gamestate() leaves a copy)
+        if (p.startsWith('decl.gg.gmst_spl_book.') && !dump.get('decl.gg.gmst_stored')) dump.delete(p);
         const m = /^(obj:\d+)\.o[xy]$/.exec(p);
         if (m && ![OBJ_FLOOR, OBJ_MIGRATING, OBJ_BURIED].includes(dump.get(`${m[1]}.where`))) dump.delete(p);
         const gem = /^(obj:\d+)\.corpsenm$/.exec(p);
@@ -300,7 +312,8 @@ for (const [i, key] of rest.entries()) {
     if (!sameScreen(ours, theirs) || JSON.stringify(ours.rng) !== JSON.stringify(theirs.rng)) {
         console.log(`continuation differs at key ${i + 1} (${JSON.stringify(key)}): screen ${sameScreen(ours, theirs) ? 'same' : 'differs'}, rng ${ours.rng.length} vs ${theirs.rng.length}`);
         const k = ours.rng.findIndex((c, j) => c !== theirs.rng[j]);
-        if (k >= 0) console.log(`  rng ${k}: ${ours.rng[k]} | original ${theirs.rng[k]}`);
+        // --rng-context N: N calls either side of the first different one
+        if (k >= 0) for (let j = Math.max(0, k - rngContext); j <= k + rngContext; j++) console.log(`  rng ${j}: ${ours.rng[j]} | original ${theirs.rng[j]}`);
         const text = (o) => o.screen.cells.map((row) => row.map((c) => c.ch).join('').trimEnd());
         const [a, b] = [text(ours), text(theirs)];
         for (let r = 0; r < 24; r++) if (a[r] !== b[r]) console.log(`  row ${r} imported: ${a[r]}\n  row ${r} original: ${b[r]}`);
