@@ -62,10 +62,10 @@ function objectsOf(first, into = []) {
  * objects, bill objects and their contents; the current level's part its floor and buried objects.
  */
 export function entitiesOf() {
-    return {
-        global: { objects: [gi.invent, gm.migrating_objs, gb.billobjs].flatMap((chain) => objectsOf(chain)), monsters: [] },
-        [levelIdOf(u.uz)]: levelEntities(),
-    };
+    // the monsters between levels (migrating, and following the hero) are global (FIELDS.md 10.1)
+    const monsters = [gm.migrating_mons, gm.mydogs].flatMap((first) => chain(first, 'nmon'));
+    const objects = [gi.invent, gm.migrating_objs, gb.billobjs, ...monsters.map((mon) => mon.minvent)].flatMap((first) => objectsOf(first));
+    return { global: { objects, monsters }, [levelIdOf(u.uz)]: levelEntities() };
 }
 
 /** The entities of the level in the engine: its monsters, and the objects on its floor, buried, and theirs. */
@@ -308,7 +308,7 @@ export async function globalPart(state, directory, owned, others = []) {
         player: cx.toWire(PLAYER, homes),
         gameplayFlags: cx.toWire(GAMEPLAY_FLAGS, homes),
         hero: cx.toWire(HERO, u),
-        entities: { objects: objectRecords(owned.global.objects, cx), monsters: {}, timers: Object.assign({}, ...timers), lightSources: lightRecords(cx) },
+        entities: { objects: objectRecords(owned.global.objects, cx), monsters: monsterRecords(owned.global.monsters, cx), timers: Object.assign({}, ...timers), lightSources: lightRecords(cx) },
         knowledge: knowledgeState(cx),
         progress: progressState(cx),
         ordering,
