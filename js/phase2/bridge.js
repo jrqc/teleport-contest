@@ -14,7 +14,7 @@ import { POT_POLYMORPH, SPE_CANCELLATION, SPE_DRAIN_LIFE, SPE_EXTRA_HEALING, SPE
     WAN_UNDEAD_TURNING } from '../nh/objects.h.js';
 import { NUMMONS } from '../nh/permonst.h.js';
 import { ACH } from '../nh/you.h.js';
-import { branchName, dungeonName, levelName, prizeLine, rulesName } from './extensions/names.js';
+import { branchName, dungeonName, levelName, prizeLine, rulesName, topologyLevel } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './extensions/mods.js';
 
 // The engine's constants this module answers with. It may not import them: the engine's
@@ -101,6 +101,11 @@ export function p2_dungeon_name(dname) {
 export function p2_level_name(proto) {
     const id = cstrToText(proto);
     return levelName(id) === id ? proto : cstrFromText(levelName(id));
+}
+/** C (fixup_level_locations): the special level to find for a role of dungeon_topology. */
+export function p2_topology_level(name) {
+    const level = cstrToText(name);
+    return topologyLevel(level) === level ? name : cstrFromText(topologyLevel(level));
 }
 /** C: Sokoban's name in a sentence ("The " lowered), or before a noun (dropped). */
 export function p2_branch_name(beforeNoun) { return cstrFromText(branchName(!!beforeNoun)); }

@@ -21,6 +21,16 @@ export function levelName(id) {
 }
 
 /**
+ * The special level init_dungeons() finds for a role of dungeon_topology (c-patch 026): a
+ * replacement's top level, its last, for Sokoban's end, the role native Sokoban gives soko1
+ * (API.md: "the last is the top, which NetHack treats as sokoend_level"), else `name`.
+ */
+export function topologyLevel(name) {
+    const definition = replacement();
+    return definition && name === 'soko1' ? definition.levels.at(-1).id : name;
+}
+
+/**
  * Sokoban's name inside a sentence of game text ("You entered Quendor."): a leading "The " is
  * lowered, as NetHack lowers dungeon names there, or dropped when the name stands before a
  * noun ("The Foo walls resist your ability.", "completed 2nd Foo level").

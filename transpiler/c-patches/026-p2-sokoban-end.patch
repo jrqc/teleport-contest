@@ -1,0 +1,37 @@
+Phase 2: a module's top level is Sokoban's end.
+
+phase2/extensions/API.md, "Replacing Sokoban during dungeon setup": of a
+module's levels in place of Sokoban, "the last is the top, which NetHack
+treats as sokoend_level, the role native Sokoban gives soko1".  The
+replaced dungeon.lua names its levels by their ids, so init_dungeons()'s
+lookup of "soko1" finds none and sokoend_level stays unset.  The lookup now
+asks p2_topology_level() for the name: the module's top level for "soko1"
+while a module replaces Sokoban, else the native name (the reference's
+Quendor record has levelAnchors.sokobanEnd at the top level, level:68).
+The call is changed in place, so no line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -285,5 +285,11 @@
+ extern boolean p2_import_game(void);
+ extern boolean p2_imported(void);
+ extern void p2_import_preamble(void);
++
++/* The special level init_dungeons() finds for a role of dungeon_topology
++   (dungeon.c level_map): its own name, or for Sokoban's end ("soko1") the
++   top level of a module that replaces Sokoban (phase2/extensions/API.md,
++   "Replacing Sokoban during dungeon setup"). */
++extern const char *p2_topology_level(const char *);
+ 
+ #endif /* P2_H */
+--- a/src/dungeon.c
++++ b/src/dungeon.c
+@@ -1165,7 +1165,7 @@
+      * locations quickly.
+      */
+     for (lev_map = level_map; lev_map->lev_name[0]; lev_map++) {
+-        x = find_level(lev_map->lev_name);
++        x = find_level(p2_topology_level(lev_map->lev_name)); /* Phase 2 */
+         if (x) {
+             assign_level(lev_map->lev_spec, &x->dlevel);
+             if (!strncmp(lev_map->lev_name, "x-", 2)) {
