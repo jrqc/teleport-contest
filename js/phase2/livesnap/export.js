@@ -352,6 +352,8 @@ function historyState() {
         lastMessageKind: enumValues('historyState', 'lastMessageKind')[iflags.last_msg],
         gameLog: log,
         wishHistory: wishHistory(),
+        // whether the version's text has been put together (nhlua.c get_lua_version(), once a game)
+        versionInformationInitialized: gl.lua_ver[0] !== 0,
     });
 }
 

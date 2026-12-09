@@ -50,7 +50,7 @@ import { adj_erinys } from '../../nh/mon.js';
 import { place_monster } from '../../nh/steed.js';
 import { gamelog_add } from '../../nh/pline.js';
 import { getnow } from '../../nh/calendar.js';
-import { l_nhcore_init, nhl_init, nhl_loadlua } from '../../nh/nhlua.js';
+import { get_lua_version, l_nhcore_init, nhl_init, nhl_loadlua } from '../../nh/nhlua.js';
 import { docrt, reglyph_darkroom, reset_glyphmap, show_glyph, flush_screen } from '../../nh/display.js';
 import { max_rank_sz, timebot } from '../../nh/botl.js';
 import { registerCallbacks, setHungerWarningCompleted, setTutorialTransitionAvailable } from './fields/script.js';
@@ -406,6 +406,7 @@ async function importHistory(history) {
     const wishes = staticValue('zap', 'wish_history');
     for (const [i, text] of history.wishHistory.entries()) wishes[i] = await dupstr(new $c.Ptr(cText(text), 0));
     setStatic('zap', 'wish_history_idx', history.wishHistory.length % wishes.length);
+    if (history.versionInformationInitialized) get_lua_version();
 }
 
 // ---- 4. the levels (restore.c's getlev()) ----
