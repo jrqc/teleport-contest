@@ -1,0 +1,38 @@
+Phase 2: an export reads a kept Plane's bubbles as filed.
+
+restore_waterlevel() redraws each bubble it reads with mv_bubble(b, 0,
+0, TRUE), which also bounces a bubble at the border (its velocity is
+reversed) and, on the Plane of Air, draws rn2(6) for each cloud.  A
+Livesnap export reads every kept level from its level file with
+getlev() (js/phase2/livesnap/export.js), so a kept Plane's record held
+its bubbles bounced, and the hero's next arrival, which runs getlev()
+again, bounced them twice.  While the export reads kept levels
+(p2_reading_kept_level()) the bubbles stay as filed; their cells'
+terrain is in the file already.  The condition starts an existing
+line, so no line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -323,4 +323,11 @@
+    the exporter's with the display stream untouched (drawnGlyphs). */
+ extern boolean p2_import_resumed(void);
+ 
++/* TRUE while a Livesnap export reads kept levels from their level files
++   (js/phase2/livesnap/export.js).  restore_waterlevel() then leaves a
++   Plane's bubbles as filed: its mv_bubble() would bounce those at the
++   border (and draw rn2(6) on the Plane of Air), which the original does
++   only when the hero next arrives there. */
++extern boolean p2_reading_kept_level(void);
++
+ #endif /* P2_H */
+--- a/src/mkmaze.c
++++ b/src/mkmaze.c
+@@ -1780,7 +1780,7 @@
+             b->prev = (struct bubble *) 0;
+         }
+ #ifndef SFCTOOL
+-        mv_bubble(b, 0, 0, TRUE);
++        if (!p2_reading_kept_level()) mv_bubble(b, 0, 0, TRUE); /* Phase 2 */
+ #endif
+     }
+ #ifndef SFCTOOL

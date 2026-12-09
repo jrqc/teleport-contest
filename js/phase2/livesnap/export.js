@@ -1,6 +1,6 @@
 // js/phase2/livesnap/export.js: session.exportLivesnap(): the record (phase2/state/FIELDS.md
 // section 0, mazes-phase2-session-3) of the game standing at a command boundary.
-import { u, flags, gf, gg, gi, gl, gm, gb, gp, gs, gt, gy, iflags, program_state, svb, sve, svi, svk, svl, svn, gn, svq, svr, svd, svs, svm, svt } from '../../nh/decl.js';
+import { u, flags, gf, gg, gi, gl, gm, gb, gp, gs, gt, gy, iflags, program_state, svb, sve, svi, svk, svl, svn, gn, svq, svr, svd, svs, svm, svt, svx, svy } from '../../nh/decl.js';
 import { $G } from '../../nh/globals.js';
 import { wins } from '../../nh/wintty.js';
 import { glyphRecord } from './fields/glyphs.js';
@@ -33,7 +33,7 @@ import { levelIdOf } from './fields/ids.js';
 import { RULESET } from './ruleset.js';
 import { MAP_DESCRIPTIONS, MODULES, descriptionExtensions, modulesExtensions } from './fields/modules.js';
 import { lineMoves } from './messagemoves.js';
-import { levelMoves } from './levelmoves.js';
+import { levelMoves, setReadingKeptLevels } from './levelmoves.js';
 import { DISPLAY_OPTIONS, MAP_WINDOW } from './fields/presentation.js';
 import { Ptr, cstrToText } from '../../crt/mem.js';
 import { close_nhfile, get_freeing_nhfile, open_levelfile } from '../../nh/files.js';
@@ -151,10 +151,29 @@ const pileIds = (first, cx) => {
 };
 
 /** The current level's part (FIELDS.md 8.1). */
-/** WaterLevelState (FIELDS.md 9.10): the bubbles of the Planes of Water and Air (mkmaze.c) are not written yet. */
+/**
+ * WaterLevelState (FIELDS.md 9.10): the bubbles of the Plane of Water or the clouds of the Plane of
+ * Air (mkmaze.c), in their list's forward order, numbered from 1 in it; null on other levels. The
+ * bounds are the cells a bubble may occupy, inside the file statics' frame (gbxmin..gbxmax).
+ */
 function waterLevel() {
-    if (Is_waterlevel(u.uz) || Is_airlevel(u.uz)) throw new RangeError('livesnap: the bubbles and clouds of the Planes of Water and Air are not written yet');
-    return null;
+    if (!Is_waterlevel(u.uz) && !Is_airlevel(u.uz)) return null;
+    const bubbles = chain(svb.bbubbles, 'next');
+    const ids = bubbles.map((_, i) => `bubble:${i + 1}`);
+    // the bubble the hero's next move may steer: one of this level's only while it is the hero's
+    // (a kept level's file freed its bubbles, and movebubbles() clears it first on another level)
+    const steering = bubbles.indexOf(staticValue('mkmaze', 'hero_bubble'));
+    return {
+        kind: Is_waterlevel(u.uz) ? 'water bubbles' : 'air clouds',
+        bounds: { lowX: svx.xmin + 1, highX: svx.xmax - 1, lowY: svy.ymin + 1, highY: svy.ymax - 1 },
+        bubbles: Object.fromEntries(bubbles.map((b, i) => [ids[i], {
+            id: ids[i], origin: [b.x, b.y], velocity: { dx: b.dx, dy: b.dy },
+            // bm[] (mk_bubble()): the width, the height, then one bit row per line
+            width: b.bm[0], height: b.bm[1], rows: Array.from({ length: b.bm[1] }, (_, row) => b.bm[2 + row]),
+        }])),
+        order: ids,
+        heroSteeringBubble: steering < 0 ? null : ids[steering],
+    };
 }
 
 export function levelPart(state, directory, owned) {
@@ -360,6 +379,7 @@ async function otherLevels(state, directory, enter) {
     const point = engine.capture();
     try {
         program_state.restoring = REST.LEVELS;   // getlev(): no catching up with the time away
+        setReadingKeptLevels(true);   // a Plane's bubbles as filed (c-patch 031)
         const levels = [];
         for (const ledger of ledgers) {
             if (performance.now() > deadline) throw new RangeError(`livesnap: reading the ${ledgers.length} kept levels takes too long (${levels.length} in ${LEVELS_BUDGET_MS} ms)`);
@@ -373,6 +393,7 @@ async function otherLevels(state, directory, enter) {
         }
         return levels;
     } finally {
+        setReadingKeptLevels(false);
         engine.restore(point);
     }
 }

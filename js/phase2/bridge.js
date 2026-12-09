@@ -17,7 +17,7 @@ import { ACH } from '../nh/you.h.js';
 import { branchName, dungeonName, levelName, prizeLine, rulesName, topologyLevel } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './extensions/mods.js';
 import { lineBegun, lineRemembered } from './livesnap/messagemoves.js';
-import { levelSaved } from './livesnap/levelmoves.js';
+import { levelSaved, readingKeptLevels } from './livesnap/levelmoves.js';
 
 // The engine's constants this module answers with. It may not import them: the engine's
 // headers (js/nh/*.h.js) import the runtime, which imports this module.
@@ -110,6 +110,8 @@ export function p2_topline_begun(move) { lineBegun(move); }
 export function p2_topline_remembered(slot) { lineRemembered(slot); }
 /** C (savelev): level `ledger`'s file was written at `move`. */
 export function p2_level_saved(ledger, move) { levelSaved(ledger, move); }
+/** C (restore_waterlevel, patch 031): whether a Livesnap export is reading kept levels, which keep their bubbles as filed. */
+export function p2_reading_kept_level() { return cBoolean(readingKeptLevels); }
 /** C (fixup_level_locations): the special level to find for a role of dungeon_topology. */
 export function p2_topology_level(name) {
     const level = cstrToText(name);

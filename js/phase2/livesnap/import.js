@@ -19,7 +19,7 @@
 import * as $T from '../../nh/types.js';
 import * as $c from '../../crt/index.js';
 // the engine: its state, its constants, and the functions a restore calls
-import { u, urealtime, flags, level_status, gb, gf, gg, gi, gl, gm, gn, gp, gr, gs, gt, gu, gv, gy, iflags, svb, svc, svd, sve, svi, svk, svl, svm, svn, svo, svq, svr, svs, svt, program_state } from '../../nh/decl.js';
+import { u, urealtime, flags, level_status, gb, ge, gf, gg, gi, gl, gm, gn, gp, gr, gs, gt, gu, gv, gy, iflags, svb, svc, svd, sve, svi, svk, svl, svm, svn, svo, svq, svr, svs, svt, svx, svy, program_state } from '../../nh/decl.js';
 import { $G } from '../../nh/globals.js';
 import { objects } from '../../nh/objects.js';
 import { mons } from '../../nh/monst.js';
@@ -64,7 +64,7 @@ import { bufon } from '../../nh/sfstruct.js';
 import { clear_nhwindow, cliparound, putmsghistory } from '../../nh/winprocs.macros.js';
 import { wins } from '../../nh/wintty.js';
 import { addtopl, remember_topl } from '../../nh/topl.js';
-import { Is_rogue_level } from '../../nh/dungeon.macros.js';
+import { Is_airlevel, Is_rogue_level, Is_waterlevel } from '../../nh/dungeon.macros.js';
 import { assign_graphics } from '../../nh/symbols.js';
 // the record: its schema and the field tables that write it into the engine
 import { ImportContext, cText } from './context.js';
@@ -458,11 +458,34 @@ async function newEngraving(wire, cx) {
     return ep;
 }
 
+/**
+ * WaterLevelState (FIELDS.md 9.10): the Plane's bubbles, linked both ways in their forward order, as
+ * restore_waterlevel() reads them but without redrawing them (the map holds their cells), and the
+ * file statics' frame around the bounds; the bubble the hero's next move may steer.
+ */
+async function importBubbles(water) {
+    [svx.xmin, svx.xmax, svy.ymin, svy.ymax] = [water.bounds.lowX - 1, water.bounds.highX + 1, water.bounds.lowY - 1, water.bounds.highY + 1];
+    const bubbles = [];
+    for (const id of water.order) {
+        const wire = water.bubbles[id];
+        const b = await record($T.bubble);
+        [b.x, b.y] = wire.origin;
+        [b.dx, b.dy] = [wire.velocity.dx, wire.velocity.dy];
+        [wire.width, wire.height, ...wire.rows].forEach((byte, i) => { b.bm[i] = byte; });   // mk_bubble()'s bm[]
+        b.prev = bubbles.at(-1) ?? null;
+        bubbles.push(b);
+    }
+    svb.bbubbles = linked(bubbles, 'next');
+    ge.ebubbles = bubbles.at(-1) ?? null;
+    setStatic('mkmaze', 'hero_bubble', water.heroSteeringBubble === null ? null : bubbles[water.order.indexOf(water.heroSteeringBubble)]);
+}
+
 /** Fills the engine's level state from level part `part` by `table`. */
 async function importLevel(part, homes, cx, table) {
-    if (part.waterLevel !== null) throw new RangeError('livesnap: the bubbles and clouds of the Planes of Water and Air are not read yet');
     if (part.specialState.kind !== 'none') throw new RangeError(`livesnap: special level state '${part.specialState.kind}' is not a 5.0 kind`);
+    if ((part.waterLevel !== null) !== !!(Is_waterlevel(u.uz) || Is_airlevel(u.uz))) throw new RangeError(`livesnap: ${part.levelId}: waterLevel is set on the Planes of Water and Air, and only there`);
     await clear_level_structures();
+    if (part.waterLevel !== null) await importBubbles(part.waterLevel);   // a kept level's are written with its file, and freed
     await cx.fromWire(table, part, homes);   // the map, the flags, the arrival regions, the doors, the track
     // the region table's storage at its recorded capacity (region.c add_region() grows it by 10;
     // a record without one gets what a C load allocates, one slot per region)
