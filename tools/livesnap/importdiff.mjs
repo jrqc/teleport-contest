@@ -182,6 +182,11 @@ function normalize(dump) {
     const entries = Array.from({ length: rows }, (_, i) => text(dump.get(`${ring}.data@.${(cursor + i) % rows}@`)));
     for (const p of [...dump.keys()]) if (p.startsWith(`${ring}.data@`) || p.startsWith(`${ring}.datlen@`) || p === `${ring}.maxrow` || p === `${ring}.maxcol`) dump.delete(p);
     entries.forEach((e, i) => dump.set(`${ring}.ring.${i}`, e));
+    // each line's move (livesnap/messagemoves.js), by its place in the ring, for lines that are there
+    const moves = 'livesnap/messagemoves.lineMoves';
+    entries.forEach((e, i) => { if (e) dump.set(`${ring}.ring.${i}.move`, dump.get(`${moves}.slots.${(cursor + i) % rows}`) ?? null); });
+    for (const p of [...dump.keys()]) if (p.startsWith(`${moves}.slots.`)) dump.delete(p);
+    if (!text(dump.get('decl.gt.toplines'))) dump.delete(`${moves}.top`);   // the move of no line
 
     // the current buffer is the one gv.viz_array points at (vision_recalc() swaps them; view_from()'s
     // own cs_rows can lag behind while the hero is engulfed)

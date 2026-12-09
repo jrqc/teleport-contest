@@ -87,6 +87,7 @@ import { LEVEL, ROOM, STAIRWAY, ENGRAVING, trapTable, CEMETERY_ENTRY, SHOP_DAMAG
 import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED } from './fields/dungeon.js';
 import { setThemedRoomsOrder } from './fields/lua.js';
 import { MAP_DESCRIPTIONS, MODULES, importDescriptions, importModules } from './fields/modules.js';
+import { lineMoves } from './messagemoves.js';
 import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, EGG_BIT, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, setRemainingOracles } from './fields/knowledge.js';
 
 /** A zeroed engine record of type T, allocated as the C code allocates it (alloc.c). */
@@ -382,18 +383,23 @@ async function importHistory(history) {
     // each message in the top line, committing the one before to the ring; remember_topl() commits
     // the last. With oldestAtNextWrite and room to spare, the first entry is an insurance
     // checkpoint's copy of the top line, written at the cursor without advancing it.
+    // Each line put there takes its move (c-patch 027 gives it none), which remember_topl() keeps.
+    const put = async (entry) => {
+        await putmsghistory()(new $c.Ptr(cText(entry.text), 0), 1);
+        lineMoves.top = entry.move == null ? null : Number(entry.move);
+    };
     const [first, ...rest] = history.messages;
     const insuranceCopy = history.oldestAtNextWrite && history.messages.length < wins[$G.WIN_MESSAGE].rows;
-    for (const entry of insuranceCopy ? rest : history.messages) await putmsghistory()(new $c.Ptr(cText(entry.text), 0), 1);
+    for (const entry of insuranceCopy ? rest : history.messages) await put(entry);
     await remember_topl();
     if (insuranceCopy) {
-        await putmsghistory()(new $c.Ptr(cText(first.text), 0), 1);
+        await put(first);
         program_state.in_checkpoint++;
         await remember_topl();
         program_state.in_checkpoint--;
         gt.toplines.fill(0);
     }
-    if (history.pendingMessage) await putmsghistory()(new $c.Ptr(cText(history.pendingMessage.text), 0), 1);
+    if (history.pendingMessage) await put(history.pendingMessage);
     await putmsghistory()(null, 1);
     gp.prevmsg.fill(0);
     gp.prevmsg.set(new TextEncoder().encode(history.repeatSuppressionMessage).subarray(0, gp.prevmsg.length - 1));

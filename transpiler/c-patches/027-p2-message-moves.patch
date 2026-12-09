@@ -1,0 +1,85 @@
+Phase 2: the move each message line began at.
+
+phase2/state/FIELDS.md 12.2: a message history entry, and the pending
+message, carry the move at which update_topl() began its line (a message
+joined onto the line keeps the line's move); a line placed by a prompt's
+answer (yn_function, getlin) or by putmsghistory() has none.  tty keeps the
+lines but not their moves, so the places that write the top line report
+them to the host (p2_topline_begun()), and remember_topl() reports the ring
+slot it fills (p2_topline_remembered()).  Each call is added to the end of
+an existing line, so no line moves (nhassert() passes __LINE__).
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -292,4 +292,13 @@
+    "Replacing Sokoban during dungeon setup"). */
+ extern const char *p2_topology_level(const char *);
+ 
++/* The move each message line began at (phase2/state/FIELDS.md 12.2,
++   MessageEntry.move), which tty does not keep.  update_topl() begins the
++   top line at the current move; a prompt's answer and a line put into the
++   history begin it at none (-1); a message joined onto the top line keeps
++   its move; remember_topl() gives the ring slot it fills the top line's
++   move.  Each call ends an existing line, so no line moves. */
++extern void p2_topline_begun(long);
++extern void p2_topline_remembered(int);
++
+ #endif /* P2_H */
+--- a/win/tty/getline.c
++++ b/win/tty/getline.c
+@@ -78,7 +78,7 @@
+ 
+     for (;;) {
+         (void) fflush(stdout);
+-        Strcat(strcat(strcpy(gt.toplines, query), " "), obufp);
++        Strcat(strcat(strcpy(gt.toplines, query), " "), obufp); p2_topline_begun(-1L); /* Phase 2 */
+         term_curs_set(1);
+         c = pgetchar();
+         term_curs_set(0);
+--- a/win/tty/topl.c
++++ b/win/tty/topl.c
+@@ -183,7 +183,7 @@
+         cw->data[idx] = (char *) alloc(len);
+         cw->datlen[idx] = (short) len;
+     }
+-    Strcpy(cw->data[idx], gt.toplines);
++    Strcpy(cw->data[idx], gt.toplines); p2_topline_remembered(idx); /* Phase 2 */
+     if (!program_state.in_checkpoint) {
+         *gt.toplines = '\0';
+         cw->maxcol = cw->maxrow = (idx + 1) % cw->rows;
+@@ -281,7 +281,7 @@
+         }
+     }
+     remember_topl();
+-    (void) strncpy(gt.toplines, bp, TBUFSZ);
++    (void) strncpy(gt.toplines, bp, TBUFSZ); p2_topline_begun(svm.moves); /* Phase 2 */
+     gt.toplines[TBUFSZ - 1] = 0;
+ 
+     for (tl = gt.toplines; n0 >= CO; ) {
+@@ -550,7 +550,7 @@
+     else
+         (void) key2txt(q, rtmp);
+     /* addtopl(rtmp); -- rewrite gt.toplines instead */
+-    Sprintf(gt.toplines, "%s%s", prompt, rtmp);
++    Sprintf(gt.toplines, "%s%s", prompt, rtmp); p2_topline_begun(-1L); /* Phase 2 */
+ #ifdef DUMPLOG_CORE
+     dumplogmsg(gt.toplines);
+ #endif
+@@ -717,7 +717,7 @@
+ 
+         /* move most recent message to history, make this become most recent */
+         remember_topl();
+-        Strcpy(gt.toplines, msg);
++        Strcpy(gt.toplines, msg); p2_topline_begun(-1L); /* Phase 2 */
+ #ifdef DUMPLOG_CORE
+         dumplogmsg(gt.toplines);
+ #endif
+@@ -728,7 +728,7 @@
+         /* done putting arbitrary messages in; put the snapshot ones back */
+         for (idx = 0; snapshot_mesgs[idx]; ++idx) {
+             remember_topl();
+-            Strcpy(gt.toplines, snapshot_mesgs[idx]);
++            Strcpy(gt.toplines, snapshot_mesgs[idx]); p2_topline_begun(-1L); /* Phase 2 */
+ #ifdef DUMPLOG_CORE
+             dumplogmsg(gt.toplines);
+ #endif

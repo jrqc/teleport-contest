@@ -16,6 +16,7 @@ import { NUMMONS } from '../nh/permonst.h.js';
 import { ACH } from '../nh/you.h.js';
 import { branchName, dungeonName, levelName, prizeLine, rulesName, topologyLevel } from './extensions/names.js';
 import { acceptSelection, clearChoice, choose, enabled, mods, value } from './extensions/mods.js';
+import { lineBegun, lineRemembered } from './livesnap/messagemoves.js';
 
 // The engine's constants this module answers with. It may not import them: the engine's
 // headers (js/nh/*.h.js) import the runtime, which imports this module.
@@ -102,6 +103,10 @@ export function p2_level_name(proto) {
     const id = cstrToText(proto);
     return levelName(id) === id ? proto : cstrFromText(levelName(id));
 }
+/** C (topl.c, getline.c): the top line begins at `move` (-1: none). */
+export function p2_topline_begun(move) { lineBegun(move); }
+/** C (remember_topl): the message ring's slot `slot` keeps the top line. */
+export function p2_topline_remembered(slot) { lineRemembered(slot); }
 /** C (fixup_level_locations): the special level to find for a role of dungeon_topology. */
 export function p2_topology_level(name) {
     const level = cstrToText(name);

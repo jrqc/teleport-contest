@@ -31,6 +31,7 @@ import { entriesOf, enumeration } from './ruleset.js';
 import { levelIdOf } from './fields/ids.js';
 import { RULESET } from './ruleset.js';
 import { MAP_DESCRIPTIONS, MODULES, descriptionExtensions, modulesExtensions } from './fields/modules.js';
+import { lineMoves } from './messagemoves.js';
 import { Ptr, cstrToText } from '../../crt/mem.js';
 
 /** The records of a chain linked by `next`, from `first`. */
@@ -321,13 +322,17 @@ const GAME_LOG_ATTRIBUTES = ['wish', 'achievement', 'unique monster', 'divine gi
 /** The messages of tty's history ring (wins[WIN_MESSAGE].data), from the next write on: oldest first. */
 function ringMessages() {
     const cw = wins[$G.WIN_MESSAGE];
-    const texts = [];
+    const messages = [];
     for (let i = 0; i < cw.rows; i++) {
-        const text = cw.data.get((cw.maxrow + i) % cw.rows);
-        if (text && text.get(0)) texts.push(cstrToText(text));
+        const slot = (cw.maxrow + i) % cw.rows;
+        const text = cw.data.get(slot);
+        if (text && text.get(0)) messages.push(messageEntry(cstrToText(text), lineMoves.slots[slot]));
     }
-    return { texts, oldestAtNextWrite: !!(cw.data.get(cw.maxrow) && cw.data.get(cw.maxrow).get(0)) };
+    return { messages, oldestAtNextWrite: !!(cw.data.get(cw.maxrow) && cw.data.get(cw.maxrow).get(0)) };
 }
+
+/** MessageEntry (FIELDS.md 12.2): a line's text and the move it began at, when it has one. */
+const messageEntry = (text, move) => (move == null ? { text } : { text, move: String(move) });
 
 /** zap.c's ring of wishes, oldest first: from the next write on, its empty slots skipped. */
 function wishHistory() {
@@ -337,15 +342,15 @@ function wishHistory() {
 }
 
 function historyState() {
-    const { texts, oldestAtNextWrite } = ringMessages();
+    const { messages, oldestAtNextWrite } = ringMessages();
     const pending = cstrToText(new Ptr(gt.toplines, 0));
     const log = chain(gg.gamelog, 'next').map((line) => ({
         move: String(line.turn), text: cstrToText(line.text),
         attributes: GAME_LOG_ATTRIBUTES.filter((_, bit) => line.flags & (1 << bit)),
     }));
     return elide('historyState', {
-        messages: texts.map((text) => ({ text })),
-        pendingMessage: pending ? { text: pending } : null,
+        messages,
+        pendingMessage: pending ? messageEntry(pending, lineMoves.top) : null,
         oldestAtNextWrite,
         repeatSuppressionMessage: cstrToText(new Ptr(gp.prevmsg, 0)),
         // the PLNMSG_ kind of the last message (flag.h), whose values the schema lists in C order
