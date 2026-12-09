@@ -80,8 +80,7 @@ const SCRATCH = [
     /^polyself\.uasmon_generation$/,   // compared only within one call of polymon()
     /\.mextra\.eshk\.bill_p$/,   // null before the hero first enters; a C load points it at bill[0] (shk.c restshk())
     /^hacklib\.ing_suffix\$buf$/, /^cmd\.doc_extcmd_flagstr\$Abuf$/, /^pager\.waterbody_name\$pooltype$/, /^windows\.encglyph\$encbuf$/,   // static result buffers
-    /^decl\.gp\.p_trouble$/,   // can_pray()'s; read only by that prayer's pleased(), after nomul(-3) and before any command boundary
-    /^decl\.ga\.A_(first|second)_hint$/, /^pager\.dowhatdoes\$once$/,   // hints shown once per process: a C load shows them again, and so does an import
+    /^decl\.gp\.p_t(rouble|ype)$/,   // can_pray()'s; read only by that prayer's pleased(), after nomul(-3) and before any command boundary
     /^vision\.(vis_func|varg)(\.|@|$)/,   // view_from()'s callback, set as it starts (vision.c)
     /^decl\.gn\.new_locations(\.|@|$)/,   // mkmap.c's work array, freed when the map is made
     /^decl\.gg\.gbuf\.\d+\.\d+\.glyphinfo\.gm\.sym\.symidx$/,   // read from the glyph buffer by nothing (show_glyph() compares glyph, ttychar, color, flags, tile; tty prints ttychar): clear_glyph_buffer() leaves 0, show_glyph(GLYPH_UNEXPLORED) S_unexplored's
@@ -112,8 +111,11 @@ const SCRATCH = [
     /^decl\.iflags\.rename(allowed|inprogress)$/, /^decl\.gr\.rfilter\./,   // askname()'s and the role menu's: read only while the character is chosen (role.c, wintty.c)
     /^allmain\.mvl_wtcap$/, /^decl\.gp\.potion_(unkn|nothing)$/, /^eat\.start_eating\$msgbuf$/, /^decl\.ga\.abort_looting$/, /^decl\.gs\.sellobj_first$/,
     /^potion\.drink_ok_extra$/, /^decl\.gm\.mesg_given$/, /^zap\.flash_str\$fltxt$/, /^coloratt\.color_attr_to_str\$buf$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container(), dodrink(), m_throw()); flash_str()'s and color_attr_to_str()'s result buffers
-    /^eat\.maybe_cannibal\$ate_brains$/,   // the move of the last meal, read only to skip a second message within that move; a C load resets it too
     /^decl\.go\.opt_(need_redraw|need_glyph_reset|reset_custom(colors|symbols)|update_basic_palette)$/,   // doset() clears them as it starts, before any read (options.c)
+    /^wintty\.tty_status\./, /^windows\.status_vals\./, /^do\.dowipe\$buf$/,   // the status line's per-field caches, which a C load also starts empty (its first bot() sends every field); dowipe()'s occupation text
+    /^decl\.gk\.known$/,   // set before every read (doread() clears it, each detection sets it: read.c, detect.c)
+    /^getpos\.getpos_hilite_state$/, /^decl\.gw\.wsettings\.map_frame_color$/,   // getpos()'s highlight toggle and the frame color it sets, which no record keeps (FIELDS.md has neither) and which show only while getpos() asks
+    /^decl\.ga\.animal_list(\.|@|$)/, /^decl\.ga\.animal_list_count$/, /^botl\.get_strength_str\$buf$/,   // pick_animal()'s table, built from mons[] at first use; a result buffer
     /^display\.swallowed\$last[xy]$/, /^do_name\.rndmonnam\$buf$/,   // the engulfing box's square, set by swallowed(1) as an engulfing starts (an import's docrt() while engulfed) and read by swallowed(0) only within it; rndmonnam()'s result buffer
     /^decl\.go\.otg_(otmp|temp)$/, /^version\.cscbuf$/, /^decl\.gm\.mhitu_dieroll$/, /^files\.(un)?converted_filename/,   // a save file header's struct sizes, read as it is checked; an attack's d20, set within the attack: no save holds either
 ];
@@ -166,7 +168,7 @@ const ignore = args.includes('--all') ? [] : SCRATCH;
 // and compared only in part: C strings up to their NUL; a level's flags without LFILE_EXISTS (0x04),
 // which only says whether its file has been written yet
 const PARTS = [
-    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name|svc\.context\.engraving\.text)$|^windows\.status_vals\.\d+@$|\.(bonesinfo|final_resting_place)(\.next)*\.(who|how|when)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
+    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gf\.ffruit\.fname|gt\.toplines|svk\.killer\.name|svc\.context\.engraving\.text)$|^windows\.status_vals\.\d+@$|\.(bonesinfo|final_resting_place)(\.next)*\.(who|how|when)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
     [/^decl\.svl\.level_info\.\d+\.flags$/, (v) => v & ~4],
 ];
 if (!args.includes('--all')) {
