@@ -161,15 +161,17 @@ and `derivations.json`). In short:
   - **Livesnap import** (M3, D42): `js/phase2/livesnap/import.js` restores a record through c-patch
     025 (`main()` imports where it would restore a save file); field tables in
     `js/phase2/livesnap/fields/`. Quendor records import too (the modules and map-descriptions
-    extensions, `fields/modules.js`). It refuses (`RangeError`) the parts it cannot read yet: the
-    game the tutorial suspends (a record taken inside the tutorial), the bubbles of the Planes of
-    Water and Air, extension data other than the two core extensions, and display options that
-    differ from the record's own nethackrc where it cannot set them yet (`fields/presentation.js`).
+    extensions, `fields/modules.js`). The tutorial's suspended game (D45), the Planes' bubbles,
+    used-up unpaid objects on any level, and display options changed in play (applied by the O
+    command's own steps, D46) import too. It refuses (`RangeError`) extension data other than the
+    two core extensions, and SYMBOLS overrides that differ from the record's nethackrc (only the
+    configuration file sets them).
   - **Livesnap export** (M3, 2026-12-09): `js/phase2/livesnap/export.js`, through
     `session.exportLivesnap()`. Every level: the others are read from their level files with
     `getlev()` inside an undo capture, so the export changes nothing. Message moves come from
-    c-patch 027. It refuses a bones level whose timers share an id, SYMBOLS overrides, status
-    highlight rules, and a kept level with used-up unpaid objects.
+    c-patch 027. It refuses two timers with one id (a bones level keeps its dead game's timer ids,
+    and FIELDS names a timer by its C id: no record can hold both) and a game whose kept levels
+    take more than 6 s to read.
   - **Livesnap checks:** `node tools/livesnap/export-check.mjs [--segment 3]` (both kit records
     export exactly), `node tools/livesnap/import-check.mjs [--segment N]` (the kit's imports and
     continuations), `node tools/livesnap/importdiff.mjs [KIND SEED KEYS --then N] [--segment N]`
