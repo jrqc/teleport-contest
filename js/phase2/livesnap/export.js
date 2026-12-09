@@ -336,6 +336,11 @@ export async function parts(state) {
 
 const LFILE_EXISTS = 0x04;   // level_info[].flags (dungeon.h): the level is kept in its level file
 
+// The judge stops a session whose export takes more than 10 seconds, where a refused export fails
+// only that export (FIELDS.md section 0): a game keeping so many levels that reading them takes
+// longer than this is refused.
+const LEVELS_BUDGET_MS = 6000;
+
 /**
  * The levels other than the hero's, from their level files in ascending ledger order (FIELDS.md
  * 10.3): each one's part, its timers and its lights' refs from the global part. Each level is
@@ -348,12 +353,14 @@ async function otherLevels(state, directory, enter) {
     const here = ledger_no(u.uz);
     const ledgers = Array.from({ length: maxLedger() }, (_, i) => i + 1).filter((ledger) => ledger !== here && svl.level_info[ledger].flags & LFILE_EXISTS);
     if (!ledgers.length) return [];
+    const deadline = performance.now() + LEVELS_BUDGET_MS;
     const engine = new EngineState();
     const point = engine.capture();
     try {
         program_state.restoring = REST.LEVELS;   // getlev(): no catching up with the time away
         const levels = [];
         for (const ledger of ledgers) {
+            if (performance.now() > deadline) throw new RangeError(`livesnap: reading the ${ledgers.length} kept levels takes too long (${levels.length} in ${LEVELS_BUDGET_MS} ms)`);
             const left = await loadLevel(ledger, svm.moves);   // to learn the move it was left
             await loadLevel(ledger, left);
             if (gb.billobjs) throw new RangeError(`livesnap: level ${ledger} keeps used-up unpaid objects, which are not written yet`);
