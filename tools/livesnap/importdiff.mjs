@@ -111,7 +111,7 @@ const SCRATCH = [
     /^decl\.gl\.lock$/,   // the level files' name prefix: getlock() takes the first free letter, twice after a rename while the character is chosen (unixmain.c, regularize() turning its '.' into '_'); a C restore takes its own
     /^decl\.iflags\.rename(allowed|inprogress)$/, /^decl\.gr\.rfilter\./,   // askname()'s and the role menu's: read only while the character is chosen (role.c, wintty.c)
     /^allmain\.mvl_wtcap$/, /^decl\.gp\.potion_(unkn|nothing)$/, /^eat\.start_eating\$msgbuf$/, /^decl\.ga\.abort_looting$/, /^decl\.gs\.sellobj_first$/,
-    /^potion\.drink_ok_extra$/, /^decl\.gm\.mesg_given$/, /^zap\.flash_str\$fltxt$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container(), dodrink(), m_throw()); flash_str()'s result buffer
+    /^potion\.drink_ok_extra$/, /^decl\.gm\.mesg_given$/, /^zap\.flash_str\$fltxt$/, /^coloratt\.color_attr_to_str\$buf$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container(), dodrink(), m_throw()); flash_str()'s and color_attr_to_str()'s result buffers
     /^eat\.maybe_cannibal\$ate_brains$/,   // the move of the last meal, read only to skip a second message within that move; a C load resets it too
     /^decl\.go\.opt_(need_redraw|need_glyph_reset|reset_custom(colors|symbols)|update_basic_palette)$/,   // doset() clears them as it starts, before any read (options.c)
     /^decl\.go\.otg_(otmp|temp)$/, /^version\.cscbuf$/, /^decl\.gm\.mhitu_dieroll$/, /^files\.(un)?converted_filename/,   // a save file header's struct sizes, read as it is checked; an attack's d20, set within the attack: no save holds either

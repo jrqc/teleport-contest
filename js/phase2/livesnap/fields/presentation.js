@@ -89,13 +89,15 @@ export const DISPLAY_OPTIONS = {
     primaryCustomGlyphOverrides: launchOnly(() => []),
     rogueCustomGlyphOverrides: launchOnly(() => []),
     hitPointBar: bool('iflags.wc2_hitpointbar'),
-    // the status window's height and the inventory window follow the launch options: not set yet
+    // the status window's height follows the launch options: not set yet
     statusLines: launchOnly(named({ two: 2, three: 3 }, 'iflags.wc2_statuslines').read),
     statusHighlightTurns: 'iflags.hilite_delta',
     statusHighlightRules: launchOnly(highlightRules),
     statusConditions: launchOnly(shownConditions),
     statusConditionSort: named({ alphabetical: 0, ranking: 1 }, 'gc.condmenu_sortorder'),
-    persistentInventory: launchOnly(bool('iflags.perm_invent').read),
+    // tty draws no persistent inventory here (TTY_PERM_INVENT is off on Unix): setting the option in
+    // play only sets the flag and, from none, the mode, which the next field sets
+    persistentInventory: bool('iflags.perm_invent'),
     // iflags.perminv_mode (wintype.h InvOpt*)
     persistentInventoryMode: named({
         none: 0, 'all except gold': 1, 'full including gold': 2, 'all except gold with unused letters': 5,
