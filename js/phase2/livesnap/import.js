@@ -25,12 +25,12 @@ import { objects } from '../../nh/objects.js';
 import { mons } from '../../nh/monst.js';
 import { COLNO, MAXNROFROOMS, ROWNO } from '../../nh/global.h.js';
 import { MAXOCLASSES, NUM_OBJECTS } from '../../nh/objclass.h.js';
-import { REST, WRITING, FREEING } from '../../nh/hack.h.js';
-import { ROGUESET } from '../../nh/sym.h.js';
+import { REST, WRITING, FREEING, SYM_OFF_X } from '../../nh/hack.h.js';
+import { ROGUESET, SYM } from '../../nh/sym.h.js';
 import { W } from '../../nh/prop.h.js';
 import { G_NOCORPSE } from '../../nh/monflag.h.js';
 import { NON_PM } from '../../nh/permonst.h.js';
-import { GEM_CLASS, WEAPON_CLASS } from '../../nh/defsym.h.js';
+import { GEM_CLASS, S, WEAPON_CLASS } from '../../nh/defsym.h.js';
 import { BOULDER } from '../../nh/objects.h.js';
 import { MAX_TYPE } from '../../nh/rm.h.js';
 import { text_states } from '../../nh/engrave.h.js';
@@ -51,7 +51,7 @@ import { place_monster } from '../../nh/steed.js';
 import { gamelog_add } from '../../nh/pline.js';
 import { getnow } from '../../nh/calendar.js';
 import { get_lua_version, l_nhcore_init, nhl_init, nhl_loadlua } from '../../nh/nhlua.js';
-import { docrt, reglyph_darkroom, reset_glyphmap, show_glyph, flush_screen } from '../../nh/display.js';
+import { docrt, reset_glyphmap, show_glyph, flush_screen } from '../../nh/display.js';
 import { max_rank_sz, timebot } from '../../nh/botl.js';
 import { registerCallbacks, setHungerWarningCompleted, setTutorialTransitionAvailable } from './fields/script.js';
 import { vision_recalc, vision_reset } from '../../nh/vision.js';
@@ -248,8 +248,8 @@ async function importGlobal(global, homes, cx) {
     }
     urealtime.start_timing = urealtime.finish_time = getnow();   // restgamestate(): timing restarts at the load
 
+    await importProgress(global.progress, cx);   // first: it resets each species's mvflags, where the knowledge keeps egg recognition
     await importKnowledge(global.knowledge, cx);
-    await importProgress(global.progress, cx);
     await importOverlays(global.staticOverlays, cx);
     await importHistory(global.history);
     gm.migrating_objs = cx.chain(global.ordering.migratingObjects);
@@ -661,7 +661,6 @@ export async function importGame(record, state) {
     if (Is_rogue_level(u.uz)) assign_graphics(ROGUESET);
     reset_glyphmap(gm_levelchange);
     max_rank_sz();
-    reglyph_darkroom();
     iflags.terrain_typ = MAX_TYPE;   // the status's terrain cache, reset as on arrival (do.c u_on_newpos())
     if (flags.terrainstatus) classify_terrain();
     vision_reset();
@@ -674,12 +673,22 @@ export async function importGame(record, state) {
     const presentation = parts.presentation ?? expand('presentationDocument', { format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation', terminal: { columns: 80, rows: 24 }, messageWindow: {} });
     await cx.in('presentation').fromWire(MAP_WINDOW, presentation.mapWindow, homes);
     await cx.in('presentation').fromWire(DISPLAY_OPTIONS, presentation.displayOptions, homes);
+    // restore.c calls reglyph_darkroom() here, which rewrites the remembered dark-room and corridor
+    // glyphs for the options a restored game starts with; the record holds them as they were, so only
+    // its last step: the symbol a remembered dark room shows (display.c)
+    gs.showsyms[S.darkroom] = flags.dark_room && iflags.wc_color ? gs.showsyms[S.room] : gs.showsyms[SYM.NOTHING + SYM_OFF_X];
     await cliparound()(u.ux, u.uy);
+    // docrt() shuts vision down and maps every square in sight anew, which can rewrite what the hero
+    // remembers there (a lit floor remembered as dark, as a square left out of sight and seen again
+    // without being redrawn keeps it, is mapped as lit floor): the record's remembered glyphs are
+    // put back after it, so the drawn map (importPresentation()) and the next export are the exporter's
+    const remembered = Array.from({ length: COLNO }, (_, x) => Array.from({ length: ROWNO }, (_, y) => svl.level.locations[x][y].glyph));
     await docrt();
     // docrt() leaves vision alone while the hero is engulfed (display.c): it is recalculated now, as
     // the turn that engulfed the hero did, and not after the first command (allmain.c skips it while
     // the hero runs, context.mv)
     if (gv.vision_full_recalc) await vision_recalc(0);
+    remembered.forEach((column, x) => column.forEach((glyph, y) => { svl.level.locations[x][y].glyph = glyph; }));
     await clear_nhwindow()($G.WIN_MESSAGE);
     await importPresentation(presentation);
 
