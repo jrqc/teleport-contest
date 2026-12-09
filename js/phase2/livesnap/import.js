@@ -634,17 +634,18 @@ export async function importGame(record, state) {
     const timerQueue = await importTimers(global, current, cx);
     const lightChain = await importLights(global, parts, current, cx);
 
-    // Each other level is written as when it was left: with the hero's level set to it (its stairs
-    // and traps keep their destinations relative to it) and the clock at its last active move (its
-    // pets' times are kept relative to that), as the export reads it (export.js otherLevels()).
+    // Each other level is read and written as when it was left: with the hero's level set to it (its
+    // stairs and traps keep their destinations relative to it) and the clock at its last active move
+    // (its regions' times are read as of then, and its pets' times are kept relative to it), as the
+    // export reads it (export.js otherLevels()).
     program_state.restoring = REST.LEVELS;
     const [heroLevel, moves] = [{ dnum: u.uz.dnum, dlevel: u.uz.dlevel }, svm.moves];
     for (const id of levels.filter((level) => level !== current)) {
         await setLevel(u.uz, id);
+        svm.moves = Number(parts[id].lastActiveMove);
         await importLevel(parts[id], homes, cx.in(id), OTHER_LEVEL);
         gt.timer_base = timerQueue(id);
         gl.light_base = lightChain(id);
-        svm.moves = svo.omoves;
         await saveLevelFile(ledgerOf(id));
     }
     Object.assign(u.uz, heroLevel);
