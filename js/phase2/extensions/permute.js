@@ -415,7 +415,11 @@ async function commit(moves) {
         if (to) timer.arg.a_long = packSquare(...to);
     }
     moveDescriptions(destination);
-    if (heroTo) await u_on_newpos(...heroTo);
+    if (heroTo) {
+        await u_on_newpos(...heroTo);
+        // the hero's previous position too, as sp_lev.c's flip_level() leaves it for a moved hero
+        u.ux0 = u.ux, u.uy0 = u.uy;
+    }
 }
 
 /**
