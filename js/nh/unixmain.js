@@ -137,7 +137,9 @@ export async function main(argc$in, argv$in) {   // unixmain.c:58
     $t2 = exact_username ? $c.i32($c.strlen(new $c.Ptr(svp.plname, 0))) : 0, gp.plnamelen = $t2;
     /* strip role,race,&c suffix; calls askname() if plname[] is empty
        or holds a generic user name like "player" or "games" */
-    await plnamesuffix();
+    if (!$c.p2_import_name(new $c.Ptr(svp.plname, 0))) {
+        await plnamesuffix();   /* Phase 2 */
+    }
     if (wizard()) {
         /* use character name rather than lock letter for file names */
         gl.locknum = 0;
