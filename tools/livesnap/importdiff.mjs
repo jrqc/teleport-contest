@@ -114,6 +114,7 @@ const SCRATCH = [
     /^potion\.drink_ok_extra$/, /^decl\.gm\.mesg_given$/, /^zap\.flash_str\$fltxt$/, /^coloratt\.color_attr_to_str\$buf$/,   // set before every read (moveloop_core() after movemon(), peffects(), start_eating(), doloot_core(), use_container(), dodrink(), m_throw()); flash_str()'s and color_attr_to_str()'s result buffers
     /^eat\.maybe_cannibal\$ate_brains$/,   // the move of the last meal, read only to skip a second message within that move; a C load resets it too
     /^decl\.go\.opt_(need_redraw|need_glyph_reset|reset_custom(colors|symbols)|update_basic_palette)$/,   // doset() clears them as it starts, before any read (options.c)
+    /^display\.swallowed\$last[xy]$/, /^do_name\.rndmonnam\$buf$/,   // the engulfing box's square, set by swallowed(1) as an engulfing starts (an import's docrt() while engulfed) and read by swallowed(0) only within it; rndmonnam()'s result buffer
     /^decl\.go\.otg_(otmp|temp)$/, /^version\.cscbuf$/, /^decl\.gm\.mhitu_dieroll$/, /^files\.(un)?converted_filename/,   // a save file header's struct sizes, read as it is checked; an attack's d20, set within the attack: no save holds either
 ];
 // the segments before it, which leave their save file or bones in the storage the game starts with

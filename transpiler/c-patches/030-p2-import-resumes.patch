@@ -1,0 +1,42 @@
+Phase 2: an imported game skips the screen update it resumes after.
+
+moveloop_core() updates the screen before it reads each command: while
+the hero hallucinates, see_monsters(), see_objects(), see_traps() and
+swallowed(0) draw new random images from the display PRNG.  A Livesnap
+record is taken at a command boundary, after the original made that
+pass; the import resumes at the same boundary, but moveloop() enters
+moveloop_core() before the pass and made it again: the display stream
+moved on and the hallucinated images changed (FIELDS.md, drawn glyphs:
+"so the map equals the exporter's and the display stream is
+untouched").  The pass is skipped once, on the first loop after an
+import (p2_import_resumed()); the rest of the pass (find_ac(), the
+status lines, m_everyturn_effect()) changes nothing when made again.
+The condition ends an existing line, so no line moves.
+
+--- a/include/p2.h
++++ b/include/p2.h
+@@ -314,5 +314,13 @@
+    and getlock() names the game's files after it, as the original's.  FALSE
+    when the game is not an import. */
+ extern boolean p2_import_name(char *);
++
++/* TRUE once, on moveloop_core()'s first pass after an import: an imported
++   game resumes at the command boundary the record was taken at, after the
++   pass the original made before it, so that pass's screen updates are not
++   made again.  While the hero hallucinates they draw the display PRNG and
++   pick new random images, and FIELDS.md wants the import's screen to equal
++   the exporter's with the display stream untouched (drawnGlyphs). */
++extern boolean p2_import_resumed(void);
+ 
+ #endif /* P2_H */
+--- a/src/allmain.c
++++ b/src/allmain.c
+@@ -452,7 +452,7 @@
+     }
+ 
+     find_ac();
+-    if (!svc.context.mv || Blind) {
++    if ((!svc.context.mv || Blind) && !p2_import_resumed()) { /* Phase 2 */
+         /* redo monsters if hallu or wearing a helm of telepathy */
+         if (Hallucination) { /* update screen randomly */
+             see_monsters();

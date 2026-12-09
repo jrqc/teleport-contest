@@ -50,6 +50,7 @@ export class Game {
         this.atBoundary = false;     // the last observation was at a command boundary
         this.config = config;
         this.livesnap = null;        // what a Livesnap record keeps beside the engine (js/phase2/livesnap/state.js)
+        this.resuming = false;       // an import's first moveloop pass is still to come (p2_import_resumed)
         const history = this.history = new History(config.historyLimit ?? 100, { check: !!config.$undoCheck });
         Object.assign(host, extensionHost, {
             boundary: () => { this.atCommand = true; },
@@ -57,9 +58,10 @@ export class Game {
             extendedCommandCancelled: () => history.extendedCommandCancelled(),
             undoCommand: (direction) => history.undoCommand(direction),
             // an import's PRNG calls and frames are no key's (importLivesnap returns rng: [])
-            importGame: async () => { if (!importer) return false; await importer(this); this.dropHistoryLog(); return true; },
+            importGame: async () => { if (!importer) return false; await importer(this); this.dropHistoryLog(); this.resuming = true; return true; },
             imported: () => importer !== null,
             importName: () => importer?.playerName ?? null,
+            importResumed: () => { const first = this.resuming; this.resuming = false; return first; },
         });
         startExtensions(modules);
         this.run = bootProcess({

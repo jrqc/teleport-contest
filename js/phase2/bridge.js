@@ -47,7 +47,7 @@ const defaults = {
     reflectionSource() { return -1; }, reflectionTarget() { return -1; }, floatingSupport() { return false; },
     async transferLanding() {},
     modulesText() { return '[]'; }, async restoreModules() {},
-    async importGame() { return false; }, imported() { return false; }, importName() { return null; },
+    async importGame() { return false; }, imported() { return false; }, importName() { return null; }, importResumed() { return false; },
     hooks: noModuleHooks,
 };
 export const host = { ...defaults };
@@ -220,6 +220,8 @@ export function p2_import_name(plname) {
     cstrInto(plname, name, plname.buf.length - plname.off);
     return cBoolean(true);
 }
+/** C (moveloop_core, patch 030): TRUE on the first pass after an import, which skips the screen update the record was taken after. */
+export function p2_import_resumed() { return cBoolean(host.importResumed()); }
 
 // The extension hooks (patch 012). Each is the function of the same name in extensions/hooks.js,
 // which a session installs as host.hooks: that module reads the engine's records, and this one
