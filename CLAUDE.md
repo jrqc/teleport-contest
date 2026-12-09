@@ -160,11 +160,14 @@ and `derivations.json`). In short:
   - **Extension host** (M2, in progress): `js/phase2/extensions/`, C hooks in c-patches 007-016.
   - **Livesnap import** (M3, D42): `js/phase2/livesnap/import.js` restores a record through c-patch
     025 (`main()` imports where it would restore a save file); field tables in
-    `js/phase2/livesnap/fields/`. It refuses (`RangeError`) the parts it cannot read yet: timers,
-    light sources, regions, worms, the priest/minion/shopkeeper/guard extras, oracles, tutorial
-    callbacks. Checks: `node tools/livesnap/import-check.mjs` (the kit's base record and its
-    continuation) and `node tools/livesnap/importdiff.mjs [KIND SEED KEYS --then N]` (whole engine
-    state of a game against the import of its export, then both continued).
+    `js/phase2/livesnap/fields/`. It refuses (`RangeError`) the parts it cannot read yet: the game
+    the tutorial suspends (a record taken inside the tutorial), the bubbles of the Planes of Water
+    and Air, and extension data other than the two core `org.nethack.*` extensions (module state,
+    map descriptions: the Quendor step). The export also refuses a bones level whose timers share
+    an id. Checks: `node tools/livesnap/import-check.mjs` (the kit's base record and its
+    continuation) and `node tools/livesnap/importdiff.mjs [KIND SEED KEYS --then N] [--segment N]`
+    or `importdiff.mjs RECIPE.json - KEYS` (whole engine state of a game against the import of its
+    export, then both continued).
   - **Refused with an error for now:** `exportLivesnap` (`export.js` is used by the tools only).
   - `run-example.mjs` plays game 1 and stops at the first export checkpoint (boundary 6).
     Base check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
@@ -241,6 +244,8 @@ run (`ts`) and every team's composite. Add a row when our scored commit or score
 | 2026-12-05 06:38 | `c79cc2d` | 24.47 (102/116) | 0 (0/161) | 13.44 (44/64) | 17.17 (18/62) | 834,910 B, 37.43 | 28.95 | 9 of 9 | Base 80–116/116 (22.29–25 points); Undo 24–63/64 (1.87–24.98 points); Extension 13–58/62 (16.70–24.95 points); composite 35.66–81.34 | M2 part 1, the first M2 push (map descriptions, module types, hooks part 1, map and movement operations, permuteRectangles): Extension 0 → 18/62 (now 62 cases, 60 before). Undo 29 → 44/64, the first run to score `fa59d74`'s undo work. Base unchanged: `fa59d74`'s /dev/urandom and UTF-8 fixes did not change the 14 failing cases (parked until after Livesnap) |
 | 2026-12-05 15:54 | `c79cc2d` | 24.51 (111/125) | 0 (0/161) | 13.52 (44/64) | 17.17 (18/62) | 834,910 B, 37.43 | 29.01 | 9 of 9 | Base 80–125/125 (22.40–25 points); Readability 30.25–59.38 for the 6 measured; composite 32.99–81.68 | Same commit rescored on kit 2.0.0-private.39: Base has 125 cases (116 before), and the 9 new ones pass. Readability was measured on 2026-12-05 05:30: 30.25 (242 of 800 answers right), i.e. 15.13 of 50 points instead of the provisional 25, the lowest measured; it was already in the 06:38 composite. `09a59cd` (pushed 12:07) and `c31c04c` (17:11) not scored yet |
 | 2026-12-05 19:30 | `b3e6932` | 24.51 (111/125) | 0 (0/161) | 17.21 (51/64) | 21.03 (32/62) | 876,946 B, 36.97 | 32.69 | 9 of 9 | Base 80–125/125 (22.40–25 points); Undo 24–63/64 (1.90–24.98 points); Extension 6–58/62 (12.52–24.95 points); Livesnap 67–152/161 (9.47–22.50 points); composite 32.99–81.78 | M2 parts 2–4 (`09a59cd`, `c31c04c`, `b3e6932`; the last pushed before the run): Undo 44 → 51/64, Extension 18 → 32/62. Readability still the 15.13 of c79cc2d (status stale: not yet measured for this commit). `2ee1e46` (pushed 20:36) not scored yet |
+| 2026-12-06 01:44 | `e834e38` | – | – | – | – | 882,097 B, 36.92 | 32.77 | 9 of 9 | – | From `history.json` only (correctness 62.98, delta 36.92, readability 15.13); `e834e38` (pushed 2026-12-05 21:09) is the last push before the run. Unchanged through the run of 2026-12-08 07:33 |
+| 2026-12-08 14:01 | `a0f8e6d` | 24.66 (112/125) | 2.74 (21/161) | 19.76 (52/64) | 21.03 (32/62) | 1,014,091 B, 35.65 | 34.63 | 9 of 9 | Base 80–125/125 (22.40–25 points); Livesnap 67–152/161 (9.47–22.50); Undo 24–63/64 (4.02–24.98); Extension 27–58/62 (19.37–24.95); composite 39.83–81.42 (run of 2026-12-09 07:06) | M3 base-game import: Livesnap 0 → 21/161, the first Livesnap points; Base 111 → 112, Undo 51 → 52 with no change of ours to either. Readability still c79cc2d's 15.13 (status stale). Unchanged at the runs of 12-08 20:23, 12-09 01:16 and 07:06 |
 
 ---
 
