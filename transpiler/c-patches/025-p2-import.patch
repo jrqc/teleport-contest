@@ -89,7 +89,7 @@ function is at the end of allmain.c.
  
      if (!resuming)
          maybe_do_tutorial();
-@@ -1049,4 +1049,23 @@
+@@ -1049,4 +1049,24 @@
      return (long) difftime(etim, stim);
  }
  
@@ -99,13 +99,14 @@ function is at the end of allmain.c.
 +   luck, the engraving read underfoot, the shop's repairs and a burden
 +   message (phase2/state/FIELDS.md: "Any effect already applied to luck or
 +   another gameplay field is preserved in that field"; lastReportedBurden).
-+   The clock is read again for the two flags no record keeps. */
++   The clock is read again for the two flags no record keeps.  The status
++   lines are not drawn again in full (moveloop_preamble()'s disp.botlx): the
++   import drew them, with the time the record shows (statusTimeShown). */
 +void
 +p2_import_preamble(void)
 +{
 +    flags.moonphase = phase_of_the_moon();
 +    flags.friday13 = friday_13th();
-+    disp.botlx = TRUE; /* for STATUS_HILITES */
 +    svc.context.move = 0; /* as moveloop_preamble(): no time has passed */
 +    program_state.in_moveloop = 1;
 +    if (iflags.perm_invent)
