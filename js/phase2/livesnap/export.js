@@ -32,6 +32,7 @@ import { levelIdOf } from './fields/ids.js';
 import { RULESET } from './ruleset.js';
 import { MAP_DESCRIPTIONS, MODULES, descriptionExtensions, modulesExtensions } from './fields/modules.js';
 import { lineMoves } from './messagemoves.js';
+import { DISPLAY_OPTIONS, MAP_WINDOW } from './fields/presentation.js';
 import { Ptr, cstrToText } from '../../crt/mem.js';
 
 /** The records of a chain linked by `next`, from `first`. */
@@ -398,11 +399,13 @@ function drawnGlyphs() {
     return drawn;
 }
 
-function presentationPart(screen) {
+function presentationPart(screen, cx, homes) {
     return elide('presentationDocument', {
         format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation',
         terminal: { columns: 80, rows: 24 },
         messageWindow: messageWindow(screen),
+        mapWindow: cx.toWire(MAP_WINDOW, homes),
+        displayOptions: cx.toWire(DISPLAY_OPTIONS, homes),
         drawnGlyphs: drawnGlyphs(),
         statusTimeShown: statusTimeShown(),
     });
@@ -426,7 +429,7 @@ export async function exportRecord(game) {
     const written = await parts(state);
     written.global.history = historyState();
     const enabledModules = (written.global.extensions[MODULES]?.modules ?? []).map((m) => m.id);
-    written.presentation = presentationPart(game.screen);
+    written.presentation = presentationPart(game.screen, new ExportContext(null, 'presentation'), engineHomes(state));
     const rooms = written[level].roomOrder ?? [];
     return {
         format: 'mazes-phase2-session-3',
