@@ -10,7 +10,7 @@
 //   --segment N (that segment instead, after playing the ones before it with the same storage: a
 //   restored game, a bones level)   --show N (differing paths to print, 60)   --all (no default filters)
 //   --record FILE (write the exported record there)
-import { example, dumpState, stateDifferences, withModuleFiles } from './lib.mjs';
+import { differences, example, dumpState, stateDifferences, withModuleFiles } from './lib.mjs';
 import { gen } from '../fuzz/gen.mjs';
 import { InMemoryStorage } from '../../js/storage.js';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -123,8 +123,14 @@ if (observation.phase !== 'command') throw new Error('no command boundary reache
 const original = observation;
 const A = await dumpState({ skip: args.includes('--all') ? [] : SCRATCH });
 session.game.livesnap ??= { gameId: 'game:oracle', seed: config.seed, luaStream: freshStream(config.seed) };
+const exportStart = performance.now();
 const record = structuredClone(await exportRecord(session.game));
+const levelParts = Object.keys(record.game.parts).filter((id) => id.startsWith('level:')).length;
+console.log(`export: ${(performance.now() - exportStart).toFixed(0)} ms, ${(JSON.stringify(record).length / 2 ** 20).toFixed(2)} MiB, ${levelParts} level parts`);
 if (recordFile) writeFileSync(recordFile, JSON.stringify(record, null, 1));
+// an export changes nothing (it reads the other levels into the engine, then puts the engine back)
+const changed = stateDifferences(A, await dumpState({ skip: args.includes('--all') ? [] : SCRATCH }), { limit: show });
+if (changed) console.log(`THE EXPORT CHANGED THE GAME: ${changed} paths`);
 // FIELDS.md writes text as UTF-8 and says nothing of C strings that are not: the export decodes
 // such bytes to U+FFFD, so their texts (and their lengths) cannot come back the same
 if (JSON.stringify(record).includes('\uFFFD')) console.log('the record has text that is not UTF-8 (U+FFFD): a known limit');
@@ -134,7 +140,13 @@ for (const key of rest) originalRun.push(await session.step(key));
 await session.close();
 
 // the imported game
-const opened = await adapter.importLivesnap(record, record.config);
+const opened = await adapter.importLivesnap(structuredClone(record), record.config);
+// a reload (phase2/state/FIELDS.md section 0): the imported game's export at once equals the record,
+// but for the checkpoint's process-local counters
+const again = structuredClone(await opened.session.exportLivesnap());
+for (const r of [record, again]) { delete r.game.manifest.checkpoint.inputSequence; delete r.game.manifest.checkpoint.turnSequence; }
+const reexport = differences(again, record);
+console.log(reexport.length ? `RE-EXPORT DIFFERS at ${reexport.length} paths: ${reexport.slice(0, 4).map(([p, a, b]) => `${p} ${JSON.stringify(a)?.slice(0, 60)} | ${JSON.stringify(b)?.slice(0, 60)}`).join('; ')}` : 'the re-export equals the record');
 const B = await dumpState({ skip: args.includes('--all') ? [] : SCRATCH });
 console.log(`boundary after key ${at}: import observation ${opened.observation.phase}, ${opened.observation.rng.length} calls`);
 const sameScreen = (a, b) => JSON.stringify(a.screen) === JSON.stringify(b.screen);
@@ -142,9 +154,11 @@ console.log(`import screen ${sameScreen(opened.observation, original) ? 'equals'
 
 const ignore = args.includes('--all') ? [] : SCRATCH;
 // and compared only in part: C strings up to their NUL; a level's flags without LFILE_EXISTS (0x04),
-// which only says whether its file has been written yet
+// which only says whether its file has been written yet; the lock name without its level suffix,
+// the last level file named (files.c set_levelfile_name(), which every use of a level file calls)
 const PARTS = [
-    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name|gl\.lock|svc\.context\.engraving\.text)$|\.(bonesinfo|final_resting_place)(\.next)*\.(who|how|when)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
+    [/^decl\.gl\.lock$/, (v) => String(v).split(',0,')[0].replace(/(^|,)46(,\d+)*$/, '')],
+    [/^decl\.(gs\.SAVEF|svp\.plname|svp\.pl_fruit|gt\.toplines|svk\.killer\.name|svc\.context\.engraving\.text)$|\.(bonesinfo|final_resting_place)(\.next)*\.(who|how|when)$/, (v) => (String(v).startsWith('0,') ? '' : String(v).split(',0,')[0])],
     [/^decl\.svl\.level_info\.\d+\.flags$/, (v) => v & ~4],
 ];
 if (!args.includes('--all')) {
