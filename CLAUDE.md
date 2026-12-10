@@ -180,6 +180,12 @@ and `derivations.json`). In short:
     the record).
   - `node phase2/run-example.mjs` passes end to end (both exports and both imports).
     Base check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
+  - **Browser gates** (the hosted Play page runs the adapter in a browser; a Node-only import
+    stops the whole page, as `node:util` did on 2026-12-10):
+    - `node tools/p2/browser-imports.mjs`: every import under the sources is relative or `data:`.
+    - `node tools/p2/browser-check.mjs`: the kit example in headless Chrome equals Node's,
+      observation for observation and export for export (about 140 s; Chrome runs the engine
+      about 30 times slower than Node). Run it on an idle machine.
 
 ## A.6 Reference C, recorder, ground truth
 
