@@ -15,6 +15,7 @@ import { exportRecord } from './export.js';
 import { importGame } from './import.js';
 import { freshStream } from './state.js';
 import { iflags } from '../../nh/decl.js';
+import { CONFIGFILE } from '../../nhprocess.js';
 
 /** session.exportLivesnap(): the record of a game standing at a command boundary. */
 export async function exportLivesnap(game) {
@@ -24,8 +25,9 @@ export async function exportLivesnap(game) {
     return exportRecord(game);
 }
 
-// the launch settings a record keeps (phase2/README.md: historyLimit is the host's, never kept)
-const SETTINGS = ['seed', 'datetime', 'tzOffset', 'nethackrc', 'unix_username', 'configfile_path'];
+// the launch settings a record keeps (phase2/README.md: historyLimit is the host's, never kept),
+// each with its value when a config leaves it out: a setting given as its default is the same setting
+const SETTINGS = { seed: undefined, datetime: undefined, tzOffset: 0, nethackrc: undefined, unix_username: undefined, configfile_path: CONFIGFILE };
 
 /**
  * The launch config of an import of `record` under `config` (phase2/README.md, importLivesnap):
@@ -36,8 +38,8 @@ const SETTINGS = ['seed', 'datetime', 'tzOffset', 'nethackrc', 'unix_username', 
 export function importConfig(record, config) {
     if (record?.format !== 'mazes-phase2-session-3' || record.game?.schemaVersion !== 1) throw new Error('importLivesnap: not a mazes-phase2-session-3 record');
     if (!config) return { ...record.config };
-    for (const name of SETTINGS) {
-        if (!jsonEqual(record.config[name], config[name])) throw new Error(`importLivesnap: the record's ${name} is not the config's`);
+    for (const [name, fallback] of Object.entries(SETTINGS)) {
+        if (!jsonEqual(record.config[name] ?? fallback, config[name] ?? fallback)) throw new Error(`importLivesnap: the record's ${name} is not the config's`);
     }
     const configured = config.jsModules ?? [];
     let next = 0;
