@@ -115,6 +115,10 @@ function checkShape(record, shape) {
 // that record's fields. Column c of an element is field columnField[c] of the record in column
 // columnOwner[c] of the same element (column 0 is the element). The list is compared with the
 // previous copy's in one loop, and shared while equal. Pointer and array fields are walked as usual.
+// The loops read a record's fields with Object.values() (fields in their constructor's order),
+// not by name: a read by a name that varies is a lookup V8 cannot specialize, and took twice as
+// long. So column c is also value columnIndex[c] of record slot columnSlot[c]: slot 0 is the
+// element, and each embedded record is a slot, value slotIndex[s] of slot slotOwner[s].
 const COLUMN = Object.freeze({ RECORD: 'record', SCALAR: 'scalar', OBJECT: 'object' });
 const tables = new Map();   // record class -> its table layout
 
@@ -127,44 +131,60 @@ function tableOf(array) {
 }
 
 function recordTable(first) {
-    const columnKind = [COLUMN.RECORD], columnOwner = [0], columnField = [null];
-    const addColumns = (record, ownerColumn) => {
+    const columnKind = [COLUMN.RECORD], columnOwner = [0], columnField = [null], columnSlot = [0], columnIndex = [0];
+    const slotOwner = [0], slotIndex = [0];
+    const addColumns = (record, ownerColumn, slot) => {
         const shape = shapeOf(record);
         const embedded = new Set(record.constructor.$fields().filter(([, , kind]) => kind?.rec).map(([name]) => name));
+        const order = Object.keys(record);
         for (const name of shape.fields) {
             const column = columnKind.length, value = record[name];
             columnOwner.push(ownerColumn);
             columnField.push(name);
+            columnSlot.push(slot);
+            columnIndex.push(order.indexOf(name));
             if (embedded.has(name) && value !== null && typeof value === 'object' && shapeOf(value)) {
                 columnKind.push(COLUMN.RECORD);
-                addColumns(value, column);
+                slotOwner.push(slot);
+                slotIndex.push(order.indexOf(name));
+                addColumns(value, column, slotOwner.length - 1);
             } else columnKind.push(shape.scalarFields.includes(name) ? COLUMN.SCALAR : COLUMN.OBJECT);
         }
     };
-    addColumns(first, 0);
-    const width = columnKind.length;
+    addColumns(first, 0, 0);
+    const width = columnKind.length, slots = slotOwner.length;
+    const valueCounts = slotOwner.map(() => 0);
+    columnSlot.forEach((slot, column) => { if (column) valueCounts[slot] = Math.max(valueCounts[slot], columnIndex[column] + 1); });
     const objectColumns = columnKind.flatMap((kind, column) => (kind === COLUMN.OBJECT ? [column] : []));
     const recordClass = first.constructor;
+    /** The values of an element's record slots, into `slotValues`; false if a record lacks some of its class's fields. */
+    const readSlots = (element, slotValues) => {
+        slotValues[0] = Object.values(element);
+        for (let slot = 1; slot < slots; slot++) slotValues[slot] = Object.values(slotValues[slotOwner[slot]][slotIndex[slot]]);
+        for (let slot = 0; slot < slots; slot++) if (slotValues[slot].length < valueCounts[slot]) return false;
+        return true;
+    };
     return {
         width, columnOwner, columnField,
         /** The array's flat list, or null if an element is not of the class. */
         read(array) {
-            const values = new Array(array.length * width);
+            const values = new Array(array.length * width), slotValues = new Array(slots);
             for (let i = 0, start = 0; i < array.length; i++, start += width) {
                 const element = array[i];
-                if (element === null || typeof element !== 'object' || element.constructor !== recordClass) return null;
+                if (element === null || typeof element !== 'object' || element.constructor !== recordClass || !readSlots(element, slotValues)) return null;
                 values[start] = element;
-                for (let column = 1; column < width; column++) values[start + column] = values[start + columnOwner[column]][columnField[column]];
+                for (let column = 1; column < width; column++) values[start + column] = slotValues[columnSlot[column]][columnIndex[column]];
             }
             return values;
         },
         /** Whether flat list `values` still holds the array's live elements and fields. */
         unchanged(array, values) {
             if (array.length * width !== values.length) return false;
+            const slotValues = new Array(slots);
             for (let i = 0, start = 0; i < array.length; i++, start += width) {
-                if (array[i] !== values[start]) return false;
+                if (array[i] !== values[start] || !readSlots(array[i], slotValues)) return false;
                 for (let column = 1; column < width; column++) {
-                    if (values[start + columnOwner[column]][columnField[column]] !== values[start + column]) return false;
+                    if (slotValues[columnSlot[column]][columnIndex[column]] !== values[start + column]) return false;
                 }
             }
             return true;
