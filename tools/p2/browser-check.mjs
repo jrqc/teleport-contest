@@ -13,11 +13,14 @@
 //   - the browser's play loads and finishes, and every observation and every checkpoint export
 //     equals Node's.
 // Chrome: --chrome PATH, else $CHROME, else the macOS application, else chromium or google-chrome
-// on the PATH. It runs with a fresh profile in a temporary directory, removed afterwards.
+// on the PATH. It runs with a fresh profile in a temporary directory, removed afterwards. On an
+// Apple-silicon Mac whose Node runs as x86-64 under Rosetta, a universal Chrome started from it
+// runs as x86-64 too, and Rosetta makes its JavaScript about 70 times slower (the example took
+// 140 s against 5 s natively): there Chrome is started as arm64 (/usr/bin/arch -arm64).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
+import { cpus, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -112,14 +115,18 @@ const chromePath = option('chrome', process.env.CHROME) ?? ['/Applications/Googl
     .find((candidate) => !candidate.startsWith('/') || statSync(candidate, { throwIfNoEntry: false }));
 const profile = mkdtempSync(path.join(tmpdir(), 'browser-check-'));
 started = Date.now();
-const chrome = spawn(chromePath, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-extensions', `--user-data-dir=${profile}`, page], { stdio: 'ignore' });
+const chromeArgs = ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-extensions', `--user-data-dir=${profile}`, page];
+const underRosetta = process.platform === 'darwin' && process.arch === 'x64' && cpus()[0]?.model.startsWith('Apple');
+const chrome = underRosetta ? spawn('/usr/bin/arch', ['-arm64', chromePath, ...chromeArgs], { stdio: 'ignore' }) : spawn(chromePath, chromeArgs, { stdio: 'ignore' });
 const chromeExit = new Promise((resolve) => chrome.on('exit', (code) => resolve({ exited: code })));
 chrome.on('error', (error) => resolveResult({ error: `starting ${chromePath}: ${error.message}`, observations: [], exports: {} }));
 const timeout = new Promise((resolve) => setTimeout(() => resolve({ timedOut: true }), timeoutMs));
 const browser = await Promise.race([browserResult, chromeExit, timeout]);
 chrome.kill();
+// Chrome writes its profile until it has exited: remove the directory after that
+await Promise.race([chromeExit, new Promise((resolve) => setTimeout(resolve, 10000))]);
 server.close();
-rmSync(profile, { recursive: true, force: true });
+rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 
 // ---- 3. the browser against Node ----
 if (browser.timedOut) fail(`browser: no result in ${timeoutMs / 1000} s`);

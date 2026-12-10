@@ -184,8 +184,9 @@ and `derivations.json`). In short:
     stops the whole page, as `node:util` did on 2026-12-10):
     - `node tools/p2/browser-imports.mjs`: every import under the sources is relative or `data:`.
     - `node tools/p2/browser-check.mjs`: the kit example in headless Chrome equals Node's,
-      observation for observation and export for export (about 140 s; Chrome runs the engine
-      about 30 times slower than Node). Run it on an idle machine.
+      observation for observation and export for export (about 3 s). This Mac's shell and Node
+      run as x86-64 under Rosetta, so a Chrome started from them would too, about 70 times
+      slower; the check starts Chrome as arm64.
 
 ## A.6 Reference C, recorder, ground truth
 
