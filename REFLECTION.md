@@ -64,7 +64,7 @@ run; TODO: what the remaining failing cases were.
 the rest. The fuzzer broke it three ways, all where the two met. These were fields the restore writes outside the save,
 display caches against restored map memory, and a PRNG call logged by the restore. We replaced both
 with a single walk that captures every module's state and writes it back in place (D35), and every case
-passed. Undo went from 30 to TODO of 64 cases on the judge.
+passed. Undo went from 30 to 52 of 64 cases on the judge (December 10).
 
 **Extensions.** The host loads modules from `data:` URLs and calls them from about 25 hooks that C
 patches add to NetHack. Each hook was added at the end of an existing line, so no line of the generated
@@ -99,9 +99,19 @@ as decisions and kept to the specification wherever its own comparison rules all
 - **Generated code is judged by people too.** Our first measured Diff Readability was 30.25 of 100, the
   lowest of the teams measured. A transpiler's output is correct by construction but not readable by
   default. TODO: what we changed and what it scored.
+- **The browser is a second judge.** The hosted Play page runs the adapter in a browser. One import of
+  `isDeepStrictEqual` from `node:util` stopped the whole page there while every Node check passed
+  (December 10). Two gates now cover it: every import under the sources must be relative or `data:`, and
+  the kit's example must play in headless Chrome exactly as in Node.
+- **A readability fix can cost speed, and only a timing gate shows it.** Replacing the undo copier's
+  generated per-class functions with plain closures (December 5) made captures and restores twice as slow
+  (2.3 to 5.4 ms). Every correctness gate passed, and we found it five days later by timing each
+  commit (`tools/undo/timing.mjs --root`).
 - **Size is a cost.** The diff against our Phase 1 commit grew from 641,808 to TODO bytes. Most of it is
   regenerated code that changes whenever the transpiler's output does, so we kept the emitter stable and
-  put explanations in comments, which cost nothing.
+  put explanations in comments, which cost nothing. Some churn comes from one C line: the work-in-progress
+  build checks `rn2()`'s argument and may call `impossible()`, which can wait for a key, so every caller of
+  the PRNG became `async`. That costs 169 KB of the diff.
 
 ## Numbers
 
