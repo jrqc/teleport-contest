@@ -21,11 +21,17 @@
 // (or a new game that may load bones). The segments before it are played once, and each of
 // F, R, U and D starts from a copy of the storage they left.
 //
+// The kind 'quendor' plays the kit's extension game (phase2/example/session.json segment 3:
+// debug mode, mods:quendor, the module's files from phase2/extensions/quendor/) to its arrival
+// in the module's branch, then random play of tools/fuzz/gen.mjs's grammar: undo and redo must
+// roll the module's api.state back and forth with the rest of the game (extensions/API.md
+// "Persistence"). Not in the default kinds (added 2026-12-10); --kinds ...,quendor.
+//
 // Usage: node tools/undo/fuzz.mjs [--n 20] [--seed 1] [--kinds play,deep,meta,opts,saves,special,bones]
 //                                 [--jobs 4] [--out DIR] [--case kind:seed]
 // Output: DIR (default results/undo-fuzz/<timestamp>/): summary.md, summary.json.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,10 +89,35 @@ function firstDiff(a, b) {
     return null;
 }
 
+// ---- the 'quendor' kind: the kit's extension game, then random play ----
+const KIT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../phase2');
+/** A module named by its kit directory ({ id, entry, source }) with its files: module.json and its .mjs files. */
+function moduleFiles({ id, entry, source }) {
+    const files = {};
+    const walk = (dir, prefix) => {
+        for (const name of readdirSync(dir).sort()) {
+            const rel = `${prefix}${name}`;
+            if (statSync(path.join(dir, name)).isDirectory()) walk(path.join(dir, name), `${rel}/`);
+            else if (name.endsWith('.mjs') || rel === 'module.json') files[rel] = readFileSync(path.join(dir, name), 'utf8');
+        }
+    };
+    walk(path.join(KIT, source), '');
+    return { id, entry, files };
+}
+/** The recipe of a 'quendor' case: the kit game's keys up to its arrival in the branch (after its ^T), then gen's play. */
+function quendorRecipe(seed) {
+    const kit = JSON.parse(readFileSync(path.join(KIT, 'example/session.json'), 'utf8')).segments[2];
+    const keys = kit.keys.join('');
+    const arrived = keys.indexOf('\x14') + 1;
+    const r = rng(seed * 104729 + 3);
+    return { segments: [{ ...kit.config, jsModules: kit.config.jsModules.map(moduleFiles), moves: keys.slice(0, arrived) + play(r, 100 + r.int(300), { meta: 2 }) }] };
+}
+
 /** A segment's launch config; $undoCheck verifies the tables the history takes as fixed (js/phase2/undo/state.js). */
 function launchConfig(seg) {
     const config = { seed: seg.seed, datetime: seg.datetime, nethackrc: seg.nethackrc, tzOffset: seg.tzOffset ?? 0, $undoCheck: true };
     if (seg.configfile_path) config.configfile_path = seg.configfile_path;
+    if (seg.jsModules) config.jsModules = seg.jsModules;
     return config;
 }
 
@@ -94,7 +125,7 @@ export async function runCase(kind, seed) {
     const { createSession } = await import('../../phase2-adapter.mjs');
     const { u } = await import('../../js/nh/decl.js');
     const r = rng(seed * 7919 + 17);
-    const segments = gen(kind, seed).segments;
+    const segments = (kind === 'quendor' ? quendorRecipe(seed) : gen(kind, seed)).segments;
     const res = { kind, seed };
     // a later segment (a restored game, or a new game after bones) for the kinds with more
     // than one; the first segment otherwise
