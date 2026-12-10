@@ -31,7 +31,8 @@ import * as $h from '../crt/heap.js';
 import * as $hl from '../crt/heaplibc.js';
 import * as $T from './types.js';
 import { $G } from './globals.js';
-import { luaD_rawrunprotected, luaD_throw } from './ldo.js';
+import { luaD_throw } from './ldo.js';
+import { luaD_rawrunprotected } from './ldo.js';
 import { luaC_fix, luaC_fullgc, luaC_newobj } from './lgc.js';
 import { luaM_malloc_, luaM_realloc_, luaM_toobig } from './lmem.js';
 

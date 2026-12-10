@@ -18,8 +18,10 @@ import { datamodel, eos, nh_snprintf, strip_newline, strncmpi, strstri, strsubst
 import { nhStr } from './lint.macros.js';
 import { do_runtime_info, mdlib_version_string, release_runtime_info, runtime_info_init } from './mdlib.js';
 import { get_lua_version } from './nhlua.js';
-import { PATCHLEVEL, SAVEFILE_REVISION_LEVEL, VERSION, VERSION_COMPATIBILITY } from './patchlevel.h.js';
-import { impossible, pline, raw_printf } from './pline.js';
+import { PATCHLEVEL, VERSION } from './patchlevel.h.js';
+import { SAVEFILE_REVISION_LEVEL, VERSION_COMPATIBILITY } from './patchlevel.h.js';
+import { pline, raw_printf } from './pline.js';
+import { impossible } from './pline.js';
 import { regex_id } from './posixregex.js';
 import { revision_increment } from './revision.js';
 import { Sfi_char, Sfi_uchar, Sfi_version_info, Sfo_char, Sfo_uchar, Sfo_version_info } from './savefile.macros.js';

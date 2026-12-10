@@ -40,7 +40,8 @@ import { luaM_growaux_, luaM_shrinkvector_ } from './lmem.js';
 import { luaO_pushfstring } from './lobject.js';
 import { luaE_incCstack } from './lstate.js';
 import { luaS_new } from './lstring.js';
-import { luaH_new, luaH_set } from './ltable.js';
+import { luaH_new } from './ltable.js';
+import { luaH_set } from './ltable.js';
 
 const forbody$forprep = $h.data(8, 4);   // static in forbody()
 const forbody$forloop = $h.data(8, 4);   // static in forbody()

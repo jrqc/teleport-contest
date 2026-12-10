@@ -79,7 +79,8 @@ import { nh_delay_output } from './winprocs.macros.js';
 import { extract_from_minvent, find_mac } from './worn.js';
 import { PRONOUN } from './you.h.js';
 import { Role_if, Upolyd, u_at } from './you.macros.js';
-import { Acid_resistance, Blind, BlindedTimeout, Deaf, Fumbling, Hallucination, Hate_silver, Sleep_resistance, Stone_resistance, Stoned, Unaware, Underwater } from './youprop.macros.js';
+import { Acid_resistance, Blind, BlindedTimeout, Deaf, Fumbling, Hallucination, Hate_silver, Sleep_resistance, Stone_resistance, Stoned, Underwater } from './youprop.macros.js';
+import { Unaware } from './youprop.macros.js';
 import { dobuzz, exclam, hit, miss } from './zap.js';
 
 let return_from_mtoss$do_not_annoy = 0;   // static in return_from_mtoss()

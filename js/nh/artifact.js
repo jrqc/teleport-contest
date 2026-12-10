@@ -34,7 +34,8 @@ import { DISMOUNT, ECMD, ENL, GETOBJ, GETOBJ_PROMPT, KILLED, MAGICENLIGHTENMENT,
 import { Maybe_Half_Phys, max, verbalize1 } from './hack.macros.js';
 import { eos, fuzzymatch, nh_snprintf, s_suffix, sgn, strncmpi, upstart } from './hacklib.js';
 import { align_str, enlightenment } from './insight.js';
-import { freeinv, fully_identify_obj, getobj, hold_another_object, nxtobj, p2_used_by_module, update_inventory } from './invent.js';
+import { freeinv, getobj, hold_another_object, nxtobj, update_inventory } from './invent.js';
+import { fully_identify_obj, p2_used_by_module } from './invent.js';
 import { nhUse } from './lint.macros.js';
 import { monhp_per_lvl } from './makemon.js';
 import { bcsign, mksobj, obj_extract_self, uncurse, weight } from './mkobj.js';

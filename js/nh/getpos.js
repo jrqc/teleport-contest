@@ -14,7 +14,8 @@ import { cg, flags, gc, gg, gi, gs, gw, iflags, quitchars, svl, u } from './decl
 import { S } from './defsym.h.js';
 import { back_to_glyph, docrt_flags, flush_screen, glyph_at, nul_glyphinfo } from './display.js';
 import { GLYPH_NOTHING, GLYPH_UNEXPLORED, docrtRefresh } from './display.h.js';
-import { glyph_is_cmap, glyph_is_monster, glyph_is_nothing, glyph_is_object, glyph_is_unexplored, monnum_to_glyph, objnum_to_glyph } from './display.macros.js';
+import { glyph_is_cmap, glyph_is_monster, glyph_is_nothing, glyph_is_object, glyph_is_unexplored, objnum_to_glyph } from './display.macros.js';
+import { monnum_to_glyph } from './display.macros.js';
 import { defsyms } from './drawing.js';
 import { GFILTER_AREA, GFILTER_VIEW, GLOC, NUM_GFILTER, NUM_GLOCS, TER } from './flag.h.js';
 import { COLNO, FALSE, ROWNO, TRUE } from './global.h.js';

@@ -43,7 +43,8 @@ import { BY, COST, ECMD, GENOCIDED, GETOBJ, GETOBJ_PROMPT, HAND, HEAD, KILLED, L
 import { Maybe_Half_Phys, distu, makeknown, min, plur, rn1, y_n } from './hack.macros.js';
 import { digit, eos, lowc, mungspaces, nh_snprintf, s_suffix, sgn, strncmpi, strstri, upstart, upwords } from './hacklib.js';
 import { list_genocided, num_genocides } from './insight.js';
-import { delobj, getobj, identify_pack, p2_used_by_module, stackobj, update_inventory, useup } from './invent.js';
+import { delobj, getobj, identify_pack, stackobj, update_inventory, useup } from './invent.js';
+import { p2_used_by_module } from './invent.js';
 import { arti_light_radius, snuff_light_source } from './light.js';
 import { readmail } from './mail.js';
 import { create_critters, makemon, mkclass, rndmonst, set_malign } from './makemon.js';

@@ -62,7 +62,8 @@ import { Has_contents, Is_box, Is_candle, Is_container, Is_mbag, SchroedingersBo
 import { NUM_OBJECTS } from './objclass.h.js';
 import { objects } from './objects.js';
 import { AMULET_OF_YENDOR, BAG_OF_HOLDING, BAG_OF_TRICKS, BELL_OF_OPENING, BOULDER, CANDELABRUM_OF_INVOCATION, CAN_OF_GREASE, CHEST, CORPSE, CRAM_RATION, FIRST_OBJECT, FIRST_REAL_GEM, FIRST_SPELL, FOOD_RATION, GOLD_PIECE, HORN_OF_PLENTY, ICE_BOX, LAST_GLASS_GEM, LAST_SPELL, LEASH, LEMBAS_WAFER, LOADSTONE, MAGIC_LAMP, OIL_LAMP, POT_OIL, SCR_SCARE_MONSTER, SPE_BOOK_OF_THE_DEAD, SPE_WIZARD_LOCK, STATUE, WAN_CANCELLATION } from './objects.h.js';
-import { Doname2, The, Tobjnam, Yname2, Ysimple_name2, an, ansimpleoname, corpse_xname, doname, doname_with_price, doname_with_price_and_cgender, killer_xname, makesingular, otense, safe_qbuf, the, thesimpleoname, vtense, xname, yname, ysimple_name } from './objnam.js';
+import { Doname2, The, Tobjnam, Yname2, Ysimple_name2, an, ansimpleoname, corpse_xname, doname, doname_with_price, killer_xname, makesingular, otense, safe_qbuf, the, thesimpleoname, vtense, xname, yname, ysimple_name } from './objnam.js';
+import { doname_with_price_and_cgender } from './objnam.js';
 import { self_lookat, waterbody_name } from './pager.js';
 import { NUMMONS } from './permonst.h.js';
 import { Norep, There, You, You_cant, Your, impossible, livelog_printf, pline, pline_The, urgent_pline, verbalize } from './pline.js';

@@ -35,9 +35,11 @@ import { luaD_throw } from './ldo.js';
 import { luaC_barrier_ } from './lgc.js';
 import { luaX_syntaxerror } from './llex.js';
 import { luaM_growaux_ } from './lmem.js';
-import { luaO_ceillog2, luaO_pushvfstring, luaO_rawarith } from './lobject.js';
+import { luaO_ceillog2, luaO_rawarith } from './lobject.js';
+import { luaO_pushvfstring } from './lobject.js';
 import { luaP_opmodes } from './lopcodes.js';
-import { luaY_checklimit, luaY_nvarstack } from './lparser.js';
+import { luaY_nvarstack } from './lparser.js';
+import { luaY_checklimit } from './lparser.js';
 import { luaH_get, luaH_set } from './ltable.js';
 import { luaV_equalobj, luaV_flttointeger, luaV_tointegerns } from './lvm.js';
 

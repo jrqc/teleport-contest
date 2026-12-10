@@ -41,8 +41,10 @@ import { amorphous, bigmonst, cant_drown, grounded, humanoid, is_floater, is_fly
 import { MZ } from './monflag.h.js';
 import { accessible } from './monmove.js';
 import { mons } from './monst.js';
-import { MON, MON_OFF_MAP_BITS, M_AP } from './monst.h.js';
-import { DEADMONSTER, M_AP_TYPE, PARKEDMONSTER, helpless } from './monst.macros.js';
+import { MON, M_AP } from './monst.h.js';
+import { MON_OFF_MAP_BITS } from './monst.h.js';
+import { DEADMONSTER, M_AP_TYPE, helpless } from './monst.macros.js';
+import { PARKEDMONSTER } from './monst.macros.js';
 import { PM } from './monsters.h.js';
 import { objdescr_is } from './o_init.js';
 import { greatest_erosion } from './obj.macros.js';

@@ -47,7 +47,8 @@ import { acidic, carnivorous, emits_light, flesh_petrifies, haseyes, herbivorous
 import { G_EXTINCT, M3 } from './monflag.h.js';
 import { find_pmmonst, mon_track_clear } from './monmove.js';
 import { mons } from './monst.js';
-import { MAX_NUM_WORMS, MON, NEED, STRAT, TERRAIN_FALLOUT_MASK } from './monst.h.js';
+import { MAX_NUM_WORMS, MON, NEED, STRAT } from './monst.h.js';
+import { TERRAIN_FALLOUT_MASK } from './monst.h.js';
 import { DEADMONSTER, helpless, is_vampshifter, ismnum, resists_acid, resists_poison, resists_ston } from './monst.macros.js';
 import { PM } from './monsters.h.js';
 import { OBJ } from './obj.h.js';

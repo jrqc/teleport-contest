@@ -48,7 +48,8 @@ import { C, M, strcmpi, unmeta } from './global.macros.js';
 import { glyph_to_cmap } from './glyphs.js';
 import { check_special_room, domove, dopickup, set_uinwater, test_move, u_maybe_impaired } from './hack.js';
 import { ARTICLE, CMDQ, CQ_CANNED, CQ_REPEAT, DIR, ECMD, GC, GC_CONDHIST, MV, NHCB, NHKF, N_DIRS, N_DIRS_Z, N_MOVEMODES, SUPPRESS, SUPPRESS_HISTORY, TEST, commandInp, getdirInp, getposInp, otherInp } from './hack.h.js';
-import { NODIAG, min, pline1, rn1 } from './hack.macros.js';
+import { NODIAG, pline1, rn1 } from './hack.macros.js';
+import { min } from './hack.macros.js';
 import { copynchars, digit, dist2, eos, highc, letter, mungspaces, nh_snprintf, sgn, strncmpi, strstri, strsubst, trimspaces, upstart, visctrl } from './hacklib.js';
 import { do_gamelog, doattributes, doborn, doconduct, dogenocided, dovanquished, remove_achievement } from './insight.js';
 import { AppendLongDigit } from './integer.macros.js';
@@ -90,7 +91,8 @@ import { IS_ALTAR, IS_DOOR, IS_FOUNTAIN, IS_SINK, IS_STWALL, IS_THRONE, IS_TREE,
 import { rn2, rnd } from './rnd.js';
 import { dosave, dosave0, savelev } from './save.js';
 import { selection_floodfill, selection_free, selection_getbounds, selection_getpoint, selection_new, selection_size_description, set_selection_floodfillchk } from './selvar.js';
-import { dopay, ia_buy } from './shk.js';
+import { dopay } from './shk.js';
+import { ia_buy } from './shk.js';
 import { dosit } from './sit.js';
 import { dotalk, soundprocs } from './sounds.js';
 import { docast, dovspell, dowizcast, num_spells } from './spell.js';
@@ -117,7 +119,8 @@ import { makemap_remove_mons, wiz_custom, wiz_detect, wiz_display_macros, wiz_fl
 import { which_armor } from './worn.js';
 import { ACH } from './you.h.js';
 import { Upolyd, next2u, u_at } from './you.macros.js';
-import { Jumping, Punished } from './youprop.macros.js';
+import { Punished } from './youprop.macros.js';
+import { Jumping } from './youprop.macros.js';
 import { dozap } from './zap.js';
 
 const NR_OF_EOFS = 20;

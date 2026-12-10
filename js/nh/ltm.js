@@ -31,11 +31,13 @@ import * as $h from '../crt/heap.js';
 import * as $hl from '../crt/heaplibc.js';
 import * as $T from './types.js';
 import { $G } from './globals.js';
-import { luaG_concaterror, luaG_opinterror, luaG_ordererror, luaG_runerror, luaG_tointerror } from './ldebug.js';
+import { luaG_concaterror, luaG_opinterror, luaG_ordererror, luaG_tointerror } from './ldebug.js';
+import { luaG_runerror } from './ldebug.js';
 import { luaD_call, luaD_callnoyield, luaD_growstack } from './ldo.js';
 import { luaC_fix, luaC_step } from './lgc.js';
 import { luaS_new } from './lstring.js';
-import { luaH_Hgetshortstr, luaH_getint, luaH_getshortstr, luaH_new, luaH_resize, luaH_set, luaH_setint } from './ltable.js';
+import { luaH_getshortstr } from './ltable.js';
+import { luaH_Hgetshortstr, luaH_getint, luaH_new, luaH_resize, luaH_set, luaH_setint } from './ltable.js';
 import { luaV_tointegerns } from './lvm.js';
 
 const luaT_init$luaT_eventname = $h.data(200, 8);   // static in luaT_init()

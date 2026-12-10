@@ -40,7 +40,8 @@ import { ARTICLE, BOLT_LIM, COST, CQ_CANNED, ECMD, ENL, EYE, FACE, FOOT, GETOBJ,
 import { Maybe_Half_Phys, makeknown, min, pline1, rn1, y_n } from './hack.macros.js';
 import { dist2, nh_snprintf, s_suffix, upstart } from './hacklib.js';
 import { enlightenment } from './insight.js';
-import { freeinv, getobj, hold_another_object, learn_unseen_invent, p2_used_by_module, prinv, update_inventory, useup, useupall } from './invent.js';
+import { freeinv, getobj, hold_another_object, learn_unseen_invent, prinv, update_inventory, useup, useupall } from './invent.js';
+import { p2_used_by_module } from './invent.js';
 import { nhUse } from './lint.macros.js';
 import { clone_mon, makemon, set_malign } from './makemon.js';
 import { paralyze_monst, sleep_monst, slept_monst } from './mhitm.js';

@@ -31,14 +31,16 @@ import * as $h from '../crt/heap.js';
 import * as $hl from '../crt/heaplibc.js';
 import * as $T from './types.js';
 import { $G } from './globals.js';
-import { luaG_errnnil, luaG_forerror, luaG_runerror, luaG_tracecall, luaG_traceexec, luaG_typeerror } from './ldebug.js';
+import { luaG_forerror, luaG_runerror, luaG_tracecall, luaG_traceexec, luaG_typeerror } from './ldebug.js';
+import { luaG_errnnil } from './ldebug.js';
 import { luaD_call, luaD_hookcall, luaD_poscall, luaD_precall, luaD_pretailcall } from './ldo.js';
 import { luaF_close, luaF_closeupval, luaF_findupval, luaF_newLclosure, luaF_newtbcupval } from './lfunc.js';
 import { luaC_barrier_, luaC_barrierback_, luaC_step } from './lgc.js';
 import { luaO_str2num, luaO_tostring } from './lobject.js';
 import { luaS_createlngstrobj, luaS_eqstr, luaS_newlstr } from './lstring.js';
 import { luaH_finishset, luaH_get, luaH_getint, luaH_getn, luaH_getshortstr, luaH_new, luaH_pset, luaH_psetint, luaH_psetshortstr, luaH_resize, luaH_resizearray } from './ltable.js';
-import { luaT_adjustvarargs, luaT_callTM, luaT_callTMres, luaT_callorderTM, luaT_callorderiTM, luaT_gettm, luaT_gettmbyobj, luaT_getvararg, luaT_getvarargs, luaT_trybinTM, luaT_trybinassocTM, luaT_trybiniTM, luaT_tryconcatTM } from './ltm.js';
+import { luaT_adjustvarargs, luaT_callTM, luaT_callTMres, luaT_callorderTM, luaT_callorderiTM, luaT_gettm, luaT_gettmbyobj, luaT_getvarargs, luaT_trybinTM, luaT_trybinassocTM, luaT_trybiniTM, luaT_tryconcatTM } from './ltm.js';
+import { luaT_getvararg } from './ltm.js';
 
 /*
 ** By default, use jump tables in the main interpreter loop on gcc

@@ -35,7 +35,8 @@ import { luaD_callnoyield, luaD_hook, luaD_hookcall, luaD_throw } from './ldo.js
 import { luaF_getlocalname } from './lfunc.js';
 import { luaC_step } from './lgc.js';
 import { luaO_chunkid, luaO_pushfstring, luaO_pushvfstring } from './lobject.js';
-import { luaP_isIT, luaP_opmodes } from './lopcodes.js';
+import { luaP_opmodes } from './lopcodes.js';
+import { luaP_isIT } from './lopcodes.js';
 import { luaS_newlstr } from './lstring.js';
 import { luaH_new, luaH_setint } from './ltable.js';
 import { luaT_objtypename } from './ltm.js';

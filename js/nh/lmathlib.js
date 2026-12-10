@@ -32,7 +32,8 @@ import * as $hl from '../crt/heaplibc.js';
 import * as $T from './types.js';
 import { $G } from './globals.js';
 import { lua_compare, lua_createtable, lua_gettop, lua_isinteger, lua_newuserdatauv, lua_pushboolean, lua_pushinteger, lua_pushnil, lua_pushnumber, lua_pushstring, lua_pushvalue, lua_setfield, lua_settop, lua_tointegerx, lua_touserdata, lua_type } from './lapi.js';
-import { luaL_argerror, luaL_checkany, luaL_checkinteger, luaL_checknumber, luaL_checkversion_, luaL_error, luaL_makeseed, luaL_optinteger, luaL_optnumber, luaL_setfuncs } from './lauxlib.js';
+import { luaL_argerror, luaL_checkany, luaL_checkinteger, luaL_checknumber, luaL_checkversion_, luaL_error, luaL_optinteger, luaL_optnumber, luaL_setfuncs } from './lauxlib.js';
+import { luaL_makeseed } from './lauxlib.js';
 
 const randfuncs = $h.data(48, 8);
 /* }================================================================== */

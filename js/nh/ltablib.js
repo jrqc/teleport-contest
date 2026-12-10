@@ -32,7 +32,8 @@ import * as $hl from '../crt/heaplibc.js';
 import * as $T from './types.js';
 import { $G } from './globals.js';
 import { lua_callk, lua_checkstack, lua_compare, lua_createtable, lua_geti, lua_getmetatable, lua_gettop, lua_isstring, lua_pushinteger, lua_pushnil, lua_pushstring, lua_pushvalue, lua_rawget, lua_rotate, lua_setfield, lua_seti, lua_settop, lua_toboolean, lua_type, lua_typename } from './lapi.js';
-import { luaL_addlstring, luaL_addvalue, luaL_argerror, luaL_buffinit, luaL_checkinteger, luaL_checktype, luaL_checkversion_, luaL_error, luaL_len, luaL_makeseed, luaL_optinteger, luaL_optlstring, luaL_pushresult, luaL_setfuncs } from './lauxlib.js';
+import { luaL_addlstring, luaL_addvalue, luaL_argerror, luaL_buffinit, luaL_checkinteger, luaL_checktype, luaL_checkversion_, luaL_error, luaL_len, luaL_optinteger, luaL_optlstring, luaL_pushresult, luaL_setfuncs } from './lauxlib.js';
+import { luaL_makeseed } from './lauxlib.js';
 
 /* }====================================================== */
 const tab_funcs = $h.data(144, 8);

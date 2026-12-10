@@ -19,7 +19,8 @@ import { free_nomakedefs, populate_nomakedefs } from './date.js';
 import { COLNO, FALSE, SFCTOOL_BIT, TRUE } from './global.h.js';
 import { datamodel, eos, nh_snprintf } from './hacklib.js';
 import { NUM_OBJECTS } from './objclass.h.js';
-import { EDITLEVEL, PATCHLEVEL, VERSION, VERSION_COMPATIBILITY } from './patchlevel.h.js';
+import { EDITLEVEL, PATCHLEVEL, VERSION } from './patchlevel.h.js';
+import { VERSION_COMPATIBILITY } from './patchlevel.h.js';
 import { NUMMONS } from './permonst.h.js';
 import { soundlib_nosound } from './sndprocs.h.js';
 

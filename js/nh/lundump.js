@@ -33,12 +33,15 @@ import * as $T from './types.js';
 import { $G } from './globals.js';
 import { luaD_anchorobj, luaD_throw } from './ldo.js';
 import { luaF_newLclosure, luaF_newproto } from './lfunc.js';
-import { luaC_barrier_, luaC_barrierback_ } from './lgc.js';
+import { luaC_barrier_ } from './lgc.js';
+import { luaC_barrierback_ } from './lgc.js';
 import { luaM_malloc_, luaM_toobig } from './lmem.js';
 import { luaO_pushfstring } from './lobject.js';
-import { luaS_createlngstrobj, luaS_newextlstr, luaS_newlstr } from './lstring.js';
+import { luaS_createlngstrobj, luaS_newlstr } from './lstring.js';
+import { luaS_newextlstr } from './lstring.js';
 import { luaH_getint, luaH_setint } from './ltable.js';
-import { luaZ_fill, luaZ_getaddr, luaZ_read } from './lzio.js';
+import { luaZ_fill, luaZ_read } from './lzio.js';
+import { luaZ_getaddr } from './lzio.js';
 
 /**
  * @param {number} S LoadState *

@@ -36,10 +36,13 @@ import { luaD_call, luaD_callnoyield, luaD_growstack, luaD_pcall, luaD_protected
 import { luaU_dump } from './ldump.js';
 import { luaF_close, luaF_newCclosure, luaF_newtbcupval } from './lfunc.js';
 import { luaC_barrier_, luaC_barrierback_, luaC_changemode, luaC_checkfinalizer, luaC_fullgc, luaC_step } from './lgc.js';
-import { luaO_applyparam, luaO_arith, luaO_codeparam, luaO_pushvfstring, luaO_str2num, luaO_tostring, luaO_tostringbuff } from './lobject.js';
+import { luaO_arith, luaO_pushvfstring, luaO_str2num, luaO_tostring } from './lobject.js';
+import { luaO_applyparam, luaO_codeparam, luaO_tostringbuff } from './lobject.js';
 import { luaE_setdebt, luaE_warning } from './lstate.js';
-import { luaS_new, luaS_newextlstr, luaS_newlstr, luaS_newudata } from './lstring.js';
-import { luaH_get, luaH_getint, luaH_getn, luaH_getstr, luaH_new, luaH_next, luaH_pset, luaH_psetint, luaH_psetstr, luaH_resize, luaH_set, luaH_setint } from './ltable.js';
+import { luaS_new, luaS_newlstr, luaS_newudata } from './lstring.js';
+import { luaS_newextlstr } from './lstring.js';
+import { luaH_get, luaH_getint, luaH_getn, luaH_getstr, luaH_new, luaH_next, luaH_resize, luaH_set, luaH_setint } from './ltable.js';
+import { luaH_pset, luaH_psetint, luaH_psetstr } from './ltable.js';
 import { luaT_typenames_ } from './ltm.js';
 import { luaV_concat, luaV_equalobj, luaV_finishget, luaV_finishset, luaV_lessequal, luaV_lessthan, luaV_objlen, luaV_tointeger, luaV_tonumber_ } from './lvm.js';
 import { luaZ_init } from './lzio.js';

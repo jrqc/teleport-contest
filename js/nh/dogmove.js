@@ -17,7 +17,8 @@ import { BALL_CLASS, CHAIN_CLASS, COIN_CLASS, FOOD_CLASS, ROCK_CLASS, S } from '
 import { canseemon, glyph_at, mon_visible, newsym } from './display.js';
 import { GLYPH } from './display.h.js';
 import { canspotmon } from './display.macros.js';
-import { Mgender, Monnam, noit_Monnam, noit_or_your_Monnam, pmname, y_monnam } from './do_name.js';
+import { Mgender, Monnam, noit_Monnam, pmname, y_monnam } from './do_name.js';
+import { noit_or_your_Monnam } from './do_name.js';
 import { dogfood } from './dog.js';
 import { defsyms } from './drawing.js';
 import { Is_qstart, Is_rogue_level } from './dungeon.macros.js';

@@ -59,7 +59,8 @@ import { BOULDER, CORPSE, DILITHIUM_CRYSTAL, EGG, EXPENSIVE_CAMERA, KICKING_BOOT
 import { An, Doname2, The, Tobjnam, corpse_xname, distant_name, doname, killer_xname, makeplural, otense, rnd_class, singular, xname } from './objnam.js';
 import { P2 } from './p2.h.js';
 import { NATTK, NON_PM } from './permonst.h.js';
-import { Norep, There, You, You_cant, You_hear, Your, impossible, pline, pline_The, verbalize } from './pline.js';
+import { Norep, There, You, You_cant, You_hear, Your, pline, pline_The, verbalize } from './pline.js';
+import { impossible } from './pline.js';
 import { body_part, poly_gender, polymon } from './polyself.js';
 import { altar_wrath } from './pray.js';
 import { W } from './prop.h.js';

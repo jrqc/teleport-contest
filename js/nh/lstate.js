@@ -32,14 +32,17 @@ import * as $hl from '../crt/heaplibc.js';
 import * as $T from './types.js';
 import { $G } from './globals.js';
 import { luaG_runerror } from './ldebug.js';
-import { luaD_closeprotected, luaD_errerr, luaD_rawrunprotected, luaD_reallocstack, luaD_seterrorobj, luaD_throw, luaD_throwbaselevel } from './ldo.js';
+import { luaD_closeprotected, luaD_errerr, luaD_rawrunprotected, luaD_reallocstack, luaD_seterrorobj } from './ldo.js';
+import { luaD_throw, luaD_throwbaselevel } from './ldo.js';
 import { luaF_closeupval } from './lfunc.js';
 import { luaC_freeallobjects, luaC_newobjdt, luaC_step } from './lgc.js';
 import { luaX_init } from './llex.js';
-import { luaM_free_, luaM_malloc_, luaM_realloc_ } from './lmem.js';
+import { luaM_free_, luaM_malloc_ } from './lmem.js';
+import { luaM_realloc_ } from './lmem.js';
 import { luaO_codeparam } from './lobject.js';
 import { luaS_init } from './lstring.js';
-import { luaH_new, luaH_resize, luaH_setint } from './ltable.js';
+import { luaH_new, luaH_resize } from './ltable.js';
+import { luaH_setint } from './ltable.js';
 import { luaT_init } from './ltm.js';
 
 /*

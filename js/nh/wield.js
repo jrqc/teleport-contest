@@ -42,7 +42,8 @@ import { strange_feeling } from './potion.js';
 import { W, W_ACCESSORY, W_ARMOR } from './prop.h.js';
 import { rn2, rnd } from './rnd.js';
 import { genders } from './role.js';
-import { Shk_Your, alter_cost, inside_shop, says, shop_keeper } from './shk.js';
+import { Shk_Your, alter_cost, inside_shop, shop_keeper } from './shk.js';
+import { says } from './shk.js';
 import { shkname } from './shknam.js';
 import { P } from './skills.h.js';
 import { begin_burn, end_burn } from './timeout.js';
@@ -50,7 +51,8 @@ import { instapetrify } from './trap.js';
 import { setworn } from './worn.js';
 import { PRONOUN } from './you.h.js';
 import { URIGHTY, Upolyd } from './you.macros.js';
-import { Blind, Deaf, Glib, Hallucination, Stone_resistance } from './youprop.macros.js';
+import { Blind, Glib, Hallucination, Stone_resistance } from './youprop.macros.js';
+import { Deaf } from './youprop.macros.js';
 
 /* used by will_weld() */
 /* probably should be renamed */
