@@ -6,6 +6,7 @@ import * as $c from '../../../crt/index.js';
 import * as $T from '../../../nh/types.js';
 import { alloc } from '../../../nh/alloc.js';
 import { staticValue } from './engine.js';
+import { linked, listOf } from '../lists.js';
 import { chainIds, levelId, roomId, roomIndex, roomNumber } from './ids.js';
 import { terrainFlagState } from './level.js';
 import { appearanceRecord, appearanceInto } from './glyphs.js';
@@ -203,16 +204,11 @@ const worm = (name) => staticValue('worm', name);
 
 /** The segments of worm `mon`, tail first, as [x, y]; the import links new ones (worm.c newseg()). */
 const segments = custom(
-    (mon) => {
-        const squares = [];
-        for (let seg = worm('wtails')[mon.wormno]; seg; seg = seg.nseg) squares.push([seg.wx, seg.wy]);
-        return squares;
-    },
+    (mon) => listOf(worm('wtails')[mon.wormno], 'nseg').map((seg) => [seg.wx, seg.wy]),
     async (mon, squares) => {
         const chain = [];
-        for (const [x, y] of squares) chain.push(Object.assign($c.asRec(await alloc(16), $T.wseg, 16), { wx: x, wy: y, nseg: null }));
-        chain.forEach((seg, i) => { seg.nseg = chain[i + 1] ?? null; });
-        worm('wtails')[mon.wormno] = chain[0];
+        for (const [x, y] of squares) chain.push(Object.assign($c.asRec(await alloc($T.wseg.$size), $T.wseg, $T.wseg.$size), { wx: x, wy: y }));
+        worm('wtails')[mon.wormno] = linked(chain, 'nseg');
         worm('wheads')[mon.wormno] = chain.at(-1);
     });
 

@@ -5,6 +5,7 @@
 import * as $c from '../../../crt/index.js';
 import { Ptr, cstrToText } from '../../../crt/mem.js';
 import { alloc } from '../../../nh/alloc.js';
+import { BUFSZ } from '../../../nh/global.h.js';
 import { go, svb, svo } from '../../../nh/decl.js';
 import { cText } from '../context.js';
 import { obj_descr } from '../../../nh/objects.js';
@@ -151,7 +152,7 @@ export const OBJECT_DEFINITION = {
 /** The oracles file's offset table, read as rumors.c init_oracles() reads it: entry 0 is the scornful oracle's, entry k oracle k's. */
 function oracleFileOffsets() {
     const file = $c.fopen(new Ptr(cText('oracles'), 0), new Ptr(cText('r'), 0));
-    const line = new Ptr(new Int8Array(256), 0);
+    const line = new Ptr(new Int8Array(BUFSZ), 0);
     const nextLine = () => ($c.fgets(line, 256, file) ? cstrToText(line) : '');
     nextLine();   // the "don't edit" comment
     const count = parseInt(nextLine(), 10);
@@ -175,7 +176,7 @@ export function remainingOracles() {
 export async function setRemainingOracles(keys) {
     const offsets = oracleFileOffsets();
     svo.oracle_cnt = keys.length;
-    svo.oracle_loc = keys.length ? await alloc(keys.length * 8) : null;
+    svo.oracle_loc = keys.length ? await alloc(keys.length * 8 /* sizeof (unsigned long) */) : null;
     keys.forEach((key, i) => {
         const index = oracleIndex(key);
         if (!(index >= 0 && index < offsets.length)) throw new RangeError(`livesnap: '${key}' is not an oracle`);

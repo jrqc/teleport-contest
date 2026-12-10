@@ -10,10 +10,10 @@ import { wins } from '../../nh/wintty.js';
 import { glyphRecord } from './fields/glyphs.js';
 import { objects } from '../../nh/objects.js';
 import { depth, ledger_no } from '../../nh/dungeon.js';
-import { MAXNROFROOMS } from '../../nh/global.h.js';
+import { BUFSZ, MAXNROFROOMS } from '../../nh/global.h.js';
 import { EntityDirectory, ExportContext } from './context.js';
-import { engineHomes } from './homes.js';
-import { elide, enumValues } from './schema.js';
+import { engineGlobals } from './engine-globals.js';
+import { enumValues, omitDefaults } from './schema.js';
 import { GAMEPLAY_FLAGS, IDENTITY, PLAYER, RNG, TIME } from './fields/global.js';
 import { HERO } from './fields/hero.js';
 import { objectTable } from './fields/object.js';
@@ -30,7 +30,8 @@ import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED, bubble
 import { themedRoomsOrder } from './fields/lua.js';
 import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, knowsEgg, remainingOracles } from './fields/knowledge.js';
 import { staticValue } from './fields/engine.js';
-import { HISTORY_FACTS } from './fields/history.js';
+import { GAME_LOG_ATTRIBUTES, HISTORY_FACTS } from './fields/history.js';
+import { linked, listOf } from './lists.js';
 import { COMMAND_CONTEXT } from './fields/command.js';
 import { entriesOf, enumeration } from './ruleset.js';
 import { levelIdOf } from './fields/ids.js';
@@ -46,11 +47,67 @@ import { getlev } from '../../nh/restore.js';
 import { savelev } from '../../nh/save.js';
 import { EngineState } from '../undo/state.js';
 
-/** The records of a chain linked by `next`, from `first`. */
-function chain(first, next) {
-    const all = [];
-    for (let entry = first; entry; entry = entry[next]) all.push(entry);
-    return all;
+// ---- the record (FIELDS.md section 0): its envelope, its manifest and its parts ----
+
+/** The Livesnap record of `game` (a Game standing at a command boundary). */
+export async function exportRecord(game) {
+    const parts = await writeParts(game);
+    const enabledModules = (parts.global.extensions[MODULES]?.modules ?? []).map((m) => m.id);
+    return {
+        format: 'mazes-phase2-session-3',
+        config: exportedConfig(game.config, enabledModules),
+        settings: { historyEnabled: !!iflags.undo },
+        game: { format: 'nethack-livesnap-bundle-1', schemaVersion: 1, manifest: manifestOf(game.livesnap, parts), parts },
+    };
+}
+
+/** The exported launch config: never historyLimit; jsModules only while a module is enabled. */
+function exportedConfig(config, enabledModules) {
+    const out = { seed: config.seed, datetime: config.datetime, tzOffset: config.tzOffset ?? 0, nethackrc: config.nethackrc };
+    if (config.unix_username !== undefined) out.unix_username = config.unix_username;
+    if (config.configfile_path !== undefined) out.configfile_path = config.configfile_path;
+    const modules = (config.jsModules ?? []).filter((m) => enabledModules.includes(m.id));
+    if (modules.length) out.jsModules = modules;
+    return out;
+}
+
+/** The bundle's manifest: the checkpoint, and where each part is. */
+function manifestOf(state, parts) {
+    // every level part, by level id (the judge sorts them so)
+    const levels = Object.keys(parts).filter((id) => id.startsWith('level:')).sort()
+        .map((id) => ({ levelId: id, part: { partId: id, format: 'nethack-livesnap-level-1' }, roomOrder: parts[id].roomOrder ?? [] }));
+    return {
+        format: 'nethack-livesnap-manifest-1', schemaVersion: 1, profile: 'continuous', ruleset: RULESET,
+        gameId: state.gameId, generation: '1',
+        checkpoint: { kind: 'top-level-command-boundary', moves: String(svm.moves), inputSequence: String(svm.moves), turnSequence: String(svm.moves) },
+        currentLevel: levelIdOf(u.uz),
+        global: { partId: 'global', format: 'nethack-livesnap-global-1' },
+        levels,
+        presentation: { partId: 'presentation', format: 'nethack-livesnap-presentation-1' },
+        // FIELDS.md 4.1.1: each extension the parts carry, sorted
+        requirements: [MODULES, MAP_DESCRIPTIONS].filter((name) => Object.values(parts).some((part) => part.extensions?.[name])).sort(),
+        extensions: {},
+    };
+}
+
+/**
+ * Every part of the record, by id: the hero's level, each kept level (read from its level file),
+ * the global part, and the presentation part. An entity (object, monster) belongs to the part
+ * that owns it (FIELDS.md 10.1); the directory gives every part the ids of the others'.
+ */
+async function writeParts(game) {
+    const state = game.livesnap;
+    const owned = entitiesByPart();
+    const directory = new EntityDirectory();
+    const enter = (part, { objects, monsters }) => [...objects, ...monsters].forEach((e) => directory.add(e, part));
+    for (const [part, entities] of Object.entries(owned)) enter(part, entities);
+    const current = levelPart(state, directory, owned);
+    const kept = await keptLevelParts(state, directory, enter);
+    const parts = { global: await globalPart(state, directory, owned, kept), [levelIdOf(u.uz)]: current };
+    for (const level of kept) parts[level.id] = level.part;
+    parts.global.history = historyState(engineGlobals(state));
+    parts.presentation = await presentationPart(game.screen, new ExportContext(null, 'presentation'), engineGlobals(state));
+    return parts;
 }
 
 /** Every object of the chains (linked by nobj) from `first`, with their contents, depth first. */
@@ -66,27 +123,27 @@ function objectsOf(first, into = []) {
  * Who owns each record (FIELDS.md 10.1): the global part holds the hero's inventory, migrating
  * objects, bill objects and their contents; the current level's part its floor and buried objects.
  */
-export function entitiesOf() {
+function entitiesByPart() {
     // the monsters between levels (migrating, and following the hero) are global (FIELDS.md 10.1)
-    const monsters = [gm.migrating_mons, gm.mydogs].flatMap((first) => chain(first, 'nmon'));
+    const monsters = [gm.migrating_mons, gm.mydogs].flatMap((first) => listOf(first, 'nmon'));
     const objects = [gi.invent, gm.migrating_objs, gb.billobjs, gg.gmst_invent, ...monsters.map((mon) => mon.minvent)].flatMap((first) => objectsOf(first));
     return { global: { objects, monsters }, [levelIdOf(u.uz)]: levelEntities() };
 }
 
 /** The entities of the level in the engine: its monsters, and the objects on its floor, buried, and theirs. */
 function levelEntities() {
-    const monsters = chain(svl.level.monlist, 'nmon');
+    const monsters = listOf(svl.level.monlist, 'nmon');
     return { monsters, objects: [svl.level.objlist, svl.level.buriedobjlist, ...monsters.map((mon) => mon.minvent)].flatMap((first) => objectsOf(first)) };
 }
 
 /** The records of `objects`, by id, in part `cx.part`. */
-const objectRecords = (objects, cx) => Object.fromEntries(objects.map((obj) => [cx.idOf(obj), elide('object', cx.toWire(objectTable(obj.otyp), obj))]));
+const objectRecords = (objects, cx) => Object.fromEntries(objects.map((obj) => [cx.idOf(obj), omitDefaults('object', cx.toWire(objectTable(obj.otyp), obj))]));
 
 /** The records of `monsters`, by id. */
-const monsterRecords = (monsters, cx) => Object.fromEntries(monsters.map((mon) => [cx.idOf(mon), elide('monster', cx.toWire(MONSTER, mon))]));
+const monsterRecords = (monsters, cx) => Object.fromEntries(monsters.map((mon) => [cx.idOf(mon), omitDefaults('monster', cx.toWire(MONSTER, mon))]));
 
 /** LevelAddress (FIELDS.md 3.1) of d_level `level`. */
-export const levelAddress = (level) => ({
+const levelAddress = (level) => ({
     levelId: levelIdOf(level),
     dungeon: dungeonKey(level.dnum),
     depth: depth(level),
@@ -106,9 +163,9 @@ async function dungeonState(cx, levelParts) {
     for (let dnum = 0; dnum < svn.n_dgns; dnum++) {
         dungeons[dungeonKey(dnum)] = { ...cx.toWire(DUNGEON, svd.dungeons[dnum]), themedRoomsAlignmentOrder: await themedRoomsOrder(dnum) };
     }
-    const branches = chain(svb.branches, 'next');
-    const specials = chain(svs.sp_levchn, 'next');
-    const seen = new Map(chain(svm.mapseenchn, 'next').map((m) => [ledger_no(m.lev), m]));
+    const branches = listOf(svb.branches, 'next');
+    const specials = listOf(svs.sp_levchn, 'next');
+    const seen = new Map(listOf(svm.mapseenchn, 'next').map((m) => [ledger_no(m.lev), m]));
     const generated = {};
     for (let ledger = 1; ledger <= maxLedger(); ledger++) {
         const id = `level:${ledger}`;
@@ -162,7 +219,7 @@ const pileIds = (first, cx) => {
  */
 function waterLevel() {
     if (!Is_waterlevel(u.uz) && !Is_airlevel(u.uz)) return null;
-    const bubbles = chain(svb.bbubbles, 'next');
+    const bubbles = listOf(svb.bbubbles, 'next');
     const ids = bubbles.map((_, i) => `bubble:${i + 1}`);
     // the bubble the hero's next move may steer: one of this level's only while it is the hero's
     // (a kept level's file freed its bubbles, and movebubbles() clears it first on another level)
@@ -180,21 +237,21 @@ function waterLevel() {
     };
 }
 
-export function levelPart(state, directory, owned) {
+function levelPart(state, directory, owned) {
     const levelId = levelIdOf(u.uz);
     const cx = new ExportContext(directory, levelId);
-    const homes = engineHomes(state);
+    const globals = engineGlobals(state);
     const rooms = roomsOf();
-    const stairs = chain(gs.stairs, 'next');
-    const traps = chain(gf.ftrap, 'ntrap');
-    const engravings = chain($G.head_engr, 'nxt_engr');
+    const stairs = listOf(gs.stairs, 'next');
+    const traps = listOf(gf.ftrap, 'ntrap');
+    const engravings = listOf($G.head_engr, 'nxt_engr');
     const regions = regionsInOrder();
     // the level's long worms, by worm number (FIELDS.md 8.4)
     const worms = owned[levelId].monsters.filter((mon) => mon.wormno).sort((a, b) => a.wormno - b.wormno);
-    return elide('levelDocument', {
+    return omitDefaults('levelDocument', {
         format: 'nethack-livesnap-level-1', schemaVersion: 1, ruleset: RULESET, partId: levelId, levelId,
         identity: levelAddress(u.uz),
-        ...cx.toWire(LEVEL, homes),
+        ...cx.toWire(LEVEL, globals),
         rooms: Object.fromEntries(rooms.map((room) => [roomIdOf(room), cx.toWire(ROOM, room)])),
         roomOrder: rooms.map(roomIdOf),
         entities: {
@@ -211,8 +268,8 @@ export function levelPart(state, directory, owned) {
         },
         ordering: {
             monsters: owned[levelId].monsters.map((mon) => cx.idOf(mon)),
-            floorObjects: chain(svl.level.objlist, 'nobj').map((obj) => cx.idOf(obj)),
-            buriedObjects: chain(svl.level.buriedobjlist, 'nobj').map((obj) => cx.idOf(obj)),
+            floorObjects: listOf(svl.level.objlist, 'nobj').map((obj) => cx.idOf(obj)),
+            buriedObjects: listOf(svl.level.buriedobjlist, 'nobj').map((obj) => cx.idOf(obj)),
             piles: piles(cx),
             traps: traps.map((trap) => `trap:${trap.tx}:${trap.ty}`),
             engravings: engravings.map((ep) => `engraving:${ep.engr_x}:${ep.engr_y}`),
@@ -227,22 +284,22 @@ export function levelPart(state, directory, owned) {
     });
 }
 
-/** A map of the registry enumeration `name`'s keys to `record(entry)`. */
-const byKey = (name, record) => Object.fromEntries(entriesOf(name).map((entry) => [entry.key, record(entry)]));
+/** One record per key of the registry enumeration `name` (a monster, an object, ...): { key: record(entry) }. */
+const perEntry = (name, record) => Object.fromEntries(entriesOf(name).map((entry) => [entry.key, record(entry)]));
 
 /** disco[]: the discovered object types, in its order. */
 const discoveries = () => Array.from(svd.disco).filter((otyp) => otyp !== 0).map((otyp) => enumeration('object').keyOf(otyp));
 /** The species whose eggs the hero recognizes (MV_KNOWS_EGG). */
 const eggKnowledge = () => Object.fromEntries(entriesOf('monster').filter((e) => knowsEgg(svm.mvitals[e.cIndex])).map((e) => [e.key, true]));
 /** mvitals[]: every species's vitality. */
-const vitality = (cx) => byKey('monster', (entry) => cx.toWire(MONSTER_VITALITY, svm.mvitals[entry.cIndex]));
+const vitality = (cx) => perEntry('monster', (entry) => cx.toWire(MONSTER_VITALITY, svm.mvitals[entry.cIndex]));
 
 /** KnowledgeState (FIELDS.md 11.2). */
 function knowledgeState(cx) {
     return {
         objectDiscoveries: discoveries(),
-        objectTypeKnowledge: byKey('object', (entry) => cx.toWire(OBJECT_KNOWLEDGE, objects[entry.cIndex])),
-        levelOverview: Object.fromEntries(chain(svm.mapseenchn, 'next').map((m) => [levelIdOf(m.lev), { level: levelIdOf(m.lev), ...cx.toWire(LEVEL_MEMORY, m) }])),
+        objectTypeKnowledge: perEntry('object', (entry) => cx.toWire(OBJECT_KNOWLEDGE, objects[entry.cIndex])),
+        levelOverview: Object.fromEntries(listOf(svm.mapseenchn, 'next').map((m) => [levelIdOf(m.lev), { level: levelIdOf(m.lev), ...cx.toWire(LEVEL_MEMORY, m) }])),
         eggKnowledge: eggKnowledge(),
         extensions: {},
     };
@@ -255,13 +312,13 @@ function progressState(cx) {
     const killer = svk.killer;
     return {
         quest: cx.toWire(QUEST, svq.quest_status),
-        artifacts: byKey('artifact', (entry) => cx.toWire(ARTIFACT_STATE, artiexist[entry.cIndex])),
+        artifacts: perEntry('artifact', (entry) => cx.toWire(ARTIFACT_STATE, artiexist[entry.cIndex])),
         artifactDiscoveryOrder: Array.from(artidisco).filter((a) => a !== 0).map((a) => enumeration('artifact').keyOf(a)),
         monsterVitality: vitality(cx),
         remainingOracles: remainingOracles(),
         castleTune: cx.text(new Ptr(svt.tune, 0)),
         immediateKiller: killer.name[0] ? cx.toWire(IMMEDIATE_KILLER, killer) : null,
-        delayedKillers: chain(killer.next, 'next').map((k) => cx.toWire(DELAYED_KILLER, k)),
+        delayedKillers: listOf(killer.next, 'next').map((k) => cx.toWire(DELAYED_KILLER, k)),
         extensions: {},
     };
 }
@@ -269,9 +326,9 @@ function progressState(cx) {
 /** StaticOverlays (FIELDS.md 11.4). */
 function staticOverlays(cx) {
     return {
-        fruits: chain(gf.ffruit, 'nextf').map((f) => ({ id: `fruit:${f.fid}`, name: cx.text(new Ptr(f.fname, 0)) })),
-        objectDefinitions: byKey('object', (entry) => cx.toWire(OBJECT_DEFINITION, objects[entry.cIndex])),
-        appearanceDefinitions: byKey('objectAppearance', (entry) => cx.toWire(APPEARANCE_DEFINITION, objects[entry.cIndex])),
+        fruits: listOf(gf.ffruit, 'nextf').map((f) => ({ id: `fruit:${f.fid}`, name: cx.text(new Ptr(f.fname, 0)) })),
+        objectDefinitions: perEntry('object', (entry) => cx.toWire(OBJECT_DEFINITION, objects[entry.cIndex])),
+        appearanceDefinitions: perEntry('objectAppearance', (entry) => cx.toWire(APPEARANCE_DEFINITION, objects[entry.cIndex])),
         extensions: {},
     };
 }
@@ -279,10 +336,10 @@ function staticOverlays(cx) {
 /** GlobalOrdering (FIELDS.md 10.2) and Scheduler (10.3). */
 function globalOrdering(cx) {
     return {
-        migratingMonsters: chain(gm.migrating_mons, 'nmon').map((m) => cx.idOf(m)),
-        migratingObjects: chain(gm.migrating_objs, 'nobj').map((o) => cx.idOf(o)),
-        billObjects: chain(gb.billobjs, 'nobj').map((o) => cx.idOf(o)),
-        followersInTransit: chain(gm.mydogs, 'nmon').map((m) => cx.idOf(m)),
+        migratingMonsters: listOf(gm.migrating_mons, 'nmon').map((m) => cx.idOf(m)),
+        migratingObjects: listOf(gm.migrating_objs, 'nobj').map((o) => cx.idOf(o)),
+        billObjects: listOf(gb.billobjs, 'nobj').map((o) => cx.idOf(o)),
+        followersInTransit: listOf(gm.mydogs, 'nmon').map((m) => cx.idOf(m)),
         lightSources: lights(cx).map(lightRef),
     };
 }
@@ -293,7 +350,7 @@ const lightRef = (l) => ({ $ref: `${l.owner === 'global' ? '' : l.owner}#/entiti
 /** The light_base chain (FIELDS.md 9.4), each light with the part that owns it: its target's, the global part for the hero's. */
 function lights(cx) {
     const global = cx.in('global');
-    return chain(gl.light_base, 'next').map((ls) => {
+    return listOf(gl.light_base, 'next').map((ls) => {
         const target = ls.type === LS_OBJECT ? ls.id.a_obj : ls.id.a_monst;
         const owner = target === gy.youmonst ? 'global' : global.ref(target).$ref.split('#')[0] || 'global';
         return { ls, id: lightIdOf(ls), owner };
@@ -305,7 +362,7 @@ const lightRecords = (cx) => Object.fromEntries(lights(cx).filter((l) => l.owner
 function timerRecords(cx) {
     // a bones level's timers keep the dead game's ids (timeout.c restore_timers()): two timers with
     // one id have no exact record, since the record names each timer by its id (globalPart())
-    const timers = chain(gt.timer_base, 'next');
+    const timers = listOf(gt.timer_base, 'next');
     if (new Set(timers.map((t) => t.tid)).size < timers.length) throw new RangeError('livesnap: two timers share an id (a bones level kept its timer ids)');
     return Object.fromEntries(timers.map((t) => [`timer:${t.tid}`, cx.toWire(TIMER, t)]));
 }
@@ -320,8 +377,8 @@ function timerRecords(cx) {
  * and the ball and chain, which are the live game's.
  */
 async function tutorialSuspension(cx) {
-    const engine = new EngineState();
-    const point = engine.capture();
+    const undo = new EngineState();
+    const before = undo.capture();
     try {
         for (let obj = gi.invent; obj; obj = obj.nobj) await setnotworn(obj);
         gi.invent = gg.gmst_invent;
@@ -340,7 +397,7 @@ async function tutorialSuspension(cx) {
         $G.uball = $G.uchain = null;
         return { moves: String(gg.gmst_moves), hero: cx.toWire(HERO, u), objectDiscoveries: discoveries(), monsterVitality: vitality(cx), eggKnowledge: eggKnowledge() };
     } finally {
-        engine.restore(point);
+        undo.restore(before);
     }
 }
 
@@ -350,30 +407,30 @@ async function tutorialState(cx) {
     return { hungerWarningCompleted: await hungerWarningCompleted(), suspension: gg.gmst_stored ? await tutorialSuspension(cx) : null };
 }
 
-/** The global part (FIELDS.md 4.1), as far as it is written yet. */
-export async function globalPart(state, directory, owned, others = []) {
+/** The global part (FIELDS.md 4.1) but its history, which writeParts() adds; `kept` are the kept levels' parts. */
+async function globalPart(state, directory, owned, kept = []) {
     const cx = new ExportContext(directory, 'global');
-    const homes = engineHomes(state);
-    // the live queue's timers, then each other level's batch (FIELDS.md 10.3), and likewise the lights
-    const timers = [timerRecords(cx), ...others.map((level) => level.timers)];
+    const globals = engineGlobals(state);
+    // the live queue's timers, then each kept level's batch (FIELDS.md 10.3), and likewise the lights
+    const timers = [timerRecords(cx), ...kept.map((level) => level.timers)];
     const timerIds = timers.flatMap(Object.keys);
     const twin = timerIds.find((id, i) => timerIds.indexOf(id) !== i);
     if (twin) throw new RangeError(`livesnap: two timers are ${twin} (a bones level kept its timer ids)`);
     const ordering = globalOrdering(cx);
-    ordering.lightSources.push(...others.flatMap((level) => level.lights));
-    ordering.billObjects.push(...others.flatMap((level) => level.billObjects));   // each kept level's batch, by ledger
-    return elide('globalDocument', {
+    ordering.lightSources.push(...kept.flatMap((level) => level.lights));
+    ordering.billObjects.push(...kept.flatMap((level) => level.billObjects));   // each kept level's batch, by ledger
+    return omitDefaults('globalDocument', {
         ruleset: RULESET,
-        dungeon: await dungeonState(cx, new Set([...Object.keys(owned), ...others.map((level) => level.id)].filter((part) => part !== 'global'))),
+        dungeon: await dungeonState(cx, new Set([...Object.keys(owned), ...kept.map((level) => level.id)].filter((part) => part !== 'global'))),
         format: 'nethack-livesnap-global-1', schemaVersion: 1, partId: 'global',
-        identity: cx.toWire(IDENTITY, homes),
-        time: cx.toWire(TIME, homes),
-        rng: cx.toWire(RNG, homes),
-        player: cx.toWire(PLAYER, homes),
-        gameplayFlags: cx.toWire(GAMEPLAY_FLAGS, homes),
+        identity: cx.toWire(IDENTITY, globals),
+        time: cx.toWire(TIME, globals),
+        rng: cx.toWire(RNG, globals),
+        player: cx.toWire(PLAYER, globals),
+        gameplayFlags: cx.toWire(GAMEPLAY_FLAGS, globals),
         hero: cx.toWire(HERO, u),
         entities: {
-            objects: Object.assign(objectRecords(owned.global.objects, cx), ...others.map((level) => level.billRecords)),
+            objects: Object.assign(objectRecords(owned.global.objects, cx), ...kept.map((level) => level.billRecords)),
             monsters: monsterRecords(owned.global.monsters, cx), timers: Object.assign({}, ...timers), lightSources: lightRecords(cx),
         },
         knowledge: knowledgeState(cx),
@@ -381,25 +438,12 @@ export async function globalPart(state, directory, owned, others = []) {
         ordering,
         scheduler: { timerQueue: timerIds, extensions: {} },
         staticOverlays: staticOverlays(cx),
-        commandContext: cx.toWire(COMMAND_CONTEXT, homes),
+        commandContext: cx.toWire(COMMAND_CONTEXT, globals),
         // ScriptState (11.5): the tutorial's callbacks and transition hooks, and whether quest text has loaded
         scriptState: { kind: 'upstream-5.0.0', data: { callbacks: callbacks(), tutorialTransitionAvailable: tutorialTransitionAvailable(), questTextLoaded: staticValue('questpgr', 'questlua') !== null } },
         tutorial: await tutorialState(cx),
         extensions: modulesExtensions(),
     });
-}
-
-/** The parts written so far, by id. */
-export async function parts(state) {
-    const owned = entitiesOf();
-    const directory = new EntityDirectory();
-    const enter = (part, { objects, monsters }) => [...objects, ...monsters].forEach((e) => directory.add(e, part));
-    for (const [part, entities] of Object.entries(owned)) enter(part, entities);
-    const current = levelPart(state, directory, owned);
-    const others = await otherLevels(state, directory, enter);
-    const written = { global: await globalPart(state, directory, owned, others), [levelIdOf(u.uz)]: current };
-    for (const level of others) written[level.id] = level.part;
-    return written;
 }
 
 const LFILE_EXISTS = 0x04;   // level_info[].flags (dungeon.h): the level is kept in its level file
@@ -418,20 +462,20 @@ const LEVELS_BUDGET_MS = 6000;
  * are kept relative to that, and the record writes them as of then: FIELDS.md 9.7). Then the
  * engine is put back as it was (an undo capture, js/phase2/undo/state.js): an export changes nothing.
  */
-async function otherLevels(state, directory, enter) {
+async function keptLevelParts(state, directory, enter) {
     const here = ledger_no(u.uz);
     const ledgers = Array.from({ length: maxLedger() }, (_, i) => i + 1).filter((ledger) => ledger !== here && svl.level_info[ledger].flags & LFILE_EXISTS);
     if (!ledgers.length) return [];
     const deadline = performance.now() + LEVELS_BUDGET_MS;
-    const engine = new EngineState();
-    const point = engine.capture();
+    const undo = new EngineState();
+    const before = undo.capture();
     try {
         program_state.restoring = REST.LEVELS;   // getlev(): no catching up with the time away
         setReadingKeptLevels(true);   // a Plane's bubbles as filed (c-patch 031)
         const levels = [];
         for (const ledger of ledgers) {
             if (performance.now() > deadline) throw new RangeError(`livesnap: reading the ${ledgers.length} kept levels takes too long (${levels.length} in ${LEVELS_BUDGET_MS} ms)`);
-            await loadLevel(ledger, levelMoves[ledger]);
+            await enterKeptLevel(ledger, levelMoves[ledger]);
             const id = levelIdOf(u.uz);
             const entities = levelEntities();
             enter(id, entities);
@@ -441,13 +485,13 @@ async function otherLevels(state, directory, enter) {
             const global = new ExportContext(directory, 'global');
             levels.push({
                 id, part: levelPart(state, directory, { [id]: entities }), timers: timerRecords(global), lights: lights(global).map(lightRef),
-                billObjects: chain(gb.billobjs, 'nobj').map((obj) => global.idOf(obj)), billRecords: objectRecords(bills, global),
+                billObjects: listOf(gb.billobjs, 'nobj').map((obj) => global.idOf(obj)), billRecords: objectRecords(bills, global),
             });
         }
         return levels;
     } finally {
         setReadingKeptLevels(false);
-        engine.restore(point);
+        undo.restore(before);
     }
 }
 
@@ -455,7 +499,7 @@ async function otherLevels(state, directory, enter) {
  * Lets go of the level in the engine (as cmd.c does to discard one) and loads level `ledger` from
  * its file in its place, the clock at `moves`.
  */
-async function loadLevel(ledger, moves) {
+async function enterKeptLevel(ledger, moves) {
     const discard = await get_freeing_nhfile();
     await savelev(discard, ledger_no(u.uz));
     await close_nhfile(discard);
@@ -463,7 +507,7 @@ async function loadLevel(ledger, moves) {
     gl.light_base = null;
     Object.assign(u.uz, levelOfLedger(ledger));
     svm.moves = moves;
-    const whynot = new Int8Array(256);
+    const whynot = new Int8Array(BUFSZ);
     const nhfp = await open_levelfile(ledger, new Ptr(whynot, 0));
     if (!nhfp) throw new Error(`livesnap: no level file for level ${ledger}: ${cstrToText(new Ptr(whynot, 0))}`);
     await getlev(nhfp, 0, ledger);
@@ -475,27 +519,18 @@ async function loadLevel(ledger, moves) {
     // the level's timers and lights in their file's order, the batches a record keeps (FIELDS.md
     // 10.3): restore_light_sources() put each light first, and restore_timers() each timer ahead of
     // those with its deadline (insert_timer(); the file's batch is in deadline order)
-    gl.light_base = linked(chain(gl.light_base, 'next').reverse());
-    const timers = chain(gt.timer_base, 'next');
+    gl.light_base = linked(listOf(gl.light_base, 'next').reverse(), 'next');
+    const timers = listOf(gt.timer_base, 'next');
     const filed = [];
     for (let start = 0, end; start < timers.length; start = end) {
         for (end = start + 1; end < timers.length && timers[end].timeout === timers[start].timeout;) end++;
         filed.push(...timers.slice(start, end).reverse());
     }
-    gt.timer_base = linked(filed);
-}
-
-/** Links `records` by `next` in their order; the first. */
-function linked(records) {
-    records.forEach((record, i) => { record.next = records[i + 1] ?? null; });
-    return records[0] ?? null;
+    gt.timer_base = linked(filed, 'next');
 }
 
 
 // ---- HistoryState (FIELDS.md 12.2): the tty message window's ring, the top line, the game log ----
-const GAME_LOG_ATTRIBUTES = ['wish', 'achievement', 'unique monster', 'divine gift', 'life saving', 'conduct', 'artifact',
-    'genocide', 'killed pet', 'alignment', 'ascension dump', 'game dump', 'minor achievement', 'spoiler', 'dump only', 'debug'];
-
 /** The messages of tty's history ring (wins[WIN_MESSAGE].data), from the next write on: oldest first. */
 function ringMessages() {
     const cw = wins[$G.WIN_MESSAGE];
@@ -518,14 +553,14 @@ function wishHistory() {
     return Array.from(ring, (_, i) => ring[(next + i) % ring.length]).filter(Boolean).map((text) => cstrToText(text));
 }
 
-function historyState(homes) {
+function historyState(globals) {
     const { messages, oldestAtNextWrite } = ringMessages();
     const pending = cstrToText(new Ptr(gt.toplines, 0));
-    const log = chain(gg.gamelog, 'next').map((line) => ({
+    const log = listOf(gg.gamelog, 'next').map((line) => ({
         move: String(line.turn), text: cstrToText(line.text),
         attributes: GAME_LOG_ATTRIBUTES.filter((_, bit) => line.flags & (1 << bit)),
     }));
-    return elide('historyState', {
+    return omitDefaults('historyState', {
         messages,
         pendingMessage: pending ? messageEntry(pending, lineMoves.top) : null,
         oldestAtNextWrite,
@@ -536,7 +571,7 @@ function historyState(homes) {
         wishHistory: wishHistory(),
         // whether the version's text has been put together (nhlua.c get_lua_version(), once a game)
         versionInformationInitialized: gl.lua_ver[0] !== 0,
-        ...new ExportContext(null, 'global').toWire(HISTORY_FACTS, homes),
+        ...new ExportContext(null, 'global').toWire(HISTORY_FACTS, globals),
     });
 }
 
@@ -576,59 +611,14 @@ function drawnGlyphs() {
     return drawn;
 }
 
-async function presentationPart(screen, cx, homes) {
-    return elide('presentationDocument', {
+async function presentationPart(screen, cx, globals) {
+    return omitDefaults('presentationDocument', {
         format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation',
         terminal: { columns: 80, rows: 24 },
         messageWindow: messageWindow(screen),
-        mapWindow: cx.toWire(MAP_WINDOW, homes),
-        displayOptions: { ...cx.toWire(DISPLAY_OPTIONS, homes), statusHighlightRules: await statusHighlightRules() },
+        mapWindow: cx.toWire(MAP_WINDOW, globals),
+        displayOptions: { ...cx.toWire(DISPLAY_OPTIONS, globals), statusHighlightRules: await statusHighlightRules() },
         drawnGlyphs: drawnGlyphs(),
         statusTimeShown: statusTimeShown(),
     });
-}
-
-// ---- the record (FIELDS.md section 0) ----
-/** The exported launch config: never historyLimit; jsModules only while a module is enabled. */
-function exportedConfig(config, enabledModules) {
-    const out = { seed: config.seed, datetime: config.datetime, tzOffset: config.tzOffset ?? 0, nethackrc: config.nethackrc };
-    if (config.unix_username !== undefined) out.unix_username = config.unix_username;
-    if (config.configfile_path !== undefined) out.configfile_path = config.configfile_path;
-    const modules = (config.jsModules ?? []).filter((m) => enabledModules.includes(m.id));
-    if (modules.length) out.jsModules = modules;
-    return out;
-}
-
-/** The Livesnap record of `game` (a Game standing at a command boundary), as far as it is written. */
-export async function exportRecord(game) {
-    const state = game.livesnap;
-    const level = levelIdOf(u.uz);
-    const written = await parts(state);
-    written.global.history = historyState(engineHomes(state));
-    const enabledModules = (written.global.extensions[MODULES]?.modules ?? []).map((m) => m.id);
-    written.presentation = await presentationPart(game.screen, new ExportContext(null, 'presentation'), engineHomes(state));
-    // every level part, by level id (the judge sorts them so)
-    const levels = Object.keys(written).filter((id) => id.startsWith('level:')).sort()
-        .map((id) => ({ levelId: id, part: { partId: id, format: 'nethack-livesnap-level-1' }, roomOrder: written[id].roomOrder ?? [] }));
-    return {
-        format: 'mazes-phase2-session-3',
-        config: exportedConfig(game.config, enabledModules),
-        settings: { historyEnabled: !!iflags.undo },
-        game: {
-            format: 'nethack-livesnap-bundle-1', schemaVersion: 1,
-            manifest: {
-                format: 'nethack-livesnap-manifest-1', schemaVersion: 1, profile: 'continuous', ruleset: RULESET,
-                gameId: state.gameId, generation: '1',
-                checkpoint: { kind: 'top-level-command-boundary', moves: String(svm.moves), inputSequence: String(svm.moves), turnSequence: String(svm.moves) },
-                currentLevel: level,
-                global: { partId: 'global', format: 'nethack-livesnap-global-1' },
-                levels,
-                presentation: { partId: 'presentation', format: 'nethack-livesnap-presentation-1' },
-                // FIELDS.md 4.1.1: each extension the parts carry, sorted
-                requirements: [MODULES, MAP_DESCRIPTIONS].filter((name) => Object.values(written).some((part) => part.extensions?.[name])).sort(),
-                extensions: {},
-            },
-            parts: written,
-        },
-    };
 }

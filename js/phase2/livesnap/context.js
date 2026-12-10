@@ -18,6 +18,7 @@ import { newomid, newomonst } from '../../nh/mkobj.js';
 import { cmdq_add_dir, cmdq_add_ec, cmdq_add_int, cmdq_add_key, cmdq_add_userinput, cmdq_clear, extcmdlist } from '../../nh/cmd.js';
 import { dupstr } from '../../nh/alloc.js';
 import { fromWire, toWire } from './records.js';
+import { linked } from './lists.js';
 
 /** The record kind and id of a monster or object. */
 export function entityOf(entity) {
@@ -103,9 +104,7 @@ export class ImportContext {
 
     /** The objects of `ids`, linked by nobj in that order; the first (null for none). */
     chain(ids) {
-        const objects = ids.map((id) => this.find('objects', id));
-        objects.forEach((object, i) => { object.nobj = objects[i + 1] ?? null; });
-        return objects[0] ?? null;
+        return linked(ids.map((id) => this.find('objects', id)), 'nobj');
     }
 
     fromWire(table, wire, engine) { return fromWire(table, wire, engine, this); }

@@ -1,6 +1,6 @@
 // js/phase2/livesnap/fields/level.js: the level part's records (phase2/state/FIELDS.md section 8
 // and 9.1-9.3, 9.9): the map's columns, rooms, level flags, arrival regions, traps, engravings,
-// stairs and the hero's track. The engine object is decl.js's namespace (engineHomes) for the level being written.
+// stairs and the hero's track. The engine object is decl.js's namespace (engineGlobals) for the level being written.
 import * as $T from '../../../nh/types.js';
 import { asRec } from '../../../crt/alloc.js';
 import { alloc } from '../../../nh/alloc.js';
@@ -136,8 +136,8 @@ function* cells(locations) {
 
 /** The map record (8.2): its columns, and the hero's memory of each cell. */
 export const MAP = custom(
-    (homes) => {
-        const locations = homes.svl.level.locations;
+    (globals) => {
+        const locations = globals.svl.level.locations;
         const columns = {};
         for (const column of [...Object.keys(CELL), ...FLAG_COLUMNS]) {
             const read = CELL[column] ?? ((loc) => flagColumn(loc, column) ?? null);
@@ -145,7 +145,7 @@ export const MAP = custom(
         }
         // a flag column is false, not null, where the terrain has no such flag
         for (const column of FLAG_COLUMNS) if (!VALUES[column]) columns[column] = columns[column].map((v) => v ?? false);
-        const lastSeen = homes.svl.lastseentyp;
+        const lastSeen = globals.svl.lastseentyp;
         return {
             width: COLUMNS_X, height: ROWS_Y, cellOrder: 'row-major-yx', columns,
             memory: {
@@ -154,10 +154,10 @@ export const MAP = custom(
             },
         };
     },
-    (homes, wire) => {
+    (globals, wire) => {
         const { columns, memory } = wire;
         let i = 0;
-        for (const [loc, x, y] of cells(homes.svl.level.locations)) {
+        for (const [loc, x, y] of cells(globals.svl.level.locations)) {
             const terrain = columns.terrain[i];
             loc.typ = enumeration('terrain').valueOf(terrain);
             loc.flags = flagBits(terrain, columns.terrainTransitionResidue[i], (column) => columns[column][i]);
@@ -170,7 +170,7 @@ export const MAP = custom(
                 : columns.roomMembershipSearch[i] !== null ? enumeration('roomMembershipSearch').valueOf(columns.roomMembershipSearch[i]) : 0;
             loc.edge = columns.roomEdge[i] ? 1 : 0;
             loc.glyph = recordGlyph(memory.rememberedGlyph[i]);
-            homes.svl.lastseentyp[x][y] = enumeration('terrain').valueOf(memory.lastSeenTerrain[i] ?? 'stone');
+            globals.svl.lastseentyp[x][y] = enumeration('terrain').valueOf(memory.lastSeenTerrain[i] ?? 'stone');
             i++;
         }
     });
@@ -315,7 +315,7 @@ export const HERO_TRACK = custom(
         const { count, next, slots } = track();
         return { capacity: slots.length, count: count[0], nextIndex: next[0], slots: Array.from(slots, (c) => [c.x, c.y]) };
     },
-    (homes, wire) => {
+    (globals, wire) => {
         const { count, next, slots } = track();
         count[0] = wire.count;
         next[0] = wire.nextIndex;
@@ -326,14 +326,14 @@ export const HERO_TRACK = custom(
 export const LEVEL = {
     lastActiveMove: int64('svm.moves'),
     regionAllocationCapacity: 'gm.max_regions',
-    flags: custom((homes, cx) => cx.toWire(LEVEL_FLAGS, homes.svl.level.flags), (homes, wire, cx) => cx.fromWire(LEVEL_FLAGS, wire, homes.svl.level.flags)),
+    flags: custom((globals, cx) => cx.toWire(LEVEL_FLAGS, globals.svl.level.flags), (globals, wire, cx) => cx.fromWire(LEVEL_FLAGS, wire, globals.svl.level.flags)),
     arrival: {
-        upDestination: custom((homes, cx) => cx.toWire(DEST_AREA, homes.svu.updest), (homes, wire, cx) => cx.fromWire(DEST_AREA, wire, homes.svu.updest)),
-        downDestination: custom((homes, cx) => cx.toWire(DEST_AREA, homes.svd.dndest), (homes, wire, cx) => cx.fromWire(DEST_AREA, wire, homes.svd.dndest)),
+        upDestination: custom((globals, cx) => cx.toWire(DEST_AREA, globals.svu.updest), (globals, wire, cx) => cx.fromWire(DEST_AREA, wire, globals.svu.updest)),
+        downDestination: custom((globals, cx) => cx.toWire(DEST_AREA, globals.svd.dndest), (globals, wire, cx) => cx.fromWire(DEST_AREA, wire, globals.svd.dndest)),
     },
     map: MAP,
     // svd.doors[0 .. doorindex): its capacity grows by DOORINC (mklev.c alloc_doors())
-    doors: custom((homes) => Array.from({ length: homes.gd.doorindex }, (_, i) => element(homes.svd.doors, i)).map((c) => [c.x, c.y]),
+    doors: custom((globals) => Array.from({ length: globals.gd.doorindex }, (_, i) => element(globals.svd.doors, i)).map((c) => [c.x, c.y]),
         async ({ svd, gd }, wire) => {
             const capacity = Math.ceil(wire.length / DOORINC) * DOORINC;
             svd.doors = capacity ? asRec(await alloc(capacity * $T.nhcoord.$size), $T.nhcoord, $T.nhcoord.$size) : null;

@@ -23,7 +23,7 @@ import { u, urealtime, flags, level_status, gb, ge, gf, gg, gi, gl, gm, gn, gp, 
 import { $G } from '../../nh/globals.js';
 import { objects } from '../../nh/objects.js';
 import { mons } from '../../nh/monst.js';
-import { COLNO, MAXNROFROOMS, ROWNO } from '../../nh/global.h.js';
+import { BUFSZ, COLNO, MAXNROFROOMS, NHL_SB, ROWNO } from '../../nh/global.h.js';
 import { MAXOCLASSES, NUM_OBJECTS } from '../../nh/objclass.h.js';
 import { REST, WRITING, FREEING, SYM_OFF_X } from '../../nh/hack.h.js';
 import { ROGUESET, SYM } from '../../nh/sym.h.js';
@@ -69,12 +69,13 @@ import { Is_airlevel, Is_rogue_level, Is_waterlevel } from '../../nh/dungeon.mac
 import { assign_graphics } from '../../nh/symbols.js';
 // the record: its schema and the field tables that write it into the engine
 import { ImportContext, cText } from './context.js';
-import { engineHomes } from './homes.js';
-import { enumValues, expand } from './schema.js';
+import { engineGlobals } from './engine-globals.js';
+import { enumValues, withDefaults } from './schema.js';
 import { enumeration } from './ruleset.js';
 import { COMMAND_CONTEXT } from './fields/command.js';
 import { staticValue, setStatic } from './fields/engine.js';
-import { HISTORY_FACTS } from './fields/history.js';
+import { GAME_LOG_ATTRIBUTES, HISTORY_FACTS } from './fields/history.js';
+import { linked } from './lists.js';
 import { ledgerOf, roomIndex, setLevel } from './fields/ids.js';
 import { recordGlyph } from './fields/glyphs.js';
 import { int64 } from './fields/convert.js';
@@ -93,19 +94,158 @@ import { lineMoves } from './messagemoves.js';
 import { DISPLAY_OPTIONS, MAP_WINDOW, setStatusHighlightRules } from './fields/presentation.js';
 import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, EGG_BIT, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, setRemainingOracles } from './fields/knowledge.js';
 
+const POINTER_SIZE = 8;   // sizeof a C pointer (LP64, as the recorder's build)
+
 /** A zeroed engine record of type T, allocated as the C code allocates it (alloc.c). */
-const record = async (T) => $c.asRec(await alloc(T.$size), T, T.$size);
+const newRecord = async (T) => $c.asRec(await alloc(T.$size), T, T.$size);
 
 /** The record's parts with their defaults filled in (FIELDS.md section 0: a reader expands). */
-function expandedParts(game) {
+function partsWithDefaults(game) {
     const kind = (id) => (id === 'global' ? 'globalDocument' : id === 'presentation' ? 'presentationDocument' : 'levelDocument');
-    return Object.fromEntries(Object.entries(game.parts).map(([id, part]) => [id, expand(kind(id), part)]));
+    return Object.fromEntries(Object.entries(game.parts).map(([id, part]) => [id, withDefaults(kind(id), part)]));
 }
 
-/** Links `records` by their field `next` in this order; the first (null for none). */
-function linked(records, next) {
-    records.forEach((r, i) => { r[next] = records[i + 1] ?? null; });
-    return records[0] ?? null;
+// ---- the import ----
+
+// The extensions FIELDS.md registers for the core game: the object table reads a saddle's former
+// carrier; a mail scroll's command is inert text, never run (FIELDS.md "OMAILCMD")
+const CORE_EXTENSIONS = new Set(['org.nethack.saddle-carrier-history', 'org.nethack.mail-response-command', MODULES, MAP_DESCRIPTIONS]);
+
+/** Refuses any other extension data in the record: not read yet. */
+function refuseExtensions(value, path = '') {
+    if (value === null || typeof value !== 'object') return;
+    for (const [key, item] of Object.entries(value)) {
+        const unread = key === 'extensions' && item ? Object.keys(item).filter((name) => !CORE_EXTENSIONS.has(name)) : [];
+        if (unread.length) throw new RangeError(`livesnap: the extension data at ${path}/extensions (${unread}) is not read yet`);
+        refuseExtensions(item, `${path}/${key}`);
+    }
+}
+
+/**
+ * Fills the engine with the game of Livesnap record `record` (main(), before moveloop()), in the
+ * steps of this file's header. `state` is the Livesnap session's own (state.js): its game id, seed
+ * and Lua stream are the record's.
+ */
+export async function importGame(record, state) {
+    refuseExtensions(record.game);
+    // the modules first, as a restore loads a save's (c-patch 024): their types are keys of the parts
+    await importModules(record.game.parts.global.extensions?.[MODULES]);
+    const parts = partsWithDefaults(record.game);
+    const current = record.game.manifest.currentLevel;
+    const levels = Object.keys(parts).filter((id) => id.startsWith('level:'));
+    for (const id of levels) importDescriptions(ledgerOf(id), parts[id].extensions[MAP_DESCRIPTIONS]);
+    const globals = engineGlobals(state);
+    const cx = new ImportContext(new Map(), 'global');
+
+    program_state.restoring = REST.GSTATE;
+    const attachLevelLists = await importGlobalPart(parts, levels, current, globals, cx);
+    program_state.restoring = REST.LEVELS;
+    await importKeptLevels(parts, levels.filter((id) => id !== current), globals, cx, attachLevelLists);
+    program_state.restoring = REST.CURRENT_LEVEL;
+    await importLevel(parts[current], globals, cx.in(current), LEVEL);
+    attachLevelLists(current);
+    await finishRestore();
+    await drawRestoredGame(parts.presentation ?? defaultPresentation(), globals, cx.in('presentation'));
+    // last, the PRNG streams: whatever the steps above drew is undone
+    await cx.fromWire(RNG, parts.global.rng, globals);
+}
+
+/**
+ * Steps 1 and 2: the dungeon, the game's Lua state, every part's entities, and the global records.
+ * Returns attachLevelLists(id), which puts level `id`'s timers, light sources and used-up unpaid
+ * objects into the engine's lists (gt.timer_base, gl.light_base, gb.billobjs) while it is loaded.
+ */
+async function importGlobalPart(parts, levels, current, globals, cx) {
+    const global = parts.global;
+    const dnumOf = await importDungeon(global.dungeon, cx);
+    await l_nhcore_init();   // the game's Lua state (allmain.c newgame(), nhlua.c restore_luadata())
+    await importThemedRooms(global.dungeon, dnumOf);
+    await importScriptState(global.scriptState, global.tutorial);
+    for (const id of ['global', ...levels]) await makeEntities(parts[id], cx);
+    for (const id of ['global', ...levels]) {
+        await fillEntities(parts[id], cx.in(id));
+        linkOwners(parts[id], cx);
+    }
+    await importGlobal(global, globals, cx);
+    // the Mines' End and Sokoban prizes keep nomerge until the hero picks them up (sp_lev.c
+    // create_object(), invent.c); FIELDS.md 7.x: a reader derives it from the prize's identity
+    for (const [key, obj] of cx.entities) if (key.startsWith('objects/') && (is_mines_prize(obj) || is_soko_prize(obj))) obj.nomerge = 1;
+    const timerQueue = await importTimers(global, current, cx);
+    const lightChain = await importLights(global, parts, current, cx);
+    // the used-up unpaid objects, in batches by the level of the shopkeeper who bills them (FIELDS.md 10.2)
+    const bills = billBatches(global, levels);
+    return (id) => {
+        gt.timer_base = timerQueue(id);
+        gl.light_base = lightChain(id);
+        gb.billobjs = cx.chain(bills(id));
+    };
+}
+
+/**
+ * Step 3: each kept level, written to its level file as when it was left: with the hero's level set
+ * to it (its stairs and traps keep their destinations relative to it) and the clock at its last
+ * active move (its regions' times are read as of then, and its pets' times are kept relative to it),
+ * as the export reads it (export.js keptLevelParts()).
+ */
+async function importKeptLevels(parts, kept, globals, cx, attachLevelLists) {
+    const [heroLevel, moves] = [{ dnum: u.uz.dnum, dlevel: u.uz.dlevel }, svm.moves];
+    for (const id of kept) {
+        await setLevel(u.uz, id);
+        svm.moves = Number(parts[id].lastActiveMove);
+        await importLevel(parts[id], globals, cx.in(id), OTHER_LEVEL);
+        attachLevelLists(id);
+        await saveLevelFile(ledgerOf(id));
+    }
+    Object.assign(u.uz, heroLevel);
+    svm.moves = moves;
+}
+
+/** Step 5, first half: the tail of restore.c's dorecover(), the engine state that follows from the restored game. */
+async function finishRestore() {
+    await init_oclass_probs();
+    adj_erinys(u.ualign.abuse);
+    if (Is_rogue_level(u.uz)) assign_graphics(ROGUESET);
+    reset_glyphmap(gm_levelchange);
+    max_rank_sz();
+    iflags.terrain_typ = MAX_TYPE;   // the status's terrain cache, reset as on arrival (do.c u_on_newpos())
+    if (flags.terrainstatus) classify_terrain();
+    vision_reset();
+    gv.vision_full_recalc = 1;
+    program_state.restoring = 0;
+    program_state.something_worth_saving = 1;
+    await set_savefile_name(1);   // as unixmain.c names it before a restore
+    program_state.beyond_savefile_load = 1;
+}
+
+/** The presentation part of a record without one: the terminal's size, every option at its default. */
+const defaultPresentation = () => withDefaults('presentationDocument', { format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation', terminal: { columns: 80, rows: 24 }, messageWindow: {} });
+
+/**
+ * Step 5, second half: the presentation's options, then the screen as dorecover() draws it
+ * (docrt()), then the presentation part's message window and drawn glyphs over it.
+ */
+async function drawRestoredGame(presentation, globals, cx) {
+    await cx.fromWire(MAP_WINDOW, presentation.mapWindow, globals);
+    await cx.fromWire(DISPLAY_OPTIONS, presentation.displayOptions, globals);
+    await setStatusHighlightRules(presentation.displayOptions.statusHighlightRules);
+    // restore.c calls reglyph_darkroom() here, which rewrites the remembered dark-room and corridor
+    // glyphs for the options a restored game starts with; the record holds them as they were, so only
+    // its last step: the symbol a remembered dark room shows (display.c)
+    gs.showsyms[S.darkroom] = flags.dark_room && iflags.wc_color ? gs.showsyms[S.room] : gs.showsyms[SYM.NOTHING + SYM_OFF_X];
+    await cliparound()(u.ux, u.uy);
+    // docrt() shuts vision down and maps every square in sight anew, which can rewrite what the hero
+    // remembers there (a lit floor remembered as dark, as a square left out of sight and seen again
+    // without being redrawn keeps it, is mapped as lit floor): the record's remembered glyphs are
+    // put back after it, so the drawn map (importPresentation()) and the next export are the exporter's
+    const remembered = Array.from({ length: COLNO }, (_, x) => Array.from({ length: ROWNO }, (_, y) => svl.level.locations[x][y].glyph));
+    await docrt();
+    // docrt() leaves vision alone while the hero is engulfed (display.c): it is recalculated now, as
+    // the turn that engulfed the hero did, and not after the first command (allmain.c skips it while
+    // the hero runs, context.mv)
+    if (gv.vision_full_recalc) await vision_recalc(0);
+    remembered.forEach((column, x) => column.forEach((glyph, y) => { svl.level.locations[x][y].glyph = glyph; }));
+    await clear_nhwindow()($G.WIN_MESSAGE);
+    await importPresentation(presentation);
 }
 
 // ---- 1. the dungeon (FIELDS.md 11.1; dungeon.c's restore_dungeon()) ----
@@ -118,7 +258,7 @@ async function importDungeon(wire, cx) {
 
     const branches = [];
     for (const id of wire.branchOrder) {
-        const branch = await record($T.branch);
+        const branch = await newRecord($T.branch);
         branch.id = Number(id.slice('branch:'.length));
         await cx.fromWire(BRANCH, wire.branches[id], branch);
         branches.push(branch);
@@ -126,7 +266,7 @@ async function importDungeon(wire, cx) {
     svb.branches = linked(branches, 'next');
     const specials = [];
     for (const id of wire.specialLevelOrder) {
-        const special = await record($T.s_level);
+        const special = await newRecord($T.s_level);
         await cx.fromWire(SPECIAL_LEVEL, wire.specialLevels[id], special);
         specials.push(special);
     }
@@ -146,15 +286,24 @@ async function importDungeon(wire, cx) {
     return dnumOf;
 }
 
+/**
+ * A new Lua state with script `file` (a C string) loaded, null if it fails: the sandbox mklev.c's
+ * makerooms() and questpgr.c's com_pager_core() give theirs (safe libraries, 1 MiB of memory,
+ * 1 Mi instructions per call).
+ */
+async function loadLuaScript(file) {
+    const sandbox = Object.assign(new $T.nhl_sandbox_info(), { flags: NHL_SB.SAFE, memlimit: 1 << 20, steps: 0, perpcall: 1 << 20 });
+    const L = await nhl_init(sandbox);
+    return L && await nhl_loadlua(L, new $c.Ptr(file, 0)) ? L : null;
+}
+
 /** The themed-room scripts the record's dungeons had loaded (mklev.c's makerooms() loads one per dungeon), in their alignment order. */
 async function importThemedRooms(wire, dnumOf) {
     for (const [key, dungeon] of Object.entries(wire.dungeons)) {
         if (dungeon.themedRoomsAlignmentOrder === null) continue;
         const dnum = dnumOf.get(key);
-        const sbi = new $T.nhl_sandbox_info();
-        Object.assign(sbi, { flags: 0x80000000 /* NHL_SB_SAFE */, memlimit: 1048576, steps: 0, perpcall: 1048576 });
-        const L = await nhl_init(sbi);
-        if (!L || !await nhl_loadlua(L, new $c.Ptr(svd.dungeons[dnum].themerms, 0))) throw new Error(`livesnap: the themed rooms of ${key} did not load`);
+        const L = await loadLuaScript(svd.dungeons[dnum].themerms);
+        if (!L) throw new Error(`livesnap: the themed rooms of ${key} did not load`);
         gl.luathemes[dnum] = L;
         await setThemedRoomsOrder(dnum, dungeon.themedRoomsAlignmentOrder);
     }
@@ -169,10 +318,8 @@ async function importScriptState(script, tutorial) {
     setTutorialTransitionAvailable(script.data.tutorialTransitionAvailable);
     await setHungerWarningCompleted(tutorial.hungerWarningCompleted);
     if (!script.data.questTextLoaded) return;
-    const sbi = new $T.nhl_sandbox_info();
-    Object.assign(sbi, { flags: 0x80000000 /* NHL_SB_SAFE */, memlimit: 1048576, steps: 0, perpcall: 1048576 });
-    const L = await nhl_init(sbi);
-    if (!L || !await nhl_loadlua(L, new $c.Ptr(cText('quest.lua'), 0))) throw new Error('livesnap: quest.lua did not load');
+    const L = await loadLuaScript(cText('quest.lua'));
+    if (!L) throw new Error('livesnap: quest.lua did not load');
     setStatic('questpgr', 'questlua', L);
 }
 
@@ -221,19 +368,19 @@ function linkOwners(part, cx) {
 }
 
 // ---- 3. the global records (restore.c's restgamestate()) ----
-async function importGlobal(global, homes, cx) {
+async function importGlobal(global, globals, cx) {
     // the player and the flags first: role_init() sets up the role from them, and draws the
     // quest leader's gender, which the quest record below then sets
-    await cx.fromWire(PLAYER, global.player, homes);
+    await cx.fromWire(PLAYER, global.player, globals);
     const layout = [iflags.num_pad, iflags.num_pad_mode];
-    await cx.fromWire(GAMEPLAY_FLAGS, global.gameplayFlags, homes);
+    await cx.fromWire(GAMEPLAY_FLAGS, global.gameplayFlags, globals);
     // the command keys follow the direction keys, as the number_pad option sets them (options.c)
     if (iflags.num_pad !== layout[0] || iflags.num_pad_mode !== layout[1]) await reset_commands(0);
     await role_init();
-    await cx.fromWire(PLAYER, global.player, homes);   // role_init() names the character after the role
-    await cx.fromWire(IDENTITY, global.identity, homes);
-    await cx.fromWire(TIME, global.time, homes);
-    await cx.fromWire(COMMAND_CONTEXT, global.commandContext, homes);
+    await cx.fromWire(PLAYER, global.player, globals);   // role_init() names the character after the role
+    await cx.fromWire(IDENTITY, global.identity, globals);
+    await cx.fromWire(TIME, global.time, globals);
+    await cx.fromWire(COMMAND_CONTEXT, global.commandContext, globals);
     const warntype = svc.context.warntype;
     warntype.species = warntype.speciesidx >= 0 ? mons[warntype.speciesidx] : null;
 
@@ -256,7 +403,7 @@ async function importGlobal(global, homes, cx) {
     await importProgress(global.progress, cx);   // first: it resets each species's mvflags, where the knowledge keeps egg recognition
     await importKnowledge(global.knowledge, cx);
     await importOverlays(global.staticOverlays, cx);
-    await importHistory(global.history, cx, homes);
+    await importHistory(global.history, cx, globals);
     gm.migrating_objs = cx.chain(global.ordering.migratingObjects);
     gm.migrating_mons = linked(global.ordering.migratingMonsters.map((id) => cx.find('monsters', id)), 'nmon');
     gm.mydogs = linked(global.ordering.followersInTransit.map((id) => cx.find('monsters', id)), 'nmon');
@@ -272,7 +419,7 @@ async function importTimers(global, current, cx) {
     const batches = new Map();
     for (const id of global.scheduler.timerQueue) {
         const wire = global.entities.timers[id];
-        const timer = await record($T.fe);
+        const timer = await newRecord($T.fe);
         await cx.fromWire(TIMER, wire, timer);
         const owner = wire.kind === 'level' ? wire.target.level : wire.target.$ref.split('#')[0] || 'global';
         const batch = owner === 'global' ? current : owner;
@@ -290,7 +437,7 @@ async function importLights(global, parts, current, cx) {
     for (const { $ref } of global.ordering.lightSources) {
         const [, owner, id] = /^(.*)#\/entities\/lightSources\/(.+)$/.exec($ref);
         const part = owner || 'global';
-        const light = await record($T.ls_t);
+        const light = await newRecord($T.ls_t);
         await cx.in(part).fromWire(LIGHT_SOURCE, parts[part].entities.lightSources[id], light);
         const batch = part === 'global' ? current : part;
         batches.set(batch, [...(batches.get(batch) ?? []), light]);
@@ -367,7 +514,7 @@ async function importKnowledge(knowledge, cx) {
         .sort((a, b) => a.ledger - b.ledger);
     const records = [];
     for (const { wire } of overview) {
-        const mapseen = await record($T.mapseen);
+        const mapseen = await newRecord($T.mapseen);
         await setLevel(mapseen.lev, wire.level);
         await cx.fromWire(LEVEL_MEMORY, wire, mapseen);
         records.push(mapseen);
@@ -394,7 +541,7 @@ async function importProgress(progress, cx) {
     // the delayed killers (end.c delayed_killer()), head first: each is linked in front of the next
     killer.next = null;
     for (const wire of progress.delayedKillers.toReversed()) {
-        const delayed = await record($T.kinfo);
+        const delayed = await newRecord($T.kinfo);
         await cx.fromWire(DELAYED_KILLER, wire, delayed);
         delayed.next = killer.next;
         killer.next = delayed;
@@ -405,7 +552,7 @@ async function importProgress(progress, cx) {
 async function importOverlays(overlays, cx) {
     const fruits = [];
     for (const { id, name } of overlays.fruits) {
-        const fruit = await record($T.fruit);
+        const fruit = await newRecord($T.fruit);
         fruit.fid = Number(id.slice('fruit:'.length));
         fruit.fname.set(new TextEncoder().encode(name));
         fruits.push(fruit);
@@ -429,12 +576,8 @@ function setObjectBases() {
     for (let oclass = MAXOCLASSES - 1; oclass >= 0; oclass--) if (!svb.bases[oclass]) svb.bases[oclass] = svb.bases[oclass + 1];
 }
 
-// a game log entry's attributes: the LL_* bits (global.h), lowest first
-const GAME_LOG_ATTRIBUTES = ['wish', 'achievement', 'unique monster', 'divine gift', 'life saving', 'conduct', 'artifact',
-    'genocide', 'killed pet', 'alignment', 'ascension dump', 'game dump', 'minor achievement', 'spoiler', 'dump only', 'debug'];
-
 /** HistoryState (FIELDS.md 12.2): the message history (through the window port), the game log. */
-async function importHistory(history, cx, homes) {
+async function importHistory(history, cx, globals) {
     // The ring, in order from its next-write cursor (FIELDS.md 12.2). tty's putmsghistory() puts
     // each message in the top line, committing the one before to the ring; remember_topl() commits
     // the last. With oldestAtNextWrite and room to spare, the first entry is an insurance
@@ -469,7 +612,7 @@ async function importHistory(history, cx, homes) {
     for (const [i, text] of history.wishHistory.entries()) wishes[i] = await dupstr(new $c.Ptr(cText(text), 0));
     setStatic('zap', 'wish_history_idx', history.wishHistory.length % wishes.length);
     if (history.versionInformationInitialized) get_lua_version();
-    await cx.fromWire(HISTORY_FACTS, history, homes);   // after the ring, whose next slot the recall offset counts from
+    await cx.fromWire(HISTORY_FACTS, history, globals);   // after the ring, whose next slot the recall offset counts from
 }
 
 // ---- 4. the levels (restore.c's getlev()) ----
@@ -479,7 +622,7 @@ const OTHER_LEVEL = { ...LEVEL, lastActiveMove: int64('svo.omoves') };
 
 /** A region (FIELDS.md 9.7) made by create_region() from its rectangles, as create_gas_cloud() makes it, then filled by its table. */
 async function newRegion(wire, cx) {
-    const rects = $c.asRec(await alloc(wire.rectangles.length * 8), $T.nhrect, 8);
+    const rects = $c.asRec(await alloc(wire.rectangles.length * $T.nhrect.$size), $T.nhrect, $T.nhrect.$size);
     for (const [i, rectangle] of wire.rectangles.entries()) await cx.fromWire(RECTANGLE, rectangle, $c.radd(rects, i));
     const region = await create_region(rects, wire.rectangles.length);
     $c.free(rects);
@@ -519,7 +662,7 @@ async function importBubbles(water) {
     const bubbles = [];
     for (const id of water.order) {
         const wire = water.bubbles[id];
-        const b = await record($T.bubble);
+        const b = await newRecord($T.bubble);
         [b.x, b.y] = wire.origin;
         [b.dx, b.dy] = [wire.velocity.dx, wire.velocity.dy];
         [wire.width, wire.height, ...wire.rows].forEach((byte, i) => { b.bm[i] = byte; });   // mk_bubble()'s bm[]
@@ -532,16 +675,16 @@ async function importBubbles(water) {
 }
 
 /** Fills the engine's level state from level part `part` by `table`. */
-async function importLevel(part, homes, cx, table) {
+async function importLevel(part, globals, cx, table) {
     if (part.specialState.kind !== 'none') throw new RangeError(`livesnap: special level state '${part.specialState.kind}' is not a 5.0 kind`);
     if ((part.waterLevel !== null) !== !!(Is_waterlevel(u.uz) || Is_airlevel(u.uz))) throw new RangeError(`livesnap: ${part.levelId}: waterLevel is set on the Planes of Water and Air, and only there`);
     await clear_level_structures();
     if (part.waterLevel !== null) await importBubbles(part.waterLevel);   // a kept level's are written with its file, and freed
-    await cx.fromWire(table, part, homes);   // the map, the flags, the arrival regions, the doors, the track
+    await cx.fromWire(table, part, globals);   // the map, the flags, the arrival regions, the doors, the track
     // the region table's storage at its recorded capacity (region.c add_region() grows it by 10;
     // a record without one gets what a C load allocates, one slot per region)
     gm.max_regions = Math.max(gm.max_regions ?? 0, part.ordering.regions.length);
-    if (gm.max_regions > 0) gr.regions = $c.asArr(await alloc(gm.max_regions * 8), 'ptr');
+    if (gm.max_regions > 0) gr.regions = $c.asArr(await alloc(gm.max_regions * POINTER_SIZE), 'ptr');
 
     // the rooms, each in its slot: main rooms below MAXNROFROOMS + 1, subrooms from there
     let rooms = 0, subrooms = 0;
@@ -557,7 +700,7 @@ async function importLevel(part, homes, cx, table) {
 
     const stairs = [];
     for (const id of part.ordering.stairs) {
-        const stair = await record($T.stairway);
+        const stair = await newRecord($T.stairway);
         await cx.fromWire(STAIRWAY, part.entities.stairs[id], stair);
         stairs.push(stair);
     }
@@ -625,7 +768,7 @@ function billBatches(global, levels) {
 
 /** Writes the level in the engine's level state to the level file of ledger `ledger` and frees it (restore.c restlevelfile()). */
 async function saveLevelFile(ledger) {
-    const whynot = new Int8Array(256);
+    const whynot = new Int8Array(BUFSZ);
     const nhfp = await create_levelfile(ledger, new $c.Ptr(whynot, 0));
     if (!nhfp) throw new Error(`livesnap: no level file for level ${ledger}: ${$c.cstrToText(whynot)}`);
     await bufon(nhfp.fd);
@@ -679,120 +822,4 @@ async function importPresentation(presentation) {
         svm.moves = moves;
         await flush_screen(1);
     }
-}
-
-// ---- the import ----
-/**
- * Fills the engine with the game of Livesnap record `record` (main(), before moveloop()).
- * `state` is the Livesnap session's own (state.js): its game id, seed and Lua stream are the record's.
- */
-// The extensions FIELDS.md registers for the core game: the object table reads a saddle's former
-// carrier; a mail scroll's command is inert text, never run (FIELDS.md "OMAILCMD")
-const CORE_EXTENSIONS = new Set(['org.nethack.saddle-carrier-history', 'org.nethack.mail-response-command', MODULES, MAP_DESCRIPTIONS]);
-
-/** Refuses any other extension data in the record: not read yet. */
-function refuseExtensions(value, path = '') {
-    if (value === null || typeof value !== 'object') return;
-    for (const [key, item] of Object.entries(value)) {
-        const unread = key === 'extensions' && item ? Object.keys(item).filter((name) => !CORE_EXTENSIONS.has(name)) : [];
-        if (unread.length) throw new RangeError(`livesnap: the extension data at ${path}/extensions (${unread}) is not read yet`);
-        refuseExtensions(item, `${path}/${key}`);
-    }
-}
-
-export async function importGame(record, state) {
-    refuseExtensions(record.game);
-    // the modules first, as a restore loads a save's (c-patch 024): their types are keys of the parts
-    await importModules(record.game.parts.global.extensions?.[MODULES]);
-    const parts = expandedParts(record.game);
-    const global = parts.global;
-    const current = record.game.manifest.currentLevel;
-    const levels = Object.keys(parts).filter((id) => id.startsWith('level:'));
-    for (const id of levels) importDescriptions(ledgerOf(id), parts[id].extensions[MAP_DESCRIPTIONS]);
-    const homes = engineHomes(state);
-    const cx = new ImportContext(new Map(), 'global');
-
-    program_state.restoring = REST.GSTATE;
-    const dnumOf = await importDungeon(global.dungeon, cx);
-    await l_nhcore_init();   // the game's Lua state (allmain.c newgame(), nhlua.c restore_luadata())
-    await importThemedRooms(global.dungeon, dnumOf);
-    await importScriptState(global.scriptState, global.tutorial);
-    for (const id of ['global', ...levels]) await makeEntities(parts[id], cx);
-    for (const id of ['global', ...levels]) {
-        await fillEntities(parts[id], cx.in(id));
-        linkOwners(parts[id], cx);
-    }
-    await importGlobal(global, homes, cx);
-    // the Mines' End and Sokoban prizes keep nomerge until the hero picks them up (sp_lev.c
-    // create_object(), invent.c); FIELDS.md 7.x: a reader derives it from the prize's identity
-    for (const [key, obj] of cx.entities) if (key.startsWith('objects/') && (is_mines_prize(obj) || is_soko_prize(obj))) obj.nomerge = 1;
-    const timerQueue = await importTimers(global, current, cx);
-    const lightChain = await importLights(global, parts, current, cx);
-
-    // the used-up unpaid objects, in batches by the level of the shopkeeper who bills them (FIELDS.md 10.2)
-    const bills = billBatches(global, levels);
-
-    // Each other level is read and written as when it was left: with the hero's level set to it (its
-    // stairs and traps keep their destinations relative to it) and the clock at its last active move
-    // (its regions' times are read as of then, and its pets' times are kept relative to it), as the
-    // export reads it (export.js otherLevels()).
-    program_state.restoring = REST.LEVELS;
-    const [heroLevel, moves] = [{ dnum: u.uz.dnum, dlevel: u.uz.dlevel }, svm.moves];
-    for (const id of levels.filter((level) => level !== current)) {
-        await setLevel(u.uz, id);
-        svm.moves = Number(parts[id].lastActiveMove);
-        await importLevel(parts[id], homes, cx.in(id), OTHER_LEVEL);
-        gt.timer_base = timerQueue(id);
-        gl.light_base = lightChain(id);
-        gb.billobjs = cx.chain(bills(id));
-        await saveLevelFile(ledgerOf(id));
-    }
-    Object.assign(u.uz, heroLevel);
-    svm.moves = moves;
-    program_state.restoring = REST.CURRENT_LEVEL;
-    await importLevel(parts[current], homes, cx.in(current), LEVEL);
-    gt.timer_base = timerQueue(current);
-    gl.light_base = lightChain(current);
-    gb.billobjs = cx.chain(bills(current));
-
-    // dorecover()'s tail: what follows from the restored game
-    await init_oclass_probs();
-    adj_erinys(u.ualign.abuse);
-    if (Is_rogue_level(u.uz)) assign_graphics(ROGUESET);
-    reset_glyphmap(gm_levelchange);
-    max_rank_sz();
-    iflags.terrain_typ = MAX_TYPE;   // the status's terrain cache, reset as on arrival (do.c u_on_newpos())
-    if (flags.terrainstatus) classify_terrain();
-    vision_reset();
-    gv.vision_full_recalc = 1;
-    program_state.restoring = 0;
-    program_state.something_worth_saving = 1;
-    await set_savefile_name(1);   // as unixmain.c names it before a restore
-    program_state.beyond_savefile_load = 1;
-    // the presentation's options, before the screen is drawn
-    const presentation = parts.presentation ?? expand('presentationDocument', { format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation', terminal: { columns: 80, rows: 24 }, messageWindow: {} });
-    await cx.in('presentation').fromWire(MAP_WINDOW, presentation.mapWindow, homes);
-    await cx.in('presentation').fromWire(DISPLAY_OPTIONS, presentation.displayOptions, homes);
-    await setStatusHighlightRules(presentation.displayOptions.statusHighlightRules);
-    // restore.c calls reglyph_darkroom() here, which rewrites the remembered dark-room and corridor
-    // glyphs for the options a restored game starts with; the record holds them as they were, so only
-    // its last step: the symbol a remembered dark room shows (display.c)
-    gs.showsyms[S.darkroom] = flags.dark_room && iflags.wc_color ? gs.showsyms[S.room] : gs.showsyms[SYM.NOTHING + SYM_OFF_X];
-    await cliparound()(u.ux, u.uy);
-    // docrt() shuts vision down and maps every square in sight anew, which can rewrite what the hero
-    // remembers there (a lit floor remembered as dark, as a square left out of sight and seen again
-    // without being redrawn keeps it, is mapped as lit floor): the record's remembered glyphs are
-    // put back after it, so the drawn map (importPresentation()) and the next export are the exporter's
-    const remembered = Array.from({ length: COLNO }, (_, x) => Array.from({ length: ROWNO }, (_, y) => svl.level.locations[x][y].glyph));
-    await docrt();
-    // docrt() leaves vision alone while the hero is engulfed (display.c): it is recalculated now, as
-    // the turn that engulfed the hero did, and not after the first command (allmain.c skips it while
-    // the hero runs, context.mv)
-    if (gv.vision_full_recalc) await vision_recalc(0);
-    remembered.forEach((column, x) => column.forEach((glyph, y) => { svl.level.locations[x][y].glyph = glyph; }));
-    await clear_nhwindow()($G.WIN_MESSAGE);
-    await importPresentation(presentation);
-
-    // last, the PRNG streams: whatever the steps above drew is undone
-    await cx.fromWire(RNG, global.rng, homes);
 }

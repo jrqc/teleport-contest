@@ -5,8 +5,8 @@ import { get, set } from '../records.js';
 import { bool, constant, custom, int64, key, named, text } from './convert.js';
 import { moduleStatic, staticValue } from './engine.js';
 
-// The global records' tables read one engine object, the namespace of the engine's homes
-// (js/phase2/livesnap/global.js engineHomes: decl.js's structs, $G, the statics) and `state`,
+// The global records' tables read one engine object, the namespace of the engine's globals
+// (engine-globals.js: decl.js's structs, $G, the statics) and `state`,
 // what the Livesnap session keeps beside the engine (state.js).
 
 // ---- 4.2 IdentityState and 4.3 TimeState ----

@@ -3,6 +3,7 @@
 // "Field descriptor conventions") differ. Each takes the engine path(s) it converts.
 import { enumeration } from '../ruleset.js';
 import { Field, get, set } from '../records.js';
+import { linked, listOf } from '../lists.js';
 import { Ptr, cstrToText } from '../../../crt/mem.js';
 import { asRec } from '../../../crt/alloc.js';
 import { alloc } from '../../../nh/alloc.js';
@@ -102,9 +103,7 @@ export const always = (value) => new Field(() => value, (engine, wire) => {
 
 /** The wire records, by `table`, of a C chain linked by `next` from `first`, in chain order. */
 export function chainRecords(first, table, cx) {
-    const records = [];
-    for (let record = first; record; record = record.next) records.push(cx.toWire(table, record));
-    return records;
+    return listOf(first, 'next').map((record) => cx.toWire(table, record));
 }
 
 /** New C records of struct `Type` from the wire records `wires` (by `table`), linked by `next` in their order; the first. */
@@ -115,8 +114,7 @@ export async function newChain(Type, table, wires, cx) {
         await cx.fromWire(table, wire, record);
         records.push(record);
     }
-    records.forEach((record, i) => { record.next = records[i + 1] ?? null; });
-    return records[0] ?? null;
+    return linked(records, 'next');
 }
 
 /** A C chain (struct `Type`, linked by `next`) at `path`, as an array of wire records by `table`. */

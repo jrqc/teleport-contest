@@ -1,7 +1,7 @@
 // js/phase2/livesnap/schema.js: the defaults of the record format, from its JSON Schema
 // (phase2/state/livesnap.schema.json, read at run time as the ruleset is: decision D28).
 // phase2/state/FIELDS.md section 1: canonical JSON omits a field equal to its declared default,
-// and a reader expands it. expand() is what an import reads, elide() what an export writes, so
+// and a reader expands it. withDefaults() is what an import reads, omitDefaults() what an export writes, so
 // the field tables never repeat a default.
 import schema from '../../../phase2/state/livesnap.schema.json' with { type: 'json' };
 import { jsonEqual } from './equal.js';
@@ -72,7 +72,7 @@ function walk(node, value, member) {
 const CELLS = 80 * 21;
 
 /** `value` (of the record kind `name`, a $defs name) with every omitted default filled in. */
-export function expand(name, value) {
+export function withDefaults(name, value) {
     const fill = (out, member, inner, record) => {
         if (member in record) out[member] = walk(inner, record[member], fill);
         else if ('default' in inner) out[member] = structuredClone(inner.default);
@@ -82,7 +82,7 @@ export function expand(name, value) {
 }
 
 /** `value` (of the record kind `name`) without the members equal to their defaults: canonical JSON. */
-export function elide(name, value) {
+export function omitDefaults(name, value) {
     const drop = (out, member, inner, record) => {
         if (!(member in record)) return;
         const written = walk(inner, record[member], drop);

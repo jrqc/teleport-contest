@@ -1,7 +1,7 @@
 // js/phase2/livesnap/fields/presentation.js: the presentation part's option records
 // (phase2/state/FIELDS.md "PresentationDocument"): DisplayOptionsPresentation and
 // MapWindowPresentation, from the options that decide how screens are drawn (iflags, the
-// symbol sets, the status conditions). The tables read the engine's homes (homes.js).
+// symbol sets, the status conditions). The tables read the engine's globals (engine-globals.js).
 //
 // The import starts from the record's own nethackrc, so the options it sets are already in
 // place: the tables write back what play can change, a compound option only when it differs from
@@ -91,8 +91,8 @@ function symbolName(slot) {
 }
 
 /** The SYMBOLS overrides (go.ov_*_syms) in slot order, but the boulder option's (boulderCodePoint). */
-const overrides = (table) => (homes) => Array.from(homes.go[table]).flatMap((codePoint, slot) =>
-    (codePoint && !(slot === BOULDER && codePoint === boulderOf(homes)) ? [{ symbol: symbolName(slot), codePoint }] : []));
+const overrides = (table) => (globals) => Array.from(globals.go[table]).flatMap((codePoint, slot) =>
+    (codePoint && !(slot === BOULDER && codePoint === boulderOf(globals)) ? [{ symbol: symbolName(slot), codePoint }] : []));
 
 /**
  * statusHighlightRules: the hilite_status rules as #saveoptions writes them (botl.c
@@ -114,7 +114,7 @@ export async function statusHighlightRules() {
 const shownConditions = () => Array.from(condtests).filter((test) => test.enabled).map((test) => cstrToText(test.useroption));
 
 /** botl.c cond_menu()'s result: the chosen conditions enabled, its choices the same. */
-function chooseConditions(homes, keys) {
+function chooseConditions(globals, keys) {
     for (const test of condtests) test.enabled = test.choice = keys.includes(cstrToText(test.useroption)) ? TRUE : FALSE;
 }
 
@@ -133,7 +133,7 @@ function menuColorRules({ gm }) {
  * MENUCOLOR rules as the O menu leaves them, each compiled by coloratt.c (which prepends, so the
  * record's declaration order is kept).
  */
-async function chooseMenuColors(homes, rules) {
+async function chooseMenuColors(globals, rules) {
     free_menu_coloring();
     for (const { pattern, colorSpec } of rules) {
         const [color, attribute = 'none'] = colorSpec.split('&');
@@ -146,13 +146,13 @@ async function chooseMenuColors(homes, rules) {
  * does (`apply`), when it differs from what the record's nethackrc gave, which the engine holds
  * when the import reads it.
  */
-const changedInPlay = (read, apply) => custom(read, async (homes, wire) => {
-    if (!jsonEqual(read(homes), wire)) await apply(homes, wire);
+const changedInPlay = (read, apply) => custom(read, async (globals, wire) => {
+    if (!jsonEqual(read(globals), wire)) await apply(globals, wire);
 });
 
 /** A field only the configuration file sets: it must be what the record's nethackrc gave. */
-const launchOnly = (read) => custom(read, (homes, wire) => {
-    if (!jsonEqual(read(homes), wire)) throw new RangeError(`livesnap: ${JSON.stringify(wire)} differs from the launch options, which alone set it`);
+const launchOnly = (read) => custom(read, (globals, wire) => {
+    if (!jsonEqual(read(globals), wire)) throw new RangeError(`livesnap: ${JSON.stringify(wire)} differs from the launch options, which alone set it`);
 });
 
 /**
@@ -170,8 +170,8 @@ export const DISPLAY_OPTIONS = {
     useInverse: bool('iflags.wc_inverse'),
     customColors: bool('iflags.customcolors'),
     customSymbols: bool('iflags.customsymbols'),
-    primarySymbolSet: changedInPlay(symbolSet(PRIMARYSET), (homes, name) => chooseSymbolSet(homes, PRIMARYSET, name)),
-    rogueSymbolSet: changedInPlay(symbolSet(ROGUESET), (homes, name) => chooseSymbolSet(homes, ROGUESET, name)),
+    primarySymbolSet: changedInPlay(symbolSet(PRIMARYSET), (globals, name) => chooseSymbolSet(globals, PRIMARYSET, name)),
+    rogueSymbolSet: changedInPlay(symbolSet(ROGUESET), (globals, name) => chooseSymbolSet(globals, ROGUESET, name)),
     boulderCodePoint: changedInPlay(boulderOf, chooseBoulder),
     primarySymbolOverrides: launchOnly(overrides('ov_primary_syms')),
     rogueSymbolOverrides: launchOnly(overrides('ov_rogue_syms')),

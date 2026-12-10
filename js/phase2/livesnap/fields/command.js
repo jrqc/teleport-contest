@@ -1,6 +1,6 @@
 // js/phase2/livesnap/fields/command.js: CommandContextState (phase2/state/FIELDS.md 12.1): the
 // completed-command facts of svc.context, and the gates and caches other C files keep in their
-// globals and function statics. The engine object is engineHomes (decl.js's namespace).
+// globals and function statics. The engine object is engineGlobals (decl.js's namespace).
 import { enumeration } from '../ruleset.js';
 import { get, set } from '../records.js';
 import { bool, coord, custom, historicalId, int64, keyOrNull, named, text, noExtensions } from './convert.js';

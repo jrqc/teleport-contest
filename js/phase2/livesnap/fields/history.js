@@ -2,7 +2,7 @@
 // beside the message ring, the game log and the wishes: the C globals and function statics the
 // ruleset reads to word, suppress or time a later message (two of them also decide a random draw).
 // A traditional save file omits them all; a continuous reader keeps them. The engine object is
-// engineHomes (decl.js's namespace).
+// engineGlobals (decl.js's namespace).
 import { bool, custom, historicalId, key } from './convert.js';
 import { moduleStatic } from './engine.js';
 import { wins } from '../../../nh/wintty.js';
@@ -15,11 +15,15 @@ const SHAPE_CHANGES = ['none', 'polymorph', 'lycanthropy'];
  * from maxrow, the slot the next message is written to; 0 when they are equal (the live message).
  */
 const messageRecallOffset = custom(
-    (homes) => { const cw = wins[homes.$G.WIN_MESSAGE]; return (cw.maxrow - cw.maxcol + cw.rows) % cw.rows; },
-    (homes, offset) => { const cw = wins[homes.$G.WIN_MESSAGE]; cw.maxcol = (cw.maxrow - offset + cw.rows) % cw.rows; });
+    (globals) => { const cw = wins[globals.$G.WIN_MESSAGE]; return (cw.maxrow - cw.maxcol + cw.rows) % cw.rows; },
+    (globals, offset) => { const cw = wins[globals.$G.WIN_MESSAGE]; cw.maxcol = (cw.maxrow - offset + cw.rows) % cw.rows; });
 
 /** A long function static, a move, as int64. */
 const moveStatic = (module, name) => moduleStatic(module, name, String, Number);
+
+/** A game log entry's attributes (GameLogEntry.attributes): the LL_* bits of global.h, lowest bit first. */
+export const GAME_LOG_ATTRIBUTES = ['wish', 'achievement', 'unique monster', 'divine gift', 'life saving', 'conduct', 'artifact',
+    'genocide', 'killed pet', 'alignment', 'ascension dump', 'game dump', 'minor achievement', 'spoiler', 'dump only', 'debug'];
 
 export const HISTORY_FACTS = {
     messageRecallOffset,

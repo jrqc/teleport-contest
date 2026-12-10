@@ -4,7 +4,7 @@
 // with base.livesnap.json, segment 3 (Quendor) with quendor.livesnap.json.
 //   node tools/livesnap/export-check.mjs [--segment 1|3] [--show N]
 import { example, playSegment, kitRecord, differences } from './lib.mjs';
-import { expand } from '../../js/phase2/livesnap/schema.js';
+import { withDefaults } from '../../js/phase2/livesnap/schema.js';
 
 const arg = (name, fallback) => (process.argv.includes(name) ? Number(process.argv[process.argv.indexOf(name) + 1]) : fallback);
 const show = arg('--show', 40);
@@ -20,8 +20,8 @@ let total = 0;
 for (const [part, record] of Object.entries(ours)) {
     // compared as the judge compares: defaults expanded (FIELDS.md section 0)
     const kind = part === 'global' ? 'globalDocument' : part === 'presentation' ? 'presentationDocument' : 'levelDocument';
-    const theirs = expand(kind, reference.game.parts[part]);
-    const mine = expand(kind, record);
+    const theirs = withDefaults(kind, reference.game.parts[part]);
+    const mine = withDefaults(kind, record);
     for (const section of Object.keys(theirs)) {
         if (!(section in mine)) { console.log(`${part}/${section}: not written yet`); continue; }
         const d = differences(mine[section], theirs[section], `${part}/${section}`);

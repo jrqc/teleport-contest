@@ -5,6 +5,7 @@ import { gi } from '../../../nh/decl.js';
 import { ledger_no, ledger_to_dlev, ledger_to_dnum } from '../../../nh/dungeon.js';
 import { get, set } from '../records.js';
 import { custom } from './convert.js';
+import { listOf } from '../lists.js';
 
 /** 'level:<ledger>' of a d_level. */
 export const levelIdOf = (level) => `level:${ledger_no(level)}`;
@@ -60,12 +61,8 @@ export const ref = (path, root = null) => custom(
     (engine, cx) => cx.ref(get(root ?? engine, path)),
     (engine, wire, cx) => set(root ?? engine, path, cx.resolve(wire)));
 
-/** The ids of an object chain (linked by nobj) that starts at the pointer `path` of `root`. */
-export function chainIds(first, cx) {
-    const ids = [];
-    for (let object = first; object; object = object.nobj) ids.push(cx.idOf(object));
-    return ids;
-}
+/** The ids of the objects of the chain (linked by nobj) from `first`, in chain order. */
+export const chainIds = (first, cx) => listOf(first, 'nobj').map((object) => cx.idOf(object));
 
 /** The hero's inventory: the ids of the gi.invent chain, in chain order. */
 export const refList = (path) => custom(

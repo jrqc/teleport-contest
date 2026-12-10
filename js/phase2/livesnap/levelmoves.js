@@ -16,7 +16,7 @@ export function levelSaved(ledger, move) { levelMoves[ledger] = move; }
 export function resetLevelMoves() { levelMoves.length = 0; }
 
 /**
- * Whether the export is reading kept levels from their files (export.js otherLevels()): c-patch 031
+ * Whether the export is reading kept levels from their files (export.js keptLevelParts()): c-patch 031
  * then has restore_waterlevel() leave a Plane's bubbles as filed. Set only within one export.
  */
 export let readingKeptLevels = false;
