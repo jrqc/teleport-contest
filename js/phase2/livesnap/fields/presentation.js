@@ -8,7 +8,7 @@
 // the launch's, by the steps the O command takes for it (changedInPlay() below). The SYMBOLS
 // overrides come only from the configuration file, so they must be what that nethackrc gave
 // (launchOnly() below), or the import refuses the record.
-import { isDeepStrictEqual } from 'node:util';
+import { jsonEqual } from '../equal.js';
 import { Ptr, cstrToText } from '../../../crt/mem.js';
 import { all_options_statushilites, check_gold_symbol, clear_status_hilites, condtests, parse_status_hl1 } from '../../../nh/botl.js';
 import { add_menu_coloring_parsed, free_menu_coloring } from '../../../nh/coloratt.js';
@@ -147,12 +147,12 @@ async function chooseMenuColors(homes, rules) {
  * when the import reads it.
  */
 const changedInPlay = (read, apply) => custom(read, async (homes, wire) => {
-    if (!isDeepStrictEqual(read(homes), wire)) await apply(homes, wire);
+    if (!jsonEqual(read(homes), wire)) await apply(homes, wire);
 });
 
 /** A field only the configuration file sets: it must be what the record's nethackrc gave. */
 const launchOnly = (read) => custom(read, (homes, wire) => {
-    if (!isDeepStrictEqual(read(homes), wire)) throw new RangeError(`livesnap: ${JSON.stringify(wire)} differs from the launch options, which alone set it`);
+    if (!jsonEqual(read(homes), wire)) throw new RangeError(`livesnap: ${JSON.stringify(wire)} differs from the launch options, which alone set it`);
 });
 
 /**
@@ -160,7 +160,7 @@ const launchOnly = (read) => custom(read, (homes, wire) => {
  * from the launch's: the rules cleared and each parsed as the hilite_status option parses it.
  */
 export async function setStatusHighlightRules(rules) {
-    if (isDeepStrictEqual(await statusHighlightRules(), rules)) return;
+    if (jsonEqual(await statusHighlightRules(), rules)) return;
     clear_status_hilites();
     for (const rule of rules) if (!await parse_status_hl1(cString(rule), FALSE)) throw new RangeError(`livesnap: the status highlight rule ${rule} does not parse`);
 }

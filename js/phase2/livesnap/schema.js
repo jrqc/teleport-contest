@@ -4,7 +4,7 @@
 // and a reader expands it. expand() is what an import reads, elide() what an export writes, so
 // the field tables never repeat a default.
 import schema from '../../../phase2/state/livesnap.schema.json' with { type: 'json' };
-import { isDeepStrictEqual } from './equal.js';
+import { jsonEqual } from './equal.js';
 import { shapeKey } from './ruleset.js';
 
 const DEFS = schema.$defs;
@@ -32,7 +32,7 @@ const JSON_TYPES = {
 function fits(node, value) {
     node = deref(node);
     // an added type fits where its like type does
-    if (node.const !== undefined) return isDeepStrictEqual(shapeKey(value), node.const);
+    if (node.const !== undefined) return jsonEqual(shapeKey(value), node.const);
     if (node.enum) return node.enum.includes(shapeKey(value));
     const arms = node.oneOf ?? node.anyOf;
     if (arms) return arms.some((arm) => fits(arm, value));
@@ -87,8 +87,8 @@ export function elide(name, value) {
         if (!(member in record)) return;
         const written = walk(inner, record[member], drop);
         const column = inner['x-livesnap-columnDefault'];
-        if (column !== undefined && Array.isArray(written) && written.every((cell) => isDeepStrictEqual(cell, column))) return;
-        if (!('default' in inner) || !isDeepStrictEqual(written, inner.default)) out[member] = written;
+        if (column !== undefined && Array.isArray(written) && written.every((cell) => jsonEqual(cell, column))) return;
+        if (!('default' in inner) || !jsonEqual(written, inner.default)) out[member] = written;
     };
     return walk(DEFS[name], value, drop);
 }

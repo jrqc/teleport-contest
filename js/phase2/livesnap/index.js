@@ -10,7 +10,7 @@
 // An export reads the engine (export.js), the other levels from their level files, and leaves
 // the game as it was. What it cannot write yet it refuses with a RangeError rather than give a
 // wrong record (the judge counts that export as failed, and the session goes on).
-import { isDeepStrictEqual } from './equal.js';
+import { jsonEqual } from './equal.js';
 import { exportRecord } from './export.js';
 import { importGame } from './import.js';
 import { freshStream } from './state.js';
@@ -37,7 +37,7 @@ export function importConfig(record, config) {
     if (record?.format !== 'mazes-phase2-session-3' || record.game?.schemaVersion !== 1) throw new Error('importLivesnap: not a mazes-phase2-session-3 record');
     if (!config) return { ...record.config };
     for (const name of SETTINGS) {
-        if (!isDeepStrictEqual(record.config[name], config[name])) throw new Error(`importLivesnap: the record's ${name} is not the config's`);
+        if (!jsonEqual(record.config[name], config[name])) throw new Error(`importLivesnap: the record's ${name} is not the config's`);
     }
     const configured = config.jsModules ?? [];
     let next = 0;
@@ -45,7 +45,7 @@ export function importConfig(record, config) {
         while (next < configured.length && configured[next].id !== module.id) next++;
         if (next === configured.length) throw new Error(`importLivesnap: module '${module.id}' is not configured (or not in the record's order)`);
         const { id, entry, files } = configured[next++];
-        if (!isDeepStrictEqual({ id, entry, files }, { id: module.id, entry: module.entry, files: module.files })) throw new Error(`importLivesnap: module '${module.id}' differs from the configured one`);
+        if (!jsonEqual({ id, entry, files }, { id: module.id, entry: module.entry, files: module.files })) throw new Error(`importLivesnap: module '${module.id}' differs from the configured one`);
     }
     return { ...record.config, jsModules: config.jsModules, historyLimit: config.historyLimit };
 }

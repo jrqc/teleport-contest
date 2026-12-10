@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>browser check</title>
+<!-- tools/p2/browser-check.html: loads phase2-adapter.mjs in a browser and plays the kit's worked
+     example (tools/p2/browser-play.mjs), then posts what it saw to the server that serves this page.
+     Run it through tools/p2/browser-check.mjs, which serves the repository and starts headless Chrome. -->
+<pre id="out">running</pre>
+<script type="module">
+const out = document.getElementById('out');
+const report = async (result) => {
+    out.textContent = result.error ? `ERROR ${result.error}` : `DONE ${result.observations.length} observations`;
+    await fetch('/__check/result', { method: 'POST', body: JSON.stringify(result) });
+};
+try {
+    const adapter = await import('../../phase2-adapter.mjs');
+    const { playExample } = await import('./browser-play.mjs');
+    const input = await (await fetch('/__check/input.json')).json();
+    await report({ ...await playExample(adapter, input), userAgent: navigator.userAgent });
+} catch (error) {
+    // the adapter's module graph did not load (a Node-only import, a syntax error, a missing file)
+    await report({ observations: [], exports: {}, error: `loading the adapter: ${error?.stack ?? error}`, userAgent: navigator.userAgent });
+}
+</script>

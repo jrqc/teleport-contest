@@ -34,7 +34,7 @@ const KEYWORDS_BEFORE_REGEX = new Set(['return', 'typeof', 'instanceof', 'in', '
  * one. A `/` starts a regular expression unless it follows a value (a name, a literal, or a
  * closing bracket), where it divides.
  */
-function specifiers(text) {
+export function specifiers(text) {
     const found = [];
     let i = 0;
     let last = '', beforeLast = '';   // the two latest tokens: a keyword, 'name', 'literal' or a character

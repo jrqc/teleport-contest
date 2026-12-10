@@ -7,7 +7,7 @@
 // anything else of the game): each module is installed again, then gets its saved api.state,
 // and its types take the indexes after NetHack's own, so the ruleset keys `mod:...` name them
 // (ruleset.js). The types must be the record's, in its order.
-import { isDeepStrictEqual } from 'node:util';
+import { jsonEqual } from '../equal.js';
 import { modulesText, restoreModules } from '../../extensions/index.js';
 import { levelDescriptions, restoreDescriptions } from '../../extensions/descriptions.js';
 import { COLNO } from '../../../nh/global.h.js';
@@ -55,7 +55,7 @@ export async function importModules(extension) {
     }))));
     const added = addedTypes();
     for (const [list, types] of Object.entries(added)) {
-        if (!isDeepStrictEqual(extension?.[list] ?? [], types)) {
+        if (!jsonEqual(extension?.[list] ?? [], types)) {
             throw new RangeError(`livesnap: the record's ${list} are not those its modules add (${types.map((t) => t.key)})`);
         }
     }
