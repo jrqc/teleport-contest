@@ -144,7 +144,9 @@ and `derivations.json`). In short:
   - **Undo/redo** (D35): `js/phase2/undo/index.js` (keys, counts, `#undo`/`#redo`, cancel
     rules, conduct) and `js/phase2/undo/state.js`. A point captures the whole module state,
     registered by every module through `$c.statics`, and restores it in place. The C side is
-    patch 003 (commands, `#` line hooks, conduct line). Timing: `tools/undo/timing.mjs`.
+    patch 003 (commands, `#` line hooks, conduct line). Timing: `tools/undo/timing.mjs`. The record
+    classes whose arrays hold most of a capture have generated column functions (annotations
+    `undoColumns`, D48); add a class there, with its share, if a profile shows its table hot.
   - **Undo gate:**
     - `node tools/undo/fuzz.mjs --n 100 --jobs 6`: 700 differential cases in 7 kinds (play,
       deep, meta, opts, saves, special, bones; it compares the port with itself).

@@ -106,7 +106,11 @@ as decisions and kept to the specification wherever its own comparison rules all
 - **A readability fix can cost speed, and only a timing gate shows it.** Replacing the undo copier's
   generated per-class functions with plain closures (December 5) made captures and restores twice as slow
   (2.3 to 5.4 ms). Every correctness gate passed, and we found it five days later by timing each
-  commit (`tools/undo/timing.mjs --root`).
+  commit (`tools/undo/timing.mjs --root`). The fix kept the code readable: the transpiler writes plain
+  functions that name each field, for the ten record classes whose arrays hold 86% of a capture (2.6 ms
+  now). What V8 cannot make fast is one loop reading many kinds of objects; one function per kind it can.
+  The same lesson came twice: comparing every typed array in one loop instead of as bytes made captures
+  slower, not faster.
 - **Size is a cost.** The diff against our Phase 1 commit grew from 641,808 to TODO bytes. Most of it is
   regenerated code that changes whenever the transpiler's output does, so we kept the emitter stable and
   put explanations in comments, which cost nothing. Some churn comes from one C line: the work-in-progress
