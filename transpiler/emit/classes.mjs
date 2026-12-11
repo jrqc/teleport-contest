@@ -95,10 +95,44 @@ function fieldsSrc(scope, L, cls) {
 }
 
 /**
+ * The undo captures' column functions (js/crt/snapshot.js; annotations undoColumns), as source
+ * lines: a record's fields as columns o, o + 1 ... of a flat list, each embedded record followed
+ * by its own fields, in constructor order. Plain functions that name each field, so V8 reads
+ * every field at a fixed place; the runtime's check mode compares them with its own reading.
+ */
+function columnsSrc(scope, key) {
+    const values = [];
+    const addFields = (recordKey, path) => {
+        for (const f of scope.recordLayout(recordKey).fields) {
+            if (!f.js) continue;
+            const value = `${path}.${field(f.js)}`;
+            values.push(value);
+            const t = scope.resolve(f.type);
+            if (f.bits !== null || t.k !== 'rec') continue;
+            if (scope.record(t.key).union) throw new Error(`annotations undoColumns: struct ${key} embeds union ${t.key}, which has no fixed fields`);
+            addFields(t.key, value);
+        }
+    };
+    addFields(key, 'r');
+    const column = (i) => (i ? `d[o + ${i}]` : 'd[o]');
+    return [
+        '    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat',
+        '    // list from index o, each embedded record followed by its own fields',
+        '    static $columns(r, d, o) {',
+        ...values.map((value, i) => `        ${column(i)} = ${value};`),
+        '    }',
+        '    static $sameColumns(r, d, o) {',
+        `        return ${values.map((value, i) => `${value} === ${column(i)}`).join('\n            && ')};`,
+        '    }',
+    ];
+}
+
+/**
  * Source of the class for record `key`.
  * @param scope ctypes Scope; @param cls key -> class name
+ * @param columns whether to add the undo captures' column functions (columnsSrc)
  */
-export function classSource(scope, key, cls, origin, tail = false, cell = false) {
+export function classSource(scope, key, cls, origin, tail = false, cell = false, columns = false) {
     const r = scope.record(key);
     const L = scope.recordLayout(key);
     const name = cls(key);
@@ -173,6 +207,10 @@ export function classSource(scope, key, cls, origin, tail = false, cell = false)
         out.push('    }');
     }
     out.push(`    $clone() { return new ${name}().$copyFrom(this); }`);
+    if (columns) {
+        if (r.union) throw new Error(`annotations undoColumns: ${key} is a union, which has no fixed fields`);
+        out.push(...columnsSrc(scope, key));
+    }
     out.push('}');
     return out.join('\n');
 }

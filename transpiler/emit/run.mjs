@@ -31,6 +31,7 @@ const handwritten = Object.entries(ann.functions || {}).filter(([, f]) => f.hand
 // runtime functions with no effect: P3 does not count a call to one as a macro body's effect
 const pure = Object.entries(ann.runtime || {}).filter(([, r]) => r.pure).map(([k]) => k);
 const tails = Object.entries(ann.types || {}).filter(([, t]) => t.tail).map(([k]) => k.replace(/^(struct|union) /, ''));
+const undoColumns = Object.keys(ann.undoColumns || {}).map((k) => k.replace(/^struct /, ''));
 // union cells (design 3.4.2, D1): the punning check's verdict; an annotation types["union X"].repr overrides
 const punVerdicts = JSON.parse(readFileSync(path.join(ROOT, 'transpiler/out/union-pun.json'), 'utf8'));
 const cells = Object.entries(punVerdicts).filter(([k, v]) => {
@@ -42,7 +43,7 @@ const handModules = Object.fromEntries(Object.entries(ann.functions || {}).filte
 // heap-world groups (annotations groups[].repr "heap"): Lua, and the vendored Darwin regex
 const heapGroups = Object.values(ann0.groups || {}).filter((g) => g.repr === 'heap');
 const isHeapFile = (file) => heapGroups.some((g) => file.includes(g.files));
-const prog = new Program({ crtNames, awaitedCrt, heapCrtNames, handwritten, handModules, pure, tails, cells, isHeapFile, asyncCut: (ann.edges && ann.edges.cut || []).map((c) => c.to) });
+const prog = new Program({ crtNames, awaitedCrt, heapCrtNames, handwritten, handModules, pure, tails, undoColumns, cells, isHeapFile, asyncCut: (ann.edges && ann.edges.cut || []).map((c) => c.to) });
 const luaDb = [
     ...JSON.parse(readFileSync(path.join(ROOT, 'transpiler/out/compile_commands.json'), 'utf8')).filter((e) => e.group === 'lua'),
     // transpiler/third_party/README.md (postmortem F2)

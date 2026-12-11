@@ -12,7 +12,7 @@ import { parseJsonc } from './jsonc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 import { TREE } from '../tree.mjs';
-const TOP_KEYS = ['groups', 'types', 'functions', 'runtime', 'pointers', 'edges'];
+const TOP_KEYS = ['groups', 'types', 'functions', 'runtime', 'pointers', 'edges', 'undoColumns'];
 const GROUP_REPRS = ['heap', 'extern'];
 const TYPE_REPRS = ['object', 'heap', 'union-cell'];
 const RAW_EVIDENCE = ['mem-raw', 'cast', 'offsetof'];   // union, save-io: decided by rules (3.4, 3.6)
@@ -107,6 +107,13 @@ export function checkAnnotations(ann, facts) {
         needWhy(`runtime["${name}"]`, r);
         if (!facts.runtimeExports || !facts.runtimeExports.has(name)) err(`runtime["${name}"]: stale, the runtime exports no such function`);
         if (Object.keys(r).some((k) => k !== 'pure' && k !== 'why')) err(`runtime["${name}"]: only "pure" and "why" are known`);
+    }
+
+    // records whose classes get the undo captures' column functions (transpiler/emit/classes.mjs
+    // columnsSrc); typedef'd anonymous structs are not in facts.records, so the emitter finds stale ones
+    for (const [key, c] of Object.entries(ann.undoColumns || {})) {
+        needWhy(`undoColumns["${key}"]`, c);
+        if (!key.startsWith('struct ')) err(`undoColumns["${key}"]: only a struct has fixed fields`);
     }
 
     // indirect calls

@@ -50,6 +50,23 @@
     // Phase 1 also overrode src/files.c::docompress_file (fork/exec of /usr/bin/compress,
     // js/hand/files.js); the Phase 2 recorder build disables COMPRESS, so it is compiled out
   },
+  // Undo captures (js/crt/snapshot.js) read and compare an array of records as columns of one
+  // flat list at every command boundary. These structs' arrays hold most of a capture's values
+  // (shares: seed0360, 50 ^R captures, 232,817 values each, 2026-12-11); their classes get plain
+  // functions naming each field ($columns, $sameColumns), which V8 compiles to loads at fixed
+  // places. The runtime reads every other class's columns generically, about three times slower.
+  "undoColumns": {
+    "struct glyph_map_entry": { "why": "glyphmap[]: 37% of a capture's values" },
+    "struct gbuf_entry": { "why": "the display buffer gbuf[][]: 11%" },
+    "struct nomux_cell": { "why": "tty's screen copy nomux_buf[][]: 8%" },
+    "struct rm": { "why": "the level's locations[][]: 8%" },
+    "struct objclass": { "why": "objects[]: 7%" },
+    "struct attack": { "why": "each mons[].mattk[]: 5%" },
+    "struct permonst": { "why": "mons[]: 4%" },
+    "struct mapseen_rooms": { "why": "each level's mapseen msrooms[]: 3%" },
+    "struct allopt_t": { "why": "options.c allopt[]: 2%" },
+    "struct mvitals": { "why": "mvitals[]: 1%" }
+  },
   "runtime": {
     // Phase 2, patch 011: the number of monster and object types and the type a module type
     // is drawn as only read the host's tables. A macro whose body calls one of them (monst.h

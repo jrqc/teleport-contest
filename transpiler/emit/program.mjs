@@ -126,6 +126,7 @@ export class Program {
         this.heapCrt = opts.heapCrtNames || new Set();
         this.pure = new Set(opts.pure || []);   // runtime functions with no effect (annotations runtime[].pure)
         this.tails = new Set(opts.tails || []);   // record keys with a trailing area (annotations types[].tail)
+        this.undoColumns = new Set(opts.undoColumns || []);   // record keys with column functions (annotations undoColumns)
         this.cells = new Set(opts.cells || []);   // union keys kept as union cells (union-pun verdict, D1)
         this.isHeapFile = opts.isHeapFile || null;   // tests: put every TU in the heap world
         this.consts = new ConstTable();   // enum constants by defining file (readability plan P2)
@@ -533,9 +534,11 @@ export class Program {
                 done.add(key);
                 again = true;
                 const scope = this.classScope.get(key);
-                srcs.push({ name, src: classSource(scope, key, (k) => this.className(k, scope), undefined, this.tails.has(key), this.cells.has(key)) });
+                srcs.push({ name, src: classSource(scope, key, (k) => this.className(k, scope), undefined, this.tails.has(key), this.cells.has(key), this.undoColumns.has(key)) });
             }
         }
+        const stale = [...this.undoColumns].filter((key) => !done.has(key));
+        if (stale.length) throw new Error(`annotations undoColumns: stale, no record class for ${stale.map((key) => `struct ${key}`).join(', ')}`);
         srcs.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
         for (const s of srcs) out.push(s.src, '');
         return out.join('\n');
