@@ -1,0 +1,33 @@
+{
+ "ts": "20261211T103337",
+ "commit": "a0e49a6",
+ "cases": 1,
+ "levelsReached": {
+  "Gehennom:1 valley": 1,
+  "The Dungeons of Doom:1": 1,
+  "The Dungeons of Doom:13": 1
+ },
+ "passed": 1,
+ "failed": 0,
+ "recordErrors": 0,
+ "groups": {},
+ "results": [
+  {
+   "name": "deep-11986",
+   "kind": "deep",
+   "seed": 11986,
+   "recMs": 1331,
+   "recordShort": 61,
+   "passed": true,
+   "screens": 282,
+   "screensTotal": 282,
+   "rng": 21871,
+   "rngTotal": 21871,
+   "levels": [
+    "The Dungeons of Doom:1",
+    "The Dungeons of Doom:13",
+    "Gehennom:1 valley"
+   ]
+  }
+ ]
+}
