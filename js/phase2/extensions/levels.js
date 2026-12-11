@@ -10,10 +10,15 @@
 import { LuaValue, callLibrary, keepInRegistry, objectArgument, stringArgument } from '../../crt/lua.js';
 import { charArrayText, cstrFromText } from '../../crt/mem.js';
 import * as T from '../../nh/types.js';
-import { svn, u } from '../../nh/decl.js';
+import * as $c from '../../crt/index.js';
+import { gc, gf, gl, gx, gy, svl, svn, u } from '../../nh/decl.js';
+import { newsym } from '../../nh/display.js';
+import { COLNO, ROWNO } from '../../nh/global.h.js';
+import { create_des_coder } from '../../nh/sp_lev.js';
 import { Is_special, dunlevs_in_dungeon, find_level } from '../../nh/dungeon.js';
 import { replaceDataFile } from '../../nhprocess.js';
 import { loaded } from './loaded.js';
+import { chain } from './records.js';
 import { moduleTypeName } from './types.js';
 
 /** While a builder runs: the Lua state of its level, and the selections not yet made. */
@@ -69,13 +74,44 @@ export async function buildLevel(state) {
 /**
  * Run des.<name>(...args) in the level being built. First the selections the builder has
  * asked for are made, in order: a selection takes the map origin current when
- * api.selection.area was called, and only des calls move the origin.
+ * api.selection.area was called, and only des calls move the origin. Outside build(api), at
+ * runtime, see desAtRuntime.
  */
 async function des(name, args, read = null) {
-    if (!building.state) throw new Error(`api.des.${name} outside build(api) is not supported by this host yet`);
+    if (!building.state) return desAtRuntime(name, args, read);
     for (const make of building.selections.splice(0)) await make(building.state);
     return callLibrary(building.state, 'des', name, args, { read });
 }
+
+/**
+ * des.<name>(...args) outside build(api) (API.md section 4, api.des.trap): with map origin
+ * (0, 0), window (COLNO, ROWNO) and no room, from a special-level coder made for the call and
+ * freed after it. Making the coder resets four level flags (sp_level_coder_init); they are put
+ * back, so the live level's flags stay as they were. A trap the call makes or changes is drawn
+ * (newsym, no random number). It runs in the game's core Lua state (gl.luacore, which lasts
+ * the whole game and has des as every NetHack Lua state has): a new state would load
+ * nhlib.lua, whose shuffle draws two random numbers that des.trap itself does not.
+ */
+async function desAtRuntime(name, args, read) {
+    const state = gl.luacore;
+    const flags = svl.level.flags.$clone();
+    await create_des_coder();
+    svl.level.flags.$copyFrom(flags);
+    gx.xstart = 0; gy.ystart = 0; gx.xsize = COLNO; gy.ysize = ROWNO;
+    const trapsBefore = new Map([...chain(gf.ftrap, 'ntrap')].map((trap) => [trap, trapDrawing(trap)]));
+    try {
+        for (const make of building.selections.splice(0)) await make(state);
+        return await callLibrary(state, 'des', name, args, { read });
+    } finally {
+        $c.free(gc.coder);
+        gc.coder = null;
+        for (const trap of chain(gf.ftrap, 'ntrap')) {
+            if (trapsBefore.get(trap) !== trapDrawing(trap)) await newsym(trap.tx, trap.ty);
+        }
+    }
+}
+/** What of a trap its square shows: its type and whether it is seen. */
+const trapDrawing = (trap) => `${trap.ttyp} ${trap.tseen}`;
 
 /**
  * The des functions a module calls as a level script calls them (API.md section 4): NetHack's
