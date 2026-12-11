@@ -6,11 +6,12 @@
 //
 // Each case plays a recipe in this process (tools/fuzz/gen.mjs kinds, or 'quendor': the kit's
 // extension game to its arrival in the branch, then gen's play, as tools/undo/fuzz.mjs makes
-// it) and exports at the first command boundary after every --every keys, and at the end of
-// each segment. Problems are grouped by path with ids and indices replaced, so one cause is one line.
+// it; 'quendor-levels': arriving on each of its levels in turn) and exports at the first
+// command boundary after every --every keys, and at the end of each segment. Problems are
+// grouped by path with ids and indices replaced, so one cause is one line.
 //
 // Usage: node tools/livesnap/schema-check.mjs [--n 10] [--seed 1] [--every 150]
-//                                             [--kinds play,deep,special,saves,bones,meta,quendor]
+//                                             [--kinds play,deep,special,saves,bones,meta,quendor,quendor-levels]
 // Exit status 1 when any record fails.
 import { gen, play, rng } from '../fuzz/gen.mjs';
 import { InMemoryStorage } from '../../js/storage.js';
@@ -20,12 +21,17 @@ import { checkRecord } from './schema.mjs';
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const n = Number(option('--n', 10)), first = Number(option('--seed', 1)), every = Number(option('--every', 150));
-const kinds = option('--kinds', 'play,deep,special,saves,bones,meta,quendor').split(',');
+const kinds = option('--kinds', 'play,deep,special,saves,bones,meta,quendor,quendor-levels').split(',');
 
-/** The 'quendor' recipe of tools/undo/fuzz.mjs: the kit's extension game to its ^T arrival, then gen's play. */
-function quendorRecipe(seed) {
+/**
+ * The 'quendor' recipe of tools/undo/fuzz.mjs: the kit's extension game to its ^T arrival, then
+ * gen's play. 'quendor-levels': the kit's level menu choice (F, its last level) replaced by
+ * B..F by seed, so the games arrive on each of the branch's five levels in turn.
+ */
+function quendorRecipe(seed, everyLevel = false) {
     const kit = example.segments[2];
-    const keys = kit.keys.join('');
+    let keys = kit.keys.join('');
+    if (everyLevel) keys = keys.replace('>F', `>${'BCDEF'[seed % 5]}`);
     const r = rng(seed * 104729 + 3);
     return { segments: [{ ...kit.config, moves: keys.slice(0, keys.indexOf('\x14') + 1) + play(r, 100 + r.int(300), { meta: 2 }) }] };
 }
@@ -40,7 +46,7 @@ const groups = new Map();
 let exports = 0, failed = 0, refused = 0;
 for (const kind of kinds) {
     for (let seed = first; seed < first + n; seed++) {
-        const recipe = kind === 'quendor' ? quendorRecipe(seed) : gen(kind, seed);
+        const recipe = kind.startsWith('quendor') ? quendorRecipe(seed, kind === 'quendor-levels') : gen(kind, seed);
         const storage = new InMemoryStorage();
         let caseFailures = 0;
         for (const [index, segment] of recipe.segments.entries()) {

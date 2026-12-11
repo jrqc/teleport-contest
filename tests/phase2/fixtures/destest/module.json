@@ -1,0 +1,8 @@
+{
+  "id": "destest",
+  "version": 1,
+  "name": "Runtime des test",
+  "description": "api.des.trap outside a level builder (tests/phase2/des.test.mjs).",
+  "defaultEnabled": false,
+  "entry": "index.mjs"
+}
