@@ -43,14 +43,16 @@ function sameOwnFields(object, copy) {
 }
 
 // ---------- record shapes ----------
-// Every instance of a generated record class (one with $fields) has the same own fields, so a
-// class's shape is worked out once: its fields, and which of them may hold an object. Fields
-// of a scalar kind (numbers, bit-fields) are never walked into. Other objects (plain objects,
-// the runtime's FILE and file nodes) are copied by their own fields.
-// A record may carry bytes past its end (__tail: struct engr's text, js/crt/alloc.js); they
-// are copied as a typed array of their own (engr_txt's pointers lead there too). A union cell
-// (js/crt/ucell.js) keeps its bytes and the objects stored in them, and gains $fromSave only
-// when read from a save file.
+// Every instance of a generated record class (one with $fields) has the same own fields, in
+// its constructor's order, so a class's shape is worked out once: its fields, and which of
+// them may hold an object. A record's copy is the list of its values in that order
+// (Object.values(): reading them by a name that varies is a lookup V8 cannot specialize).
+// Fields of a scalar kind (numbers, bit-fields) are never walked into. Other objects (plain
+// objects, the runtime's FILE and file nodes) are copied by their own fields.
+// A record may carry bytes past its end (__tail: struct engr's text, js/crt/alloc.js, added
+// after its fields); they are copied as a typed array of their own (engr_txt's pointers lead
+// there too). A union cell (js/crt/ucell.js) keeps its bytes and the objects stored in them,
+// and gains $fromSave only when read from a save file: its values are read by name.
 const UNION_CELL_FIELDS = ['$dv', '$p', '$fromSave'];
 const shapes = new Map();   // record class -> its shape, or null for an object of no record class
 
@@ -77,33 +79,42 @@ function recordShape(recordClass, instance) {
     const isUnionCell = !!recordClass.$cell;
     const fields = isUnionCell ? UNION_CELL_FIELDS : Object.keys(instance).filter((name) => !name.startsWith('__'));
     const isScalar = scalarFields(recordClass);
-    const objectFields = fields.filter((name) => !isScalar(name));
+    const objectIndices = fields.flatMap((name, index) => (isScalar(name) ? [] : [index]));
+    const count = fields.length;
     return {
         fields,
         scalarFields: fields.filter(isScalar),
-        /** Whether a record's copy still holds its live field values. */
-        unchanged(record, copy) {
-            for (const name of fields) if (record[name] !== copy[name]) return false;
-            return true;
+        /** A copy of a record's values, in field order. */
+        copy: isUnionCell ? (cell) => [cell.$dv, cell.$p, cell.$fromSave] : (record) => Object.values(record),
+        /** Whether a record's copy still holds its live values. */
+        unchanged: isUnionCell
+            ? (cell, copy) => cell.$dv === copy[0] && cell.$p === copy[1] && cell.$fromSave === copy[2]
+            : (record, copy) => {
+                const values = Object.values(record);
+                for (let i = 0; i < count; i++) if (values[i] !== copy[i]) return false;
+                return true;
+            },
+        /** Put a copy's values back into its record, storing only those that differ. */
+        write(record, copy) {
+            for (let i = 0; i < count; i++) if (record[fields[i]] !== copy[i]) record[fields[i]] = copy[i];
         },
-        /** A copy of a record's fields (a union cell's, named: $fromSave may be absent). */
-        copy: isUnionCell
-            ? (cell) => ({ $dv: cell.$dv, $p: cell.$p, $fromSave: cell.$fromSave })
-            : (record) => ({ ...record }),
         /** Visit the objects a record's copy refers to. */
         visitObjects(copy, visit) {
-            for (const name of objectFields) if (typeof copy[name] === 'object') visit(copy[name]);
+            for (const index of objectIndices) if (typeof copy[index] === 'object') visit(copy[index]);
         },
     };
 }
 
-/** Check mode: an instance has exactly its class's fields, and no object in a scalar one. */
+/**
+ * Check mode: an instance has exactly its class's fields, in its class's order (a union cell:
+ * some of them), and no object in a scalar one.
+ */
 function checkShape(record, shape) {
     const own = Object.keys(record).filter((name) => !name.startsWith('__'));
-    const extra = own.filter((name) => !shape.fields.includes(name));
+    const fieldsAsClass = record.constructor.$cell ? own.every((name) => shape.fields.includes(name)) : own.join() === shape.fields.join();
     const objects = shape.scalarFields.filter((name) => record[name] !== null && typeof record[name] === 'object');
-    if (extra.length || objects.length) {
-        throw new Error(`snapshot: a ${record.constructor.name} has fields its class shape lacks (${extra}) or objects in scalar fields (${objects})`);
+    if (!fieldsAsClass || objects.length) {
+        throw new Error(`snapshot: a ${record.constructor.name} has fields (${own}) other than its class shape's (${shape.fields}), or objects in scalar fields (${objects})`);
     }
 }
 
@@ -115,10 +126,14 @@ function checkShape(record, shape) {
 // that record's fields. Column c of an element is field columnField[c] of the record in column
 // columnOwner[c] of the same element (column 0 is the element). The list is compared with the
 // previous copy's in one loop, and shared while equal. Pointer and array fields are walked as usual.
-// The loops read a record's fields with Object.values() (fields in their constructor's order),
-// not by name: a read by a name that varies is a lookup V8 cannot specialize, and took twice as
-// long. So column c is also value columnIndex[c] of record slot columnSlot[c]: slot 0 is the
-// element, and each embedded record is a slot, value slotIndex[s] of slot slotOwner[s].
+//
+// An element's field columns are written by columns(record, values, start) and compared by
+// sameColumns(record, values, start). The classes whose arrays hold most of a capture's values
+// have both generated (transpiler/annotations.jsonc undoColumns: $columns, $sameColumns): plain
+// functions that name each field, which V8 compiles to loads at fixed places. For the others
+// they are built here (genericColumns) and read a record's values with Object.values(), in
+// constructor order, not by name: a read by a name that varies is a lookup V8 cannot
+// specialize, and took twice as long. In check mode the generated ones must read what these do.
 const COLUMN = Object.freeze({ RECORD: 'record', SCALAR: 'scalar', OBJECT: 'object' });
 const tables = new Map();   // record class -> its table layout
 
@@ -130,9 +145,12 @@ function tableOf(array) {
     return table;
 }
 
-function recordTable(first) {
-    const columnKind = [COLUMN.RECORD], columnOwner = [0], columnField = [null], columnSlot = [0], columnIndex = [0];
-    const slotOwner = [0], slotIndex = [0];
+/** The columns of a first element: their kinds and where each field lives. */
+function tableLayout(first) {
+    const columnKind = [COLUMN.RECORD], columnOwner = [0], columnField = [null];
+    // for genericColumns: column c is value columnIndex[c] of record slot columnSlot[c]; slot 0
+    // is the element, and each embedded record is a slot, value slotIndex[s] of slot slotOwner[s]
+    const columnSlot = [0], columnIndex = [0], slotOwner = [0], slotIndex = [0];
     const addColumns = (record, ownerColumn, slot) => {
         const shape = shapeOf(record);
         const embedded = new Set(record.constructor.$fields().filter(([, , kind]) => kind?.rec).map(([name]) => name));
@@ -152,40 +170,58 @@ function recordTable(first) {
         }
     };
     addColumns(first, 0, 0);
-    const width = columnKind.length, slots = slotOwner.length;
-    const valueCounts = slotOwner.map(() => 0);
+    return { width: columnKind.length, columnKind, columnOwner, columnField, columnSlot, columnIndex, slotOwner, slotIndex };
+}
+
+/** columns() and sameColumns() for any record class; each returns false for a record lacking some of its class's fields. */
+function genericColumns({ width, columnSlot, columnIndex, slotOwner, slotIndex }) {
+    const slots = slotOwner.length, valueCounts = slotOwner.map(() => 0), slotValues = new Array(slots);
     columnSlot.forEach((slot, column) => { if (column) valueCounts[slot] = Math.max(valueCounts[slot], columnIndex[column] + 1); });
-    const objectColumns = columnKind.flatMap((kind, column) => (kind === COLUMN.OBJECT ? [column] : []));
-    const recordClass = first.constructor;
-    /** The values of an element's record slots, into `slotValues`; false if a record lacks some of its class's fields. */
-    const readSlots = (element, slotValues) => {
-        slotValues[0] = Object.values(element);
+    const readSlots = (record) => {
+        slotValues[0] = Object.values(record);
         for (let slot = 1; slot < slots; slot++) slotValues[slot] = Object.values(slotValues[slotOwner[slot]][slotIndex[slot]]);
         for (let slot = 0; slot < slots; slot++) if (slotValues[slot].length < valueCounts[slot]) return false;
         return true;
     };
     return {
+        columns(record, values, start) {
+            if (!readSlots(record)) return false;
+            for (let column = 1; column < width; column++) values[start + column - 1] = slotValues[columnSlot[column]][columnIndex[column]];
+            return true;
+        },
+        sameColumns(record, values, start) {
+            if (!readSlots(record)) return false;
+            for (let column = 1; column < width; column++) if (slotValues[columnSlot[column]][columnIndex[column]] !== values[start + column - 1]) return false;
+            return true;
+        },
+    };
+}
+
+function recordTable(first) {
+    const layout = tableLayout(first);
+    const { width, columnKind, columnOwner, columnField } = layout;
+    const recordClass = first.constructor;
+    const generic = genericColumns(layout);
+    const { columns, sameColumns } = recordClass.$columns ? { columns: recordClass.$columns, sameColumns: recordClass.$sameColumns } : generic;
+    const objectColumns = columnKind.flatMap((kind, column) => (kind === COLUMN.OBJECT ? [column] : []));
+    return {
         width, columnOwner, columnField,
-        /** The array's flat list, or null if an element is not of the class. */
+        /** The array's flat list, or null if an element is not of the class or lacks some of its fields. */
         read(array) {
-            const values = new Array(array.length * width), slotValues = new Array(slots);
+            const values = new Array(array.length * width);
             for (let i = 0, start = 0; i < array.length; i++, start += width) {
                 const element = array[i];
-                if (element === null || typeof element !== 'object' || element.constructor !== recordClass || !readSlots(element, slotValues)) return null;
+                if (element === null || typeof element !== 'object' || element.constructor !== recordClass) return null;
                 values[start] = element;
-                for (let column = 1; column < width; column++) values[start + column] = slotValues[columnSlot[column]][columnIndex[column]];
+                if (columns(element, values, start + 1) === false) return null;
             }
             return values;
         },
         /** Whether flat list `values` still holds the array's live elements and fields. */
         unchanged(array, values) {
             if (array.length * width !== values.length) return false;
-            const slotValues = new Array(slots);
             for (let i = 0, start = 0; i < array.length; i++, start += width) {
-                if (array[i] !== values[start] || !readSlots(array[i], slotValues)) return false;
-                for (let column = 1; column < width; column++) {
-                    if (slotValues[columnSlot[column]][columnIndex[column]] !== values[start + column]) return false;
-                }
+                if (array[i] !== values[start] || !sameColumns(array[i], values, start + 1)) return false;
             }
             return true;
         },
@@ -197,6 +233,17 @@ function recordTable(first) {
         },
         /** Check mode: the records of a flat list (an element's column is its index modulo the width). */
         records: (values) => values.filter((value, index) => columnKind[index % width] === COLUMN.RECORD),
+        /** Check mode: the generated columns of each element are the generic ones. */
+        checkColumns(values) {
+            if (!recordClass.$columns) return;
+            const expected = new Array(width - 1);
+            for (let start = 0; start < values.length; start += width) {
+                if (!generic.columns(values[start], expected, 0)) throw new Error(`snapshot: a ${recordClass.name} lacks some of its class's fields`);
+                if (!sameColumns(values[start], expected, 0) || !generic.sameColumns(values[start], values, start + 1)) {
+                    throw new Error(`snapshot: ${recordClass.name}.$columns does not read the fields in the runtime's column order`);
+                }
+            }
+        },
     };
 }
 
@@ -303,7 +350,10 @@ class GraphCopy {
             if (!values) return false;
             copy = new TableCopy(table, values);
         }
-        if (this.check) for (const record of table.records(copy.values)) checkShape(record, shapeOf(record));
+        if (this.check) {
+            for (const record of table.records(copy.values)) checkShape(record, shapeOf(record));
+            table.checkColumns(copy.values);
+        }
         this.keep(array, copy, copy.values, table);
         return true;
     }
@@ -343,6 +393,7 @@ export function writeBack(object, copy, liveCopy) {
     else if (Array.isArray(object)) writeArray(object, copy);
     else if (object instanceof Map) { if (!sameList(copy, entries(object))) refillMap(object, copy); }
     else if (object instanceof Set) { if (!sameList(copy, entries(object))) refillSet(object, copy); }
+    else if (shapeOf(object)) shapeOf(object).write(object, copy);
     else for (const name in copy) if (object[name] !== copy[name]) object[name] = copy[name];
 }
 
