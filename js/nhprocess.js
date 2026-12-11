@@ -69,27 +69,49 @@ export function encodeScreen(payload) {
     return compressed.join('\n');
 }
 
-/** Incremental parser for ESC ] 7777 ; KIND=k;SEQ=n;ANIM=a;CX=x;CY=y;LEN=L BEL <L bytes>. */
+/**
+ * Incremental parser for ESC ] 7777 ; KIND=k;SEQ=n;ANIM=a;CX=x;CY=y;LEN=L BEL <L bytes>.
+ * The C writes its output a byte at a time (fputc), so the bytes not parsed yet are kept in a
+ * buffer that grows by doubling, and a marker waiting for its payload is parsed again only
+ * once all of it has come (copying the whole pending output for each byte made every screen
+ * cost time quadratic in its length).
+ */
 class MarkerParser {
-    constructor(onMarker) { this.buf = new Uint8Array(0); this.onMarker = onMarker; this.dec = new TextDecoder('utf-8'); }
+    constructor(onMarker) {
+        this.onMarker = onMarker; this.dec = new TextDecoder('utf-8');
+        this.store = new Uint8Array(4096);
+        this.begin = 0; this.end = 0;   // the bytes not parsed yet: store[begin, end)
+        this.needed = 0;                // how many of them the marker at begin needs, or 0
+    }
+    get buf() { return this.store.subarray(this.begin, this.end); }
     push(bytes) {
-        const b = new Uint8Array(this.buf.length + bytes.length);
-        b.set(this.buf); b.set(bytes, this.buf.length);
-        this.buf = b;
+        this.append(bytes);
+        if (this.end - this.begin < this.needed) return;
+        this.needed = 0;
         for (;;) {
             const start = this.find();
-            if (start < 0) { this.buf = this.buf.subarray(Math.max(0, this.buf.length - 7)); return; }
+            if (start < 0) { this.begin = Math.max(this.begin, this.end - 7); return; }
             const bel = this.buf.indexOf(7, start);
-            if (bel < 0) { this.buf = this.buf.subarray(start); return; }
+            if (bel < 0) { this.begin += start; return; }
             const header = String.fromCharCode(...this.buf.subarray(start + 7, bel));
             const m = {};
             for (const kv of header.split(';')) { const [k, v] = kv.split('='); m[k] = v; }
             const len = Number(m.LEN);
-            if (this.buf.length < bel + 1 + len) { this.buf = this.buf.subarray(start); return; }
+            if (this.buf.length < bel + 1 + len) { this.begin += start; this.needed = bel + 1 + len - start; return; }
             const payload = this.dec.decode(this.buf.subarray(bel + 1, bel + 1 + len));
-            this.buf = this.buf.subarray(bel + 1 + len);
+            this.begin += bel + 1 + len;
             this.onMarker({ kind: m.KIND, seq: Number(m.SEQ), cx: Number(m.CX), cy: Number(m.CY), payload });
         }
+    }
+    append(bytes) {
+        const pending = this.end - this.begin;
+        if (this.end + bytes.length > this.store.length) {
+            const store = pending + bytes.length > this.store.length / 2 ? new Uint8Array(2 * (pending + bytes.length)) : this.store;
+            store.set(this.store.subarray(this.begin, this.end));
+            this.store = store; this.begin = 0; this.end = pending;
+        }
+        this.store.set(bytes, this.end);
+        this.end += bytes.length;
     }
     find() {
         const b = this.buf;
