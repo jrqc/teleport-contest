@@ -179,7 +179,11 @@ and `derivations.json`). In short:
     continuations), `node tools/livesnap/importdiff.mjs [KIND SEED KEYS --then N] [--segment N]`
     or `importdiff.mjs RECIPE.json - KEYS` (whole engine state of a game against the import of its
     export, then both continued; also: the export changes nothing, and a reload's re-export equals
-    the record).
+    the record), `node tools/livesnap/schema-check.mjs [--n 10] [--every 150] [--kinds ...]`
+    (exports fuzz and Quendor games along the way and checks each record as the judge validates
+    one: the envelope, `livesnap.schema.json`, entity references and the plain authority facts;
+    `tools/livesnap/schema.mjs`). Two live sessions in one process share the engine's state, so a
+    test plays one to its end before importing into another (as the judge runs them).
   - `node phase2/run-example.mjs` passes end to end (both exports and both imports).
     Base check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.
   - **Browser gates** (the hosted Play page runs the adapter in a browser; a Node-only import

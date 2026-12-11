@@ -78,6 +78,12 @@ would make a game that continues wrongly with no sign, while a refusal fails onl
 refusals left were the ones the format cannot express, such as two timers with the same id after a bones level
 (C does not renumber them, and FIELDS names a timer by its C id).
 
+Comparing the port with itself has a blind spot: a field that both the export and the import leave out
+round-trips perfectly. On December 11 a checker that validates each export as the judge does (the schema,
+entity references and the plain authority rules), run over 600 records from fuzz games, found one. A
+monster between levels was written without its destination and arrival fields, and a migrating object was
+refused. Our two kit records hold neither. Both now follow FIELDS.md, and the checker is one of our gates.
+
 The specification was written from the C, but twice the C did something it says cannot happen. FIELDS
 says a monster-alignment cache from an earlier move is never read. Leaving the tutorial sets the clock back
 to the move the tutorial began, so the C reads exactly that cache (D45). FIELDS also has no field for
