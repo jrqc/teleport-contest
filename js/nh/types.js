@@ -1219,6 +1219,56 @@ export class allopt_t {
         return this;
     }
     $clone() { return new allopt_t().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.name;
+        d[o + 1] = r.section;
+        d[o + 2] = r.minmatch;
+        d[o + 3] = r.expectedbuf;
+        d[o + 4] = r.idx;
+        d[o + 5] = r.setwhere;
+        d[o + 6] = r.opttyp;
+        d[o + 7] = r.negateok;
+        d[o + 8] = r.valok;
+        d[o + 9] = r.dupeok;
+        d[o + 10] = r.pfx;
+        d[o + 11] = r.termpref;
+        d[o + 12] = r.opt_in_out;
+        d[o + 13] = r.addr;
+        d[o + 14] = r.optfn;
+        d[o + 15] = r.alias;
+        d[o + 16] = r.descr;
+        d[o + 17] = r.prefixgw;
+        d[o + 18] = r.initval;
+        d[o + 19] = r.has_handler;
+        d[o + 20] = r.dupdetected;
+        d[o + 21] = r.disregarded;
+    }
+    static $sameColumns(r, d, o) {
+        return r.name === d[o]
+            && r.section === d[o + 1]
+            && r.minmatch === d[o + 2]
+            && r.expectedbuf === d[o + 3]
+            && r.idx === d[o + 4]
+            && r.setwhere === d[o + 5]
+            && r.opttyp === d[o + 6]
+            && r.negateok === d[o + 7]
+            && r.valok === d[o + 8]
+            && r.dupeok === d[o + 9]
+            && r.pfx === d[o + 10]
+            && r.termpref === d[o + 11]
+            && r.opt_in_out === d[o + 12]
+            && r.addr === d[o + 13]
+            && r.optfn === d[o + 14]
+            && r.alias === d[o + 15]
+            && r.descr === d[o + 16]
+            && r.prefixgw === d[o + 17]
+            && r.initval === d[o + 18]
+            && r.has_handler === d[o + 19]
+            && r.dupdetected === d[o + 20]
+            && r.disregarded === d[o + 21];
+    }
 }
 
 // struct alt_spellings
@@ -1794,6 +1844,20 @@ export class attack {
         return this;
     }
     $clone() { return new attack().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.aatyp;
+        d[o + 1] = r.adtyp;
+        d[o + 2] = r.damn;
+        d[o + 3] = r.damd;
+    }
+    static $sameColumns(r, d, o) {
+        return r.aatyp === d[o]
+            && r.adtyp === d[o + 1]
+            && r.damn === d[o + 2]
+            && r.damd === d[o + 3];
+    }
 }
 
 // struct attr_names
@@ -3726,6 +3790,40 @@ export class gbuf_entry {
         return this;
     }
     $clone() { return new gbuf_entry().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.gnew;
+        d[o + 1] = r.glyphinfo;
+        d[o + 2] = r.glyphinfo.glyph;
+        d[o + 3] = r.glyphinfo.ttychar;
+        d[o + 4] = r.glyphinfo.framecolor;
+        d[o + 5] = r.glyphinfo.gm;
+        d[o + 6] = r.glyphinfo.gm.glyphflags;
+        d[o + 7] = r.glyphinfo.gm.sym;
+        d[o + 8] = r.glyphinfo.gm.sym.color;
+        d[o + 9] = r.glyphinfo.gm.sym.symidx;
+        d[o + 10] = r.glyphinfo.gm.customcolor;
+        d[o + 11] = r.glyphinfo.gm.color256idx;
+        d[o + 12] = r.glyphinfo.gm.tileidx;
+        d[o + 13] = r.glyphinfo.gm.u;
+    }
+    static $sameColumns(r, d, o) {
+        return r.gnew === d[o]
+            && r.glyphinfo === d[o + 1]
+            && r.glyphinfo.glyph === d[o + 2]
+            && r.glyphinfo.ttychar === d[o + 3]
+            && r.glyphinfo.framecolor === d[o + 4]
+            && r.glyphinfo.gm === d[o + 5]
+            && r.glyphinfo.gm.glyphflags === d[o + 6]
+            && r.glyphinfo.gm.sym === d[o + 7]
+            && r.glyphinfo.gm.sym.color === d[o + 8]
+            && r.glyphinfo.gm.sym.symidx === d[o + 9]
+            && r.glyphinfo.gm.customcolor === d[o + 10]
+            && r.glyphinfo.gm.color256idx === d[o + 11]
+            && r.glyphinfo.gm.tileidx === d[o + 12]
+            && r.glyphinfo.gm.u === d[o + 13];
+    }
 }
 
 // struct glyph_map_entry
@@ -3750,6 +3848,28 @@ export class glyph_map_entry {
         return this;
     }
     $clone() { return new glyph_map_entry().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.glyphflags;
+        d[o + 1] = r.sym;
+        d[o + 2] = r.sym.color;
+        d[o + 3] = r.sym.symidx;
+        d[o + 4] = r.customcolor;
+        d[o + 5] = r.color256idx;
+        d[o + 6] = r.tileidx;
+        d[o + 7] = r.u;
+    }
+    static $sameColumns(r, d, o) {
+        return r.glyphflags === d[o]
+            && r.sym === d[o + 1]
+            && r.sym.color === d[o + 2]
+            && r.sym.symidx === d[o + 3]
+            && r.customcolor === d[o + 4]
+            && r.color256idx === d[o + 5]
+            && r.tileidx === d[o + 6]
+            && r.u === d[o + 7];
+    }
 }
 
 // struct glyphinfo
@@ -6298,6 +6418,16 @@ export class mapseen_rooms {
         return this;
     }
     $clone() { return new mapseen_rooms().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.seen;
+        d[o + 1] = r.untended;
+    }
+    static $sameColumns(r, d, o) {
+        return r.seen === d[o]
+            && r.untended === d[o + 1];
+    }
 }
 
 // struct match_config_line_stmt
@@ -6794,6 +6924,22 @@ export class mvitals {
         return this;
     }
     $clone() { return new mvitals().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.born;
+        d[o + 1] = r.died;
+        d[o + 2] = r.mvflags;
+        d[o + 3] = r.seen_close;
+        d[o + 4] = r.photographed;
+    }
+    static $sameColumns(r, d, o) {
+        return r.born === d[o]
+            && r.died === d[o + 1]
+            && r.mvflags === d[o + 2]
+            && r.seen_close === d[o + 3]
+            && r.photographed === d[o + 4];
+    }
 }
 
 // struct nethack_color
@@ -7042,6 +7188,20 @@ export class nomux_cell {
         return this;
     }
     $clone() { return new nomux_cell().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.ch;
+        d[o + 1] = r.fg;
+        d[o + 2] = r.attr;
+        d[o + 3] = r.decgfx;
+    }
+    static $sameColumns(r, d, o) {
+        return r.ch === d[o]
+            && r.fg === d[o + 1]
+            && r.attr === d[o + 2]
+            && r.decgfx === d[o + 3];
+    }
 }
 
 // struct novel_tracking
@@ -7290,6 +7450,78 @@ export class objclass {
         return this;
     }
     $clone() { return new objclass().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.oc_name_idx;
+        d[o + 1] = r.oc_descr_idx;
+        d[o + 2] = r.oc_uname;
+        d[o + 3] = r.oc_name_known;
+        d[o + 4] = r.oc_merge;
+        d[o + 5] = r.oc_uses_known;
+        d[o + 6] = r.oc_encountered;
+        d[o + 7] = r.oc_magic;
+        d[o + 8] = r.oc_charged;
+        d[o + 9] = r.oc_unique;
+        d[o + 10] = r.oc_nowish;
+        d[o + 11] = r.oc_big;
+        d[o + 12] = r.oc_tough;
+        d[o + 13] = r.oc_spare1;
+        d[o + 14] = r.oc_dir;
+        d[o + 15] = r.oc_material;
+        d[o + 16] = r.oc_subtyp;
+        d[o + 17] = r.oc_oprop;
+        d[o + 18] = r.oc_class;
+        d[o + 19] = r.oc_delay;
+        d[o + 20] = r.oc_color;
+        d[o + 21] = r.oc_prob;
+        d[o + 22] = r.oc_weight;
+        d[o + 23] = r.oc_cost;
+        d[o + 24] = r.oc_wsdam;
+        d[o + 25] = r.oc_wldam;
+        d[o + 26] = r.oc_oc1;
+        d[o + 27] = r.oc_oc2;
+        d[o + 28] = r.oc_nutrition;
+        d[o + 29] = r.oc_sell_minseen;
+        d[o + 30] = r.oc_sell_maxseen;
+        d[o + 31] = r.oc_buy_minseen;
+        d[o + 32] = r.oc_buy_maxseen;
+    }
+    static $sameColumns(r, d, o) {
+        return r.oc_name_idx === d[o]
+            && r.oc_descr_idx === d[o + 1]
+            && r.oc_uname === d[o + 2]
+            && r.oc_name_known === d[o + 3]
+            && r.oc_merge === d[o + 4]
+            && r.oc_uses_known === d[o + 5]
+            && r.oc_encountered === d[o + 6]
+            && r.oc_magic === d[o + 7]
+            && r.oc_charged === d[o + 8]
+            && r.oc_unique === d[o + 9]
+            && r.oc_nowish === d[o + 10]
+            && r.oc_big === d[o + 11]
+            && r.oc_tough === d[o + 12]
+            && r.oc_spare1 === d[o + 13]
+            && r.oc_dir === d[o + 14]
+            && r.oc_material === d[o + 15]
+            && r.oc_subtyp === d[o + 16]
+            && r.oc_oprop === d[o + 17]
+            && r.oc_class === d[o + 18]
+            && r.oc_delay === d[o + 19]
+            && r.oc_color === d[o + 20]
+            && r.oc_prob === d[o + 21]
+            && r.oc_weight === d[o + 22]
+            && r.oc_cost === d[o + 23]
+            && r.oc_wsdam === d[o + 24]
+            && r.oc_wldam === d[o + 25]
+            && r.oc_oc1 === d[o + 26]
+            && r.oc_oc2 === d[o + 27]
+            && r.oc_nutrition === d[o + 28]
+            && r.oc_sell_minseen === d[o + 29]
+            && r.oc_sell_maxseen === d[o + 30]
+            && r.oc_buy_minseen === d[o + 31]
+            && r.oc_buy_maxseen === d[o + 32];
+    }
 }
 
 // struct objclasspfx
@@ -7496,6 +7728,54 @@ export class permonst {
         return this;
     }
     $clone() { return new permonst().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.pmnames;
+        d[o + 1] = r.pmidx;
+        d[o + 2] = r.mlet;
+        d[o + 3] = r.mlevel;
+        d[o + 4] = r.mmove;
+        d[o + 5] = r.ac;
+        d[o + 6] = r.mr;
+        d[o + 7] = r.maligntyp;
+        d[o + 8] = r.geno;
+        d[o + 9] = r.mattk;
+        d[o + 10] = r.cwt;
+        d[o + 11] = r.cnutrit;
+        d[o + 12] = r.msound;
+        d[o + 13] = r.msize;
+        d[o + 14] = r.mresists;
+        d[o + 15] = r.mconveys;
+        d[o + 16] = r.mflags1;
+        d[o + 17] = r.mflags2;
+        d[o + 18] = r.mflags3;
+        d[o + 19] = r.difficulty;
+        d[o + 20] = r.mcolor;
+    }
+    static $sameColumns(r, d, o) {
+        return r.pmnames === d[o]
+            && r.pmidx === d[o + 1]
+            && r.mlet === d[o + 2]
+            && r.mlevel === d[o + 3]
+            && r.mmove === d[o + 4]
+            && r.ac === d[o + 5]
+            && r.mr === d[o + 6]
+            && r.maligntyp === d[o + 7]
+            && r.geno === d[o + 8]
+            && r.mattk === d[o + 9]
+            && r.cwt === d[o + 10]
+            && r.cnutrit === d[o + 11]
+            && r.msound === d[o + 12]
+            && r.msize === d[o + 13]
+            && r.mresists === d[o + 14]
+            && r.mconveys === d[o + 15]
+            && r.mflags1 === d[o + 16]
+            && r.mflags2 === d[o + 17]
+            && r.mflags3 === d[o + 18]
+            && r.difficulty === d[o + 19]
+            && r.mcolor === d[o + 20];
+    }
 }
 
 // struct plinemsg_type
@@ -7800,6 +8080,32 @@ export class rm {
         return this;
     }
     $clone() { return new rm().$copyFrom(this); }
+    // undo captures (js/crt/snapshot.js, annotations undoColumns): the fields as columns of a flat
+    // list from index o, each embedded record followed by its own fields
+    static $columns(r, d, o) {
+        d[o] = r.glyph;
+        d[o + 1] = r.typ;
+        d[o + 2] = r.seenv;
+        d[o + 3] = r.flags;
+        d[o + 4] = r.horizontal;
+        d[o + 5] = r.lit;
+        d[o + 6] = r.waslit;
+        d[o + 7] = r.roomno;
+        d[o + 8] = r.edge;
+        d[o + 9] = r.candig;
+    }
+    static $sameColumns(r, d, o) {
+        return r.glyph === d[o]
+            && r.typ === d[o + 1]
+            && r.seenv === d[o + 2]
+            && r.flags === d[o + 3]
+            && r.horizontal === d[o + 4]
+            && r.lit === d[o + 5]
+            && r.waslit === d[o + 6]
+            && r.roomno === d[o + 7]
+            && r.edge === d[o + 8]
+            && r.candig === d[o + 9];
+    }
 }
 
 // struct rnglist_t
