@@ -4,11 +4,14 @@
 import { svl } from '../../../nh/decl.js';
 import { OBJ } from '../../../nh/obj.h.js';
 import { SADDLE } from '../../../nh/objects.h.js';
-import { enumeration } from '../ruleset.js';
+import { entriesOf, enumeration } from '../ruleset.js';
 import { get, set } from '../records.js';
 import { bool, character, custom, int64, keyOrNull, named } from './convert.js';
 import { chainIds } from './ids.js';
 import { MONSTER } from './monster.js';
+import { MIGR } from '../../../nh/dungeon.h.js';
+import { ledger_to_dlev, ledger_to_dnum } from '../../../nh/dungeon.js';
+import { levelAddress } from './dungeon.js';
 
 const NON_PM = -1;
 
@@ -36,9 +39,42 @@ const PLACEMENTS = {
     [OBJ.MINVENT]: (obj, cx) => ({ kind: 'monster-inventory', monster: cx.ref(obj.v.v_ocarry) }),
     [OBJ.ONBILL]: (obj, cx) => ({ kind: 'shop-bill', shopkeeper: cx.ref(shopkeeperBilling(obj)) }),
     [OBJ.DELETED]: () => ({ kind: 'deleted' }),
+    [OBJ.MIGRATING]: (obj) => migrationOf(obj),
 };
 const WHERE = { free: OBJ.FREE, floor: OBJ.FLOOR, buried: OBJ.BURIED, contained: OBJ.CONTAINED,
-    'hero-inventory': OBJ.INVENT, 'monster-inventory': OBJ.MINVENT, 'shop-bill': OBJ.ONBILL, deleted: OBJ.DELETED };
+    'hero-inventory': OBJ.INVENT, 'monster-inventory': OBJ.MINVENT, 'shop-bill': OBJ.ONBILL, deleted: OBJ.DELETED,
+    migrating: OBJ.MIGRATING };
+
+/**
+ * A migrating object (mkobj.c add_to_migration(), dokick.c ship_object()) keeps its migration in
+ * members it does not use off the map: ox, oy the destination level (both 0 for none: Orcish
+ * Town's stolen booty, given to a matching monster wherever it arrives), omigr_from_* the level
+ * it left, owornmask the arrival mode with the MIGR flag bits, and with MIGR_TO_SPECIES corpsenm
+ * the monster traits (M2_*) of the monsters it is for (FIELDS.md 7: never a species).
+ */
+const MIGRATION_FLAGS = MIGR.NOBREAK | MIGR.NOSCATTER | MIGR.TO_SPECIES | MIGR.LEFTOVERS;
+function migrationOf(obj) {
+    const toSpecies = (obj.owornmask & MIGR.TO_SPECIES) !== 0;
+    return {
+        kind: 'migrating',
+        destination: obj.ox || obj.oy ? levelAddress({ dnum: obj.ox, dlevel: obj.oy }) : null,
+        migrationOrigin: levelAddress({ dnum: obj.omigr_from_dnum, dlevel: obj.omigr_from_dlevel }),
+        arrival: enumeration('migrationArrival').keyOf(obj.owornmask & ~MIGRATION_FLAGS),
+        doNotBreak: (obj.owornmask & MIGR.NOBREAK) !== 0,
+        doNotScatter: (obj.owornmask & MIGR.NOSCATTER) !== 0,
+        toSpecies,
+        leftovers: (obj.owornmask & MIGR.LEFTOVERS) !== 0,
+        migrationTraits: toSpecies ? entriesOf('migrationTrait').filter((t) => obj.corpsenm & t.cValue).map((t) => t.key) : [],
+    };
+}
+async function migrationInto(obj, wire) {
+    const levelOf = async (address) => [await ledger_to_dnum(address.ledger), await ledger_to_dlev(address.ledger)];
+    [obj.ox, obj.oy] = wire.destination ? await levelOf(wire.destination) : [0, 0];
+    [obj.omigr_from_dnum, obj.omigr_from_dlevel] = await levelOf(wire.migrationOrigin);
+    obj.owornmask = enumeration('migrationArrival').valueOf(wire.arrival) | (wire.doNotBreak ? MIGR.NOBREAK : 0)
+        | (wire.doNotScatter ? MIGR.NOSCATTER : 0) | (wire.toSpecies ? MIGR.TO_SPECIES : 0) | (wire.leftovers ? MIGR.LEFTOVERS : 0);
+    if (wire.toSpecies) obj.corpsenm = wire.migrationTraits.reduce((mask, trait) => mask | enumeration('migrationTrait').valueOf(trait), 0);
+}
 
 const placement = custom(
     (obj, cx) => {
@@ -47,13 +83,16 @@ const placement = custom(
         return of(obj, cx);
     },
     // the owners' links (containers, monsters, chains) are made by the part's ordering, after every record exists
-    (obj, wire) => { obj.where = WHERE[wire.kind]; });
+    async (obj, wire) => {
+        obj.where = WHERE[wire.kind];
+        if (wire.kind === 'migrating') await migrationInto(obj, wire);
+    });
 
-/** Floor and buried objects have a map position; every other placement none. */
+/** Floor and buried objects have a map position; every other placement none (a migrating object's ox, oy are its migration's). */
 const ON_MAP = new Set([OBJ.FLOOR, OBJ.BURIED]);
 const position = custom(
     (obj) => (ON_MAP.has(obj.where) ? [obj.ox, obj.oy] : null),
-    (obj, wire) => { [obj.ox, obj.oy] = wire ?? [0, 0]; });
+    (obj, wire) => { if (obj.where !== OBJ.MIGRATING) [obj.ox, obj.oy] = wire ?? [0, 0]; });
 
 // ---- condition: the C bits whose meaning the type's conditionSemantics gives (7.1) ----
 const semantics = (obj) => objectEntry(obj).conditionSemantics;
@@ -105,7 +144,8 @@ export const OBJECT = {
     inventoryLetter: character('invlet'),
     artifact: keyOrNull('artifact', 'oartifact', 0),
     age: int64('age'),
-    wornMask: custom((obj) => String(obj.where === OBJ.MIGRATING ? 0 : obj.owornmask), (obj, wire) => { obj.owornmask = Number(wire); }),
+    wornMask: custom((obj) => String(obj.where === OBJ.MIGRATING ? 0 : obj.owornmask),
+        (obj, wire) => { if (obj.where !== OBJ.MIGRATING) obj.owornmask = Number(wire); }),
     propertiesMask: custom(() => '0', () => {}),   // struct obj has none (7.1)
     nutritionRemaining: 'oeaten',
     timersAttached: 'timed',

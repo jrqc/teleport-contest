@@ -128,6 +128,7 @@ const SCRATCH = [
     /^getpos\.getpos_hilite_state$/, /^decl\.gw\.wsettings\.map_frame_color$/,   // getpos()'s highlight toggle and the frame color it sets, which no record keeps (FIELDS.md has neither) and which show only while getpos() asks
     /^decl\.ga\.animal_list(\.|@|$)/, /^decl\.ga\.animal_list_count$/, /^botl\.get_strength_str\$buf$/,   // pick_animal()'s table, built from mons[] at first use; a result buffer
     /^display\.swallowed\$last[xy]$/, /^do_name\.rndmonnam\$buf$/,   // the engulfing box's square, set by swallowed(1) as an engulfing starts (an import's docrt() while engulfed) and read by swallowed(0) only within it; rndmonnam()'s result buffer
+    /^decl\.gg\.gate_str(\.|@|$)/,   // down_gate()'s message words, set by every call before impact_drop() or ship_object() reads them (dokick.c)
     /^decl\.go\.otg_(otmp|temp)$/, /^version\.cscbuf$/, /^decl\.gm\.mhitu_dieroll$/, /^files\.(un)?converted_filename/,   // a save file header's struct sizes, read as it is checked; an attack's d20, set within the attack: no save holds either
 ];
 // the segments before it, which leave their save file or bones in the storage the game starts with

@@ -9,7 +9,7 @@ import { $G } from '../../nh/globals.js';
 import { wins } from '../../nh/wintty.js';
 import { glyphRecord } from './fields/glyphs.js';
 import { objects } from '../../nh/objects.js';
-import { depth, ledger_no } from '../../nh/dungeon.js';
+import { ledger_no } from '../../nh/dungeon.js';
 import { BUFSZ, MAXNROFROOMS } from '../../nh/global.h.js';
 import { EntityDirectory, ExportContext } from './context.js';
 import { engineGlobals } from './engine-globals.js';
@@ -26,7 +26,7 @@ import { callbacks, hungerWarningCompleted, tutorialTransitionAvailable } from '
 import { REGION, regionIdOf, regionsInOrder } from './fields/region.js';
 import { LEVEL, ROOM, STAIRWAY, ENGRAVING, COLUMNS_X, ROWS_Y, roomIdOf, trapTable, CEMETERY_ENTRY, SHOP_DAMAGE, EXCLUSION_ZONE } from './fields/level.js';
 import { chainRecords } from './fields/convert.js';
-import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED, bubbleTraversal, dungeonKey } from './fields/dungeon.js';
+import { ANCHORS, BRANCH, DUNGEON, DUNGEON_ROLES, SPECIAL_LEVEL, VISITED, bubbleTraversal, dungeonKey, levelAddress } from './fields/dungeon.js';
 import { themedRoomsOrder } from './fields/lua.js';
 import { APPEARANCE_DEFINITION, ARTIFACT_STATE, DELAYED_KILLER, IMMEDIATE_KILLER, LEVEL_MEMORY, MONSTER_VITALITY, OBJECT_DEFINITION, OBJECT_KNOWLEDGE, QUEST, knowsEgg, remainingOracles } from './fields/knowledge.js';
 import { staticValue } from './fields/engine.js';
@@ -142,13 +142,6 @@ const objectRecords = (objects, cx) => Object.fromEntries(objects.map((obj) => [
 /** The records of `monsters`, by id. */
 const monsterRecords = (monsters, cx) => Object.fromEntries(monsters.map((mon) => [cx.idOf(mon), omitDefaults('monster', cx.toWire(MONSTER, mon))]));
 
-/** LevelAddress (FIELDS.md 3.1) of d_level `level`. */
-const levelAddress = (level) => ({
-    levelId: levelIdOf(level),
-    dungeon: dungeonKey(level.dnum),
-    depth: depth(level),
-    ledger: ledger_no(level),
-});
 
 /** The d_level of ledger number `ledger` (dungeon.c's ledger_to_dnum and ledger_to_dlev). */
 function levelOfLedger(ledger) {

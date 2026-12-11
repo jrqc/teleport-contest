@@ -10,13 +10,17 @@ import { linked, listOf } from '../lists.js';
 import { chainIds, levelId, roomId, roomIndex, roomNumber } from './ids.js';
 import { terrainFlagState } from './level.js';
 import { appearanceRecord, appearanceInto } from './glyphs.js';
+import { MON, TERRAIN_FALLOUT_MASK } from '../../../nh/monst.h.js';
+import { MIGR } from '../../../nh/dungeon.h.js';
+import { ledger_to_dlev, ledger_to_dnum } from '../../../nh/dungeon.js';
+import { enumeration } from '../ruleset.js';
+import { levelAddress } from './dungeon.js';
+import { ledgerOf, levelIdOf } from './ids.js';
 
 const NON_PM = -1;
 const I_SPECIAL = 0x20000000;   // misc_worn_check's "reassess gear" bit (worn.c), not a worn slot
 
-// mstate (monst.h): where the monster is, and the transit bits beside it
-const MON = { OFFMAP: 0x1, DETACH: 0x2, MIGRATING: 0x4, LIMBO: 0x8, BUBBLEMOVE: 0x10, ENDGAME_FREE: 0x20,
-    ENDGAME_MIGR: 0x40, OBLITERATE: 0x80, STILL_ARRIVING: 0x100 };
+// mstate (monst.h, MON): where the monster is, and the transit bits beside it
 
 /**
  * A long worm's wormno: on a level its worm number (worm:<n>); while it migrates, the count of
@@ -38,6 +42,43 @@ function placementOf(mon, cx) {
     return 'floor';
 }
 const PLACEMENT_STATE = { floor: 0, following: 0, deleted: MON.DETACH, detached: MON.DETACH, migrating: MON.MIGRATING, limbo: MON.MIGRATING | MON.LIMBO };
+
+/**
+ * A pending migration (placement migrating or limbo; limbo is MIGRATING | LIMBO). dog.c
+ * migrate_to_level() keeps it in members the monster does not use off the map: mux, muy the
+ * destination level; mtrack[0] the arrival mode (x) and direction bits (y: 1 arriving from a
+ * deeper level, 2 leaving the Wizard's Tower); mtrack[1] the preferred square; mtrack[2] the
+ * level it left. mon_arrive() reads them and clears the track, so mtrack[3] is never read.
+ */
+const migrating = (mon) => (mon.mstate & (MON.MIGRATING | MON.LIMBO)) !== 0;
+/** A migration field: written only while one is pending (FIELDS.md 6: every other placement prohibits it). */
+const migration = (read, write) => custom((mon) => (migrating(mon) ? read(mon) : undefined),
+    async (mon, wire) => { if (wire !== undefined) await write(mon, wire); });
+const MIGRATION = {
+    destinationLevel: migration((mon) => levelIdOf({ dnum: mon.mux, dlevel: mon.muy }), async (mon, id) => {
+        mon.mux = await ledger_to_dnum(ledgerOf(id));
+        mon.muy = await ledger_to_dlev(ledgerOf(id));
+    }),
+    arrivalMode: migration((mon) => enumeration('migrationArrival').keyOf(mon.mtrack[0].x),
+        (mon, wire) => { mon.mtrack[0].x = enumeration('migrationArrival').valueOf(wire); }),
+    preferredPosition: migration((mon) => [mon.mtrack[1].x, mon.mtrack[1].y], (mon, [x, y]) => { mon.mtrack[1].x = x; mon.mtrack[1].y = y; }),
+    originLevel: migration((mon) => levelAddress({ dnum: mon.mtrack[2].x, dlevel: mon.mtrack[2].y }), async (mon, address) => {
+        mon.mtrack[2].x = await ledger_to_dnum(address.ledger);
+        mon.mtrack[2].y = await ledger_to_dlev(address.ledger);
+    }),
+    arrivingFromDeeperLevel: migration((mon) => (mon.mtrack[0].y & 1) !== 0, (mon, up) => { if (up) mon.mtrack[0].y |= 1; }),
+    originWasWizardTower: migration((mon) => (mon.mtrack[0].y & 2) !== 0, (mon, tower) => { if (tower) mon.mtrack[0].y |= 2; }),
+};
+
+/**
+ * mstate bits no typed field names (FIELDS.md 6, Monster.unmodeledState): an off-map bit
+ * m_into_limbo() can leave on a migrating monster, a parked vault guard, and terrain-fallout
+ * bits pending until the next monster phase. When any is set the record carries the whole
+ * word, which a reader applies after the typed fields (it is the table's last field).
+ */
+const UNMODELED_STATE = MON.OFFMAP | MON.PARKED | TERRAIN_FALLOUT_MASK;
+const unmodeledState = custom((mon) => (mon.mstate & UNMODELED_STATE ? { mstate: mon.mstate } : {}),
+    (mon, wire) => { if (wire.mstate !== undefined) mon.mstate = wire.mstate; });
 
 /** A bit of mstate as a boolean. */
 const stateBit = (bit) => custom(
@@ -160,8 +201,9 @@ export const MONSTER = {
     placement: custom(placementOf, (mon, wire) => { mon.mstate |= PLACEMENT_STATE[wire]; }),
     position: custom((mon, cx) => (placementOf(mon, cx) === 'floor' || mon.mx || mon.my ? [mon.mx, mon.my] : null),
         (mon, wire) => { [mon.mx, mon.my] = wire ?? [0, 0]; }),
-    believedHeroPosition: coord('mux', 'muy'),
-    track: custom((mon) => Array.from(mon.mtrack, (c) => [c.x, c.y]),
+    // [0, 0] and [] while a migration is pending: its fields (MIGRATION) hold those members then
+    believedHeroPosition: custom((mon) => (migrating(mon) ? [0, 0] : [mon.mux, mon.muy]), (mon, [x, y]) => { mon.mux = x; mon.muy = y; }),
+    track: custom((mon) => (migrating(mon) ? [] : Array.from(mon.mtrack, (c) => [c.x, c.y])),
         (mon, wire) => wire.forEach(([x, y], i) => { mon.mtrack[i].x = x; mon.mtrack[i].y = y; })),
     goal: xy('mgoal'),
     hitPoints: 'mhp',
@@ -181,6 +223,9 @@ export const MONSTER = {
     strategy: int64('mstrategy'),
     trapKnowledge: int64('mtrapseen'),
     transitState: TRANSIT,
+    ...MIGRATION,
+    speciesLeftovers: custom((mon) => (mon.migflags & MIGR.LEFTOVERS) !== 0,
+        (mon, wire) => { if (wire) mon.migflags |= MIGR.LEFTOVERS; }),
     intrinsicResistances: int64('mintrinsics'),
     extrinsicResistances: int64('mextrinsics'),
     observedHeroResistances: int64('seen_resistance'),
@@ -195,6 +240,7 @@ export const MONSTER = {
     weaponPreference: key('weaponCheck', 'weapon_check'),
     wormState,
     extra: EXTRA,
+    unmodeledState,
 };
 
 

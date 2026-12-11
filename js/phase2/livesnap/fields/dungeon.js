@@ -3,6 +3,7 @@
 // the levels generated so far, and the special levels' anchors (svd.dungeon_topology).
 import { Ptr, cstrToText } from '../../../crt/mem.js';
 import { svd, svn } from '../../../nh/decl.js';
+import { depth, ledger_no } from '../../../nh/dungeon.js';
 import { bool, character, custom, named, text } from './convert.js';
 import { levelIdOf, setLevel } from './ids.js';
 import { staticValue } from './engine.js';
@@ -13,6 +14,14 @@ const VISITED = 0x01;   // level_info[].flags (dungeon.h)
 
 /** The ruleset key of dungeon number `dnum`: its name. */
 export const dungeonKey = (dnum) => cstrToText(new Ptr(svd.dungeons[dnum].dname, 0));
+
+/** LevelAddress (FIELDS.md 3.1) of d_level `level`. */
+export const levelAddress = (level) => ({
+    levelId: levelIdOf(level),
+    dungeon: dungeonKey(level.dnum),
+    depth: depth(level),
+    ledger: ledger_no(level),
+});
 
 export const DUNGEON = {
     displayName: text('dname'),
