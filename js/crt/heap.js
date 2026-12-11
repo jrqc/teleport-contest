@@ -185,7 +185,7 @@ const handleIndex = new Map();
 export function handle(o) {
     if (o === null || o === undefined) return 0;
     let i = handleIndex.get(o);
-    if (i === undefined) { i = handles.length; handles.push(o); handleIndex.set(o, i); }
+    if (i === undefined) { i = handles.length; handles.push(o); handleIndex.set(o, i); changed(); }
     return HANDLE_BASE + i * 16;
 }
 export function deref(h) {
@@ -257,7 +257,7 @@ export function heapState() {
     last = {
         version, data: u8.slice(dataStart, dataEnd), heap: u8.slice(heapStart, brk), brk,
         freeLists: new Map([...freeLists].map(([k, v]) => [k, v.slice()])),
-        live: allocStats.live, bytes: allocStats.bytes, handles: handles.length, retNext,
+        live: allocStats.live, bytes: allocStats.bytes, handles: handles.slice(), retNext,
     };
     return last;
 }
@@ -269,7 +269,10 @@ export function setHeapState(s) {
     brk = s.brk;
     freeLists = new Map([...s.freeLists].map(([k, v]) => [k, v.slice()]));
     allocStats.live = s.live; allocStats.bytes = s.bytes;
-    for (const o of handles.splice(s.handles)) handleIndex.delete(o);
+    // The handle table as it was, not only cut back to its length: a redo returns to a state
+    // whose memory holds handles that the undo before it took away (a Lua state's, freed at a save).
+    handles.length = 0; handleIndex.clear();
+    for (const o of s.handles) handleIndex.set(o, handles.push(o) - 1);
     retNext = s.retNext;
     version = s.version;
     last = s;
