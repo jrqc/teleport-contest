@@ -27,8 +27,12 @@
 // Everything but the level menu's letter is a function of the case seed; the letter is read
 // from the menu as shown, so a case replays exactly.
 //
+// With --heroes, each case plays one of HEROES (role, race, gender, alignment) by its seed, the
+// pet left as the role's (no pettype:none) in every other case: the module meets other roles'
+// gear, a Rogue's or an Archeologist's tools, and a pet that follows the hero and fights.
+//
 // Usage: node tools/extensions/crash-fuzz.mjs [--n 100] [--seed 1] [--actions 120] [--jobs 5]
-//                                             [--limit 50] [--out DIR] [--case SEED]
+//                                             [--limit 50] [--out DIR] [--case SEED] [--heroes]
 // Output: DIR (default results/extension-fuzz/<timestamp>/): summary.md, summary.json. With
 // --case, the case's report (every key typed, the error, the last top lines) on stdout.
 import { spawn } from 'node:child_process';
@@ -112,6 +116,21 @@ function actions(seed, count, names) {
     return list;
 }
 
+/** The characters --heroes plays, each a combination character creation accepts. */
+const HEROES = ['Rogue,race:orc,gender:male,align:chaotic', 'Archeologist,race:dwarf,gender:female,align:lawful',
+    'Wizard,race:elf,gender:male,align:chaotic', 'Samurai,race:human,gender:female,align:lawful',
+    'Tourist,race:human,gender:male,align:neutral', 'Healer,race:gnome,gender:female,align:neutral',
+    'Caveman,race:dwarf,gender:male,align:lawful', 'Priest,race:human,gender:female,align:neutral',
+    'Knight,race:human,gender:male,align:lawful'];
+const heroes = process.argv.includes('--heroes');
+
+/** The kit game's options, or with --heroes the case's character and, every other case, a pet. */
+function nethackrc(seed) {
+    if (!heroes) return game.config.nethackrc;
+    const rc = game.config.nethackrc.replace(/OPTIONS=role:[^\n]*/, `OPTIONS=role:${HEROES[seed % HEROES.length]}`);
+    return seed % 2 ? rc.replace(',pettype:none', '') : rc;
+}
+
 const rows = (observation) => observation.screen.cells.map((row) => row.map((cell) => cell.ch).join(''));
 // impossible()'s second line, and panic()'s (end.c)
 const TROUBLE = /Program in disorder|Suddenly, the dungeon collapses/;
@@ -120,7 +139,7 @@ const TROUBLE = /Program in disorder|Suddenly, the dungeon collapses/;
 async function runCase(seed, count, limitSeconds) {
     const names = await moduleNames();
     const { createSession } = await import(pathToFileURL(path.join(ROOT, 'phase2-adapter.mjs')).href);
-    const config = { ...game.config, seed: rng(seed ^ 0x5eed).int(2 ** 31), jsModules: modules.map(({ id, entry, files }) => ({ id, entry, files })) };
+    const config = { ...game.config, nethackrc: nethackrc(seed), seed: rng(seed ^ 0x5eed).int(2 ** 31), jsModules: modules.map(({ id, entry, files }) => ({ id, entry, files })) };
     const report = { seed, engineSeed: config.seed, keys: '', steps: 0, restores: 0, ended: false, failure: null, topLines: [], ms: 0 };
     const storage = new InMemoryStorage();
     const started = Date.now();
@@ -198,7 +217,7 @@ async function runCase(seed, count, limitSeconds) {
 /** One case in a child process (fresh module state; a hang is killed): its report. */
 function childCase(seed, count, limitSeconds) {
     return new Promise((resolve) => {
-        const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--case', String(seed), '--actions', String(count), '--limit', String(limitSeconds), '--json'],
+        const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--case', String(seed), '--actions', String(count), '--limit', String(limitSeconds), '--json', ...(heroes ? ['--heroes'] : [])],
             { stdio: ['ignore', 'pipe', 'pipe'] });
         let out = '', err = '';
         child.stdout.on('data', (data) => { out += data; });

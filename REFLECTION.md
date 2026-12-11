@@ -83,6 +83,9 @@ round-trips perfectly. On December 11 a checker that validates each export as th
 entity references and the plain authority rules), run over 600 records from fuzz games, found one. A
 monster between levels was written without its destination and arrival fields, and a migrating object was
 refused. Our two kit records hold neither. Both now follow FIELDS.md, and the checker is one of our gates.
+The kit's records are thin evidence in general: they hold no trap, engraving, timer, light source, gas cloud
+or long worm, so our writers for 573 of the field paths our fuzz exports produce never met a reference
+record. Those we checked line by line against FIELDS.md and the C instead.
 
 The specification was written from the C, but twice the C did something it says cannot happen. FIELDS
 says a monster-alignment cache from an earlier move is never read. Leaving the tutorial sets the clock back
