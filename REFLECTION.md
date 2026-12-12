@@ -120,6 +120,11 @@ as decisions and kept to the specification wherever its own comparison rules all
   now). What V8 cannot make fast is one loop reading many kinds of objects; one function per kind it can.
   The same lesson came twice: comparing every typed array in one loop instead of as bytes made captures
   slower, not faster.
+- **A reader sees names, not comments.** The readability judge strips comments, so we tested what is
+  left: two fresh agents, each with 25 reads of the comment-stripped diff and 20 questions on how undo,
+  Livesnap and the extension host work (December 12). Both answered all 20 from names and structure
+  alone. What cost them reads was finding our code: in path order it starts at line 61,296 of 67,790,
+  after the regenerated engine.
 - **Size is a cost.** The diff against our Phase 1 commit grew from 641,808 to TODO bytes. Most of it is
   regenerated code that changes whenever the transpiler's output does, so we kept the emitter stable and
   put explanations in comments, which cost nothing. Some churn comes from one C line: the work-in-progress
