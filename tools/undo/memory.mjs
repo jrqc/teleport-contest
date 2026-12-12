@@ -8,7 +8,8 @@
 // every key. Then it measures what the history's points hold, by dropping each part of every
 // point but the current one and collecting garbage: the observation screens, the Lua heap
 // copies (array buffers, outside the V8 heap), the statics lists, and the copy maps with the
-// copies only they hold. With --no-capture the history keeps no state (a baseline).
+// copies only they hold. With --no-capture the history keeps no state (a baseline): the
+// workload stops after the ^R moves, since an undo would have nothing to restore.
 //
 // Usage: node --expose-gc --max-old-space-size=768 tools/undo/memory.mjs SESSION [--limit 250] [--no-capture]
 import { readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ const file = process.argv[2], limit = Number(opt('limit', 250)), noCapture = pro
 const { createSession } = await import('../../phase2-adapter.mjs');
 if (noCapture) {
     const { History } = await import('../../js/phase2/undo/index.js');
-    History.prototype.capture = (observation) => ({ state: null, observation: { screen: observation.screen, turn: observation.turn } });
+    History.prototype.capture = () => ({ state: null, observation: null });   // nothing to undo to: the workload stops after the ^R moves
 }
 
 const MiB = (x) => (x / 2 ** 20).toFixed(1);
@@ -56,6 +57,7 @@ if (observation.phase === 'command') {
     for (let i = 0; i < limit; i++) { await session.step('\x12'); sample(); }
     report(`after ${limit} ^R`);
     console.log(`  RSS growth over the ^R moves: ${MiB(process.memoryUsage().rss - before)} MiB`);
+    if (noCapture) process.exit(0);
     for (const k of `${limit}\x1a`) await session.step(k);
     report(`after ${limit}^Z`);
     for (const k of `#redo ${limit}\n`) await session.step(k);

@@ -1,7 +1,8 @@
 // Undo and redo rules of phase2/UNDO.md that the differential fuzzer (tools/undo/fuzz.mjs)
 // does not reach: cancelled # prompts, the extmenu menu, prefixes, an all-zero count, the
-// option turned off, the number pad, the history limit and the conduct line. Each plays the
-// kit's example game (a debug-mode Valkyrie) with a few extra options.
+// option turned off, the number pad, the history limit, the conduct line and a game started by
+// importLivesnap. Each plays the kit's example game (a debug-mode Valkyrie) with a few extra
+// options, or imports one of its records.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -125,4 +126,26 @@ test('an engraving wiped after a point is whole again on undo (its text lies pas
     assert.equal(engr_at(u.ux, u.uy), engraving);
     assert.deepEqual(Array.from(engraving.__tail), written);
     await session.close();
+});
+
+test('a game started by importLivesnap: a counted ^Z back to the load point, the same moves again, #redo N', async () => {
+    // UNDO.md: an imported game's history starts at the restored boundary, and the performance
+    // workloads start with an import. Both kit records: the base game and the Quendor one.
+    const { example, kitRecord, withModuleFiles } = await import('../../tools/livesnap/lib.mjs');
+    const { importLivesnap } = await import('../../phase2-adapter.mjs');
+    for (const segment of example.segments.filter((s) => s.load)) {
+        const record = kitRecord(segment.load.record);
+        const { session, observation: start } = await importLivesnap(structuredClone(record), withModuleFiles({ ...record.config, historyLimit: 250 }), {});
+        const keys = ['\x12'.repeat(20), ...segment.keys.map((k) => (k === '\r' ? '\n' : k))].join('');
+        const first = [];
+        for (const k of keys) first.push(await session.step(k));
+        const moves = first.filter((o) => o.phase === 'command').length;
+        let o;
+        for (const k of `${moves}${ZU}`) o = await session.step(k);
+        assertReturn(o, start);
+        for (const [i, k] of [...keys].entries()) assert.deepEqual(await session.step(k), first[i], `${segment.load.record}: key ${i} again`);
+        for (const k of `${moves}${ZU}#redo ${moves}\n`) o = await session.step(k);
+        assertReturn(o, first.at(-1));
+        await session.close();
+    }
 });
