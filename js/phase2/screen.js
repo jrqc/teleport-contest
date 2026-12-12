@@ -63,3 +63,29 @@ export function decodeScreen(text, cursorColumn, cursorRow) {
     }
     return { cells, cursor: { row: cursorRow, col: cursorColumn, visible: true } };
 }
+
+/** A packed cell's color 'default'; colors 0..255 are themselves. Below the color, the attr bits. */
+const PACKED_DEFAULT = 256, ATTR_SHIFT = 3, ATTR_MASK = 7;
+
+/**
+ * A screen kept compactly, as the undo history keeps one at every point (1,920 cell objects
+ * take about 100 KiB; this about 8): the characters as one string (decodeScreen gives each cell
+ * one UTF-16 unit), each cell's color and attr in one number.
+ */
+export function packScreen({ cells, cursor }) {
+    const chars = cells.map((row) => row.map((cell) => cell.ch).join('')).join('');
+    const looks = new Uint16Array(ROWS * COLS);
+    cells.forEach((row, r) => row.forEach(({ color, attr }, c) => {
+        looks[r * COLS + c] = (color === 'default' ? PACKED_DEFAULT : color) << ATTR_SHIFT | attr;
+    }));
+    return { chars, looks, cursor: { ...cursor } };
+}
+
+/** A packed screen's cells, as a new observation's own. */
+export function unpackScreen({ chars, looks, cursor }) {
+    const cells = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => {
+        const look = looks[r * COLS + c], color = look >> ATTR_SHIFT;
+        return { ch: chars[r * COLS + c], color: color === PACKED_DEFAULT ? 'default' : color, attr: look & ATTR_MASK };
+    }));
+    return { cells, cursor: { ...cursor } };
+}

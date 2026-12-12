@@ -2,8 +2,9 @@
 // entry of js/phase2/undo/. The session (js/phase2/game.js) owns one History.
 //
 // History points are the command boundaries. A point holds the engine's state (state.js) and
-// the observation shown there. `current` is the point the game stands at (or last passed); the
-// points after it, up to `newest`, are the undone moves waiting to be redone.
+// the observation shown there (its screen packed: screen.js packScreen). `current` is the point
+// the game stands at (or last passed); the points after it, up to `newest`, are the undone moves
+// waiting to be redone.
 //
 // The history sees every key before the game (route), so that:
 //   - at a boundary, the undo key (^Z, or ^Y with number_pad:-1) undoes one move, or as many
@@ -16,17 +17,13 @@
 //   - the first key of a move that drops waiting moves raises the undo conduct
 //     (undoConduct) by one before the game sees it.
 import { iflags, u } from '../../nh/decl.js';
+import { packScreen, unpackScreen } from '../screen.js';
 import { EngineState } from './state.js';
 
 const CONTROL_Y = '\x19', CONTROL_Z = '\x1a';
 /** iflags.num_pad_mode with number_pad off: 1 is number_pad:-1, y and z swapped (QWERTZ keyboards). */
 const SWAP_Y_AND_Z = 1;
 
-/** A screen of the history, as a new observation's own (structuredClone took milliseconds). */
-const copyScreen = (screen) => ({
-    cells: screen.cells.map((row) => row.map((cell) => ({ ch: cell.ch, color: cell.color, attr: cell.attr }))),
-    cursor: { ...screen.cursor },
-});
 const isDigit = (key) => key >= '0' && key <= '9';
 
 /** What route() does with a key: give it to the game, or undo `moves` moves instead. */
@@ -115,7 +112,7 @@ export class History {
 
     // ---- points ----
     capture(observation) {
-        return { state: this.engine.capture(), observation: { screen: observation.screen, turn: observation.turn } };
+        return { state: this.engine.capture(), observation: { screen: packScreen(observation.screen), turn: observation.turn } };
     }
     restore(index) {
         this.engine.restore(this.points[index].state);
@@ -147,6 +144,6 @@ export class History {
         const index = Math.max(0, Math.min(this.newest, this.current + moves));
         if (index !== this.current || always) this.restore(index);
         const { screen, turn } = this.points[index].observation;
-        return { phase: 'command', turn, screen: copyScreen(screen), rng: [], animationFrames: [] };
+        return { phase: 'command', turn, screen: unpackScreen(screen), rng: [], animationFrames: [] };
     }
 }
