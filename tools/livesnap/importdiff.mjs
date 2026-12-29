@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/livesnap/importdiff.mjs: the import's state oracle. Plays a game to a command boundary,
 // dumps the whole engine state (every module's statics, $G, the monsters and objects by id),
-// exports the game (js/phase2/livesnap/export.js exportRecord), imports that record into a fresh
+// exports the game (js/adapter/livesnap/export.js exportRecord), imports that record into a fresh
 // game and dumps again: every path that differs is state the record or the import misses. Then
 // both games play on with the same keys, and their screens and PRNG calls are compared.
 //   node tools/livesnap/importdiff.mjs                          the kit example's game 1 (boundary 6)
@@ -49,8 +49,8 @@ if (positional.length >= 3) {
 }
 
 const adapter = await import('../../phase2-adapter.mjs');
-const { exportRecord } = await import('../../js/phase2/livesnap/export.js');
-const { freshStream } = await import('../../js/phase2/livesnap/state.js');
+const { exportRecord } = await import('../../js/adapter/livesnap/export.js');
+const { freshStream } = await import('../../js/adapter/livesnap/state.js');
 const { ledger_no } = await import('../../js/nh/dungeon.js');
 const { u, svl } = await import('../../js/nh/decl.js');
 const { LFILE_EXISTS } = await import('../../js/nh/dungeon.h.js');

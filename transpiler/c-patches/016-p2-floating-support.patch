@@ -3,7 +3,7 @@ Phase 2: a module's raft: the floating support a level's floatState names.
 phase2/extensions/API.md section 4, "level.floatState": while the owning
 module's state value holds a square, a pool there is dry floating support.
 p2_floating_support(x, y) answers whether <x, y> is such a pool
-(js/phase2/extensions/water.js):
+(js/adapter/extensions/water.js):
 
 - pooleffects() (hack.c): a hero in the water there leaves it, with no
   message, and does not go in again (no immersion, drowning or water

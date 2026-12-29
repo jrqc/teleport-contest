@@ -1,5 +1,5 @@
 // js/crt/snapshot.js: copies of the engine's object graph, and writing them back. Hand-written
-// runtime; the undo history (js/phase2/undo/state.js) decides what to copy, this file how.
+// runtime; the undo history (js/adapter/undo/state.js) decides what to copy, this file how.
 //
 // copyGraph() keeps a shallow copy of every object reached from its roots: records, arrays,
 // typed arrays, Maps, Sets and other objects. writeBack() puts a copy back into the same

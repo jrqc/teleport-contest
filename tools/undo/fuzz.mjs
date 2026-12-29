@@ -113,7 +113,7 @@ function quendorRecipe(seed) {
     return { segments: [{ ...kit.config, jsModules: kit.config.jsModules.map(moduleFiles), moves: keys.slice(0, arrived) + play(r, 100 + r.int(300), { meta: 2 }) }] };
 }
 
-/** A segment's launch config; $undoCheck verifies the tables the history takes as fixed (js/phase2/undo/state.js). */
+/** A segment's launch config; $undoCheck verifies the tables the history takes as fixed (js/adapter/undo/state.js). */
 function launchConfig(seg) {
     const config = { seed: seg.seed, datetime: seg.datetime, nethackrc: seg.nethackrc, tzOffset: seg.tzOffset ?? 0, $undoCheck: true };
     if (seg.configfile_path) config.configfile_path = seg.configfile_path;

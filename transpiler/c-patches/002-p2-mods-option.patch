@@ -9,7 +9,7 @@ Config file only (set_in_config): the options menus never list it, and
 recorder's C, has no such option, so the option help list (option_help)
 leaves it out too; that edit keeps the file's line count, since later code
 carries __LINE__ values.  The host knows the installed modules (include/p2.h
-p2_mods_*, js/phase2/mods.js).
+p2_mods_*, js/adapter/mods.js).
 
 --- a/include/optlist.h
 +++ b/include/optlist.h

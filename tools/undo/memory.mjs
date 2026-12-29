@@ -19,7 +19,7 @@ const opt = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 
 const file = process.argv[2], limit = Number(opt('limit', 250)), noCapture = process.argv.includes('--no-capture');
 const { createSession } = await import('../../phase2-adapter.mjs');
 if (noCapture) {
-    const { History } = await import('../../js/phase2/undo/index.js');
+    const { History } = await import('../../js/adapter/undo/index.js');
     History.prototype.capture = () => ({ state: null, observation: null });   // nothing to undo to: the workload stops after the ^R moves
 }
 

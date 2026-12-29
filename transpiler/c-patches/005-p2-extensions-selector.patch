@@ -3,7 +3,7 @@ Phase 2: the Game extensions selector.
 phase2/extensions/API.md, "Module identity and loading": before character
 generation is complete, '?' typed as the first key at "Who are you?" or at
 "Shall I pick ..." opens a page that lists every configured module
-(js/phase2/mods.js) by name, enabled ones selected, each with its
+(js/adapter/mods.js) by name, enabled ones selected, each with its
 description indented four spaces below it, under two header rows, with the
 prompt "Enable which game extensions?".  Enter enables the selected
 modules, Escape changes nothing; then the screen is put back exactly as it
@@ -19,7 +19,7 @@ screen; role.c calls it in place of its "TODO? handle response of '?'".
 --- a/include/p2.h
 +++ b/include/p2.h
 @@ -38,4 +38,19 @@
-    module the game enables and installs it (js/phase2/extensions/). */
+    module the game enables and installs it (js/adapter/extensions/). */
  extern void p2_modules_load(void);
  
 +/* The Game extensions selector (phase2/extensions/API.md, "Module identity

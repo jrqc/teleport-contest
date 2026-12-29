@@ -16,7 +16,7 @@ replaces the line's statement, so no line moves.
 +++ b/include/p2.h
 @@ -306,5 +306,13 @@
     so a Livesnap export loads each level as of that move without reading its
-    file twice (js/phase2/livesnap/export.js). */
+    file twice (js/adapter/livesnap/export.js). */
  extern void p2_level_saved(xint8, long);
 +
 +/* An imported game's player name (phase2/state/FIELDS.md Player.name), which

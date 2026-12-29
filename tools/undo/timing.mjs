@@ -37,7 +37,7 @@ if (!process.argv.includes('--child')) {
     process.exit(0);
 }
 
-const historyModule = ['js/phase2/undo/index.js', 'js/phase2/history.js'].map((name) => path.join(root, name)).find(existsSync);
+const historyModule = ['js/adapter/undo/index.js', 'js/adapter/history.js'].map((name) => path.join(root, name)).find(existsSync);
 const { History } = await import(pathToFileURL(historyModule).href);
 const { createSession } = await import(pathToFileURL(path.join(root, 'phase2-adapter.mjs')).href);
 let sink = [];

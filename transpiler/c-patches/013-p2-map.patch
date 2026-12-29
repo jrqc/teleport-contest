@@ -4,7 +4,7 @@ phase2/extensions/API.md section 5, "Map Operations".
 
 api.map.reflect makes a target square show what stands at a source square
 (the hero, else any monster, else the top object there, hallucinated from
-the display PRNG); the host keeps the pairs (js/phase2/extensions/map.js)
+the display PRNG); the host keeps the pairs (js/adapter/extensions/map.js)
 and NetHack draws them: show_glyph() asks for the square's source
 (p2_reflection_source) and draws reflected_glyph(), never written to map
 memory; flush_screen() draws every target again first (show_reflections:

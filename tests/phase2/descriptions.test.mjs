@@ -1,8 +1,8 @@
 // tests/phase2/descriptions.test.mjs: the rules of des.map_description (phase2/extensions/
-// API.md section 4; js/phase2/extensions/descriptions.js), on the hero's level of a fresh engine.
+// API.md section 4; js/adapter/extensions/descriptions.js), on the hero's level of a fresh engine.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeSquare, descriptionAt, resetDescriptions } from '../../js/phase2/extensions/descriptions.js';
+import { describeSquare, descriptionAt, resetDescriptions } from '../../js/adapter/extensions/descriptions.js';
 import { S } from '../../js/nh/defsym.h.js';
 import { CLR, NO_COLOR } from '../../js/nh/color.h.js';
 

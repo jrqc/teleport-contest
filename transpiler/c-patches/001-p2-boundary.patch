@@ -24,7 +24,7 @@ includes it.
 +++ b/include/p2.h
 @@ -0,0 +1,14 @@
 +/* p2.h: the Phase 2 host functions the patched C calls.  They are written
-+ * in JavaScript (js/phase2/bridge.js) and reached through the transpiler's
++ * in JavaScript (js/adapter/bridge.js) and reached through the transpiler's
 + * runtime ($c.<name>); the recorder never sees this header.
 + * Patch series: transpiler/c-patches/.  Patches keep the line numbers of a
 + * file unchanged above its last anonymous struct, whose generated name

@@ -2,7 +2,7 @@ Phase 2: the extension hooks, part 1: commands, movement, levels, turns.
 
 phase2/extensions/API.md section 3, "Event Hooks".  At each hook's place
 NetHack asks the enabled modules' listeners (the host's p2_* functions,
-js/phase2/extensions/hooks.js) and gets their answer as a name of the new
+js/adapter/extensions/hooks.js) and gets their answer as a name of the new
 enum p2_answer in include/p2.h:
 
 - cmd_before, at the top of can_do_extcmd() after NetHack's own callbacks:

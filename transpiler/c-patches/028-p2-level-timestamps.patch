@@ -18,7 +18,7 @@ call is added at the end of an existing line, so no line moves.
 +/* The timestamp savelev() writes in a level file: the move the level was
 +   left, kept for it while levels are copied.  The host keeps it by ledger,
 +   so a Livesnap export loads each level as of that move without reading its
-+   file twice (js/phase2/livesnap/export.js). */
++   file twice (js/adapter/livesnap/export.js). */
 +extern void p2_level_saved(xint8, long);
  
  #endif /* P2_H */

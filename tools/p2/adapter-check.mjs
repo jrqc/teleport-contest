@@ -12,7 +12,7 @@
 // Each segment is a createSession(config, { storage }) and one step(key) per key, as the judge
 // drives it (one storage per session, shared by its segments). Every recorded step is compared
 // with the observation at the same position: the screen (the recording's text decoded by
-// js/phase2/screen.js, so this checks the engine, not the decoder: tests/phase2/adapter.test.mjs
+// js/adapter/screen.js, so this checks the engine, not the decoder: tests/phase2/adapter.test.mjs
 // checks that against the kit's own cells), the cursor, the RNG calls without caller tags, and
 // the animation frames. Also checked: every observation's shape, and that keys the recording
 // never read (the game had ended) give phase 'terminal'.
@@ -41,7 +41,7 @@ if (args.includes('--sandbox')) {
     process.exit(r.status ?? 1);
 }
 const { createSession } = await import('../../phase2-adapter.mjs');
-const { decodeScreen } = await import('../../js/phase2/screen.js');
+const { decodeScreen } = await import('../../js/adapter/screen.js');
 const { InMemoryStorage } = await import('../../js/storage.js');
 
 // phase2/README.md "observation", as strictly as the judge validates it: closed objects, a cell's

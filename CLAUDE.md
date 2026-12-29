@@ -136,13 +136,13 @@ and `derivations.json`). In short:
   - `^Z` undoes (`^Y` with `number_pad:-1`). `#undo [N]` and `#redo [N]` are also available.
   - The `undo` option is saved as `settings.historyEnabled`.
   - Undo conduct is kept in `conduct.reserved1`.
-- **Current state (M2, 2026-12-05):** `phase2-adapter.mjs` re-exports `js/phase2/adapter.js`,
-  which plays games key by key (`js/phase2/game.js`, `screen.js`; phases from the C patch
+- **Current state (M2, 2026-12-05):** `phase2-adapter.mjs` re-exports `js/adapter/adapter.js`,
+  which plays games key by key (`js/adapter/game.js`, `screen.js`; phases from the C patch
   `transpiler/c-patches/001-p2-boundary.patch`; after a prefix such as `F` the phase is
-  `'prompt'`, D36). Each part has one entry module: `js/phase2/undo/index.js`,
-  `js/phase2/extensions/index.js`, `js/phase2/livesnap/index.js`.
-  - **Undo/redo** (D35): `js/phase2/undo/index.js` (keys, counts, `#undo`/`#redo`, cancel
-    rules, conduct) and `js/phase2/undo/state.js`. A point captures the whole module state,
+  `'prompt'`, D36). Each part has one entry module: `js/adapter/undo/index.js`,
+  `js/adapter/extensions/index.js`, `js/adapter/livesnap/index.js`.
+  - **Undo/redo** (D35): `js/adapter/undo/index.js` (keys, counts, `#undo`/`#redo`, cancel
+    rules, conduct) and `js/adapter/undo/state.js`. A point captures the whole module state,
     registered by every module through `$c.statics`, and restores it in place. The C side is
     patch 003 (commands, `#` line hooks, conduct line). Timing: `tools/undo/timing.mjs`. The record
     classes whose arrays hold most of a capture have generated column functions (annotations
@@ -158,17 +158,17 @@ and `derivations.json`). In short:
     - Diagnosis: `tools/undo/statediff.mjs`; memory: `tools/undo/memory.mjs` (D35's
       historyLimit 250 measurement).
   - **The `mods` option** works (`transpiler/c-patches/002-p2-mods-option.patch`,
-    `js/phase2/extensions/mods.js`).
-  - **Extension host** (M2, in progress): `js/phase2/extensions/`, C hooks in c-patches 007-016.
-  - **Livesnap import** (M3, D42): `js/phase2/livesnap/import.js` restores a record through c-patch
+    `js/adapter/extensions/mods.js`).
+  - **Extension host** (M2, in progress): `js/adapter/extensions/`, C hooks in c-patches 007-016.
+  - **Livesnap import** (M3, D42): `js/adapter/livesnap/import.js` restores a record through c-patch
     025 (`main()` imports where it would restore a save file); field tables in
-    `js/phase2/livesnap/fields/`. Quendor records import too (the modules and map-descriptions
+    `js/adapter/livesnap/fields/`. Quendor records import too (the modules and map-descriptions
     extensions, `fields/modules.js`). The tutorial's suspended game (D45), the Planes' bubbles,
     used-up unpaid objects on any level, and display options changed in play (applied by the O
     command's own steps, D46) import too. It refuses (`RangeError`) extension data other than the
     two core extensions, and SYMBOLS overrides that differ from the record's nethackrc (only the
     configuration file sets them).
-  - **Livesnap export** (M3, 2026-12-09): `js/phase2/livesnap/export.js`, through
+  - **Livesnap export** (M3, 2026-12-09): `js/adapter/livesnap/export.js`, through
     `session.exportLivesnap()`. Every level: the others are read from their level files with
     `getlev()` inside an undo capture, so the export changes nothing. Message moves come from
     c-patch 027. It refuses two timers with one id (a bones level keeps its dead game's timer ids,
@@ -272,6 +272,10 @@ run (`ts`) and every team's composite. Add a row when our scored commit or score
 | 2026-12-10 03:31 | `c24e385` | 24.78 (112/125) | 18.63 (129/161) | 19.72 (52/64) | 21.97 (36/62) | 1,068,824 B, 35.19 | 42.82 | 7 of 9 | Base 80–125/125 (22.40–25 points); Livesnap 67–152/161 (9.47–22.50); Undo 27–63/64 (6.89–24.98); Extension 27–58/62 (19.37–24.95); composite 37.21–81.42 | M3 refusals lifted (player name from the record, Planes, tutorial, display options, bills): Livesnap 21 → 129/161. Extension 32 → 36/62 with no extension change of ours (Quendor imports pass now). Undo unchanged at 52. Readability still c79cc2d's 15.13 (status stale). At the 08:34 run the same scores ranked 8 of 9 (asriniva 37.21 → 42.85) |
 | 2026-12-10 15:25 | `a1cf115` | 24.78 (112/125) | 18.63 (129/161) | 19.81 (53/64) | 21.97 (36/62) | 1,052,661 B, 35.32 | 42.97 | 8 of 9 | Base 80–125/125 (22.40–25 points); Livesnap 67–152/161 (9.47–22.50); Undo 31–63/64 (14.19–24.98); Extension 27–58/62 (19.37–24.95); composite 39.98–81.34 (run of 2026-12-11 08:14) | Items 1–4 of 2026-12-10 (bc1cc55: undo table reads, import of a default-valued setting, Livesnap readability) and a1cf115 (tools): Undo 52 → 53/64; Base, Livesnap and Extension unchanged. Readability still c79cc2d's 15.13 (status stale). Unchanged at the runs of 12-10 20:40, 12-11 03:09 and 08:14 (80d52b2, pushed 08:20, not scored yet) |
 | 2026-12-11 15:04 | `b31cdca` | 24.78 (112/125) | 18.63 (129/161) | 19.81 (53/64) | 21.97 (36/62) | 1,067,203 B, 35.20 | 42.87 | 8 of 9 | Base 80–125/125 (22.40–25 points); Livesnap 67–152/161 (9.47–22.50); Undo 27–63/64 (11.59–24.98); Extension 27–58/62 (19.37–24.95); composite 39.98–81.36 (run of 2026-12-12 02:53) | Includes 80d52b2 (D47 argument checks kept, D48 undo column functions: capture 4.50 → 2.53 ms, restore 4.75 → 2.70 ms locally), 623ba14 (migration records, heap handles over a redo) and aad9003 (runtime api.des): every part's fraction identical to a1cf115's to 16 digits (Undo 0.7922187822497421), so the 2× undo speed-up earned nothing; composite 42.97 → 42.87 from the delta alone. Readability still c79cc2d's 15.13 (status stale). Unchanged at the runs of 12-11 20:04 and 12-12 02:53 |
+| 2026-12-12 14:43 | `38f860b` | – | – | – | – | 1,067,913 B, 35.19 | 46.46 | 7 of 9 | – | From `history.json` only (correctness 86.435, delta 35.19, readability 18.56): packed history screens (02ed53d), correctness 85.185 → 86.435. Readability re-measured: 37.125 (297 of 800 answers), 18.56 of 50 instead of 15.13; the owner read it as marked measured on an earlier revision |
+| 2026-12-13 05:23 | `38f860b` | 24.78 (112/125) | 18.63 (129/161) | 20.64 (53/64) | 21.97 (36/62) | 1,067,913 B, 35.19 | 46.24 | 7 of 9 | – | Kit 2.0.0-private.40, same commit: correctness 86.435 → 86.015 (parts as the owner read them; that run's data.json was not kept). Undo 19.81 → 20.64 with the same 53/64 passing (fraction 0.7922 → 0.8254): the packed screens earned 0.83 points of performance credit, so that credit is graded, not all or nothing per workload |
+| 2026-12-18 20:10 | `38f860b` | 24.78 (112/125) | 18.63 (129/161) | 20.64 (53/64) | 21.97 (36/62) | 1,067,913 B, 35.19 | 43.77 | 7 of 9 | – | From `history.json`: readability 18.56 → 15.69 (31.375, 251 of 800) with no commit of ours; rank 8 of 9 from the run of 12-19 02:50 |
+| 2026-12-27 15:25 | `38f860b` | 24.78 (112/125) | 18.63 (129/161) | 20.64 (53/64) | 21.97 (36/62) | 1,067,913 B, 35.19 | 45.38 | 8 of 9 | Base 80–125/125 (22.37–25 points); Livesnap 67–161/161 (9.47–25); Undo 37–63/64 (14.85–24.98); Extension 27–58/62 (19.37–24.95); composite 33.11–81.40 (run of 2026-12-29 07:30, 10 ranked) | Kit 2.0.0-private.41: readability re-measured on 2026-12-27 14:49 on this exact commit (`basis: exact-commit`): 35.125 (562 of 1,600 answers), 17.56 of 50. A team that pushes after a measurement shows `stale` and keeps its last measured score in the composite. 9 of 10 from the run of 12-28 13:06 (a tenth team ranked). Unchanged through 12-29 07:30 |
 
 ---
 

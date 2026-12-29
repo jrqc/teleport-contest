@@ -2,7 +2,7 @@ Phase 2: the types modules declare, after NetHack's own.
 
 phase2/extensions/API.md, "Types made like a native one": a module's object
 and monster types are numbered from NUM_OBJECTS and NUMMONS (the host appends
-them to objects[], obj_descr[] and mons[]; js/phase2/extensions/types.js).
+them to objects[], obj_descr[] and mons[]; js/adapter/extensions/types.js).
 NetHack's loops over types keep stopping at NUM_OBJECTS and NUMMONS, so a
 module type is never random, genocided, shuffled or listed as a discovery.
 

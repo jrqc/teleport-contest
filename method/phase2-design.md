@@ -25,24 +25,24 @@ fixes that first, and needs the owner's approval to merge into `main`.
   of `nethack-c/recorder/src` and reads the copy through a clang VFS overlay. The recorder tree
   is never modified, and the recorder binary never sees these patches (the overlay mechanism
   is already proven by `tools/p2/undo-probe/build.sh`).
-- **New behaviour** is hand-written, idiomatic JS under `js/phase2/`.
+- **New behaviour** is hand-written, idiomatic JS under `js/adapter/`.
 - **The link between the two** is one C function per event, `p2_<name>()`, declared `extern` in
   a new header `include/p2.h`. The emitter already maps a called name that `js/crt/index.js`
   exports to `$c.<name>`. `js/crt/index.js` re-exports these functions from
-  `js/phase2/bridge.js`, so each hook costs one generated line. A bridge function that can
+  `js/adapter/bridge.js`, so each hook costs one generated line. A bridge function that can
   prompt is listed in `transpiler/annotations.jsonc` as blocking, so its callers become async.
 
 **Layout:**
 
 | File | Contents | Estimated size |
 |---|---|---|
-| `phase2-adapter.mjs` | `export * from './js/phase2/adapter.js'` | 1 line |
-| `js/phase2/adapter.js` | `createSession`, `importLivesnap`, the session object | 4 KB |
-| `js/phase2/game.js` | one engine run, key by key; observations | 6 KB |
-| `js/phase2/bridge.js` | the `p2_*` functions the C calls | 3 KB |
-| `js/phase2/history.js` | the undo ring, `^Z` and counts, conduct | 7 KB |
-| `js/phase2/livesnap/` | `fields.js` (the table), `walk.js`, `import.js`, `derive.js`, `ids.js` | ~100 KB |
-| `js/phase2/ext/` | `load.js`, `api.js`, `hooks.js`, `types.js`, `des.js`, `state.js`, `mods.js` | ~75 KB |
+| `phase2-adapter.mjs` | `export * from './js/adapter/adapter.js'` | 1 line |
+| `js/adapter/adapter.js` | `createSession`, `importLivesnap`, the session object | 4 KB |
+| `js/adapter/game.js` | one engine run, key by key; observations | 6 KB |
+| `js/adapter/bridge.js` | the `p2_*` functions the C calls | 3 KB |
+| `js/adapter/history.js` | the undo ring, `^Z` and counts, conduct | 7 KB |
+| `js/adapter/livesnap/` | `fields.js` (the table), `walk.js`, `import.js`, `derive.js`, `ids.js` | ~100 KB |
+| `js/adapter/ext/` | `load.js`, `api.js`, `hooks.js`, `types.js`, `des.js`, `state.js`, `mods.js` | ~75 KB |
 
 **One game per process.** The engine keeps its state in module-level variables, so one session
 is live at a time. `createSession` and `importLivesnap` close any open session. `close()` ends
@@ -107,7 +107,7 @@ The groups known now:
 | Command repeat and queues | `gc.command_queue[CQ_CANNED, CQ_REPEAT]`, `gi.in_doagain`, `gl.last_command_count` (`^A` behaviour after an undo) | captured: `p2_cmd_hist()` |
 | Per-command transient state | `gm.multi`, occupation, `gk.kickedobj`, `gd.domove_*`, ... | transient: asserted at the boundary in tests |
 | Lua core state | `gl.luacore` heap (themes, callbacks); `save_luadata` covers what NetHack keeps | constant after startup apart from `luadata`; the audit lists any global a script writes during play |
-| Host state | key queue, RNG log position, animation frames, module listeners | owned by `js/phase2`; listeners are constant after loading |
+| Host state | key queue, RNG log position, animation frames, module listeners | owned by `js/adapter`; listeners are constant after loading |
 
 The `p2_*_hist(NHFILE *)` functions sit in the C file whose statics they cover. They write and
 read with the save file primitives (`Sfo_*`/`Sfi_*`, or `bwrite` of a whole array), so a point's
@@ -175,7 +175,7 @@ The host (`history.js`) sees every key before the engine.
 
 The plan above changed in three places. The reasons are in `method/decisions.md` D35 and D36.
 
-- **One capture for everything** (`js/phase2/state.js`, D35).
+- **One capture for everything** (`js/adapter/state.js`, D35).
   - A point no longer holds NetHack's checkpoint bytes or `p2_*_hist` parts.
   - Each transpiled module registers its statics as it loads (`$c.statics(...)`, emitted by
     `transpiler/emit/tu.mjs`; registry `js/crt/statics.js`; 94 modules, 618 entries).
@@ -344,7 +344,7 @@ restore time). The reference's `^R` time is unknown. In order:
   - `meatobj`;
   - `autopick_testobj`.
 
-**Host (`js/phase2/ext/`).**
+**Host (`js/adapter/ext/`).**
 
 - `load.js`:
   - validates every `module.json` (exact fields and ranges) and lists all of them;
@@ -454,16 +454,16 @@ ties our play to the C.
 
 ## g) M2 plan: the extension host (2026-12-04)
 
-Owner's rules for this code: hook results have names, js/phase2/ holds no runtime mechanics,
+Owner's rules for this code: hook results have names, js/adapter/ holds no runtime mechanics,
 and names are whole words.
 
 - **Where the code goes.**
-  - `js/phase2/extensions/`: what a reader asks about. The module listing and its rules, the
+  - `js/adapter/extensions/`: what a reader asks about. The module listing and its rules, the
     hooks with their named results, the operations, the types, the Sokoban replacement, the
     selector and the `mods` choice.
   - `js/crt/`: the mechanics. Importing a module tree from `data:` URLs, pushing JavaScript
     values onto the transpiled Lua stack for `des.*`, and copying payloads.
-  - The C patches call `p2_*` functions as today (`js/phase2/bridge.js`).
+  - The C patches call `p2_*` functions as today (`js/adapter/bridge.js`).
 - **Named results.** A hook's answer to the C is a named constant, never a bare `true`,
   `false` or number. For example `CommandAnswer.run` / `.veto` / `.handled` for
   `cmd_before`, and `Admission.allow` / `.refuse` for the first-`false` hooks. The C patch

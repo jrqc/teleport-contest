@@ -143,9 +143,9 @@ export function checkAnnotations(ann, facts) {
     return { errors, warnings, summary: { unionRows, recordRows, heapGroupRecords, asyncSize: facts.asyncSize, handLines } };
 }
 
-/** The functions the hand-written runtime exports (js/crt/*.js, and the Phase 2 host's js/phase2/bridge.js). */
+/** The functions the hand-written runtime exports (js/crt/*.js, and the Phase 2 host's js/adapter/bridge.js). */
 function runtimeExports() {
-    const files = readdirSync(path.join(ROOT, 'js/crt')).filter((f) => f.endsWith('.js')).map((f) => `js/crt/${f}`).concat('js/phase2/bridge.js');
+    const files = readdirSync(path.join(ROOT, 'js/crt')).filter((f) => f.endsWith('.js')).map((f) => `js/crt/${f}`).concat('js/adapter/bridge.js');
     const names = new Set();
     for (const f of files) for (const m of readFileSync(path.join(ROOT, f), 'utf8').matchAll(/^export (?:async )?function (\w+)/gm)) names.add(m[1]);
     return names;

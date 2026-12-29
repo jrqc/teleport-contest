@@ -4,14 +4,14 @@
 // with base.livesnap.json, segment 3 (Quendor) with quendor.livesnap.json.
 //   node tools/livesnap/export-check.mjs [--segment 1|3] [--show N]
 import { example, playSegment, kitRecord, differences } from './lib.mjs';
-import { withDefaults } from '../../js/phase2/livesnap/schema.js';
+import { withDefaults } from '../../js/adapter/livesnap/schema.js';
 
 const arg = (name, fallback) => (process.argv.includes(name) ? Number(process.argv[process.argv.indexOf(name) + 1]) : fallback);
 const show = arg('--show', 40);
 const segment = arg('--segment', 1);
 const session = await playSegment(segment);
-const { exportRecord } = await import('../../js/phase2/livesnap/export.js');
-const { freshStream } = await import('../../js/phase2/livesnap/state.js');
+const { exportRecord } = await import('../../js/adapter/livesnap/export.js');
+const { freshStream } = await import('../../js/adapter/livesnap/state.js');
 // the record the next segment loads is the one the reference exported here
 const reference = kitRecord(example.segments[segment].load.record);
 session.game.livesnap = { gameId: reference.game.manifest.gameId, seed: reference.config.seed, luaStream: freshStream(reference.config.seed) };

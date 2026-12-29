@@ -4,7 +4,7 @@ phase2/README.md, "Livesnap": importLivesnap(record, config) resumes a
 game from a portable record; "A resumed game must continue exactly as
 the original would have".  A third start beside a new game and a
 restore: main() asks p2_import_game() before it looks for a save file.
-With a record to import, the host (js/phase2/livesnap/) fills the game
+With a record to import, the host (js/adapter/livesnap/) fills the game
 from the record, doing dorecover()'s work with the record in place of
 the save file, and answers TRUE, and main() resumes the game.
 

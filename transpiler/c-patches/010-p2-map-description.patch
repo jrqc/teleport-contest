@@ -7,7 +7,7 @@ glyph and a color to draw it with, without changing its terrain.
 - sp_lev.c: the des function map_description({x, y, text, glyph, color}),
   whose x and y are origin-relative as every des coordinate is; the host
   checks the description and keeps it for the level, in absolute map
-  coordinates (js/phase2/extensions/descriptions.js).
+  coordinates (js/adapter/extensions/descriptions.js).
 - display.c: show_glyph, which every map square's drawing passes through
   (the screen is printed from its buffer), draws a described square with
   the description's look while the glyph drawn is the square's own

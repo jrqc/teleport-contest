@@ -1,7 +1,7 @@
 Phase 2: undo and redo (phase2/UNDO.md): #undo N and #redo N, the cancelled #
 line, and the undo conduct.
 
-The host (js/phase2/history.js) keeps the history and its states.
+The host (js/adapter/history.js) keeps the history and its states.
 
 tty_get_ext_cmd's lookup becomes p2_extcmds_match (cmd.c), which also takes
 "undo N" and "redo N" (one space, digits worth at least 1, only while the
@@ -19,7 +19,7 @@ u.uconduct.reserved1, after the Sokoban line and before the achievements.
  extern const char *p2_mods_add(const char *);
  extern const char *p2_mods_value(void);
  
-+/* Undo and redo (phase2/UNDO.md, js/phase2/history.js).  The
++/* Undo and redo (phase2/UNDO.md, js/adapter/history.js).  The
 +   extended-command lookup (p2_extcmds_match) takes #undo N and #redo N and
 +   tells the host what the line was: p2_extcmd(N) for #undo or #redo with
 +   count N, p2_extcmd(-1) for #? or # (the prompt again, after the list for

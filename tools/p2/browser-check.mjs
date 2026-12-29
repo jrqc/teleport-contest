@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const option = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : fallback; };
 const timeoutMs = Number(option('timeout', 600)) * 1000;
-const { jsonEqual } = await import(path.join(ROOT, 'js/phase2/livesnap/equal.js'));
+const { jsonEqual } = await import(path.join(ROOT, 'js/adapter/livesnap/equal.js'));
 const { playExample } = await import(path.join(ROOT, 'tools/p2/browser-play.mjs'));
 
 // ---- the example's input, prepared as phase2/run-example.mjs main() prepares it ----

@@ -41,7 +41,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { play, rng } from '../fuzz/gen.mjs';
 import { InMemoryStorage } from '../../js/storage.js';
-import { moduleStates } from '../../js/phase2/extensions/persistence.js';
+import { moduleStates } from '../../js/adapter/extensions/persistence.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const option = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : fallback; };
