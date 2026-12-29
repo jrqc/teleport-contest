@@ -1163,7 +1163,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("getpos", () => ({
     dxdy_to_dist_descr$buf, coord_desc$screen_fmt, getpos_hilitefunc, getpos_getvalid,
     getpos_hilite_state, defaultHiliteState

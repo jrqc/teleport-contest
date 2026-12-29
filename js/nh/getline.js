@@ -313,7 +313,7 @@ export function $init() {
     suppress_history = 0;
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("getline", () => ({
     suppress_history
 }), (s) => ({

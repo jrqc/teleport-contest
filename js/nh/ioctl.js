@@ -85,7 +85,7 @@ export function $init() {
     termio.$copyFrom(new $T.termios());
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("ioctl", () => ({
     termio
 }), null);

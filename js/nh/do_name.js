@@ -1926,7 +1926,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("do_name", () => ({
     nextmbuf$bufs, nextmbuf$bufidx, rndmonnam$buf
 }), (s) => ({

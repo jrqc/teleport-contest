@@ -1256,7 +1256,7 @@ export function $init() {
     E_phrase$wholebuf.fill(0);
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("dbridge", () => ({
     E_phrase$wholebuf
 }), null);

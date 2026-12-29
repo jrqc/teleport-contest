@@ -2401,7 +2401,7 @@ export function $init() {
     ]);
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("mkmaze", () => ({
     fix_wall_spines$spine_array, movebubbles$up, hero_bubble, p2_teleds_landing
 }), (s) => ({

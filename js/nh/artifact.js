@@ -3324,7 +3324,7 @@ export function $init() {
     p2_reset_artifacts$no_artifact.$copyFrom(new $T.artifact());
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("artifact", () => ({
     glow_verb$resbuf, retouch_equipment$nesting, artilist, artiexist, artidisco, touch_blasted,
     p2_module_artifacts, p2_identified

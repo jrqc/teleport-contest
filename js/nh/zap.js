@@ -6880,7 +6880,7 @@ export function $init() {
     flash_str$fltxt.fill(0);
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("zap", () => ({
     item_what$whatbuf, wishcmdassist$wishinfo, wishcmdassist$cardinals, flash_str$fltxt,
     wish_history, wish_history_idx

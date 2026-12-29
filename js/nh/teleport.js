@@ -2354,7 +2354,7 @@ export function $init() {
     tele_trap$in_tele_trap = FALSE;
 }
 
-// the undo history (js/phase2/undo/state.js) saves and restores these statics and records
+// the undo history (js/adapter/undo/state.js) saves and restores these statics and records
 $c.statics("teleport", () => ({
     tele_trap$in_tele_trap
 }), (s) => ({
