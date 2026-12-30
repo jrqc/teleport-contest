@@ -145,7 +145,7 @@ export async function importGame(record, state) {
     await importLevel(parts[current], globals, cx.in(current), LEVEL);
     attachLevelLists(current);
     await finishRestore();
-    await drawRestoredGame(parts.presentation ?? defaultPresentation(), globals, cx.in('presentation'));
+    await drawRestoredGame(parts.presentation, globals, cx.in('presentation'));
     // last, the PRNG streams: whatever the steps above drew is undone
     await cx.fromWire(RNG, parts.global.rng, globals);
 }
@@ -217,17 +217,21 @@ async function finishRestore() {
     program_state.beyond_savefile_load = 1;
 }
 
-/** The presentation part of a record without one: the terminal's size, every option at its default. */
-const defaultPresentation = () => withDefaults('presentationDocument', { format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation', terminal: { columns: 80, rows: 24 }, messageWindow: {} });
+/** What a record without a presentation part shows after the import: no messages, and the map as docrt() draws it. */
+const noPresentation = () => withDefaults('presentationDocument', { format: 'nethack-livesnap-presentation-1', schemaVersion: 1, partId: 'presentation', terminal: { columns: 80, rows: 24 }, messageWindow: {} });
 
 /**
  * Step 5, second half: the presentation's options, then the screen as dorecover() draws it
- * (docrt()), then the presentation part's message window and drawn glyphs over it.
+ * (docrt()), then the presentation part's message window and drawn glyphs over it. A record
+ * without the part (FIELDS.md: its presence is O) keeps the options its nethackrc set, as a C
+ * restore does.
  */
 async function drawRestoredGame(presentation, globals, cx) {
-    await cx.fromWire(MAP_WINDOW, presentation.mapWindow, globals);
-    await cx.fromWire(DISPLAY_OPTIONS, presentation.displayOptions, globals);
-    await setStatusHighlightRules(presentation.displayOptions.statusHighlightRules);
+    if (presentation) {
+        await cx.fromWire(MAP_WINDOW, presentation.mapWindow, globals);
+        await cx.fromWire(DISPLAY_OPTIONS, presentation.displayOptions, globals);
+        await setStatusHighlightRules(presentation.displayOptions.statusHighlightRules);
+    }
     // restore.c calls reglyph_darkroom() here, which rewrites the remembered dark-room and corridor
     // glyphs for the options a restored game starts with; the record holds them as they were, so only
     // its last step: the symbol a remembered dark room shows (display.c)
@@ -245,7 +249,7 @@ async function drawRestoredGame(presentation, globals, cx) {
     if (gv.vision_full_recalc) await vision_recalc(0);
     remembered.forEach((column, x) => column.forEach((glyph, y) => { svl.level.locations[x][y].glyph = glyph; }));
     await clear_nhwindow()($G.WIN_MESSAGE);
-    await importPresentation(presentation);
+    await importPresentation(presentation ?? noPresentation());
 }
 
 // ---- 1. the dungeon (FIELDS.md 11.1; dungeon.c's restore_dungeon()) ----
