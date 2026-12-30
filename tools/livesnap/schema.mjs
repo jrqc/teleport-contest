@@ -24,7 +24,7 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { ROOT } from './lib.mjs';
 
-const SCHEMA = JSON.parse(readFileSync(path.join(ROOT, 'phase2/state/livesnap.schema.json'), 'utf8'));
+export const SCHEMA = JSON.parse(readFileSync(path.join(ROOT, 'phase2/state/livesnap.schema.json'), 'utf8'));
 
 /** Keywords that only annotate: they never make a value invalid. */
 const ANNOTATIONS = new Set(['$schema', '$id', '$defs', '$comment', 'title', 'description', 'default', 'examples',
@@ -38,7 +38,7 @@ const patterns = new Map();
 const pattern = (source) => patterns.get(source) ?? patterns.set(source, new RegExp(source, 'u')).get(source);
 
 /** The schema at a local JSON pointer ("#/$defs/x"). */
-function resolve(ref) {
+export function resolve(ref) {
     if (!ref.startsWith('#/')) throw new Error(`schema: $ref ${ref} is not local`);
     return ref.slice(2).split('/').reduce((node, key) => node[key.replace(/~1/g, '/').replace(/~0/g, '~')], SCHEMA);
 }
@@ -58,7 +58,7 @@ const canonical = (value) => JSON.stringify(value, (_, v) => (v && typeof v === 
  * Validate `value` against `schema`; push {at, why} errors. `refs` collects every entity
  * reference met in a schema position, with the kinds the schema allows it to name.
  */
-function validate(schema, value, at, errors, refs) {
+export function validate(schema, value, at, errors, refs) {
     if (schema === true) return;
     if (schema === false) return void errors.push({ at, why: 'no value is allowed here' });
     for (const keyword of Object.keys(schema)) {
