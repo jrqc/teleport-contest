@@ -147,6 +147,9 @@ and `derivations.json`). In short:
     patch 003 (commands, `#` line hooks, conduct line). Timing: `tools/undo/timing.mjs`. The record
     classes whose arrays hold most of a capture have generated column functions (annotations
     `undoColumns`, D48); add a class there, with its share, if a profile shows its table hot.
+    A point keeps its copies as two arrays, `objects[]` and `copies[]`, and only the newest
+    capture keeps copyGraph()'s Map (option b, 2026-12-30: seed0360 at historyLimit 250, heap
+    after GC 158.2 → 120.9 MiB). Memory: `tools/undo/memory.mjs`.
   - **Undo gate:**
     - `node tools/undo/fuzz.mjs --n 100 --jobs 6`: 700 differential cases in 7 kinds (play,
       deep, meta, opts, saves, special, bones; it compares the port with itself).
@@ -182,7 +185,11 @@ and `derivations.json`). In short:
     the record), `node tools/livesnap/schema-check.mjs [--n 10] [--every 150] [--kinds ...]`
     (exports fuzz and Quendor games along the way and checks each record as the judge validates
     one: the envelope, `livesnap.schema.json`, entity references and the plain authority facts;
-    `tools/livesnap/schema.mjs`). Two live sessions in one process share the engine's state, so a
+    `tools/livesnap/schema.mjs`; the `entities` kind makes traps, timers, light sources, gas clouds
+    and worms), `node tools/livesnap/variants.mjs [--kinds ...] [--n 2] [--undo]` (each export
+    rewritten in every way the format allows, `tools/livesnap/rewrite.mjs`, must import as the
+    record itself does: state, screen, re-export, a 40-key continuation; `--undo` adds the
+    import-start undo check). Two live sessions in one process share the engine's state, so a
     test plays one to its end before importing into another (as the judge runs them).
   - `node phase2/run-example.mjs` passes end to end (both exports and both imports).
     Base check: `node tools/p2/adapter-check.mjs [--sandbox] .cache/p2/sessions`.

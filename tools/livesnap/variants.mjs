@@ -150,6 +150,8 @@ for (const kind of kinds) {
         const original = [];
         for (const key of rest) { const o = await game.session.step(key); original.push(o); if (o.phase === 'terminal') break; }
         await game.session.close();
+        // --undo: the continuation ends at its last command boundary, where a counted ^Z can be typed
+        if (undo) original.length = rest.length = original.findLastIndex((o) => o.phase === 'command') + 1;
         cases++;
         const config = record.config;
         const counts = {};
