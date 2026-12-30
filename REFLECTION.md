@@ -57,18 +57,29 @@ In Phase 2 there is no C reference for undo or for Livesnap, so the port is comp
 ## Phase 2, part by part
 
 **Base.** Re-running the transpiler on the new C was most of the work. It was 1,197 upstream commits plus
-45 fixes, and the output changed in TODO lines. The judge's Base score has been 24.47 to 24.66 of 25 since the first
-run; TODO: what the remaining failing cases were.
+45 fixes, and the regenerated engine differs from Phase 1's in 22,175 added and 15,341 deleted lines over 270 files.
+The judge's Base score has been 24.47 to 24.78 of 25 (112 of 125 cases at the end) since the first run. We never learned
+what the 13 failing cases were: the scored sessions are private, and every case of our differential batch against the
+Phase 2 C recorder passes (150 of 150 on December 11).
 
 **Undo.** Our first design used NetHack's own save and restore for the game and a JavaScript walk for
 the rest. The fuzzer broke it three ways, all where the two met. These were fields the restore writes outside the save,
 display caches against restored map memory, and a PRNG call logged by the restore. We replaced both
 with a single walk that captures every module's state and writes it back in place (D35), and every case
-passed. Undo went from 30 to 52 of 64 cases on the judge (December 10).
+passed. Undo went from 30 to 52 of 64 cases on the judge (December 10) and 53 by December 11. Its 10
+performance points behave as workloads of 1.25 points, timed in steps but lost whole when memory runs over
+its allowance: making the copier twice as fast changed nothing (December 11), while keeping each history
+point's screen as a string and a typed array instead of 1,920 cell objects earned one workload, exactly
+1.25 points (December 12). On December 30 the points' copies went from a Map to two arrays, which takes
+the history's heap at 250 points from 158 to 121 MiB.
 
 **Extensions.** The host loads modules from `data:` URLs and calls them from about 25 hooks that C
 patches add to NetHack. Each hook was added at the end of an existing line, so no line of the generated
-code moves. TODO: Extension result.
+code moves. On the judge, Extension went from 0 to 36 of 62 cases (21.97 of 25 points). The failing cases go wrong
+early (each costs about 0.12 points), and none of the start-up variants we tried locally shows a fault: both kit
+modules in either order, each on or off, every form of the `mods` option, the selector, 13 role and race
+combinations, and the branch's stairs. With no C build of the extension host there is no reference to compare
+with, so those checks are against `API.md`'s text.
 
 **Livesnap.** We treated an import as a restore with the record in place of the save file (D42): `main()`
 asks the host where it would open a save, and the import fills the engine in the order `dorecover()`
@@ -107,7 +118,10 @@ as decisions and kept to the specification wherever its own comparison rules all
   in the options text. We reproduced the recorder byte for byte before porting anything.
 - **Generated code is judged by people too.** Our first measured Diff Readability was 30.25 of 100, the
   lowest of the teams measured. A transpiler's output is correct by construction but not readable by
-  default. TODO: what we changed and what it scored.
+  default. Later measurements were 37.125 (December 12), 31.375 (December 18, with no commit of ours in
+  between, so the judge's reader varies by several points) and 35.125 (December 27). On December 29 we
+  moved our host from `js/phase2/` to `js/adapter/`, so that it comes first in the path-ordered diff
+  instead of after 63,000 lines of regenerated engine (D49).
 - **The browser is a second judge.** The hosted Play page runs the adapter in a browser. One import of
   `isDeepStrictEqual` from `node:util` stopped the whole page there while every Node check passed
   (December 10). Two gates now cover it: every import under the sources must be relative or `data:`, and
@@ -124,7 +138,10 @@ as decisions and kept to the specification wherever its own comparison rules all
   left: two fresh agents, each with 25 reads of the comment-stripped diff and 20 questions on how undo,
   Livesnap and the extension host work (December 12). Both answered all 20 from names and structure
   alone. What cost them reads was finding our code: in path order it starts at line 61,296 of 67,790,
-  after the regenerated engine.
+  after the regenerated engine. That probe was too easy to tell anything apart. With 4 reads of 150 lines
+  and questions on specifics (which function decides, exact conditions, edge cases), and a right guess
+  counted at half, it scores 34% on the revision the judge measured at 35%, and 49% once our code comes
+  first (`tools/readability/`). Every wrong answer was code the reader never reached; none was a misread.
 - **Size is a cost.** The diff against our Phase 1 commit grew from 641,808 to TODO bytes. Most of it is
   regenerated code that changes whenever the transpiler's output does, so we kept the emitter stable and
   put explanations in comments, which cost nothing. Some churn comes from one C line: the work-in-progress
