@@ -68,7 +68,7 @@ Phase 2 (each part out of 25, passing cases in parentheses; composite = correctn
 | 12-13 05:23 | `38f860b` | 24.78 | 18.63 | 20.64 (53/64) | 21.97 | 35.19 | 18.56 | 46.24 | 7 of 9 |
 | 12-18 20:10 | `38f860b` | 24.78 | 18.63 | 20.64 | 21.97 | 35.19 | 15.69 (31.375) | 43.77 | 7, then 8 of 9 |
 | 12-27 15:25 | `38f860b` | 24.78 | 18.63 | 20.64 | 21.97 | 35.19 | 17.56 (35.125, on `38f860b`) | 45.38 | 8, then 9 of 10 |
-| FINAL_JUDGE_ROW |
+| 12-30 19:12 | `5c48afc` (final) | 24.78 (112/125) | 18.63 (129/161) | 22.31 (55/64) | 21.97 (36/62) | 35.19 | 17.56 (stale: `38f860b`'s measurement) | 46.26 | 9 of 10 |
 
 "–": that run's parts were not kept (`history.json` gives only the composite). Readability is the
 judge's score out of 100 (in parentheses) halved; a team that pushes after a measurement keeps its
@@ -171,7 +171,33 @@ Phase 2:
 
 ### Final numbers
 
-FINAL_NUMBERS
+From the judge's run of 2026-12-30 19:12 on `5c48afc`, the final code (kit 2.0.0-private.41):
+
+| | |
+|---|---|
+| Correctness | 87.69 of 100: Base 24.78 (112/125 cases), Livesnap 18.63 (129/161), Undo 22.31 (55/64), Extension 21.97 (36/62); 25,665 matched screens |
+| Delta | 1,068,090 weighted bytes, 35.19 of 50 (481 files changed against `8e69e35`: 32,264 lines added, 15,782 deleted) |
+| Readability | 35.125 of 100 (562 of 1,600 answers), 17.56 of 50, measured 2026-12-27 on `38f860b`; `5c48afc` not measured |
+| Composite | 46.26; rank 9 of 10 (others 41.21–83.13) |
+| Phase 1 | 100/100 sessions, 24,531/24,531 points, from 2026-11-19 18:34; baseline `8e69e35` |
+
+Code (lines, at `5c48afc`):
+
+| Part | Lines | Files |
+|---|---|---|
+| Transpiler (`transpiler/`, JavaScript, without `out/` and vendored sources) | 8,110 | 33 |
+| C patches for Phase 2 hooks and commands (`transpiler/c-patches/`) | 3,985 | 31 |
+| Hand-written C runtime (`js/crt/`) | 4,949 | 26 |
+| Hand-written overrides (`js/hand/`) | 120 | 2 |
+| Hand-written Phase 2 host: adapter, undo, Livesnap, extension host (`js/adapter/`) | 8,683 | 61 |
+| Generated engine (`js/nh/`, NetHack, Lua and regex) | 344,696 | 293 |
+| Tools and tests | 9,762 | – |
+
+Tests and gates (each push): 44/44 public sessions screen for screen in the judge's sandbox
+(11,405 screens); undo fuzz 700 cases (685 pass, 0 fail, 15 skipped); UNDO.md audit 110 checks;
+93 unit tests; the kit's example; Livesnap export and import checks; schema check of 164 exports;
+extension crash fuzz 20 cases; browser imports (545 files) and the example in headless Chrome.
+Decisions: 51 (`method/decisions.md`).
 
 ---
 
