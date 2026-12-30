@@ -7,7 +7,7 @@
 // (N ^R moves, a counted ^Z back to the start, #redo N), sampling the heap and RSS after
 // every key. Then it measures what the history's points hold, by dropping each part of every
 // point but the current one and collecting garbage: the observation screens, the Lua heap
-// copies (array buffers, outside the V8 heap), the statics lists, and the copy maps with the
+// copies (array buffers, outside the V8 heap), the statics lists, and the copy lists with the
 // copies only they hold. With --no-capture the history keeps no state (a baseline): the
 // workload stops after the ^R moves, since an undo would have nothing to restore.
 //
@@ -77,6 +77,6 @@ function drop(what, f) {
 drop('observation screens', (p) => { p.observation = null; });
 drop('Lua heap copies', (p) => { if (p.state.luaHeap !== current.state.luaHeap) p.state.luaHeap = null; });
 drop('statics lists', (p) => { p.state.statics = null; });
-const entries = older.reduce((n, p) => n + p.state.copies.size, 0);
-drop(`copy maps (${(entries / older.length).toFixed(0)} entries a point) and their copies`, (p) => { p.state.copies = null; });
+const entries = older.reduce((n, p) => n + p.state.copies.length, 0);
+drop(`copy lists (${(entries / older.length).toFixed(0)} entries a point) and their copies`, (p) => { p.state.copies = null; p.state.objects = null; });
 console.log(`  left: ${MiB(left)} MiB (the engine, the current point and the storage journal)`);

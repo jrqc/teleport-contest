@@ -20,6 +20,12 @@
 // unchanged since the previous capture shares that capture's copy, and a restore leaves alone
 // every object whose copy the live state still shares.
 //
+// A point keeps its copies as two arrays, objects[i] copied as copies[i], not as copyGraph()'s
+// Map: a Map of a capture's 4,561 entries (seed0360) takes about 225 KiB, the two arrays a
+// tenth of that (tools/undo/memory.mjs). Only the newest capture's Map is kept, for the next copy
+// to share its unchanged copies (copyGraph's `previous`); a restore makes it anew from the
+// point's arrays.
+//
 // Not walked:
 //   - scratch space (LEFT_OUT);
 //   - tables that never change after startup (FIXED). With check on, every capture verifies
@@ -62,7 +68,7 @@ export class EngineState {
         this.check = check;
         this.skip = null;       // every object of the LEFT_OUT and FIXED parts (first capture)
         this.fixed = null;      // FIXED as first captured, for the check
-        this.previous = null;   // the last capture's copies
+        this.previous = null;   // the copies of the last capture or restore, as copyGraph()'s Map
     }
 
     /** The engine's state (see the top of this file). */
@@ -70,9 +76,9 @@ export class EngineState {
         if (!this.skip) this.setAside();
         else if (this.check) this.checkFixed();
         const statics = staticsIn(PART.UNDONE);
-        const copies = this.copyLive(statics, this.check);
-        this.previous = copies;
-        return { copies, statics, luaHeap: luaHeapState(), journal: journal.pos };
+        const copyMap = this.copyLive(statics, this.check);
+        this.previous = copyMap;
+        return { objects: [...copyMap.keys()], copies: [...copyMap.values()], statics, luaHeap: luaHeapState(), journal: journal.pos };
     }
 
     /** First capture: the objects of the LEFT_OUT and FIXED parts, which no capture walks into. */
@@ -105,11 +111,16 @@ export class EngineState {
      */
     restore(point) {
         const live = this.copyLive(staticsIn(PART.UNDONE));
-        for (const [object, copy] of point.copies) writeBack(object, copy, live.get(object));
+        const { objects, copies } = point;
+        const copyMap = new Map();
+        for (let i = 0; i < objects.length; i++) {
+            writeBack(objects[i], copies[i], live.get(objects[i]));
+            copyMap.set(objects[i], copies[i]);
+        }
         this.restoreStatics(point.statics);
         setLuaHeapState(point.luaHeap);
         journalSeek(point.journal);
-        this.previous = point.copies;
+        this.previous = copyMap;
     }
 
     /** The statics bound to another value than at the point are set back (records and arrays were written in place). */
