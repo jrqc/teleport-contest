@@ -1,10 +1,20 @@
-# Reflection: source material
+# Reflection
 
-The owner writes `REFLECTION.md`; the organizers do not want an AI-generated one. This file is the
-material for it, kept by the implementation agent: Part 1 is a fact sheet to check a text against,
-Part 2 the draft assembled earlier from METHODS.md, method/decisions.md and results/LOG.md. Times are
-UTC. Sources: CLAUDE.md A.8 and B §7 (judge results), results/PUSHES.md (pushes),
-method/decisions.md (decisions), method/postmortem.md and results/LOG.md (failures).
+I learned about the contest around the 15th of November and wanted to give it a shot. The deadline was in two weeks. My first plan was a multi-agent port of the skeleton, because a transpiler seemed almost impossible for a codebase this size. But in my previous experience with agentic coding, a small mistake can snowball pretty fast if you are not able to address the problem quickly enough, and in this game a small low-level mistake changes everything that follows. After chatting with Claude and learning more about transpilers, a transpiled solution seemed more feasible, and I decided to go with a custom transpiler.
+
+I used Claude to chat about the design decisions. I then gave Claude Code a brief, had it investigate the C code first and write the design document, and approved its decisions before it implemented anything. Along the way I needed to make some changes, and I worked between Claude Code and Claude.
+
+Transpiling an entire codebase and then being able to maintain it in the transpiled language seemed to be a great idea. Through Phase 2, though, I learned that doing it agentically was the better option. By choosing a transpiled solution I was aware of the problems it would cause for maintainability in Phase 2, but I couldn't predict how big the impact would be. Phase 1 ended at 100/100. Phase 2 ended at 46.3, 9th of 10: correctness was 87.7, but maintainability was 52.8.
+
+Overall it was a good opportunity for me to learn more about how to work with AI coding. Since last year's big breakthrough in agentic coding I keep coming back to one question, and every improvement only reinforces it.
+
+Are today's programming languages the right interface for software?
+
+---
+
+## Appendix: project record
+
+The reflection above is my own writing. Everything below was assembled by Claude Code, the implementation agent, and I include it unedited for anyone who wants the details: a fact sheet with the timeline, scores and decisions, followed by the agent's own draft account of the project.
 
 ## Part 1. Fact sheet
 
